@@ -357,7 +357,7 @@
                 },
                 "role": {
                     "$ref": "#/definitions/ProcessingRole",
-                    "description": "Role of the marking being read: `'whole'` (the default) or `'part'`. On a rollup, the role of each contributor."
+                    "description": "Role of the marking being read: `'whole'` (the default) or `'part'`. On a rollup, the role of each contributor. `'part'` is refused with INVALID_INPUT under a scheme that has no parts, as is a `partOf`."
                 }
             },
             "type": "object"

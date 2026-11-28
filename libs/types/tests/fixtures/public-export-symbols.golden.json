@@ -300,6 +300,7 @@
     "RenderResultsByFormat",
     "RequiredWhenDoc",
     "ResolvedVocabulary",
+    "RoleRequirement",
     "RoleRequirementDoc",
     "RoleTermDoc",
     "Rollup",

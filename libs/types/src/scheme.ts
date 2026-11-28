@@ -1996,12 +1996,16 @@ export interface EmbeddedMarkingStyle {
      */
     template: string;
     /**
-     * Whether the host UI should prompt the user to add a marking.
-     * "every-paragraph" pops the picker on each new paragraph. Absent, the
-     * host never prompts on its own.
+     * "every-paragraph" when the scheme's parts lead every paragraph
+     * (`part.leads`): a host prompts for a part on each new paragraph, and a
+     * document audit reads a wrapper at a paragraph's start as a part mark even
+     * when its marking does not read. Absent, a host never prompts on its own.
      */
     autoInsert?: EmbeddedMarkingStyleAutoInsert;
 }
+
+/** Whether a document needs a marking in a role: always, never, or while a condition holds. */
+export type RoleRequirement = boolean | { when: When };
 
 /** A singular/plural display-word pair. */
 export interface Term {
@@ -2087,7 +2091,8 @@ export interface ConceptDescription {
 export interface ProcessingContext {
     /**
      * Role of the marking being read: `'whole'` (the default) or `'part'`. On
-     * a rollup, the role of each contributor.
+     * a rollup, the role of each contributor. `'part'` is refused with
+     * INVALID_INPUT under a scheme that has no parts, as is a `partOf`.
      */
     role?: ProcessingRole;
     /**
@@ -2409,9 +2414,9 @@ export interface Scheme {
     /**
      * Render format IDs grouped by role.
      *
-     * For a scheme without `render.surfaces`, the lists `role_detection`
-     * gives, which the scanner reads a marking's role from. For a scheme with
-     * them, the scanner takes the role from the view a marking was read as,
+     * For a scheme without `render.surfaces`, `whole.read_in` and
+     * `part.read_in`, which the scanner reads a marking's role from (the part
+     * list is empty without parts). For a scheme with them, the scanner takes the role from the view a marking was read as,
      * and these lists are derived from the views for a caller that picks a
      * format per role: each role lists the forms of the views that state it,
      * `format`, case formats and `also_read_in` in that order, surfaces and
@@ -2435,19 +2440,22 @@ export interface Scheme {
      *   paragraphs.
      *
      * Whole markings always govern the document regardless of this setting; it
-     * only affects parts.
+     * only affects parts. From `part.governs`; present exactly when the scheme
+     * has parts.
      */
     partScope?: 'paragraph' | 'until-next';
     /**
-     * When a document audit requires each role's marking, from
-     * `role_detection.<role>.required_when`. A role without a condition keeps
-     * the default: a whole marking is optional and part markings are required.
+     * When a document audit requires each role's marking, from the scheme's
+     * `whole.required` and `part.required`. `whole` is `false` unless the
+     * scheme says otherwise. `part` is absent when the scheme has no parts.
+     * The engine's own view always carries it; a view built from the REST
+     * scheme summary does not.
      */
     markingRequirements?: {
-        /** Condition under which the document needs a whole marking. */
-        whole?: When;
-        /** Condition under which body text needs a part marking. */
-        part?: When;
+        /** When the document needs a whole marking. */
+        whole: RoleRequirement;
+        /** When body text needs part markings. Absent: the scheme has no parts. */
+        part?: RoleRequirement;
     };
 }
 

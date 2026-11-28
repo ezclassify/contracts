@@ -1,5 +1,5 @@
 import { expectTypeOf } from 'vitest';
-import type { SchemeMetaView, SchemePublicView } from '@ezclassify/types';
+import type { SchemeMetaView, SchemePublicView, When } from '@ezclassify/types';
 // The loaded scheme shapes are internal to the engine, and the projection this
 // file pins is exactly the point where they meet the wire.
 import type { Scheme } from '@ezclassify/types/internal';
@@ -69,6 +69,7 @@ expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
             | 'defaultScope'
             | 'scopeLabel'
         > &
+            Pick<SchemePublicView, 'hasParts'> &
             Pick<
                 SchemeMetaView,
                 | 'defaultRenderFormat'
@@ -113,4 +114,16 @@ expectTypeOf<
  */
 expectTypeOf<SchemeScopesResponseBody>().toEqualTypeOf<
     NonNullable<Scheme['scopes']>
+>();
+
+/**
+ * A scheme's requirements are stated per role as written: always, never, or
+ * while a condition holds. Part is absent for a scheme with no parts.
+ */
+expectTypeOf<SchemePublicView['markingRequirements']>().toEqualTypeOf<
+    | {
+          whole: boolean | { when: When };
+          part?: boolean | { when: When };
+      }
+    | undefined
 >();

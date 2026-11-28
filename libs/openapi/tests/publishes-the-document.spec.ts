@@ -66,6 +66,15 @@ describe('@ezclassify/openapi publishes the document it is named after', () => {
         );
     });
 
+    it('publishes hasParts as a required boolean on the scheme summary', () => {
+        const document = JSON.parse(
+            fs.readFileSync(path.join(PACKAGE_ROOT, 'openapi.json'), 'utf8'),
+        );
+        const summary = document.components.schemas.SchemeSummary;
+        expect(summary.required).toContain('hasParts');
+        expect(summary.properties.hasParts.type).toBe('boolean');
+    });
+
     it('is publishable at all', () => {
         // `private: true` would make every other assertion here moot: npm
         // refuses to publish the package no matter what it contains.
