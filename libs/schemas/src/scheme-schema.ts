@@ -93,7 +93,6 @@ const schemeMetadataKeys = new Set([
     'tier',
     'type',
     'layer',
-    'role_aware',
     'ui',
     'vocabulary',
 ]);
@@ -107,7 +106,7 @@ const metadataProperties = Object.fromEntries(
  * rendering sections are validated by the complete scheme schema.
  *
  * Includes the fields declared by the canonical `SchemeBlock`, such as `id`,
- * `version`, `name`, `description`, `role_aware`, and `ui`. The
+ * `version`, `name`, `description`, and `ui`. The
  * required fields are `id`, `version`, and `name`; optional metadata fields
  * retain their canonical property validators. Used for catalog listings and
  * layer header parsing.

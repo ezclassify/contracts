@@ -245,11 +245,11 @@ export interface ConditionDoc {
      * `count_*` and `min_rank` tests.
      */
     value?: string | number;
-    /** Processing-context role filter ('whole' or 'part'). */
+    /** Processing-context role filter ('whole' or 'part'). 'part' needs the scheme's part block. */
     role?: ProcessingRole;
     /**
-     * Which assertion set to evaluate: 'self' (default), 'context' (whole
-     * marking), or 'contributors' (every set that fed an aggregate; the
+     * Which assertion set to evaluate: 'self' (default), 'context' (the whole
+     * a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the
      * condition holds only when all of them satisfy it).
      */
     target?: RuleConditionTarget;
@@ -407,7 +407,8 @@ export interface SchemeRuleDoc {
     /**
      * This rule's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it.
+     * checks it, acts on it, or reports it. The marking scheme declares a
+     * part block.
      */
     marking?: string;
     /** Trigger condition. See `WhenDoc`. */
@@ -671,7 +672,8 @@ export interface ConceptDoc {
     /**
      * This concept's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it.
+     * checks it, acts on it, or reports it. The marking scheme declares a
+     * part block.
      */
     marking?: string;
     /**
@@ -771,7 +773,8 @@ export interface ConceptDoc {
      * rollup the word goes through its own category's rollup like any other
      * concept.
      *
-     * Names a category declared in the same scheme.
+     * Names a category declared in the same scheme. Only in a scheme with a
+     * part block.
      */
     stands_for_whole?: string;
     /**
@@ -817,7 +820,8 @@ export interface CategoryDoc {
     /**
      * This category's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it.
+     * checks it, acts on it, or reports it. The marking scheme declares a
+     * part block.
      */
     marking?: string;
     /**
@@ -992,21 +996,17 @@ export interface RollupPipelineDoc {
     explanation?: string;
 }
 
-/** Embedded-marking style: pattern wrapping an inner marking in free text. */
+/** One way a part is written inside running text: the pattern that finds it and the template that writes it. */
 export interface EmbeddedMarkingStyleDoc {
-    /** Regex with one capture group around the inner marking text. */
+    /** Regex with one capture group around the marking inside the wrapper. */
     pattern: string;
     /**
-     * Output template when re-emitting the wrapper. `{marking}` is replaced.
-     * Required: an insertion has to round-trip through this scheme's own
-     * `pattern`, so the engine cannot supply a wrapper syntax of its own.
+     * The text written when a part is inserted, with `{marking}` replaced by
+     * the rendered marking. Holds `{marking}` exactly once, and what it
+     * writes is read back by `pattern`, so the engine supplies no wrapper of
+     * its own.
      */
     template: string;
-    /**
-     * Set to `every-paragraph` to have the host UI prompt for a marking on
-     * each new paragraph. Absent, the host never prompts on its own.
-     */
-    auto_insert?: 'every-paragraph';
 }
 
 /**
@@ -1538,7 +1538,8 @@ export interface FormatCommonDoc {
     /**
      * This format's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it.
+     * checks it, acts on it, or reports it. The marking scheme declares a
+     * part block.
      */
     marking?: string;
     /** Layout: `inline` runs the fields together, `block` puts each on its own line. */
@@ -1574,7 +1575,8 @@ export interface FormatCommonDoc {
      * values out, so the part is written back with the word it was read
      * with. It applies only to a part read on its own: a rollup is a whole,
      * and is always written with its values. A print filter only: every
-     * condition in this format still sees the values.
+     * condition in this format still sees the values. Only in a scheme with
+     * a part block, and only where some concept declares `stands_for_whole`.
      */
     omit_whole_values?: boolean;
     /** The fields, in the order they are written. */
@@ -1680,7 +1682,8 @@ export interface OutputViewDoc extends OutputTargetDoc {
      *
      * Text read in a form has one role, so the views on other surfaces that
      * name one of this view's forms state the role this view states, or no
-     * role when this view states none.
+     * role when this view states none. `part` only in a scheme with a part
+     * block.
      */
     role?: ProcessingRole;
     /**
@@ -1729,7 +1732,8 @@ export interface DefaultViewByRoleDoc {
     /**
      * The view a part marking is written in. Where the surface has views of
      * part markings, one of them, and a view of part markings whenever it is
-     * not the `whole` view. Absent, the `whole` view.
+     * not the `whole` view. Absent, the `whole` view. Only in a scheme with a
+     * part block.
      */
     part?: string;
 }
@@ -2182,6 +2186,128 @@ export interface TermDoc {
  */
 export type VocabularyDoc = Record<string, TermDoc>;
 
+/** What a role is called: the word for one and, when it is not `singular` with an `s`, for more than one. */
+export interface RoleTermDoc {
+    /** The word for one, such as `banner`. */
+    singular: string;
+    /** The word for more than one, such as `banners`. Absent, `singular` followed by `s`. */
+    plural?: string;
+}
+
+/** The condition under which a document needs a marking in a role. */
+export interface RequiredWhenDoc {
+    /**
+     * Holds when the document needs the marking.
+     *
+     * A document audit asks it after it has found the document's markings:
+     * of the facts of the document's first whole, with each part it read as
+     * a contributor, and with the role being required as the marking's role.
+     * A condition about the parts is written with `target: contributors`:
+     * `{ target: contributors, quantifier: any, all: [{ named_condition:
+     * some-classified }] }` holds when some part is classified. A condition
+     * about the whole's own facts holds only when the document has a whole,
+     * so it never makes a missing whole required. Named conditions come from
+     * `named_conditions`. While the condition does not hold, the marking is
+     * optional.
+     */
+    when: WhenDoc;
+}
+
+/**
+ * Whether a document needs a marking in a role: always (`true`), never
+ * (`false`), or while a condition holds (`{ when }`).
+ */
+export type RoleRequirementDoc = boolean | RequiredWhenDoc;
+
+/**
+ * What a scheme says about its wholes. Every scheme has wholes: a marking
+ * that is not read as a part is a whole. Leaving the block out means a whole
+ * is called "whole", is read in no listed format, and is never required.
+ *
+ * A layer writes only the fields it changes. Each field it states replaces
+ * the stack's; each it leaves out is inherited.
+ */
+export interface WholeBlockDoc {
+    /** What a whole is called, such as `{ singular: banner, plural: banners }`. Absent, "whole". */
+    called?: RoleTermDoc;
+    /**
+     * The formats a whole is read in, for a scheme without `render.surfaces`.
+     * A scheme with them lists nothing here: each view states its own `role`.
+     *
+     * A line read in one of these formats is a whole. A format both blocks
+     * list is read as a whole, so a scheme whose wholes and parts share a
+     * format tells a part by `part.embedded` alone.
+     *
+     * @minItems 1
+     */
+    read_in?: string[];
+    /**
+     * Whether a document needs a whole marking: `true`, `false` (the default)
+     * or `{ when }`. While it holds, a document with no whole is flagged.
+     */
+    required?: RoleRequirementDoc;
+}
+
+/**
+ * What a scheme says about its parts. A scheme without this block has no
+ * parts: nothing in a document is read as a part, a document audit requires
+ * none, and a request that names the part role is refused.
+ *
+ * A layer writes only the fields it changes, and may give a stack its first
+ * `part` block. Each field it states replaces the stack's; each it leaves out
+ * is inherited. A layer that writes `part` states `required`.
+ */
+export interface PartBlockDoc {
+    /** What a part is called, such as `{ singular: portion, plural: portions }`. Absent, "part". */
+    called?: RoleTermDoc;
+    /**
+     * The formats a part is read in, for a scheme without `render.surfaces`.
+     * A scheme with them lists nothing here: each view states its own `role`.
+     * A line read in one of these formats, and in none `whole.read_in`
+     * lists, is a part.
+     *
+     * @minItems 1
+     */
+    read_in?: string[];
+    /**
+     * The ways a part is written inside running text. Text a pattern wraps
+     * is a part, whatever format it reads in. The first entry is the one a
+     * host writes.
+     *
+     * @minItems 1
+     */
+    embedded?: EmbeddedMarkingStyleDoc[];
+    /**
+     * `every-paragraph`: a part leads every paragraph. A host prompts for a
+     * part on each new paragraph, and a document audit reads a wrapper at a
+     * paragraph's start as a part mark even when its marking does not read.
+     * Needs `embedded`, and cannot be stated with `governs: until-next`.
+     */
+    leads?: 'every-paragraph';
+    /**
+     * How much text a part governs in a document audit: `paragraph` (the
+     * default), the line its mark stands on; or `until-next`, from its mark
+     * through to the next part mark, for a scheme where one mark heads a
+     * section.
+     */
+    governs?: 'paragraph' | 'until-next';
+    /**
+     * When true, a marking is read in the role its request gives, a request
+     * that gives none reads a whole, and a part's rules can read the whole it
+     * is part of. Whether or not it is, `process`, `validate` and `explain`
+     * compare a part that is valid on its own with a whole that reads and is
+     * valid.
+     */
+    read_with_whole?: boolean;
+    /**
+     * Whether a document needs part markings: `true`, `false` or `{ when }`.
+     * Always stated. While it holds, document text no part governs is
+     * flagged. `true` and `{ when }` need a way to find a part in text:
+     * `embedded`, `read_in`, or a view of parts.
+     */
+    required: RoleRequirementDoc;
+}
+
 /** The body inside the top-level `scheme:` envelope. */
 export interface SchemeBlock {
     /** Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection'). */
@@ -2238,79 +2364,22 @@ export interface SchemeBlock {
      */
     layer?: LayerBlockDoc;
     /**
-     * When true, this scheme reads a marking in the role its context gives, and
-     * a part's rules can read the whole it is part of. Whether or not it is,
-     * `process`, `validate` and `explain` compare a part that is valid on its
-     * own with a whole that reads and is valid.
-     */
-    role_aware?: boolean;
-    /**
-     * Display-term overrides consulted by runtime UI components. Same shape and
+     * Display words consulted by runtime UI components. Same shape and
      * chokepoint as guide's and access's own top-level `vocabulary` block: an
-     * open map from a term key to a `{ singular, plural }` pair (or a bare
-     * `singular`, auto-pluralized). Reserved scheme keys are `handbook`, which
-     * renames the scheme's reference surface, `whole` / `part`, which name
-     * the structural context roles, and `marking`, the word a document
-     * written in this scheme labels its `marking` fields with (a host shows
-     * "Marking" when the marking scheme declares none). For example: `{
-     * handbook: { singular: "Register" }, whole: { singular: "banner" },
-     * marking: { singular: "label" } }`.
+     * open map from a term key to a `{ singular, plural }` pair; a term with
+     * only `singular` takes `singular` with an `s` as its plural. Reserved
+     * scheme keys are `handbook`, which renames the scheme's reference
+     * surface, and `marking`, the word a document written in this scheme
+     * labels its `marking` fields with (a host shows "Marking" when the
+     * marking scheme declares none). A role's words are its block's
+     * `called`, so `whole` and `part` are not vocabulary keys. For example:
+     * `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.
      */
     vocabulary?: VocabularyDoc;
-    /**
-     * When a marking in each role is required and, for a scheme without
-     * `render.surfaces`, the formats each role is read in.
-     *
-     * A role's `required_when` condition evaluates after discovery against
-     * authored whole assertions and authored part contributors. Omitted, a
-     * whole is optional and a part required. Named conditions use the same
-     * scheme condition registry.
-     *
-     * A scheme that declares `render.surfaces` lists no formats here: each of
-     * its views states its own `role`, and a role is read in the forms of the
-     * views that state it. A role takes `{ required_when: ... }` and nothing
-     * else, and a list, flat or under `views`, is refused.
-     *
-     * A scheme without `render.surfaces` lists the format ids each role is
-     * read in, in one of two shapes:
-     *
-     * - Flat: `{ whole: ['full'], part: ['wrapped'] }`.
-     * - Nested: `{ whole: { views: [...] }, part: { views: [...] } }`: the same
-     * list under `views`, beside an optional `required_when`.
-     *
-     * Either way the lists are about reading. The view or format a marking in
-     * each role is written in, when a request names none, comes from the
-     * surface's `default`, or from `render.default`. A role entry that says
-     * nothing is refused.
-     */
-    role_detection?: {
-        /** How a whole marking is detected. */
-        whole?:
-            | string[]
-            | {
-                  /** The format ids a whole marking is read in. */
-                  views?: string[];
-                  /** The condition under which a whole marking is required. */
-                  required_when?: WhenDoc;
-              };
-        /** How a part marking is detected. */
-        part?:
-            | string[]
-            | {
-                  /** The format ids a part marking is read in. */
-                  views?: string[];
-                  /** The condition under which a part marking is required. */
-                  required_when?: WhenDoc;
-              };
-    };
-    /**
-     * How much text a part marking governs in a document audit:
-     * `'paragraph'` (default, the mark's own line(s)) or `'until-next'`
-     * (through to the next part marking, a section style). Lets schemes that
-     * place/scope markings differently audit correctly. Maps to runtime
-     * `Scheme.partScope`.
-     */
-    part_scope?: 'paragraph' | 'until-next';
+    /** Wholes: what they are called, how they are read, and when one is required. */
+    whole?: WholeBlockDoc;
+    /** Parts. Absent: this scheme has no parts. */
+    part?: PartBlockDoc;
     /**
      * The scope a marking is in when nothing names one: one of `scopes`, by
      * id.
@@ -2343,8 +2412,6 @@ export interface SchemeBlock {
     named_conditions?: Record<string, WhenDoc>;
     /** Rollup pipelines for categories with `rollup: pipeline`. */
     rollup_pipelines?: RollupPipelineDoc[];
-    /** Embedded-marking styles for inline parsing/rendering. */
-    embedded_marking?: EmbeddedMarkingStyleDoc[];
     /** Parse configuration. */
     parse?: ParseConfigDoc;
     /** Render configuration. */

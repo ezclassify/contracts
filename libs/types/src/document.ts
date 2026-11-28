@@ -433,8 +433,9 @@ export interface DocumentPartAssessment {
 }
 
 /**
- * Canonical marking requirements evaluated for this document from the loaded
- * scheme. Without declared conditions, whole defaults to false and part to true.
+ * Marking requirements evaluated for this document from the scheme's
+ * whole.required and part.required. A whole is required only when its block
+ * says so; part is false under a scheme with no parts.
  */
 export interface DocumentMarkingRequirements {
     /** Whether an authored document-wide marking is required. */
@@ -461,7 +462,7 @@ export interface DocumentAuditReport {
     parts: DocumentPartAssessment[];
     /** Authored whole coverage of authored parts. */
     wholeCoversParts: CoverageReport | null;
-    /** Authored ranges not governed by a marking. */
+    /** Text no part marking governs. Empty under a scheme with no parts. */
     unmarkedSpans: DocumentUnmarkedSpan[];
     /** Stable authored-procedure findings. */
     proceduralFlags: string[];

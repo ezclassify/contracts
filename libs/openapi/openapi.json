@@ -5868,7 +5868,7 @@
             "items": {
               "$ref": "#/components/schemas/DocumentUnmarkedSpan"
             },
-            "description": "Authored ranges not governed by a marking."
+            "description": "Text no part marking governs. Empty under a scheme with no parts."
           },
           "proceduralFlags": {
             "type": "array",
@@ -6059,7 +6059,7 @@
           "whole",
           "part"
         ],
-        "description": "Canonical marking requirements evaluated for this document from the loaded scheme. Without declared conditions, whole defaults to false and part to true."
+        "description": "Marking requirements evaluated for this document from the scheme's whole.required and part.required. A whole is required only when its block says so; part is false under a scheme with no parts."
       },
       "DocumentOverallVerdict": {
         "type": "string",
