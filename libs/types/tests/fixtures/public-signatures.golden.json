@@ -136,7 +136,7 @@
     "DocumentGuideAssessment": "export interface DocumentGuideAssessment { status: GuideCompilationStatus; nominationCount: number; unresolvedCount: number; acceptedCount: number; rejectedCount: number; evidenceSpanCount: number; evaluation?: GuideContentEvaluation; unitCoverage: GuideScopeCoverage[]; determinedRequiredWhole: GuideCompiledResult | null; projectedRequiredWhole: GuideCompiledResult | null; determinedWholeCoverage: CoverageReport | null; projectedWholeCoverage: CoverageReport | null; }",
     "DocumentInputErrorDetail": "export type DocumentInputErrorDetail = 'empty-document' | 'invalid-unicode' | 'conflicting-guide-determination' | 'conflicting-manual-selection' | 'manual-selection-duplicates-finding' | 'stale-guide-determination' | 'stale-manual-selection';",
     "DocumentMarkingRequirements": "export interface DocumentMarkingRequirements { whole: boolean; part: boolean; }",
-    "DocumentOverallVerdict": "export type DocumentOverallVerdict = 'pass' | 'inadequate-coverage' | 'procedural-gap' | 'mixed';",
+    "DocumentOverallVerdict": "export type DocumentOverallVerdict = 'pass' | 'inadequate-coverage' | 'procedural-gap' | 'mixed' | 'unmarked';",
     "DocumentPartAssessment": "export interface DocumentPartAssessment { marking: string; text?: string; start: DocumentByteOffset; end: DocumentByteOffset; offsetEncoding: 'utf-8-bytes'; scopeId: string; validation: MarkingValidation; }",
     "DocumentResponseCounts": "export interface DocumentResponseCounts { nominations: number; evidenceSpans: number; guideUnits: number; }",
     "DocumentResponseProfile": "export type DocumentResponseProfile = 'summary' | 'standard' | 'full';",

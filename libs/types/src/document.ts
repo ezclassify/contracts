@@ -28,12 +28,28 @@ type DocumentByteOffset = number;
 /** Analyst determination for a nominated guide finding. */
 export type GuideFindingDecision = 'accepted' | 'rejected';
 
-/** Structural verdict derived from authored document markings. */
+/**
+ * Structural verdict derived from authored document markings.
+ *
+ * - `pass`: markings are present, every one is valid as written, the whole
+ *   covers its parts, and nothing the scheme requires is missing.
+ * - `inadequate-coverage`: a marking is not valid as written, or the whole
+ *   does not cover its parts.
+ * - `procedural-gap`: the markings are valid, and the document misses a
+ *   marking or a step.
+ * - `mixed`: both of the two above.
+ * - `unmarked`: the document carries no markings at all, read or unread. This
+ *   is the same under every scheme and says nothing about whether the scheme
+ *   requires markings: `markingRequirements` and `proceduralFlags` report
+ *   that. What an unmarked document is, and what happens to it, is the
+ *   caller's decision.
+ */
 export type DocumentOverallVerdict =
     | 'pass'
     | 'inadequate-coverage'
     | 'procedural-gap'
-    | 'mixed';
+    | 'mixed'
+    | 'unmarked';
 
 /** Explains why an assessment dimension or conclusion is constrained. */
 export interface AssessmentLimitation {

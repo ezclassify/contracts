@@ -359,7 +359,12 @@ expectTypeOf<DocumentAuditReport>().toEqualTypeOf<{
     wholeCoversParts: CoverageReport | null;
     unmarkedSpans: DocumentUnmarkedSpan[];
     proceduralFlags: string[];
-    overallVerdict: 'pass' | 'inadequate-coverage' | 'procedural-gap' | 'mixed';
+    overallVerdict:
+        | 'pass'
+        | 'inadequate-coverage'
+        | 'procedural-gap'
+        | 'mixed'
+        | 'unmarked';
     vocabulary: Vocabulary | null;
     documentDigest: string;
     guideAssessment: DocumentGuideAssessment | null;
