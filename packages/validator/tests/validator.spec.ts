@@ -125,11 +125,11 @@ describe('validateFile', () => {
         expect(JSON.stringify(result.errors)).toContain('version');
     });
 
-    it('accepts a requirement that depends on a role being present and refuses it mixed with a condition', () => {
+    it('accepts a presence test as a role requirement and refuses it mixed with a condition', () => {
         const scheme = JSON.parse(readFileSync(referenceScheme, 'utf8'));
         Object.assign(scheme.scheme, {
-            whole: { required: { when_present: 'part' } },
-            part: { read_in: ['portion'], required: { when_present: 'whole' } },
+            whole: { required: { when: { present: 'part' } } },
+            part: { read_in: ['portion'], required: { when: { present: 'whole' } } },
         });
         const accepted = validateFile(
             scratchFile('present.json', JSON.stringify(scheme)),
@@ -137,13 +137,17 @@ describe('validateFile', () => {
         expect(accepted.errors).toEqual([]);
         expect(accepted.ok).toBe(true);
         scheme.scheme.part.required = {
-            when_present: 'whole',
-            when: { category: 'level', has: 'HIGH' },
+            when: { present: 'whole', category: 'level', has: 'HIGH' },
         };
         const refused = validateFile(
             scratchFile('mixed.json', JSON.stringify(scheme)),
         );
         expect(refused.ok).toBe(false);
+        scheme.scheme.part.required = { when: { all: [{ present: 'whole' }] } };
+        const inCondition = validateFile(
+            scratchFile('in-condition.json', JSON.stringify(scheme)),
+        );
+        expect(inCondition.ok).toBe(false);
     });
 
     it('reports a parse failure instead of throwing', () => {

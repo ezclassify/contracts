@@ -5391,7 +5391,64 @@ function validate49(data, { instancePath = "", parentData, parentDataProperty, r
   validate49.errors = vErrors;
   return errors === 0;
 }
-var schema59 = { "additionalProperties": false, "description": "What a scheme says about its parts. A scheme without this block has no parts: nothing in a document is read as a part, a document audit requires none, and a request that names the part role is refused.\n\nA layer writes only the fields it changes, and may give a stack its first `part` block. Each field it states replaces the stack's; each it leaves out is inherited. A layer that writes `part` states `required`. That `required` may stay the same or require more than the stack below it (`false`, then `{ when }` or `{ when_present }`, then `true`), never less. Two conditional requirements are the same only when they are equal; a layer that gives a stack its first `part` block may state any value.", "properties": { "called": { "$ref": "#/definitions/RoleTermDoc", "description": 'What a part is called, such as `{ singular: portion, plural: portions }`. Absent, "part".' }, "embedded": { "description": "The ways a part is written inside running text. Text a pattern wraps is a part, whatever format it reads in. The first entry is the one a host writes.", "items": { "$ref": "#/definitions/EmbeddedMarkingStyleDoc" }, "minItems": 1, "type": "array" }, "governs": { "description": "How much text a part governs in a document audit: `paragraph` (the default), the line its mark stands on; or `until-next`, from its mark through to the next part mark, for a scheme where one mark heads a section.", "enum": ["paragraph", "until-next"], "type": "string" }, "leads": { "const": "every-paragraph", "description": "`every-paragraph`: a part leads every paragraph. A host prompts for a part on each new paragraph, and a document audit reads a wrapper at a paragraph's start as a part mark even when its marking does not read. Needs `embedded`, and cannot be stated with `governs: until-next`.", "type": "string" }, "read_in": { "description": "The formats a part is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`. A line read in one of these formats, and in none `whole.read_in` lists, is a part.", "items": { "type": "string" }, "minItems": 1, "type": "array" }, "read_with_whole": { "description": "When true, a marking is read in the role its request gives, a request that gives none reads a whole, and a part's rules can read the whole it is part of. Whether or not it is, `process`, `validate` and `explain` compare a part that is valid on its own with a whole that reads and is valid.", "type": "boolean" }, "required": { "$ref": "#/definitions/RoleRequirementDoc", "description": "Whether a document needs part markings: `true`, `false`, `{ when }` or `{ when_present }`. Always stated. While it holds, document text no part governs is flagged. Anything but `false` needs a way to find a part in text: `embedded`, `read_in`, or a view of parts." } }, "required": ["required"], "type": "object" };
+var schema59 = { "additionalProperties": false, "description": "What a scheme says about its parts. A scheme without this block has no parts: nothing in a document is read as a part, a document audit requires none, and a request that names the part role is refused.\n\nA layer writes only the fields it changes, and may give a stack its first `part` block. Each field it states replaces the stack's; each it leaves out is inherited. A layer that writes `part` states `required`. That `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal; a layer that gives a stack its first `part` block may state any value.", "properties": { "called": { "$ref": "#/definitions/RoleTermDoc", "description": 'What a part is called, such as `{ singular: portion, plural: portions }`. Absent, "part".' }, "embedded": { "description": "The ways a part is written inside running text. Text a pattern wraps is a part, whatever format it reads in. The first entry is the one a host writes.", "items": { "$ref": "#/definitions/EmbeddedMarkingStyleDoc" }, "minItems": 1, "type": "array" }, "governs": { "description": "How much text a part governs in a document audit: `paragraph` (the default), the line its mark stands on; or `until-next`, from its mark through to the next part mark, for a scheme where one mark heads a section.", "enum": ["paragraph", "until-next"], "type": "string" }, "leads": { "const": "every-paragraph", "description": "`every-paragraph`: a part leads every paragraph. A host prompts for a part on each new paragraph, and a document audit reads a wrapper at a paragraph's start as a part mark even when its marking does not read. Needs `embedded`, and cannot be stated with `governs: until-next`.", "type": "string" }, "read_in": { "description": "The formats a part is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`. A line read in one of these formats, and in none `whole.read_in` lists, is a part.", "items": { "type": "string" }, "minItems": 1, "type": "array" }, "read_with_whole": { "description": "When true, a marking is read in the role its request gives, a request that gives none reads a whole, and a part's rules can read the whole it is part of. Whether or not it is, `process`, `validate` and `explain` compare a part that is valid on its own with a whole that reads and is valid.", "type": "boolean" }, "required": { "$ref": "#/definitions/RoleRequirementDoc", "description": "Whether a document needs part markings: `true`, `false` or `{ when }`, which may test `{ present: whole }` or `{ present: part }`. Always stated. While it holds, document text no part governs is flagged. Anything but `false` needs a way to find a part in text: `embedded`, `read_in`, or a view of parts." } }, "required": ["required"], "type": "object" };
+function validate55(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+  let vErrors = null;
+  let errors = 0;
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.present === void 0) {
+      const err0 = { instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: "present" }, message: "must have required property 'present'" };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "present")) {
+        const err1 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
+        if (vErrors === null) {
+          vErrors = [err1];
+        } else {
+          vErrors.push(err1);
+        }
+        errors++;
+      }
+    }
+    if (data.present !== void 0) {
+      let data0 = data.present;
+      if (typeof data0 !== "string") {
+        const err2 = { instancePath: instancePath + "/present", schemaPath: "#/definitions/ProcessingRole/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+      if (!(data0 === "whole" || data0 === "part")) {
+        const err3 = { instancePath: instancePath + "/present", schemaPath: "#/definitions/ProcessingRole/enum", keyword: "enum", params: { allowedValues: schema19.enum }, message: "must be equal to one of the allowed values" };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err4 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (vErrors === null) {
+      vErrors = [err4];
+    } else {
+      vErrors.push(err4);
+    }
+    errors++;
+  }
+  validate55.errors = vErrors;
+  return errors === 0;
+}
 function validate53(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -5417,78 +5474,54 @@ function validate53(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.when !== void 0) {
-      if (!validate15(data.when, { instancePath: instancePath + "/when", parentData: data, parentDataProperty: "when", rootData })) {
+      let data0 = data.when;
+      const _errs3 = errors;
+      let valid1 = false;
+      const _errs4 = errors;
+      if (!validate15(data0, { instancePath: instancePath + "/when", parentData: data, parentDataProperty: "when", rootData })) {
         vErrors = vErrors === null ? validate15.errors : vErrors.concat(validate15.errors);
         errors = vErrors.length;
       }
-    }
-  } else {
-    const err2 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-    if (vErrors === null) {
-      vErrors = [err2];
-    } else {
-      vErrors.push(err2);
-    }
-    errors++;
-  }
-  validate53.errors = vErrors;
-  return errors === 0;
-}
-function validate56(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
-  let vErrors = null;
-  let errors = 0;
-  if (data && typeof data == "object" && !Array.isArray(data)) {
-    if (data.when_present === void 0) {
-      const err0 = { instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: "when_present" }, message: "must have required property 'when_present'" };
-      if (vErrors === null) {
-        vErrors = [err0];
-      } else {
-        vErrors.push(err0);
-      }
-      errors++;
-    }
-    for (const key0 in data) {
-      if (!(key0 === "when_present")) {
-        const err1 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
-        if (vErrors === null) {
-          vErrors = [err1];
-        } else {
-          vErrors.push(err1);
+      var _valid0 = _errs4 === errors;
+      valid1 = valid1 || _valid0;
+      if (!valid1) {
+        const _errs5 = errors;
+        if (!validate55(data0, { instancePath: instancePath + "/when", parentData: data, parentDataProperty: "when", rootData })) {
+          vErrors = vErrors === null ? validate55.errors : vErrors.concat(validate55.errors);
+          errors = vErrors.length;
         }
-        errors++;
+        var _valid0 = _errs5 === errors;
+        valid1 = valid1 || _valid0;
       }
-    }
-    if (data.when_present !== void 0) {
-      let data0 = data.when_present;
-      if (typeof data0 !== "string") {
-        const err2 = { instancePath: instancePath + "/when_present", schemaPath: "#/definitions/ProcessingRole/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      if (!valid1) {
+        const err2 = { instancePath: instancePath + "/when", schemaPath: "#/properties/when/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
           vErrors = [err2];
         } else {
           vErrors.push(err2);
         }
         errors++;
-      }
-      if (!(data0 === "whole" || data0 === "part")) {
-        const err3 = { instancePath: instancePath + "/when_present", schemaPath: "#/definitions/ProcessingRole/enum", keyword: "enum", params: { allowedValues: schema19.enum }, message: "must be equal to one of the allowed values" };
-        if (vErrors === null) {
-          vErrors = [err3];
-        } else {
-          vErrors.push(err3);
+      } else {
+        errors = _errs3;
+        if (vErrors !== null) {
+          if (_errs3) {
+            vErrors.length = _errs3;
+          } else {
+            vErrors = null;
+          }
         }
-        errors++;
       }
     }
   } else {
-    const err4 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err3 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err4];
+      vErrors = [err3];
     } else {
-      vErrors.push(err4);
+      vErrors.push(err3);
     }
     errors++;
   }
-  validate56.errors = vErrors;
+  validate53.errors = vErrors;
   return errors === 0;
 }
 function validate52(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
@@ -5516,15 +5549,6 @@ function validate52(data, { instancePath = "", parentData, parentDataProperty, r
     }
     var _valid0 = _errs3 === errors;
     valid0 = valid0 || _valid0;
-    if (!valid0) {
-      const _errs4 = errors;
-      if (!validate56(data, { instancePath, parentData, parentDataProperty, rootData })) {
-        vErrors = vErrors === null ? validate56.errors : vErrors.concat(validate56.errors);
-        errors = vErrors.length;
-      }
-      var _valid0 = _errs4 === errors;
-      valid0 = valid0 || _valid0;
-    }
   }
   if (!valid0) {
     const err1 = { instancePath, schemaPath: "#/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };

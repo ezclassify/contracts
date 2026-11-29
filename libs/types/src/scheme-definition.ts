@@ -2195,28 +2195,11 @@ export interface RoleTermDoc {
     plural?: string;
 }
 
-/** The condition under which a document needs a marking in a role. */
-export interface RequiredWhenDoc {
-    /**
-     * Holds when the document needs the marking.
-     *
-     * A document audit asks it after it has found the document's markings:
-     * of the facts of the document's first whole, with each part it read as
-     * a contributor, and with the role being required as the marking's role.
-     * A condition about the parts is written with `target: contributors`:
-     * `{ target: contributors, quantifier: any, all: [{ named_condition:
-     * some-classified }] }` holds when some part is classified. A condition
-     * about the whole's own facts holds only when the whole reads with those
-     * facts. To require a marking because the document carries a whole or a
-     * part at all, whatever it says, use `{ when_present }`. Named conditions
-     * come from `named_conditions`. While the condition does not hold, the marking is
-     * optional.
-     */
-    when: WhenDoc;
-}
-
-/** A marking required because the document carries one in a role. */
-export interface RequiredWhenPresentDoc {
+/**
+ * A test of whether the document carries a marking in a role, whatever it
+ * says. Only a role requirement's `when` takes it, in place of a condition.
+ */
+export interface PresenceTestDoc {
     /**
      * The role whose presence makes the marking required. A document audit
      * counts a marking in that role once it finds one, whether or not it
@@ -2225,16 +2208,36 @@ export interface RequiredWhenPresentDoc {
      * `part` needs the scheme's `part` block. A whole is never required
      * when a whole is present, so `whole.required` cannot name `whole`.
      */
-    when_present: ProcessingRole;
+    present: ProcessingRole;
+}
+
+/** The condition under which a document needs a marking in a role. */
+export interface RequiredWhenDoc {
+    /**
+     * Holds when the document needs the marking. Either a condition or a
+     * presence test, `{ present: whole }` or `{ present: part }`, which holds
+     * when the document carries a marking in that role.
+     *
+     * A document audit asks a condition after it has found the document's
+     * markings: of the facts of the document's first whole, with each part it
+     * read as a contributor, and with the role being required as the
+     * marking's role. A condition about the parts is written with
+     * `target: contributors`: `{ target: contributors, quantifier: any, all:
+     * [{ named_condition: some-classified }] }` holds when some part is
+     * classified. A condition about the whole's own facts holds only when the
+     * whole reads with those facts. To require a marking because the document
+     * carries a whole or a part at all, whatever it says, use a presence
+     * test. Named conditions come from `named_conditions`. While the
+     * condition does not hold, the marking is optional.
+     */
+    when: WhenDoc | PresenceTestDoc;
 }
 
 /**
  * Whether a document needs a marking in a role: always (`true`), never
- * (`false`), while a condition holds (`{ when }`), or once the document
- * carries a marking in a role (`{ when_present }`). An object states one
- * of `when` and `when_present`.
+ * (`false`), or while a condition or presence test holds (`{ when }`).
  */
-export type RoleRequirementDoc = boolean | RequiredWhenDoc | RequiredWhenPresentDoc;
+export type RoleRequirementDoc = boolean | RequiredWhenDoc;
 
 /**
  * What a scheme says about its wholes. Every scheme has wholes: a marking
@@ -2244,7 +2247,7 @@ export type RoleRequirementDoc = boolean | RequiredWhenDoc | RequiredWhenPresent
  * A layer writes only the fields it changes. Each field it states replaces
  * the stack's; each it leaves out is inherited. A layer's `required` may
  * stay the same or require more than the stack below it (`false`, then
- * `{ when }` or `{ when_present }`, then `true`), never less. Two
+ * `{ when }`, then `true`), never less. Two
  * conditional requirements are the same only when they are equal.
  */
 export interface WholeBlockDoc {
@@ -2263,7 +2266,7 @@ export interface WholeBlockDoc {
     read_in?: string[];
     /**
      * Whether a document needs a whole marking: `true`, `false` (the default),
-     * `{ when }` or `{ when_present: part }`. While it holds, a document with
+     * `{ when }`, which may test `{ present: part }`. While it holds, a document with
      * no whole is flagged.
      */
     required?: RoleRequirementDoc;
@@ -2278,7 +2281,7 @@ export interface WholeBlockDoc {
  * `part` block. Each field it states replaces the stack's; each it leaves out
  * is inherited. A layer that writes `part` states `required`. That `required`
  * may stay the same or require more than the stack below it (`false`, then
- * `{ when }` or `{ when_present }`, then `true`), never less. Two
+ * `{ when }`, then `true`), never less. Two
  * conditional requirements are the same only when they are equal; a layer that gives a stack its first
  * `part` block may state any value.
  */
@@ -2325,8 +2328,8 @@ export interface PartBlockDoc {
      */
     read_with_whole?: boolean;
     /**
-     * Whether a document needs part markings: `true`, `false`, `{ when }` or
-     * `{ when_present }`. Always stated. While it holds, document text no part
+     * Whether a document needs part markings: `true`, `false` or `{ when }`, which may
+     * test `{ present: whole }` or `{ present: part }`. Always stated. While it holds, document text no part
      * governs is flagged. Anything but `false` needs a way to find a part in
      * text: `embedded`, `read_in`, or a view of parts.
      */

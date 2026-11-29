@@ -140,18 +140,19 @@ describe('schemeSchema: accept paths', () => {
         expect(validate(invalid)).toBe(false);
     });
 
-    it('accepts a requirement that depends on a role being present and refuses mixed or unknown keys', () => {
+    it('accepts a presence test as a role requirement and refuses it anywhere else or mixed', () => {
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
         Object.assign(doc.scheme, {
-            whole: { required: { when_present: 'part' } },
-            part: { read_in: ['portion'], required: { when_present: 'whole' } },
+            whole: { required: { when: { present: 'part' } } },
+            part: { read_in: ['portion'], required: { when: { present: 'whole' } } },
         });
         expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
         for (const required of [
-            { when_present: 'whole', when: { category: 'level', has: 'HIGH' } },
-            { when_present: 'paragraph' },
-            { when_present: 'part', extra: true },
-            { whenPresent: 'part' },
+            { when: { present: 'whole', category: 'level', has: 'HIGH' } },
+            { when: { present: 'paragraph' } },
+            { when: { present: 'part', extra: true } },
+            { when: { all: [{ present: 'whole' }] } },
+            { present: 'part' },
         ]) {
             const invalid = structuredClone(doc);
             Object.assign(invalid.scheme, { part: { read_in: ['portion'], required } });

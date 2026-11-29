@@ -118,13 +118,13 @@ expectTypeOf<SchemeScopesResponseBody>().toEqualTypeOf<
 
 /**
  * A scheme's requirements are stated per role as written: always, never,
- * while a condition holds, or once the document carries a marking in a role.
+ * or while a condition or presence test holds.
  * Part is absent for a scheme with no parts.
  */
 expectTypeOf<SchemePublicView['markingRequirements']>().toEqualTypeOf<
     | {
-          whole: boolean | { when: When } | { whenPresent: 'whole' | 'part' };
-          part?: boolean | { when: When } | { whenPresent: 'whole' | 'part' };
+          whole: boolean | { when: When | { present: 'whole' | 'part' } };
+          part?: boolean | { when: When | { present: 'whole' | 'part' } };
       }
     | undefined
 >();

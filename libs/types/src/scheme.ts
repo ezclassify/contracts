@@ -2004,8 +2004,14 @@ export interface EmbeddedMarkingStyle {
     autoInsert?: EmbeddedMarkingStyleAutoInsert;
 }
 
-/** Whether a document needs a marking in a role: always, never, while a condition holds, or once the document carries a marking in a role. */
-export type RoleRequirement = boolean | { when: When } | { whenPresent: ProcessingRole };
+/** A test of whether the document carries a marking in a role. */
+export interface PresenceTest {
+    /** The role whose marking the document carries. */
+    present: ProcessingRole;
+}
+
+/** Whether a document needs a marking in a role: always, never, or while a condition or presence test holds. */
+export type RoleRequirement = boolean | { when: When | PresenceTest };
 
 /** A singular/plural display-word pair. */
 export interface Term {
