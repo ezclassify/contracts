@@ -2098,10 +2098,10 @@ export interface ProcessingContext {
     /**
      * The whole marking this is part of (when role='part').
      *
-     * The whole does two jobs. In a role-aware scheme it is the reading
-     * context for the scheme's whole-aware rules: a rule condition with
-     * `target: 'context'` is answered from it. And in every scheme, role-aware
-     * or not, `process`, `validate` and `explain` compare a part that is valid
+     * The whole does two jobs. In a scheme that reads parts with their whole
+     * it is the reading context for the scheme's whole-aware rules: a rule
+     * condition with `target: 'context'` is answered from it. And in every
+     * scheme, whether or not it reads parts with their whole, `process`, `validate` and `explain` compare a part that is valid
      * on its own with its whole. That is the comparison a whole is judged by
      * against its parts and the one `checkCoverage` gives, asked of this one
      * part: category by category, in the direction each category's rollup
@@ -2403,10 +2403,10 @@ export interface Scheme {
     /** Display label for the scope selector. */
     scopeLabel?: string;
     /**
-     * When true, the scheme reads a marking in the role its context gives: a
-     * marking given no context is a whole, and a part's rules read the whole in
-     * its `partOf`. When false or absent, a marking is read with no context.
-     * Either way, `process`, `validate` and `explain` compare a part that is
+     * Whether parts are read with their whole, from `part.read_with_whole`: a
+     * part's rules read the whole in its `partOf`. False or absent, a marking
+     * is read with no context, and always false without parts. Either way,
+     * `process`, `validate` and `explain` compare a part that is
      * valid on its own with a whole that reads and is valid, as
      * `ProcessingContext.partOf` describes.
      */
@@ -2416,9 +2416,9 @@ export interface Scheme {
      *
      * For a scheme without `render.surfaces`, `whole.read_in` and
      * `part.read_in`, which the scanner reads a marking's role from (the part
-     * list is empty without parts). For a scheme with them, the scanner takes the role from the view a marking was read as,
-     * and these lists are derived from the views for a caller that picks a
-     * format per role: each role lists the forms of the views that state it,
+     * list is empty without parts). For a scheme with them, the scanner takes
+     * the role from the view a marking was read as, and these lists are
+     * derived from the views for a caller that picks a format per role: each role lists the forms of the views that state it,
      * `format`, case formats and `also_read_in` in that order, surfaces and
      * views in declared order and each format once. A view with no role adds
      * nothing.
@@ -2430,11 +2430,10 @@ export interface Scheme {
         part: string[];
     };
     /**
-     * How much text a part (portion) marking governs, used by document audit to
+     * How much text a part marking governs, used by document audit to
      * associate body text with a marking:
      *
-     * - `'paragraph'` (DEFAULT): the marking governs only the line(s) it sits on
-     *   (US-Gov leading/trailing portion convention).
+     * - `'paragraph'` (DEFAULT): the marking governs only the line(s) it sits on.
      * - `'until-next'`: the marking governs from its line through to the next
      *   part marking, a section/heading style where one mark covers several
      *   paragraphs.

@@ -147,7 +147,7 @@
                     "description": "Human-readable label for UI display."
                 },
                 "marking": {
-                    "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. The marking scheme declares a part block.",
+                    "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                     "type": "string"
                 },
                 "position": {
@@ -538,7 +538,7 @@
                     "type": "array"
                 },
                 "marking": {
-                    "description": "This concept's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. The marking scheme declares a part block.",
+                    "description": "This concept's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                     "type": "string"
                 },
                 "members": {
@@ -983,7 +983,7 @@
                             "type": "array"
                         },
                         "marking": {
-                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. The marking scheme declares a part block.",
+                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                             "type": "string"
                         },
                         "mode": {
@@ -1046,7 +1046,7 @@
                             "type": "array"
                         },
                         "marking": {
-                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. The marking scheme declares a part block.",
+                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                             "type": "string"
                         },
                         "mode": {
@@ -1490,7 +1490,7 @@
         },
         "PartBlockDoc": {
             "additionalProperties": false,
-            "description": "What a scheme says about its parts. A scheme without this block has no parts: nothing in a document is read as a part, a document audit requires none, and a request that names the part role is refused.\n\nA layer writes only the fields it changes, and may give a stack its first `part` block. Each field it states replaces the stack's; each it leaves out is inherited. A layer that writes `part` states `required`.",
+            "description": "What a scheme says about its parts. A scheme without this block has no parts: nothing in a document is read as a part, a document audit requires none, and a request that names the part role is refused.\n\nA layer writes only the fields it changes, and may give a stack its first `part` block. Each field it states replaces the stack's; each it leaves out is inherited. A layer that writes `part` states `required`. That `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less; a layer that gives a stack its first `part` block may state any value.",
             "properties": {
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",
@@ -2141,7 +2141,7 @@
                     "type": "string"
                 },
                 "marking": {
-                    "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. The marking scheme declares a part block.",
+                    "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                     "type": "string"
                 },
                 "max": {
@@ -2520,7 +2520,7 @@
         },
         "WholeBlockDoc": {
             "additionalProperties": false,
-            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer writes only the fields it changes. Each field it states replaces the stack's; each it leaves out is inherited.",
+            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer writes only the fields it changes. Each field it states replaces the stack's; each it leaves out is inherited. A layer's `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less.",
             "properties": {
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",

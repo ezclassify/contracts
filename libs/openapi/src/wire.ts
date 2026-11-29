@@ -124,14 +124,20 @@ export interface SchemeSummaryResponseBody {
     colorFrom?: string;
     /** Ordered rule-driven color outcomes, when rule mode is used. */
     colorRules?: MarkingColorRule[];
-    /** Whether the scheme uses role-aware processing. Omitted when unset. */
+    /**
+     * Whether a part is read with its whole (`part.read_with_whole`). Omitted
+     * or false for a scheme without parts.
+     */
     roleAware?: boolean;
     /**
      * Whether the scheme declares parts. False: nothing is read as a part, no
      * part is required, and a request that names the part role is refused.
      */
     hasParts: boolean;
-    /** Scheme-authored display vocabulary. */
+    /**
+     * Display vocabulary: the scheme's `vocabulary` terms, followed by `whole`
+     * and `part` from `whole.called` and `part.called` when stated.
+     */
     vocabulary?: Vocabulary;
     /**
      * Display label for this scheme's own reference component, the Handbook:
@@ -142,8 +148,9 @@ export interface SchemeSummaryResponseBody {
     /**
      * Render format IDs grouped by role. For a scheme without
      * `render.surfaces`, `whole.read_in` and `part.read_in`, which the
-     * scanner reads a marking's role from. For a scheme with them, the scanner takes
-     * the role from the view a marking was read as, and these lists are
+     * scanner reads a marking's role from. For a scheme with them, the
+     * scanner takes the role from the view a marking was read as, and these
+     * lists are
      * derived from the views for a caller that picks a format per role: each
      * role lists the forms of the views that state it, `format`, case formats
      * and `also_read_in` in that order, surfaces and views in declared order
@@ -278,11 +285,12 @@ export interface ErrorResponseBody {
      * concept or a category the scheme does not declare, it is the request
      * field and the id it named, written `field: id`, such as
      * `outputFormat: nope` or `conceptId: NOPE`. For a request that carries a
-     * query parameter the operation does not declare, or names a declared one twice,
-     * it is `query: ` and the parameter's name; for an undeclared body field, `body`, the JSON pointer
-     * of the object that holds it, `: ` and the field, such as `body: extra`
-     * or `body/context: extra`. Never a scheme's internals. For a request whose context makes the marking
-     * a part under a scheme with no parts, `context.role: part` or
+     * query parameter the operation does not declare, or names a declared
+     * one twice, it is `query: ` and the parameter's name; for an undeclared
+     * body field, `body`, the JSON pointer of the object that holds it, `: `
+     * and the field, such as `body: extra` or `body/context: extra`. Never a
+     * scheme's internals. For a request whose context makes the marking a
+     * part under a scheme with no parts, `context.role: part` or
      * `context.partOf`.
      */
     detail?: string;

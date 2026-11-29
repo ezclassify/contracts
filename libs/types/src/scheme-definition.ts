@@ -249,8 +249,9 @@ export interface ConditionDoc {
     role?: ProcessingRole;
     /**
      * Which assertion set to evaluate: 'self' (default), 'context' (the whole
-     * a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the
-     * condition holds only when all of them satisfy it).
+     * a part is read with; needs the scheme's part block), or 'contributors'
+     * (every set that fed an aggregate; the condition holds only when all of
+     * them satisfy it).
      */
     target?: RuleConditionTarget;
 }
@@ -407,8 +408,8 @@ export interface SchemeRuleDoc {
     /**
      * This rule's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it. The marking scheme declares a
-     * part block.
+     * checks it, acts on it, or reports it. Only when the marking scheme
+     * declares a part block.
      */
     marking?: string;
     /** Trigger condition. See `WhenDoc`. */
@@ -672,8 +673,8 @@ export interface ConceptDoc {
     /**
      * This concept's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it. The marking scheme declares a
-     * part block.
+     * checks it, acts on it, or reports it. Only when the marking scheme
+     * declares a part block.
      */
     marking?: string;
     /**
@@ -820,8 +821,8 @@ export interface CategoryDoc {
     /**
      * This category's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it. The marking scheme declares a
-     * part block.
+     * checks it, acts on it, or reports it. Only when the marking scheme
+     * declares a part block.
      */
     marking?: string;
     /**
@@ -1538,8 +1539,8 @@ export interface FormatCommonDoc {
     /**
      * This format's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it. The marking scheme declares a
-     * part block.
+     * checks it, acts on it, or reports it. Only when the marking scheme
+     * declares a part block.
      */
     marking?: string;
     /** Layout: `inline` runs the fields together, `block` puts each on its own line. */
@@ -2225,7 +2226,9 @@ export type RoleRequirementDoc = boolean | RequiredWhenDoc;
  * is called "whole", is read in no listed format, and is never required.
  *
  * A layer writes only the fields it changes. Each field it states replaces
- * the stack's; each it leaves out is inherited.
+ * the stack's; each it leaves out is inherited. A layer's `required` may
+ * stay the same or require more than the stack below it (`false`, then
+ * `{ when }`, then `true`), never less.
  */
 export interface WholeBlockDoc {
     /** What a whole is called, such as `{ singular: banner, plural: banners }`. Absent, "whole". */
@@ -2255,7 +2258,10 @@ export interface WholeBlockDoc {
  *
  * A layer writes only the fields it changes, and may give a stack its first
  * `part` block. Each field it states replaces the stack's; each it leaves out
- * is inherited. A layer that writes `part` states `required`.
+ * is inherited. A layer that writes `part` states `required`. That `required`
+ * may stay the same or require more than the stack below it (`false`, then
+ * `{ when }`, then `true`), never less; a layer that gives a stack its first
+ * `part` block may state any value.
  */
 export interface PartBlockDoc {
     /** What a part is called, such as `{ singular: portion, plural: portions }`. Absent, "part". */

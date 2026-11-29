@@ -129,9 +129,7 @@ describe('schemeSchema: accept paths', () => {
             part: {
                 read_in: ['portion'],
                 read_with_whole: true,
-                required: {
-                    when: { target: 'contributors', quantifier: 'any', all: [] },
-                },
+                required: { when: { named_condition: 'has_high' } },
             },
         });
         expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);

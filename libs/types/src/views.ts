@@ -23,7 +23,6 @@ import type {
     TierComposition,
     ValueEncoding,
     Vocabulary,
-    When,
 } from './scheme';
 import type { SyntaxDoc } from './scheme-definition';
 
@@ -310,13 +309,16 @@ export interface SchemeMetaView {
     /** Display label for the scope selector shown in UIs. */
     scopeLabel?: string;
     /**
-     * When true, this scheme reads a marking in the role its context gives, and
-     * a part's rules can read the whole it is part of. Whether or not it is,
-     * `process`, `validate` and `explain` compare a part that is valid on its
-     * own with a whole that reads and is valid.
+     * Whether parts are read with their whole, from `part.read_with_whole`:
+     * a part's rules can read the whole it is part of. False without parts.
+     * Either way, `process`, `validate` and `explain` compare a part that is
+     * valid on its own with a whole that reads and is valid.
      */
     roleAware?: boolean;
-    /** Scheme-authored display vocabulary. */
+    /**
+     * Display vocabulary: the scheme's `vocabulary` terms, followed by `whole`
+     * and `part` from `whole.called` and `part.called` when stated.
+     */
     vocabulary?: Vocabulary;
     /**
      * Display label for this scheme's own reference component, the Handbook:
@@ -353,7 +355,7 @@ export interface SchemeMetaView {
     /**
      * Resolved default render-format ID for part markings (the `part` role).
      * Taken from `contextFormats.part[0]`, falling back to
-     * `defaultRenderFormat`.
+     * `defaultRenderFormat`. Absent when the scheme has no parts.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
      * of the default scope's surface's default for a part, from that
@@ -468,7 +470,10 @@ export interface SchemePublicView {
     scopeLabel?: string;
     /** See {@link SchemeMetaView.roleAware}. */
     roleAware?: boolean;
-    /** Scheme-authored display vocabulary. */
+    /**
+     * Display vocabulary: the scheme's `vocabulary` terms, followed by `whole`
+     * and `part` from `whole.called` and `part.called` when stated.
+     */
     vocabulary?: Vocabulary;
     /**
      * Display label for this scheme's own reference component, the Handbook.
@@ -551,6 +556,8 @@ export interface SchemePublicView {
     /**
      * How much text a part marking governs in a document audit: 'paragraph'
      * (default) or 'until-next'. Present exactly when the scheme has parts.
+     * The engine's own view always carries it when the scheme has parts; a
+     * view built from the REST scheme summary does not.
      */
     partScope?: 'paragraph' | 'until-next';
     /**
