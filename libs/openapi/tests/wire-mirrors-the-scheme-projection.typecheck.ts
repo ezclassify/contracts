@@ -117,9 +117,9 @@ expectTypeOf<SchemeScopesResponseBody>().toEqualTypeOf<
 >();
 
 /**
- * A scheme's requirements are stated per role as written: always, never,
- * or while a condition or presence test holds.
- * Part is absent for a scheme with no parts.
+ * A scheme's requirements are stated per role as written: always, never, or
+ * while a condition or presence test holds. Part is absent for a scheme with no
+ * parts.
  */
 expectTypeOf<SchemePublicView['markingRequirements']>().toEqualTypeOf<
     | {

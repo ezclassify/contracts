@@ -129,7 +129,10 @@ describe('validateFile', () => {
         const scheme = JSON.parse(readFileSync(referenceScheme, 'utf8'));
         Object.assign(scheme.scheme, {
             whole: { required: { when: { present: 'part' } } },
-            part: { read_in: ['portion'], required: { when: { present: 'whole' } } },
+            part: {
+                read_in: ['portion'],
+                required: { when: { present: 'whole' } },
+            },
         });
         const accepted = validateFile(
             scratchFile('present.json', JSON.stringify(scheme)),
