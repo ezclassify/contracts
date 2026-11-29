@@ -151,9 +151,9 @@ export interface SchemeSummaryResponseBody {
      * scanner reads a marking's role from. For a scheme with them, the
      * scanner takes the role from the view a marking was read as, and these
      * lists are derived from the views for a caller that picks a format per
-     * role: each role lists the forms of the views that state it, `format`, case formats
-     * and `also_read_in` in that order, surfaces and views in declared order
-     * and each format once.
+     * role: each role lists the forms of the views that state it, `format`,
+     * case formats and `also_read_in` in that order, surfaces and views in
+     * declared order and each format once.
      */
     contextFormats?: {
         /** Format ids a whole marking is read in. */
@@ -203,9 +203,9 @@ export interface SchemeSummaryResponseBody {
     /**
      * Present only for a scheme that declares `render.surfaces` and has
      * parts: the output address a part marking is written in by default. It
-     * is the `surface/view` of the default scope's surface's default for a part, from
-     * that surface's `default`, and does not depend on `contextFormats`, which
-     * lists the formats each role is read in.
+     * is the `surface/view` of the default scope's surface's default for a
+     * part, from that surface's `default`, and does not depend on
+     * `contextFormats`, which lists the formats each role is read in.
      */
     defaultPartRenderFormat?: string;
     /**
