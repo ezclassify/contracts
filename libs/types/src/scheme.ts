@@ -2107,8 +2107,9 @@ export interface ProcessingContext {
      * The whole does two jobs. In a scheme that reads parts with their whole
      * it is the reading context for the scheme's whole-aware rules: a rule
      * condition with `target: 'context'` is answered from it. And in every
-     * scheme, whether or not it reads parts with their whole, `process`, `validate` and `explain` compare a part that is valid
-     * on its own with its whole. That is the comparison a whole is judged by
+     * scheme, whether or not it reads parts with their whole, `process`,
+     * `validate` and `explain` compare a part that is valid on its own with
+     * its whole. That is the comparison a whole is judged by
      * against its parts and the one `checkCoverage` gives, asked of this one
      * part: category by category, in the direction each category's rollup
      * declares. A category a rollup pipeline resolves is judged instead by
@@ -2424,9 +2425,10 @@ export interface Scheme {
      * `part.read_in`, which the scanner reads a marking's role from (the part
      * list is empty without parts). For a scheme with them, the scanner takes
      * the role from the view a marking was read as, and these lists are
-     * derived from the views for a caller that picks a format per role: each role lists the forms of the views that state it,
-     * `format`, case formats and `also_read_in` in that order, surfaces and
-     * views in declared order and each format once. A view with no role adds
+     * derived from the views for a caller that picks a format per role:
+     * each role lists the forms of the views that state it, `format`, case
+     * formats and `also_read_in` in that order, surfaces and views in
+     * declared order and each format once. A view with no role adds
      * nothing.
      */
     contextFormats?: {

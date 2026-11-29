@@ -555,9 +555,9 @@ export interface SchemePublicView {
     };
     /**
      * How much text a part marking governs in a document audit: 'paragraph'
-     * (default) or 'until-next'. Present exactly when the scheme has parts.
-     * The engine's own view always carries it when the scheme has parts; a
-     * view built from the REST scheme summary does not.
+     * (default) or 'until-next', from `part.governs`. The engine's own view
+     * carries it exactly when the scheme has parts; a view built from the
+     * REST scheme summary does not.
      */
     partScope?: 'paragraph' | 'until-next';
     /**

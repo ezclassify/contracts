@@ -2189,9 +2189,9 @@ export type VocabularyDoc = Record<string, TermDoc>;
 
 /** What a role is called: the word for one and, when it is not `singular` with an `s`, for more than one. */
 export interface RoleTermDoc {
-    /** The word for one, such as `banner`. */
+    /** The word for one, such as `header`. */
     singular: string;
-    /** The word for more than one, such as `banners`. Absent, `singular` followed by `s`. */
+    /** The word for more than one, such as `headers`. Absent, `singular` followed by `s`. */
     plural?: string;
 }
 
@@ -2223,8 +2223,8 @@ export interface RequiredWhenDoc {
      * read as a contributor, and with the role being required as the
      * marking's role. A condition about the parts is written with
      * `target: contributors`: `{ target: contributors, quantifier: any, all:
-     * [{ named_condition: some-classified }] }` holds when some part is
-     * classified. A condition about the whole's own facts holds only when the
+     * [{ named_condition: some-restricted }] }` holds when some part is
+     * restricted. A condition about the whole's own facts holds only when the
      * whole reads with those facts. To require a marking because the document
      * carries a whole or a part at all, whatever it says, use a presence
      * test. Named conditions come from `named_conditions`. While the
@@ -2247,11 +2247,11 @@ export type RoleRequirementDoc = boolean | RequiredWhenDoc;
  * A layer writes only the fields it changes. Each field it states replaces
  * the stack's; each it leaves out is inherited. A layer's `required` may
  * stay the same or require more than the stack below it (`false`, then
- * `{ when }`, then `true`), never less. Two
- * conditional requirements are the same only when they are equal.
+ * `{ when }`, then `true`), never less.
+ * Two conditional requirements are the same only when they are equal.
  */
 export interface WholeBlockDoc {
-    /** What a whole is called, such as `{ singular: banner, plural: banners }`. Absent, "whole". */
+    /** What a whole is called, such as `{ singular: header, plural: headers }`. Absent, "whole". */
     called?: RoleTermDoc;
     /**
      * The formats a whole is read in, for a scheme without `render.surfaces`.
@@ -2265,9 +2265,9 @@ export interface WholeBlockDoc {
      */
     read_in?: string[];
     /**
-     * Whether a document needs a whole marking: `true`, `false` (the default),
-     * `{ when }`, which may test `{ present: part }`. While it holds, a document with
-     * no whole is flagged.
+     * Whether a document needs a whole marking: `true`, `false` (the default)
+     * or `{ when }`, which may test `{ present: part }`. While it holds, a
+     * document with no whole is flagged.
      */
     required?: RoleRequirementDoc;
 }
@@ -2282,11 +2282,11 @@ export interface WholeBlockDoc {
  * is inherited. A layer that writes `part` states `required`. That `required`
  * may stay the same or require more than the stack below it (`false`, then
  * `{ when }`, then `true`), never less. Two
- * conditional requirements are the same only when they are equal; a layer that gives a stack its first
- * `part` block may state any value.
+ * conditional requirements are the same only when they are equal; a layer
+ * that gives a stack its first `part` block may state any value.
  */
 export interface PartBlockDoc {
-    /** What a part is called, such as `{ singular: portion, plural: portions }`. Absent, "part". */
+    /** What a part is called, such as `{ singular: section mark, plural: section marks }`. Absent, "part". */
     called?: RoleTermDoc;
     /**
      * The formats a part is read in, for a scheme without `render.surfaces`.
@@ -2329,8 +2329,8 @@ export interface PartBlockDoc {
     read_with_whole?: boolean;
     /**
      * Whether a document needs part markings: `true`, `false` or `{ when }`, which may
-     * test `{ present: whole }` or `{ present: part }`. Always stated. While it holds, document text no part
-     * governs is flagged. Anything but `false` needs a way to find a part in
+     * test `{ present: whole }` or `{ present: part }`. Always stated. While
+     * it holds, document text no part governs is flagged. Anything but `false` needs a way to find a part in
      * text: `embedded`, `read_in`, or a view of parts.
      */
     required: RoleRequirementDoc;

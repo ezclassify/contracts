@@ -150,9 +150,8 @@ export interface SchemeSummaryResponseBody {
      * `render.surfaces`, `whole.read_in` and `part.read_in`, which the
      * scanner reads a marking's role from. For a scheme with them, the
      * scanner takes the role from the view a marking was read as, and these
-     * lists are
-     * derived from the views for a caller that picks a format per role: each
-     * role lists the forms of the views that state it, `format`, case formats
+     * lists are derived from the views for a caller that picks a format per
+     * role: each role lists the forms of the views that state it, `format`, case formats
      * and `also_read_in` in that order, surfaces and views in declared order
      * and each format once.
      */
@@ -202,9 +201,9 @@ export interface SchemeSummaryResponseBody {
      */
     defaultRenderFormat?: string;
     /**
-     * Present only for a scheme that declares `render.surfaces`: the output
-     * address a part marking is written in by default. It is the
-     * `surface/view` of the default scope's surface's default for a part, from
+     * Present only for a scheme that declares `render.surfaces` and has
+     * parts: the output address a part marking is written in by default. It
+     * is the `surface/view` of the default scope's surface's default for a part, from
      * that surface's `default`, and does not depend on `contextFormats`, which
      * lists the formats each role is read in.
      */
@@ -290,8 +289,8 @@ export interface ErrorResponseBody {
      * body field, `body`, the JSON pointer of the object that holds it, `: `
      * and the field, such as `body: extra` or `body/context: extra`. Never a
      * scheme's internals. For a request whose context makes the marking a
-     * part under a scheme with no parts, `context.role: part` or
-     * `context.partOf`.
+     * part under a scheme with no parts, `context.role: part` when the
+     * role is part, otherwise `context.partOf`.
      */
     detail?: string;
 }

@@ -1494,7 +1494,7 @@
             "properties": {
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",
-                    "description": "What a part is called, such as `{ singular: portion, plural: portions }`. Absent, \"part\"."
+                    "description": "What a part is called, such as `{ singular: section mark, plural: section marks }`. Absent, \"part\"."
                 },
                 "embedded": {
                     "description": "The ways a part is written inside running text. Text a pattern wraps is a part, whatever format it reads in. The first entry is the one a host writes.",
@@ -1738,7 +1738,7 @@
                         { "$ref": "#/definitions/WhenDoc" },
                         { "$ref": "#/definitions/PresenceTestDoc" }
                     ],
-                    "description": "Holds when the document needs the marking. Either a condition or a presence test, `{ present: whole }` or `{ present: part }`, which holds when the document carries a marking in that role.\n\nA document audit asks a condition after it has found the document's markings: of the facts of the document's first whole, with each part it read as a contributor, and with the role being required as the marking's role. A condition about the parts is written with `target: contributors`: `{ target: contributors, quantifier: any, all: [{ named_condition: some-classified }] }` holds when some part is classified. A condition about the whole's own facts holds only when the whole reads with those facts. To require a marking because the document carries a whole or a part at all, whatever it says, use a presence test. Named conditions come from `named_conditions`. While the condition does not hold, the marking is optional."
+                    "description": "Holds when the document needs the marking. Either a condition or a presence test, `{ present: whole }` or `{ present: part }`, which holds when the document carries a marking in that role.\n\nA document audit asks a condition after it has found the document's markings: of the facts of the document's first whole, with each part it read as a contributor, and with the role being required as the marking's role. A condition about the parts is written with `target: contributors`: `{ target: contributors, quantifier: any, all: [{ named_condition: some-restricted }] }` holds when some part is restricted. A condition about the whole's own facts holds only when the whole reads with those facts. To require a marking because the document carries a whole or a part at all, whatever it says, use a presence test. Named conditions come from `named_conditions`. While the condition does not hold, the marking is optional."
                 }
             },
             "required": ["when"],
@@ -1756,11 +1756,11 @@
             "description": "What a role is called: the word for one and, when it is not `singular` with an `s`, for more than one.",
             "properties": {
                 "plural": {
-                    "description": "The word for more than one, such as `banners`. Absent, `singular` followed by `s`.",
+                    "description": "The word for more than one, such as `headers`. Absent, `singular` followed by `s`.",
                     "type": "string"
                 },
                 "singular": {
-                    "description": "The word for one, such as `banner`.",
+                    "description": "The word for one, such as `header`.",
                     "type": "string"
                 }
             },
@@ -2539,7 +2539,7 @@
             "properties": {
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",
-                    "description": "What a whole is called, such as `{ singular: banner, plural: banners }`. Absent, \"whole\"."
+                    "description": "What a whole is called, such as `{ singular: header, plural: headers }`. Absent, \"whole\"."
                 },
                 "read_in": {
                     "description": "The formats a whole is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`.\n\nA line read in one of these formats is a whole. A format both blocks list is read as a whole, so a scheme whose wholes and parts share a format tells a part by `part.embedded` alone.",
@@ -2549,7 +2549,7 @@
                 },
                 "required": {
                     "$ref": "#/definitions/RoleRequirementDoc",
-                    "description": "Whether a document needs a whole marking: `true`, `false` (the default), `{ when }`, which may test `{ present: part }`. While it holds, a document with no whole is flagged."
+                    "description": "Whether a document needs a whole marking: `true`, `false` (the default) or `{ when }`, which may test `{ present: part }`. While it holds, a document with no whole is flagged."
                 }
             },
             "type": "object"
