@@ -140,6 +140,25 @@ describe('schemeSchema: accept paths', () => {
         expect(validate(invalid)).toBe(false);
     });
 
+    it('accepts a requirement that depends on a role being present and refuses mixed or unknown keys', () => {
+        const doc = structuredClone(MINIMAL_VALID_SCHEME);
+        Object.assign(doc.scheme, {
+            whole: { required: { when_present: 'part' } },
+            part: { read_in: ['portion'], required: { when_present: 'whole' } },
+        });
+        expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
+        for (const required of [
+            { when_present: 'whole', when: { category: 'level', has: 'HIGH' } },
+            { when_present: 'paragraph' },
+            { when_present: 'part', extra: true },
+            { whenPresent: 'part' },
+        ]) {
+            const invalid = structuredClone(doc);
+            Object.assign(invalid.scheme, { part: { read_in: ['portion'], required } });
+            expect(validate(invalid), JSON.stringify(required)).toBe(false);
+        }
+    });
+
     it('accepts conditional category defaults and refuses malformed conditions', () => {
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
         Object.assign(doc.scheme.data.categories[0], { default_concept: { concept: 'LOW', when: { category: 'level', has: 'HIGH' } } });

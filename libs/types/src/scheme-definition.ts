@@ -2206,19 +2206,35 @@ export interface RequiredWhenDoc {
      * A condition about the parts is written with `target: contributors`:
      * `{ target: contributors, quantifier: any, all: [{ named_condition:
      * some-classified }] }` holds when some part is classified. A condition
-     * about the whole's own facts holds only when the document has a whole,
-     * so it never makes a missing whole required. Named conditions come from
-     * `named_conditions`. While the condition does not hold, the marking is
+     * about the whole's own facts holds only when the whole reads with those
+     * facts. To require a marking because the document carries a whole or a
+     * part at all, whatever it says, use `{ when_present }`. Named conditions
+     * come from `named_conditions`. While the condition does not hold, the marking is
      * optional.
      */
     when: WhenDoc;
 }
 
+/** A marking required because the document carries one in a role. */
+export interface RequiredWhenPresentDoc {
+    /**
+     * The role whose presence makes the marking required. A document audit
+     * counts a marking in that role once it finds one, whether or not it
+     * reads in full or is valid: a whole is any line it takes for a whole,
+     * and a part is any part mark it finds, a mark it cannot read included.
+     * `part` needs the scheme's `part` block. A whole is never required
+     * when a whole is present, so `whole.required` cannot name `whole`.
+     */
+    when_present: ProcessingRole;
+}
+
 /**
  * Whether a document needs a marking in a role: always (`true`), never
- * (`false`), or while a condition holds (`{ when }`).
+ * (`false`), while a condition holds (`{ when }`), or once the document
+ * carries a marking in a role (`{ when_present }`). An object states one
+ * of `when` and `when_present`.
  */
-export type RoleRequirementDoc = boolean | RequiredWhenDoc;
+export type RoleRequirementDoc = boolean | RequiredWhenDoc | RequiredWhenPresentDoc;
 
 /**
  * What a scheme says about its wholes. Every scheme has wholes: a marking
@@ -2228,7 +2244,8 @@ export type RoleRequirementDoc = boolean | RequiredWhenDoc;
  * A layer writes only the fields it changes. Each field it states replaces
  * the stack's; each it leaves out is inherited. A layer's `required` may
  * stay the same or require more than the stack below it (`false`, then
- * `{ when }`, then `true`), never less.
+ * `{ when }` or `{ when_present }`, then `true`), never less. Two
+ * conditional requirements are the same only when they are equal.
  */
 export interface WholeBlockDoc {
     /** What a whole is called, such as `{ singular: banner, plural: banners }`. Absent, "whole". */
@@ -2245,8 +2262,9 @@ export interface WholeBlockDoc {
      */
     read_in?: string[];
     /**
-     * Whether a document needs a whole marking: `true`, `false` (the default)
-     * or `{ when }`. While it holds, a document with no whole is flagged.
+     * Whether a document needs a whole marking: `true`, `false` (the default),
+     * `{ when }` or `{ when_present: part }`. While it holds, a document with
+     * no whole is flagged.
      */
     required?: RoleRequirementDoc;
 }
@@ -2260,7 +2278,8 @@ export interface WholeBlockDoc {
  * `part` block. Each field it states replaces the stack's; each it leaves out
  * is inherited. A layer that writes `part` states `required`. That `required`
  * may stay the same or require more than the stack below it (`false`, then
- * `{ when }`, then `true`), never less; a layer that gives a stack its first
+ * `{ when }` or `{ when_present }`, then `true`), never less. Two
+ * conditional requirements are the same only when they are equal; a layer that gives a stack its first
  * `part` block may state any value.
  */
 export interface PartBlockDoc {
@@ -2306,10 +2325,10 @@ export interface PartBlockDoc {
      */
     read_with_whole?: boolean;
     /**
-     * Whether a document needs part markings: `true`, `false` or `{ when }`.
-     * Always stated. While it holds, document text no part governs is
-     * flagged. `true` and `{ when }` need a way to find a part in text:
-     * `embedded`, `read_in`, or a view of parts.
+     * Whether a document needs part markings: `true`, `false`, `{ when }` or
+     * `{ when_present }`. Always stated. While it holds, document text no part
+     * governs is flagged. Anything but `false` needs a way to find a part in
+     * text: `embedded`, `read_in`, or a view of parts.
      */
     required: RoleRequirementDoc;
 }

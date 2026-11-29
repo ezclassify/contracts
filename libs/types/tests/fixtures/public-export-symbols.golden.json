@@ -299,6 +299,7 @@
     "RenderResult",
     "RenderResultsByFormat",
     "RequiredWhenDoc",
+    "RequiredWhenPresentDoc",
     "ResolvedVocabulary",
     "RoleRequirement",
     "RoleRequirementDoc",

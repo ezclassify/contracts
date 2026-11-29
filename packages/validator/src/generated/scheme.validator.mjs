@@ -5391,7 +5391,7 @@ function validate49(data, { instancePath = "", parentData, parentDataProperty, r
   validate49.errors = vErrors;
   return errors === 0;
 }
-var schema59 = { "additionalProperties": false, "description": "What a scheme says about its parts. A scheme without this block has no parts: nothing in a document is read as a part, a document audit requires none, and a request that names the part role is refused.\n\nA layer writes only the fields it changes, and may give a stack its first `part` block. Each field it states replaces the stack's; each it leaves out is inherited. A layer that writes `part` states `required`. That `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less; a layer that gives a stack its first `part` block may state any value.", "properties": { "called": { "$ref": "#/definitions/RoleTermDoc", "description": 'What a part is called, such as `{ singular: portion, plural: portions }`. Absent, "part".' }, "embedded": { "description": "The ways a part is written inside running text. Text a pattern wraps is a part, whatever format it reads in. The first entry is the one a host writes.", "items": { "$ref": "#/definitions/EmbeddedMarkingStyleDoc" }, "minItems": 1, "type": "array" }, "governs": { "description": "How much text a part governs in a document audit: `paragraph` (the default), the line its mark stands on; or `until-next`, from its mark through to the next part mark, for a scheme where one mark heads a section.", "enum": ["paragraph", "until-next"], "type": "string" }, "leads": { "const": "every-paragraph", "description": "`every-paragraph`: a part leads every paragraph. A host prompts for a part on each new paragraph, and a document audit reads a wrapper at a paragraph's start as a part mark even when its marking does not read. Needs `embedded`, and cannot be stated with `governs: until-next`.", "type": "string" }, "read_in": { "description": "The formats a part is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`. A line read in one of these formats, and in none `whole.read_in` lists, is a part.", "items": { "type": "string" }, "minItems": 1, "type": "array" }, "read_with_whole": { "description": "When true, a marking is read in the role its request gives, a request that gives none reads a whole, and a part's rules can read the whole it is part of. Whether or not it is, `process`, `validate` and `explain` compare a part that is valid on its own with a whole that reads and is valid.", "type": "boolean" }, "required": { "$ref": "#/definitions/RoleRequirementDoc", "description": "Whether a document needs part markings: `true`, `false` or `{ when }`. Always stated. While it holds, document text no part governs is flagged. `true` and `{ when }` need a way to find a part in text: `embedded`, `read_in`, or a view of parts." } }, "required": ["required"], "type": "object" };
+var schema59 = { "additionalProperties": false, "description": "What a scheme says about its parts. A scheme without this block has no parts: nothing in a document is read as a part, a document audit requires none, and a request that names the part role is refused.\n\nA layer writes only the fields it changes, and may give a stack its first `part` block. Each field it states replaces the stack's; each it leaves out is inherited. A layer that writes `part` states `required`. That `required` may stay the same or require more than the stack below it (`false`, then `{ when }` or `{ when_present }`, then `true`), never less. Two conditional requirements are the same only when they are equal; a layer that gives a stack its first `part` block may state any value.", "properties": { "called": { "$ref": "#/definitions/RoleTermDoc", "description": 'What a part is called, such as `{ singular: portion, plural: portions }`. Absent, "part".' }, "embedded": { "description": "The ways a part is written inside running text. Text a pattern wraps is a part, whatever format it reads in. The first entry is the one a host writes.", "items": { "$ref": "#/definitions/EmbeddedMarkingStyleDoc" }, "minItems": 1, "type": "array" }, "governs": { "description": "How much text a part governs in a document audit: `paragraph` (the default), the line its mark stands on; or `until-next`, from its mark through to the next part mark, for a scheme where one mark heads a section.", "enum": ["paragraph", "until-next"], "type": "string" }, "leads": { "const": "every-paragraph", "description": "`every-paragraph`: a part leads every paragraph. A host prompts for a part on each new paragraph, and a document audit reads a wrapper at a paragraph's start as a part mark even when its marking does not read. Needs `embedded`, and cannot be stated with `governs: until-next`.", "type": "string" }, "read_in": { "description": "The formats a part is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`. A line read in one of these formats, and in none `whole.read_in` lists, is a part.", "items": { "type": "string" }, "minItems": 1, "type": "array" }, "read_with_whole": { "description": "When true, a marking is read in the role its request gives, a request that gives none reads a whole, and a part's rules can read the whole it is part of. Whether or not it is, `process`, `validate` and `explain` compare a part that is valid on its own with a whole that reads and is valid.", "type": "boolean" }, "required": { "$ref": "#/definitions/RoleRequirementDoc", "description": "Whether a document needs part markings: `true`, `false`, `{ when }` or `{ when_present }`. Always stated. While it holds, document text no part governs is flagged. Anything but `false` needs a way to find a part in text: `embedded`, `read_in`, or a view of parts." } }, "required": ["required"], "type": "object" };
 function validate53(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -5434,6 +5434,63 @@ function validate53(data, { instancePath = "", parentData, parentDataProperty, r
   validate53.errors = vErrors;
   return errors === 0;
 }
+function validate56(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+  let vErrors = null;
+  let errors = 0;
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.when_present === void 0) {
+      const err0 = { instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: "when_present" }, message: "must have required property 'when_present'" };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "when_present")) {
+        const err1 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
+        if (vErrors === null) {
+          vErrors = [err1];
+        } else {
+          vErrors.push(err1);
+        }
+        errors++;
+      }
+    }
+    if (data.when_present !== void 0) {
+      let data0 = data.when_present;
+      if (typeof data0 !== "string") {
+        const err2 = { instancePath: instancePath + "/when_present", schemaPath: "#/definitions/ProcessingRole/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+      if (!(data0 === "whole" || data0 === "part")) {
+        const err3 = { instancePath: instancePath + "/when_present", schemaPath: "#/definitions/ProcessingRole/enum", keyword: "enum", params: { allowedValues: schema19.enum }, message: "must be equal to one of the allowed values" };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err4 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (vErrors === null) {
+      vErrors = [err4];
+    } else {
+      vErrors.push(err4);
+    }
+    errors++;
+  }
+  validate56.errors = vErrors;
+  return errors === 0;
+}
 function validate52(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -5459,6 +5516,15 @@ function validate52(data, { instancePath = "", parentData, parentDataProperty, r
     }
     var _valid0 = _errs3 === errors;
     valid0 = valid0 || _valid0;
+    if (!valid0) {
+      const _errs4 = errors;
+      if (!validate56(data, { instancePath, parentData, parentDataProperty, rootData })) {
+        vErrors = vErrors === null ? validate56.errors : vErrors.concat(validate56.errors);
+        errors = vErrors.length;
+      }
+      var _valid0 = _errs4 === errors;
+      valid0 = valid0 || _valid0;
+    }
   }
   if (!valid0) {
     const err1 = { instancePath, schemaPath: "#/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
@@ -5752,7 +5818,7 @@ function validate51(data, { instancePath = "", parentData, parentDataProperty, r
   validate51.errors = vErrors;
   return errors === 0;
 }
-function validate59(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate61(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -5877,14 +5943,14 @@ function validate59(data, { instancePath = "", parentData, parentDataProperty, r
     }
     errors++;
   }
-  validate59.errors = vErrors;
+  validate61.errors = vErrors;
   return errors === 0;
 }
-var schema67 = { "anyOf": [{ "additionalProperties": false, "properties": { "fields": { "description": "The fields, in the order they are written.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "id": { "description": "Format identifier. `render.default` and the views of `render.surfaces` refer to it, and callers name it as an input format. In a scheme without `render.surfaces` it is also an output format. In a scheme with them it is a form of one view on each surface it serves, and it names an output only when exactly one view names it; see `RenderConfigDoc.surfaces`.", "type": "string" }, "joins": { "description": "Separators for particular boundaries between adjacent top-level fields.", "items": { "$ref": "#/definitions/JoinDoc" }, "type": "array" }, "marking": { "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "mode": { "description": "Layout: `inline` runs the fields together, `block` puts each on its own line.", "enum": ["inline", "block"], "type": "string" }, "omit_whole_values": { "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values. Only in a scheme with a part block, and only where some concept declares `stands_for_whole`.", "type": "boolean" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the nonempty whole." }, "separator": { "description": "Joins the nonempty top-level fields. Required once there is more than one field and no `joins` entry covers the boundary.", "type": "string" }, "separator_aliases": { "description": "Spellings of this format's own separator that are read and never written.\n\nThe same word as on a field, said of the boundary between the format's top-level fields. See `FieldCommonDoc.separator_aliases`: tolerant pass only, never written, every use a `separator` correction, and no spelling here may be another field's separator or another field's prefix.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the nonempty whole." }, "surface": { "description": "The semantic part of a marking this format writes: a scheme scope id. `surfaces` is absent.", "type": "string" }, "syntax": { "$ref": "#/definitions/SyntaxDoc", "description": "Encoding. Absent means plain text." }, "view": { "description": "Default concept view for fields that do not name one.", "type": "string" } }, "required": ["fields", "id", "mode", "surface"], "type": "object" }, { "additionalProperties": false, "properties": { "fields": { "description": "The fields, in the order they are written.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "id": { "description": "Format identifier. `render.default` and the views of `render.surfaces` refer to it, and callers name it as an input format. In a scheme without `render.surfaces` it is also an output format. In a scheme with them it is a form of one view on each surface it serves, and it names an output only when exactly one view names it; see `RenderConfigDoc.surfaces`.", "type": "string" }, "joins": { "description": "Separators for particular boundaries between adjacent top-level fields.", "items": { "$ref": "#/definitions/JoinDoc" }, "type": "array" }, "marking": { "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "mode": { "description": "Layout: `inline` runs the fields together, `block` puts each on its own line.", "enum": ["inline", "block"], "type": "string" }, "omit_whole_values": { "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values. Only in a scheme with a part block, and only where some concept declares `stands_for_whole`.", "type": "boolean" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the nonempty whole." }, "separator": { "description": "Joins the nonempty top-level fields. Required once there is more than one field and no `joins` entry covers the boundary.", "type": "string" }, "separator_aliases": { "description": "Spellings of this format's own separator that are read and never written.\n\nThe same word as on a field, said of the boundary between the format's top-level fields. See `FieldCommonDoc.separator_aliases`: tolerant pass only, never written, every use a `separator` correction, and no spelling here may be another field's separator or another field's prefix.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the nonempty whole." }, "surfaces": { "description": "The scheme scope ids this format writes together, two or more and each once. Declared only in a scheme with `render.surfaces`. `surface` is absent.", "items": { "type": "string" }, "minItems": 2, "type": "array" }, "syntax": { "$ref": "#/definitions/SyntaxDoc", "description": "Encoding. Absent means plain text." }, "view": { "description": "Default concept view for fields that do not name one.", "type": "string" } }, "required": ["fields", "id", "mode", "surfaces"], "type": "object" }], "description": "A format: one way this scheme's markings are written.\n\nThe field list is the canonical output order. It does not demand that input arrive in that order; the same tree recognizes a reordered marking and says what it corrected.\n\nA format writes one surface, named in `surface`, or several at once, named in `surfaces`, when its syntax carries more than one part of a marking in one place, such as one XML attribute list. Exactly one of the two is declared. A format writes several surfaces only in a scheme that declares its outputs by surface in `render.surfaces`: without them every format is an output under its own id, and an output writes one surface." };
-var schema69 = { "anyOf": [{ "additionalProperties": false, "properties": { "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "category": { "description": "The category this field writes.", "type": "string" }, "concept": { "description": "Narrow the binding to one concept: a fixed slot such as a header.", "type": "string" }, "each": { "$ref": "#/definitions/EachAffixDoc", "description": "Affix written around each value, as opposed to once around all of them." }, "exclude_concepts": { "description": "Concepts bound by another field of this format, excluded here so the two bindings are disjoint. Selection metadata, not parser precedence.", "items": { "type": "string" }, "type": "array" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "phrases": { "description": "Concepts of this category that are written with fields of their own.\n\nEach phrase is emitted at the position its head holds in the category's own order, so one field can write a control before a list-bearing control and another after it without any field knowing where a control sits.", "items": { "$ref": "#/definitions/PhraseDoc" }, "type": "array" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "tiers": { "description": "How a tiered concept composes inside this field.", "items": { "$ref": "#/definitions/TierCompositionDoc" }, "type": "array" }, "unspelled": { "description": "Concepts of this field's category its view deliberately does not spell.\n\nA `view_only` field leaves out a concept its view has no spelling for, and a scheme check warns about each one, because most often the author meant the field to carry it and forgot the spelling. Naming a concept here says the omission is the vocabulary's, not the author's: the check stays quiet about it, and the render still leaves it out and still reports it as omitted.\n\nOnly with `view_only`. An entry that names no concept this field binds, or one the field's view does spell, is reported: the field writes the same output, but the declaration no longer says what it does.", "items": { "type": "string" }, "type": "array" }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "view_only": { "description": "Whether this field writes only what its own view spells.\n\nA concept's spelling in a view falls back to `default`, which is what lets a scheme name a view on the concepts that differ in it and leave the rest alone. A field standing for a closed set cannot take that fallback: an attribute whose published vocabulary enumerates exactly what it accepts has no spelling for anything else, and writing the `default` one puts a token in it that nothing reads back.\n\nSet here, a concept with no spelling in this field's view is left out of this field and reported as omitted; every other field still writes it, and the render stands, because an omission is the answer a closed set gives rather than a fact the output lost. Recognition is unchanged: this engine reads more tolerantly than it writes everywhere, and a field told what it may write has not been told to stop understanding things.\n\nIt is a statement about the field's vocabulary, never about the concept, and never about which of two readings is right.", "type": "boolean" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["category"], "type": "object" }, { "additionalProperties": false, "properties": { "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "category": { "description": "The category this field writes. Omitted, `concept` determines it, which it can only do when it belongs to exactly one category.", "type": "string" }, "concept": { "description": "The single concept this field writes.", "type": "string" }, "each": { "$ref": "#/definitions/EachAffixDoc", "description": "Affix written around each value, as opposed to once around all of them." }, "exclude_concepts": { "description": "Concepts bound by another field of this format, excluded here so the two bindings are disjoint. Selection metadata, not parser precedence.", "items": { "type": "string" }, "type": "array" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "phrases": { "description": "Concepts of this category that are written with fields of their own.\n\nEach phrase is emitted at the position its head holds in the category's own order, so one field can write a control before a list-bearing control and another after it without any field knowing where a control sits.", "items": { "$ref": "#/definitions/PhraseDoc" }, "type": "array" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "tiers": { "description": "How a tiered concept composes inside this field.", "items": { "$ref": "#/definitions/TierCompositionDoc" }, "type": "array" }, "unspelled": { "description": "Concepts of this field's category its view deliberately does not spell.\n\nA `view_only` field leaves out a concept its view has no spelling for, and a scheme check warns about each one, because most often the author meant the field to carry it and forgot the spelling. Naming a concept here says the omission is the vocabulary's, not the author's: the check stays quiet about it, and the render still leaves it out and still reports it as omitted.\n\nOnly with `view_only`. An entry that names no concept this field binds, or one the field's view does spell, is reported: the field writes the same output, but the declaration no longer says what it does.", "items": { "type": "string" }, "type": "array" }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "view_only": { "description": "Whether this field writes only what its own view spells.\n\nA concept's spelling in a view falls back to `default`, which is what lets a scheme name a view on the concepts that differ in it and leave the rest alone. A field standing for a closed set cannot take that fallback: an attribute whose published vocabulary enumerates exactly what it accepts has no spelling for anything else, and writing the `default` one puts a token in it that nothing reads back.\n\nSet here, a concept with no spelling in this field's view is left out of this field and reported as omitted; every other field still writes it, and the render stands, because an omission is the answer a closed set gives rather than a fact the output lost. Recognition is unchanged: this engine reads more tolerantly than it writes everywhere, and a field told what it may write has not been told to stop understanding things.\n\nIt is a statement about the field's vocabulary, never about the concept, and never about which of two readings is right.", "type": "boolean" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["concept"], "type": "object" }], "description": "A field bound to a category, optionally narrowed to particular concepts.\n\nWritten one of two ways, and a field that does neither has no binding at all: it names the category, or it names a concept that determines one. Naming a concept that belongs to exactly one category makes `category` redundant, and writing it out anyway puts two facts in the document where one decides the other. A concept in several categories is a real choice and the field has to make it, which is why the second form still accepts `category`." };
-var schema71 = { "additionalProperties": false, "description": "One concept of a field's category, written together with the fields that belong to it.\n\nA category's own order says where each of its concepts is written. Some of them introduce something: a release control is written with the countries it releases to, and the control and the list are one phrase rather than two fields that happen to be adjacent. Written as two fields, the list has to sit somewhere in the format's own sequence, and the rest of the category has to sit beside it, which means the format has decided, once, whether the plain controls come before the list or after. A register that writes one control before the list and another after it has no such answer, and neither choice is right for more than half of them.\n\nA phrase is the sentence that says it. The head is a concept of this field's category, so the category's order already places it, and the phrase is written at the head's position among the field's other values. Nothing else moves: the plain controls keep their own places, before or after, because the order decides and no field had to know where a control sits.\n\nRead back as one unit, for the same reason. The head and its fields are one value of this field, so a reading that takes the head without its list, or the list without its head, is not a reading of this phrase.\n\nThe head is excluded from the field's plain values automatically. It is written here, and `exclude_concepts` is for a concept another field writes.", "properties": { "fields": { "description": "The fields written with the head.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "head": { "description": "The concept of this field's category that heads the phrase, and whose position in that category's order the phrase is written at.", "type": "string" }, "head_position": { "description": "Where the head sits relative to its fields. `first` by default, which is a heading; `last` is the list that names its control afterwards.", "enum": ["first", "last"], "type": "string" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the phrase." }, "separator": { "description": "What joins the head to its fields, and the fields to each other.", "type": "string" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the phrase." } }, "required": ["head", "fields"], "type": "object" };
-var wrapper3 = { validate: validate63 };
-function validate67(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+var schema69 = { "anyOf": [{ "additionalProperties": false, "properties": { "fields": { "description": "The fields, in the order they are written.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "id": { "description": "Format identifier. `render.default` and the views of `render.surfaces` refer to it, and callers name it as an input format. In a scheme without `render.surfaces` it is also an output format. In a scheme with them it is a form of one view on each surface it serves, and it names an output only when exactly one view names it; see `RenderConfigDoc.surfaces`.", "type": "string" }, "joins": { "description": "Separators for particular boundaries between adjacent top-level fields.", "items": { "$ref": "#/definitions/JoinDoc" }, "type": "array" }, "marking": { "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "mode": { "description": "Layout: `inline` runs the fields together, `block` puts each on its own line.", "enum": ["inline", "block"], "type": "string" }, "omit_whole_values": { "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values. Only in a scheme with a part block, and only where some concept declares `stands_for_whole`.", "type": "boolean" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the nonempty whole." }, "separator": { "description": "Joins the nonempty top-level fields. Required once there is more than one field and no `joins` entry covers the boundary.", "type": "string" }, "separator_aliases": { "description": "Spellings of this format's own separator that are read and never written.\n\nThe same word as on a field, said of the boundary between the format's top-level fields. See `FieldCommonDoc.separator_aliases`: tolerant pass only, never written, every use a `separator` correction, and no spelling here may be another field's separator or another field's prefix.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the nonempty whole." }, "surface": { "description": "The semantic part of a marking this format writes: a scheme scope id. `surfaces` is absent.", "type": "string" }, "syntax": { "$ref": "#/definitions/SyntaxDoc", "description": "Encoding. Absent means plain text." }, "view": { "description": "Default concept view for fields that do not name one.", "type": "string" } }, "required": ["fields", "id", "mode", "surface"], "type": "object" }, { "additionalProperties": false, "properties": { "fields": { "description": "The fields, in the order they are written.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "id": { "description": "Format identifier. `render.default` and the views of `render.surfaces` refer to it, and callers name it as an input format. In a scheme without `render.surfaces` it is also an output format. In a scheme with them it is a form of one view on each surface it serves, and it names an output only when exactly one view names it; see `RenderConfigDoc.surfaces`.", "type": "string" }, "joins": { "description": "Separators for particular boundaries between adjacent top-level fields.", "items": { "$ref": "#/definitions/JoinDoc" }, "type": "array" }, "marking": { "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "mode": { "description": "Layout: `inline` runs the fields together, `block` puts each on its own line.", "enum": ["inline", "block"], "type": "string" }, "omit_whole_values": { "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values. Only in a scheme with a part block, and only where some concept declares `stands_for_whole`.", "type": "boolean" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the nonempty whole." }, "separator": { "description": "Joins the nonempty top-level fields. Required once there is more than one field and no `joins` entry covers the boundary.", "type": "string" }, "separator_aliases": { "description": "Spellings of this format's own separator that are read and never written.\n\nThe same word as on a field, said of the boundary between the format's top-level fields. See `FieldCommonDoc.separator_aliases`: tolerant pass only, never written, every use a `separator` correction, and no spelling here may be another field's separator or another field's prefix.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the nonempty whole." }, "surfaces": { "description": "The scheme scope ids this format writes together, two or more and each once. Declared only in a scheme with `render.surfaces`. `surface` is absent.", "items": { "type": "string" }, "minItems": 2, "type": "array" }, "syntax": { "$ref": "#/definitions/SyntaxDoc", "description": "Encoding. Absent means plain text." }, "view": { "description": "Default concept view for fields that do not name one.", "type": "string" } }, "required": ["fields", "id", "mode", "surfaces"], "type": "object" }], "description": "A format: one way this scheme's markings are written.\n\nThe field list is the canonical output order. It does not demand that input arrive in that order; the same tree recognizes a reordered marking and says what it corrected.\n\nA format writes one surface, named in `surface`, or several at once, named in `surfaces`, when its syntax carries more than one part of a marking in one place, such as one XML attribute list. Exactly one of the two is declared. A format writes several surfaces only in a scheme that declares its outputs by surface in `render.surfaces`: without them every format is an output under its own id, and an output writes one surface." };
+var schema71 = { "anyOf": [{ "additionalProperties": false, "properties": { "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "category": { "description": "The category this field writes.", "type": "string" }, "concept": { "description": "Narrow the binding to one concept: a fixed slot such as a header.", "type": "string" }, "each": { "$ref": "#/definitions/EachAffixDoc", "description": "Affix written around each value, as opposed to once around all of them." }, "exclude_concepts": { "description": "Concepts bound by another field of this format, excluded here so the two bindings are disjoint. Selection metadata, not parser precedence.", "items": { "type": "string" }, "type": "array" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "phrases": { "description": "Concepts of this category that are written with fields of their own.\n\nEach phrase is emitted at the position its head holds in the category's own order, so one field can write a control before a list-bearing control and another after it without any field knowing where a control sits.", "items": { "$ref": "#/definitions/PhraseDoc" }, "type": "array" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "tiers": { "description": "How a tiered concept composes inside this field.", "items": { "$ref": "#/definitions/TierCompositionDoc" }, "type": "array" }, "unspelled": { "description": "Concepts of this field's category its view deliberately does not spell.\n\nA `view_only` field leaves out a concept its view has no spelling for, and a scheme check warns about each one, because most often the author meant the field to carry it and forgot the spelling. Naming a concept here says the omission is the vocabulary's, not the author's: the check stays quiet about it, and the render still leaves it out and still reports it as omitted.\n\nOnly with `view_only`. An entry that names no concept this field binds, or one the field's view does spell, is reported: the field writes the same output, but the declaration no longer says what it does.", "items": { "type": "string" }, "type": "array" }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "view_only": { "description": "Whether this field writes only what its own view spells.\n\nA concept's spelling in a view falls back to `default`, which is what lets a scheme name a view on the concepts that differ in it and leave the rest alone. A field standing for a closed set cannot take that fallback: an attribute whose published vocabulary enumerates exactly what it accepts has no spelling for anything else, and writing the `default` one puts a token in it that nothing reads back.\n\nSet here, a concept with no spelling in this field's view is left out of this field and reported as omitted; every other field still writes it, and the render stands, because an omission is the answer a closed set gives rather than a fact the output lost. Recognition is unchanged: this engine reads more tolerantly than it writes everywhere, and a field told what it may write has not been told to stop understanding things.\n\nIt is a statement about the field's vocabulary, never about the concept, and never about which of two readings is right.", "type": "boolean" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["category"], "type": "object" }, { "additionalProperties": false, "properties": { "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "category": { "description": "The category this field writes. Omitted, `concept` determines it, which it can only do when it belongs to exactly one category.", "type": "string" }, "concept": { "description": "The single concept this field writes.", "type": "string" }, "each": { "$ref": "#/definitions/EachAffixDoc", "description": "Affix written around each value, as opposed to once around all of them." }, "exclude_concepts": { "description": "Concepts bound by another field of this format, excluded here so the two bindings are disjoint. Selection metadata, not parser precedence.", "items": { "type": "string" }, "type": "array" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "phrases": { "description": "Concepts of this category that are written with fields of their own.\n\nEach phrase is emitted at the position its head holds in the category's own order, so one field can write a control before a list-bearing control and another after it without any field knowing where a control sits.", "items": { "$ref": "#/definitions/PhraseDoc" }, "type": "array" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "tiers": { "description": "How a tiered concept composes inside this field.", "items": { "$ref": "#/definitions/TierCompositionDoc" }, "type": "array" }, "unspelled": { "description": "Concepts of this field's category its view deliberately does not spell.\n\nA `view_only` field leaves out a concept its view has no spelling for, and a scheme check warns about each one, because most often the author meant the field to carry it and forgot the spelling. Naming a concept here says the omission is the vocabulary's, not the author's: the check stays quiet about it, and the render still leaves it out and still reports it as omitted.\n\nOnly with `view_only`. An entry that names no concept this field binds, or one the field's view does spell, is reported: the field writes the same output, but the declaration no longer says what it does.", "items": { "type": "string" }, "type": "array" }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "view_only": { "description": "Whether this field writes only what its own view spells.\n\nA concept's spelling in a view falls back to `default`, which is what lets a scheme name a view on the concepts that differ in it and leave the rest alone. A field standing for a closed set cannot take that fallback: an attribute whose published vocabulary enumerates exactly what it accepts has no spelling for anything else, and writing the `default` one puts a token in it that nothing reads back.\n\nSet here, a concept with no spelling in this field's view is left out of this field and reported as omitted; every other field still writes it, and the render stands, because an omission is the answer a closed set gives rather than a fact the output lost. Recognition is unchanged: this engine reads more tolerantly than it writes everywhere, and a field told what it may write has not been told to stop understanding things.\n\nIt is a statement about the field's vocabulary, never about the concept, and never about which of two readings is right.", "type": "boolean" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["concept"], "type": "object" }], "description": "A field bound to a category, optionally narrowed to particular concepts.\n\nWritten one of two ways, and a field that does neither has no binding at all: it names the category, or it names a concept that determines one. Naming a concept that belongs to exactly one category makes `category` redundant, and writing it out anyway puts two facts in the document where one decides the other. A concept in several categories is a real choice and the field has to make it, which is why the second form still accepts `category`." };
+var schema73 = { "additionalProperties": false, "description": "One concept of a field's category, written together with the fields that belong to it.\n\nA category's own order says where each of its concepts is written. Some of them introduce something: a release control is written with the countries it releases to, and the control and the list are one phrase rather than two fields that happen to be adjacent. Written as two fields, the list has to sit somewhere in the format's own sequence, and the rest of the category has to sit beside it, which means the format has decided, once, whether the plain controls come before the list or after. A register that writes one control before the list and another after it has no such answer, and neither choice is right for more than half of them.\n\nA phrase is the sentence that says it. The head is a concept of this field's category, so the category's order already places it, and the phrase is written at the head's position among the field's other values. Nothing else moves: the plain controls keep their own places, before or after, because the order decides and no field had to know where a control sits.\n\nRead back as one unit, for the same reason. The head and its fields are one value of this field, so a reading that takes the head without its list, or the list without its head, is not a reading of this phrase.\n\nThe head is excluded from the field's plain values automatically. It is written here, and `exclude_concepts` is for a concept another field writes.", "properties": { "fields": { "description": "The fields written with the head.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "head": { "description": "The concept of this field's category that heads the phrase, and whose position in that category's order the phrase is written at.", "type": "string" }, "head_position": { "description": "Where the head sits relative to its fields. `first` by default, which is a heading; `last` is the list that names its control afterwards.", "enum": ["first", "last"], "type": "string" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the phrase." }, "separator": { "description": "What joins the head to its fields, and the fields to each other.", "type": "string" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the phrase." } }, "required": ["head", "fields"], "type": "object" };
+var wrapper3 = { validate: validate65 };
+function validate69(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -5934,10 +6000,10 @@ function validate67(data, { instancePath = "", parentData, parentDataProperty, r
     }
     errors++;
   }
-  validate67.errors = vErrors;
+  validate69.errors = vErrors;
   return errors === 0;
 }
-function validate66(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate68(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   const _errs0 = errors;
@@ -5959,8 +6025,8 @@ function validate66(data, { instancePath = "", parentData, parentDataProperty, r
     if (Array.isArray(data)) {
       const len0 = data.length;
       for (let i0 = 0; i0 < len0; i0++) {
-        if (!validate67(data[i0], { instancePath: instancePath + "/" + i0, parentData: data, parentDataProperty: i0, rootData })) {
-          vErrors = vErrors === null ? validate67.errors : vErrors.concat(validate67.errors);
+        if (!validate69(data[i0], { instancePath: instancePath + "/" + i0, parentData: data, parentDataProperty: i0, rootData })) {
+          vErrors = vErrors === null ? validate69.errors : vErrors.concat(validate69.errors);
           errors = vErrors.length;
         }
       }
@@ -5994,10 +6060,10 @@ function validate66(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   }
-  validate66.errors = vErrors;
+  validate68.errors = vErrors;
   return errors === 0;
 }
-function validate65(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate67(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -6073,7 +6139,7 @@ function validate65(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       if (!(data3 === "first" || data3 === "last")) {
-        const err6 = { instancePath: instancePath + "/head_position", schemaPath: "#/properties/head_position/enum", keyword: "enum", params: { allowedValues: schema71.properties.head_position.enum }, message: "must be equal to one of the allowed values" };
+        const err6 = { instancePath: instancePath + "/head_position", schemaPath: "#/properties/head_position/enum", keyword: "enum", params: { allowedValues: schema73.properties.head_position.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err6];
         } else {
@@ -6083,8 +6149,8 @@ function validate65(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.prefix !== void 0) {
-      if (!validate66(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -6100,8 +6166,8 @@ function validate65(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.suffix !== void 0) {
-      if (!validate66(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -6114,10 +6180,10 @@ function validate65(data, { instancePath = "", parentData, parentDataProperty, r
     }
     errors++;
   }
-  validate65.errors = vErrors;
+  validate67.errors = vErrors;
   return errors === 0;
 }
-function validate64(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate66(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   const _errs0 = errors;
@@ -6134,7 +6200,7 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func2.call(schema69.anyOf[0].properties, key0)) {
+      if (!func2.call(schema71.anyOf[0].properties, key0)) {
         const err1 = { instancePath, schemaPath: "#/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err1];
@@ -6264,8 +6330,8 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
       if (Array.isArray(data9)) {
         const len1 = data9.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate65(data9[i1], { instancePath: instancePath + "/phrases/" + i1, parentData: data9, parentDataProperty: i1, rootData })) {
-            vErrors = vErrors === null ? validate65.errors : vErrors.concat(validate65.errors);
+          if (!validate67(data9[i1], { instancePath: instancePath + "/phrases/" + i1, parentData: data9, parentDataProperty: i1, rootData })) {
+            vErrors = vErrors === null ? validate67.errors : vErrors.concat(validate67.errors);
             errors = vErrors.length;
           }
         }
@@ -6280,8 +6346,8 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.prefix !== void 0) {
-      if (!validate66(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -6358,8 +6424,8 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.suffix !== void 0) {
-      if (!validate66(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -6540,7 +6606,7 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       for (const key3 in data) {
-        if (!func2.call(schema69.anyOf[1].properties, key3)) {
+        if (!func2.call(schema71.anyOf[1].properties, key3)) {
           const err34 = { instancePath, schemaPath: "#/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
           if (vErrors === null) {
             vErrors = [err34];
@@ -6670,8 +6736,8 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
         if (Array.isArray(data39)) {
           const len7 = data39.length;
           for (let i7 = 0; i7 < len7; i7++) {
-            if (!validate65(data39[i7], { instancePath: instancePath + "/phrases/" + i7, parentData: data39, parentDataProperty: i7, rootData })) {
-              vErrors = vErrors === null ? validate65.errors : vErrors.concat(validate65.errors);
+            if (!validate67(data39[i7], { instancePath: instancePath + "/phrases/" + i7, parentData: data39, parentDataProperty: i7, rootData })) {
+              vErrors = vErrors === null ? validate67.errors : vErrors.concat(validate67.errors);
               errors = vErrors.length;
             }
           }
@@ -6686,8 +6752,8 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
         }
       }
       if (data.prefix !== void 0) {
-        if (!validate66(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
-          vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+        if (!validate68(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
+          vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
           errors = vErrors.length;
         }
       }
@@ -6764,8 +6830,8 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
         }
       }
       if (data.suffix !== void 0) {
-        if (!validate66(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
-          vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+        if (!validate68(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
+          vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
           errors = vErrors.length;
         }
       }
@@ -6952,11 +7018,11 @@ function validate64(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   }
-  validate64.errors = vErrors;
+  validate66.errors = vErrors;
   return errors === 0;
 }
-var schema77 = { "additionalProperties": false, "description": "A field made of ordered child fields.", "properties": { "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "fields": { "description": "The children, in the order they are written.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "joins": { "description": "Separators for particular boundaries between adjacent children.", "items": { "$ref": "#/definitions/JoinDoc" }, "type": "array" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["fields"], "type": "object" };
-function validate81(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+var schema79 = { "additionalProperties": false, "description": "A field made of ordered child fields.", "properties": { "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "fields": { "description": "The children, in the order they are written.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "joins": { "description": "Separators for particular boundaries between adjacent children.", "items": { "$ref": "#/definitions/JoinDoc" }, "type": "array" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["fields"], "type": "object" };
+function validate83(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -6970,7 +7036,7 @@ function validate81(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func2.call(schema77.properties, key0)) {
+      if (!func2.call(schema79.properties, key0)) {
         const err1 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err1];
@@ -7133,8 +7199,8 @@ function validate81(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.prefix !== void 0) {
-      if (!validate66(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -7211,8 +7277,8 @@ function validate81(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.suffix !== void 0) {
-      if (!validate66(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -7242,11 +7308,11 @@ function validate81(data, { instancePath = "", parentData, parentDataProperty, r
     }
     errors++;
   }
-  validate81.errors = vErrors;
+  validate83.errors = vErrors;
   return errors === 0;
 }
-var schema79 = { "additionalProperties": false, "description": "One semantic field with several possible representations.\n\nNot first-match-wins: exactly one binding is active for any given state, and two active at render is a representation conflict, never a silent pick. Inside this field a descendant may stand for an already-implied, value-free ancestor, following the full parent graph; it never hides an explicit, distinct, or contradictory instruction.", "properties": { "alternatives": { "description": "The possible representations of this one field.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["alternatives"], "type": "object" };
-function validate86(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+var schema81 = { "additionalProperties": false, "description": "One semantic field with several possible representations.\n\nNot first-match-wins: exactly one binding is active for any given state, and two active at render is a representation conflict, never a silent pick. Inside this field a descendant may stand for an already-implied, value-free ancestor, following the full parent graph; it never hides an explicit, distinct, or contradictory instruction.", "properties": { "alternatives": { "description": "The possible representations of this one field.", "items": { "$ref": "#/definitions/FieldDoc" }, "type": "array" }, "attribute": { "description": "`xml-attributes` syntax only: the attribute's local name.", "type": "string" }, "name": { "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.", "type": "string" }, "prefix": { "$ref": "#/definitions/AffixDoc", "description": "Written once before the field's nonempty result." }, "prefix_aliases": { "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "required": { "description": "Whether the field standing empty is a state of this group at all.\n\nEvery field is optional by default, and on the read side that default is load-bearing in a way it is easy to miss: a group all of whose fields may stand empty reads any one of them on its own. A format that binds two categories beside a level therefore also reads a bare level, and becomes a rival account of text another format already reads whole. The alternative is not a tie-break, because nothing here is settled by declaration order, position or count. It is saying the thing the document could not say: a reading in which this field matched nothing is not a reading of this group.\n\nSymmetric, because a representation that cannot be read is not one. Set here, the field is bound in every reading of the group that encloses it, and a state holding nothing for it is a state the group does not write: the group comes out empty, the facts its other fields would have carried are reported omitted, and another field or another format writes them. An omission, not a conflict: the group declined, and declining is what a format that does not represent a state is supposed to do.\n\nThe same word at a format's top level says it of the whole format, whose fields are one sequence. Inside `alternatives` it belongs to the option it is written in and says nothing about the others, because each option is a whole representation of the field and they do not share a reading.\n\nIt is a statement about this group's shape, never about the concept the field binds and never about whether a marking is well formed: a category that must be filled for a marking to make sense is `required` on the category, which is a different question with a different answer.", "type": "boolean" }, "separator": { "description": "What this field joins: its own values on a category field, its nonempty children on a group.", "type": "string" }, "separator_aliases": { "description": "Spellings of this field's separator that are read and never written.\n\nThe sibling of `prefix_aliases`, one level down: a prefix says where a field opens and a separator says where one of its values ends, and a document in the wild spells the second as freely as the first. A list a format writes with `, ` arrives joined by `; ` or by a bare space, and a reader that accounts for every character reads the whole run as one value rather than quietly guessing a boundary.\n\nNot the same as the substitutions the tolerant pass already makes. Those are spacing and de-doubling variants of the declared separator, and they deliberately invent no boundary the declared separator does not already put in the same place. This is the author saying that these other characters are that boundary, in this field, which is a statement only the document can make.\n\nTolerant pass only, never written, and every use is reported as a `separator` correction naming the characters read and the separator the format writes instead: the same correction a spacing substitution carries, because it is the same claim about the same boundary. The render side never reads this.\n\nOnly meaningful beside `separator`. A spelling named here may not be another field's declared separator or another field's prefix in the same format: a boundary that is also a field's own syntax is not a reading the format can settle, and nothing here is settled by declaration order.", "items": { "type": "string" }, "type": "array" }, "suffix": { "$ref": "#/definitions/AffixDoc", "description": "Written once after the field's nonempty result." }, "view": { "description": "Concept view for this field, overriding the enclosing view.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "When this field applies. One predicate, read by both sides: the field is written only when it holds, and a reading of the input that would make it false is not a reading of this field." } }, "required": ["alternatives"], "type": "object" };
+function validate88(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -7260,7 +7326,7 @@ function validate86(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func2.call(schema79.properties, key0)) {
+      if (!func2.call(schema81.properties, key0)) {
         const err1 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err1];
@@ -7313,8 +7379,8 @@ function validate86(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.prefix !== void 0) {
-      if (!validate66(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -7391,8 +7457,8 @@ function validate86(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.suffix !== void 0) {
-      if (!validate66(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -7422,10 +7488,10 @@ function validate86(data, { instancePath = "", parentData, parentDataProperty, r
     }
     errors++;
   }
-  validate86.errors = vErrors;
+  validate88.errors = vErrors;
   return errors === 0;
 }
-function validate91(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate93(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -7549,41 +7615,41 @@ function validate91(data, { instancePath = "", parentData, parentDataProperty, r
     }
     errors++;
   }
-  validate91.errors = vErrors;
+  validate93.errors = vErrors;
   return errors === 0;
 }
-function validate63(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate65(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   const _errs0 = errors;
   let valid0 = false;
   const _errs1 = errors;
-  if (!validate64(data, { instancePath, parentData, parentDataProperty, rootData })) {
-    vErrors = vErrors === null ? validate64.errors : vErrors.concat(validate64.errors);
+  if (!validate66(data, { instancePath, parentData, parentDataProperty, rootData })) {
+    vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
     errors = vErrors.length;
   }
   var _valid0 = _errs1 === errors;
   valid0 = valid0 || _valid0;
   if (!valid0) {
     const _errs2 = errors;
-    if (!validate81(data, { instancePath, parentData, parentDataProperty, rootData })) {
-      vErrors = vErrors === null ? validate81.errors : vErrors.concat(validate81.errors);
+    if (!validate83(data, { instancePath, parentData, parentDataProperty, rootData })) {
+      vErrors = vErrors === null ? validate83.errors : vErrors.concat(validate83.errors);
       errors = vErrors.length;
     }
     var _valid0 = _errs2 === errors;
     valid0 = valid0 || _valid0;
     if (!valid0) {
       const _errs3 = errors;
-      if (!validate86(data, { instancePath, parentData, parentDataProperty, rootData })) {
-        vErrors = vErrors === null ? validate86.errors : vErrors.concat(validate86.errors);
+      if (!validate88(data, { instancePath, parentData, parentDataProperty, rootData })) {
+        vErrors = vErrors === null ? validate88.errors : vErrors.concat(validate88.errors);
         errors = vErrors.length;
       }
       var _valid0 = _errs3 === errors;
       valid0 = valid0 || _valid0;
       if (!valid0) {
         const _errs4 = errors;
-        if (!validate91(data, { instancePath, parentData, parentDataProperty, rootData })) {
-          vErrors = vErrors === null ? validate91.errors : vErrors.concat(validate91.errors);
+        if (!validate93(data, { instancePath, parentData, parentDataProperty, rootData })) {
+          vErrors = vErrors === null ? validate93.errors : vErrors.concat(validate93.errors);
           errors = vErrors.length;
         }
         var _valid0 = _errs4 === errors;
@@ -7609,10 +7675,10 @@ function validate63(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   }
-  validate63.errors = vErrors;
+  validate65.errors = vErrors;
   return errors === 0;
 }
-function validate62(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate64(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   const _errs0 = errors;
@@ -7656,7 +7722,7 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func2.call(schema67.anyOf[0].properties, key0)) {
+      if (!func2.call(schema69.anyOf[0].properties, key0)) {
         const err4 = { instancePath, schemaPath: "#/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err4];
@@ -7671,8 +7737,8 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
       if (Array.isArray(data0)) {
         const len0 = data0.length;
         for (let i0 = 0; i0 < len0; i0++) {
-          if (!validate63(data0[i0], { instancePath: instancePath + "/fields/" + i0, parentData: data0, parentDataProperty: i0, rootData })) {
-            vErrors = vErrors === null ? validate63.errors : vErrors.concat(validate63.errors);
+          if (!validate65(data0[i0], { instancePath: instancePath + "/fields/" + i0, parentData: data0, parentDataProperty: i0, rootData })) {
+            vErrors = vErrors === null ? validate65.errors : vErrors.concat(validate65.errors);
             errors = vErrors.length;
           }
         }
@@ -7830,7 +7896,7 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       if (!(data9 === "inline" || data9 === "block")) {
-        const err19 = { instancePath: instancePath + "/mode", schemaPath: "#/anyOf/0/properties/mode/enum", keyword: "enum", params: { allowedValues: schema67.anyOf[0].properties.mode.enum }, message: "must be equal to one of the allowed values" };
+        const err19 = { instancePath: instancePath + "/mode", schemaPath: "#/anyOf/0/properties/mode/enum", keyword: "enum", params: { allowedValues: schema69.anyOf[0].properties.mode.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err19];
         } else {
@@ -7851,8 +7917,8 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.prefix !== void 0) {
-      if (!validate66(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -7893,8 +7959,8 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.suffix !== void 0) {
-      if (!validate66(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
-        vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+      if (!validate68(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
+        vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
         errors = vErrors.length;
       }
     }
@@ -8168,7 +8234,7 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       for (const key5 in data) {
-        if (!func2.call(schema67.anyOf[1].properties, key5)) {
+        if (!func2.call(schema69.anyOf[1].properties, key5)) {
           const err48 = { instancePath, schemaPath: "#/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key5 }, message: "must NOT have additional properties" };
           if (vErrors === null) {
             vErrors = [err48];
@@ -8183,8 +8249,8 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
         if (Array.isArray(data24)) {
           const len4 = data24.length;
           for (let i4 = 0; i4 < len4; i4++) {
-            if (!validate63(data24[i4], { instancePath: instancePath + "/fields/" + i4, parentData: data24, parentDataProperty: i4, rootData })) {
-              vErrors = vErrors === null ? validate63.errors : vErrors.concat(validate63.errors);
+            if (!validate65(data24[i4], { instancePath: instancePath + "/fields/" + i4, parentData: data24, parentDataProperty: i4, rootData })) {
+              vErrors = vErrors === null ? validate65.errors : vErrors.concat(validate65.errors);
               errors = vErrors.length;
             }
           }
@@ -8342,7 +8408,7 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
           errors++;
         }
         if (!(data33 === "inline" || data33 === "block")) {
-          const err63 = { instancePath: instancePath + "/mode", schemaPath: "#/anyOf/1/properties/mode/enum", keyword: "enum", params: { allowedValues: schema67.anyOf[1].properties.mode.enum }, message: "must be equal to one of the allowed values" };
+          const err63 = { instancePath: instancePath + "/mode", schemaPath: "#/anyOf/1/properties/mode/enum", keyword: "enum", params: { allowedValues: schema69.anyOf[1].properties.mode.enum }, message: "must be equal to one of the allowed values" };
           if (vErrors === null) {
             vErrors = [err63];
           } else {
@@ -8363,8 +8429,8 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
         }
       }
       if (data.prefix !== void 0) {
-        if (!validate66(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
-          vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+        if (!validate68(data.prefix, { instancePath: instancePath + "/prefix", parentData: data, parentDataProperty: "prefix", rootData })) {
+          vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
           errors = vErrors.length;
         }
       }
@@ -8405,8 +8471,8 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
         }
       }
       if (data.suffix !== void 0) {
-        if (!validate66(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
-          vErrors = vErrors === null ? validate66.errors : vErrors.concat(validate66.errors);
+        if (!validate68(data.suffix, { instancePath: instancePath + "/suffix", parentData: data, parentDataProperty: "suffix", rootData })) {
+          vErrors = vErrors === null ? validate68.errors : vErrors.concat(validate68.errors);
           errors = vErrors.length;
         }
       }
@@ -8682,10 +8748,10 @@ function validate62(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   }
-  validate62.errors = vErrors;
+  validate64.errors = vErrors;
   return errors === 0;
 }
-function validate103(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate105(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -8744,10 +8810,10 @@ function validate103(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate103.errors = vErrors;
+  validate105.errors = vErrors;
   return errors === 0;
 }
-function validate102(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate104(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -8819,8 +8885,8 @@ function validate102(data, { instancePath = "", parentData, parentDataProperty, 
       if (Array.isArray(data2)) {
         const len1 = data2.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate103(data2[i1], { instancePath: instancePath + "/cases/" + i1, parentData: data2, parentDataProperty: i1, rootData })) {
-            vErrors = vErrors === null ? validate103.errors : vErrors.concat(validate103.errors);
+          if (!validate105(data2[i1], { instancePath: instancePath + "/cases/" + i1, parentData: data2, parentDataProperty: i1, rootData })) {
+            vErrors = vErrors === null ? validate105.errors : vErrors.concat(validate105.errors);
             errors = vErrors.length;
           }
         }
@@ -8886,10 +8952,10 @@ function validate102(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate102.errors = vErrors;
+  validate104.errors = vErrors;
   return errors === 0;
 }
-function validate101(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate103(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -9048,8 +9114,8 @@ function validate101(data, { instancePath = "", parentData, parentDataProperty, 
         }
         const len0 = data4.length;
         for (let i0 = 0; i0 < len0; i0++) {
-          if (!validate102(data4[i0], { instancePath: instancePath + "/views/" + i0, parentData: data4, parentDataProperty: i0, rootData })) {
-            vErrors = vErrors === null ? validate102.errors : vErrors.concat(validate102.errors);
+          if (!validate104(data4[i0], { instancePath: instancePath + "/views/" + i0, parentData: data4, parentDataProperty: i0, rootData })) {
+            vErrors = vErrors === null ? validate104.errors : vErrors.concat(validate104.errors);
             errors = vErrors.length;
           }
         }
@@ -9072,10 +9138,10 @@ function validate101(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate101.errors = vErrors;
+  validate103.errors = vErrors;
   return errors === 0;
 }
-function validate58(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate60(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -9111,8 +9177,8 @@ function validate58(data, { instancePath = "", parentData, parentDataProperty, r
         if (Array.isArray(data0)) {
           const len0 = data0.length;
           for (let i0 = 0; i0 < len0; i0++) {
-            if (!validate59(data0[i0], { instancePath: instancePath + "/color_from/" + i0, parentData: data0, parentDataProperty: i0, rootData })) {
-              vErrors = vErrors === null ? validate59.errors : vErrors.concat(validate59.errors);
+            if (!validate61(data0[i0], { instancePath: instancePath + "/color_from/" + i0, parentData: data0, parentDataProperty: i0, rootData })) {
+              vErrors = vErrors === null ? validate61.errors : vErrors.concat(validate61.errors);
               errors = vErrors.length;
             }
           }
@@ -9163,8 +9229,8 @@ function validate58(data, { instancePath = "", parentData, parentDataProperty, r
       if (Array.isArray(data3)) {
         const len1 = data3.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate62(data3[i1], { instancePath: instancePath + "/formats/" + i1, parentData: data3, parentDataProperty: i1, rootData })) {
-            vErrors = vErrors === null ? validate62.errors : vErrors.concat(validate62.errors);
+          if (!validate64(data3[i1], { instancePath: instancePath + "/formats/" + i1, parentData: data3, parentDataProperty: i1, rootData })) {
+            vErrors = vErrors === null ? validate64.errors : vErrors.concat(validate64.errors);
             errors = vErrors.length;
           }
         }
@@ -9203,8 +9269,8 @@ function validate58(data, { instancePath = "", parentData, parentDataProperty, r
         }
         const len2 = data6.length;
         for (let i2 = 0; i2 < len2; i2++) {
-          if (!validate101(data6[i2], { instancePath: instancePath + "/surfaces/" + i2, parentData: data6, parentDataProperty: i2, rootData })) {
-            vErrors = vErrors === null ? validate101.errors : vErrors.concat(validate101.errors);
+          if (!validate103(data6[i2], { instancePath: instancePath + "/surfaces/" + i2, parentData: data6, parentDataProperty: i2, rootData })) {
+            vErrors = vErrors === null ? validate103.errors : vErrors.concat(validate103.errors);
             errors = vErrors.length;
           }
         }
@@ -9227,11 +9293,11 @@ function validate58(data, { instancePath = "", parentData, parentDataProperty, r
     }
     errors++;
   }
-  validate58.errors = vErrors;
+  validate60.errors = vErrors;
   return errors === 0;
 }
-var schema90 = { "additionalProperties": false, "description": "A rollup pipeline: resolves one or more pipeline-rolled categories.", "properties": { "categories": { "description": "Category IDs resolved together by this pipeline.", "items": { "type": "string" }, "type": "array" }, "explanation": { "description": "Human-readable explanation.", "type": "string" }, "id": { "description": "Unique pipeline identifier.", "type": "string" }, "mode": { "description": "`ordered` (default) or `all`; see SchemeDefinition.", "enum": ["ordered", "all"], "type": "string" }, "steps": { "description": "Pipeline steps. Evaluation order depends on `mode`.", "items": { "$ref": "#/definitions/RollupPipelineStepDoc" }, "type": "array" } }, "required": ["id", "categories", "steps"], "type": "object" };
-function validate111(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+var schema92 = { "additionalProperties": false, "description": "A rollup pipeline: resolves one or more pipeline-rolled categories.", "properties": { "categories": { "description": "Category IDs resolved together by this pipeline.", "items": { "type": "string" }, "type": "array" }, "explanation": { "description": "Human-readable explanation.", "type": "string" }, "id": { "description": "Unique pipeline identifier.", "type": "string" }, "mode": { "description": "`ordered` (default) or `all`; see SchemeDefinition.", "enum": ["ordered", "all"], "type": "string" }, "steps": { "description": "Pipeline steps. Evaluation order depends on `mode`.", "items": { "$ref": "#/definitions/RollupPipelineStepDoc" }, "type": "array" } }, "required": ["id", "categories", "steps"], "type": "object" };
+function validate113(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -10013,10 +10079,10 @@ function validate111(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate111.errors = vErrors;
+  validate113.errors = vErrors;
   return errors === 0;
 }
-function validate110(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate112(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -10032,8 +10098,8 @@ function validate110(data, { instancePath = "", parentData, parentDataProperty, 
       }
     }
     if (data.then !== void 0) {
-      if (!validate111(data.then, { instancePath: instancePath + "/then", parentData: data, parentDataProperty: "then", rootData })) {
-        vErrors = vErrors === null ? validate111.errors : vErrors.concat(validate111.errors);
+      if (!validate113(data.then, { instancePath: instancePath + "/then", parentData: data, parentDataProperty: "then", rootData })) {
+        vErrors = vErrors === null ? validate113.errors : vErrors.concat(validate113.errors);
         errors = vErrors.length;
       }
     }
@@ -10052,10 +10118,10 @@ function validate110(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate110.errors = vErrors;
+  validate112.errors = vErrors;
   return errors === 0;
 }
-function validate109(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate111(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -10156,7 +10222,7 @@ function validate109(data, { instancePath = "", parentData, parentDataProperty, 
         errors++;
       }
       if (!(data4 === "ordered" || data4 === "all")) {
-        const err9 = { instancePath: instancePath + "/mode", schemaPath: "#/properties/mode/enum", keyword: "enum", params: { allowedValues: schema90.properties.mode.enum }, message: "must be equal to one of the allowed values" };
+        const err9 = { instancePath: instancePath + "/mode", schemaPath: "#/properties/mode/enum", keyword: "enum", params: { allowedValues: schema92.properties.mode.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err9];
         } else {
@@ -10170,8 +10236,8 @@ function validate109(data, { instancePath = "", parentData, parentDataProperty, 
       if (Array.isArray(data5)) {
         const len1 = data5.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate110(data5[i1], { instancePath: instancePath + "/steps/" + i1, parentData: data5, parentDataProperty: i1, rootData })) {
-            vErrors = vErrors === null ? validate110.errors : vErrors.concat(validate110.errors);
+          if (!validate112(data5[i1], { instancePath: instancePath + "/steps/" + i1, parentData: data5, parentDataProperty: i1, rootData })) {
+            vErrors = vErrors === null ? validate112.errors : vErrors.concat(validate112.errors);
             errors = vErrors.length;
           }
         }
@@ -10194,13 +10260,13 @@ function validate109(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate109.errors = vErrors;
+  validate111.errors = vErrors;
   return errors === 0;
 }
-var schema95 = { "additionalProperties": false, "description": "A scheme rule: a trigger condition, an action, and action-specific parameters.", "properties": { "action": { "$ref": "#/definitions/RuleActionDoc", "description": "What to do when the rule fires." }, "category": { "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nA `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear.", "type": "string" }, "citation": { "description": "Where in the governing document this rule was read from. Free text, e.g. `32 CFR 2002.20(b)(1)`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `explanation` (what the rule does) and `message` (what a violation tells the author).", "type": "string" }, "exclude": { "description": "For copy: a concept that is never copied.", "type": "string" }, "explanation": { "description": "Human-readable explanation of what this rule does.", "type": "string" }, "from": { "description": "For copy: the category concepts are copied from.", "type": "string" }, "id": { "description": "Unique rule identifier within the scheme. An id that begins with `_` is refused: the engine keeps that prefix for its own ids, the ones it reports its own errors under as `constraintId` and writes as `sourceRule` on assertions its structure added.", "minLength": 1, "pattern": "^[^_]", "type": "string" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "max": { "description": "For cardinality: maximum concept count.", "type": "integer" }, "message": { "description": "Validation error message for the constraint actions (forbid, require, require_any, restrict, exclusive, cardinality), and the warning a `warn` rule gives, which it requires.", "type": "string" }, "min": { "description": "For cardinality: minimum concept count.", "type": "integer" }, "name": { "description": "Human-readable rule name for UI and audit provenance.", "type": "string" }, "phases": { "description": "Evaluation contexts the rule runs in. Absent means every one of them.\n\nThese are the contexts the engine actually asks about, not a parallel naming of the pipeline:\n\n- `pre-merge`: each input set on its own, before rollup, and a standalone `process()` call\n- `post-merge`: the merged whole, after rollup\n- `validate`: an explicit `validate()` call\n- `render`: the render-time visibility check\n- `suggest`: suggestion generation\n\nInclusion only. A rule that names contexts runs in those and no others; there is no `!` form, because the closed list makes the complement writable and one way to say a thing keeps a scope readable.", "items": { "enum": ["pre-merge", "post-merge", "validate", "render", "suggest"], "type": "string" }, "type": "array" }, "rank": { "description": "For exclusive: priority among derived concepts during repair or rollup (first = highest priority). Repair preserves author-stated concepts.", "items": { "type": "string" }, "type": "array" }, "surfaces": { "description": "Surfaces the rule applies to, as scheme scope ids. A leading `!` excludes one. Absent means every surface.", "items": { "type": "string" }, "type": "array" }, "target": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }, { "$ref": "#/definitions/RuleTargetSelectorDoc" }], "description": "What the action acts on: a concept or category id, a list of them, or a selector such as `{ children_of: PROGRAM }` that names concepts by their place in the hierarchy. See `RuleTargetSelectorDoc`." }, "to": { "description": "For copy: the category concepts are copied into. For inherit_parents: the category an inherited parent goes in by preference.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "Trigger condition. See `WhenDoc`." }, "with": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E" }], "description": "For supersede: what replaces the target." } }, "required": ["id", "action"], "type": "object" };
-var schema96 = { "description": "Rule actions recognized by the engine.\n\nThree of them say which of the targets a marking must or may hold:\n\n- `require`: every target must be present. When the rule names `category`, the targets are added there.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.", "enum": ["forbid", "exclusive", "require", "require_any", "restrict", "copy", "inherit_parents", "expand_group", "cardinality", "supersede", "warn"], "type": "string" };
+var schema97 = { "additionalProperties": false, "description": "A scheme rule: a trigger condition, an action, and action-specific parameters.", "properties": { "action": { "$ref": "#/definitions/RuleActionDoc", "description": "What to do when the rule fires." }, "category": { "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nA `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear.", "type": "string" }, "citation": { "description": "Where in the governing document this rule was read from. Free text, e.g. `32 CFR 2002.20(b)(1)`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `explanation` (what the rule does) and `message` (what a violation tells the author).", "type": "string" }, "exclude": { "description": "For copy: a concept that is never copied.", "type": "string" }, "explanation": { "description": "Human-readable explanation of what this rule does.", "type": "string" }, "from": { "description": "For copy: the category concepts are copied from.", "type": "string" }, "id": { "description": "Unique rule identifier within the scheme. An id that begins with `_` is refused: the engine keeps that prefix for its own ids, the ones it reports its own errors under as `constraintId` and writes as `sourceRule` on assertions its structure added.", "minLength": 1, "pattern": "^[^_]", "type": "string" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "max": { "description": "For cardinality: maximum concept count.", "type": "integer" }, "message": { "description": "Validation error message for the constraint actions (forbid, require, require_any, restrict, exclusive, cardinality), and the warning a `warn` rule gives, which it requires.", "type": "string" }, "min": { "description": "For cardinality: minimum concept count.", "type": "integer" }, "name": { "description": "Human-readable rule name for UI and audit provenance.", "type": "string" }, "phases": { "description": "Evaluation contexts the rule runs in. Absent means every one of them.\n\nThese are the contexts the engine actually asks about, not a parallel naming of the pipeline:\n\n- `pre-merge`: each input set on its own, before rollup, and a standalone `process()` call\n- `post-merge`: the merged whole, after rollup\n- `validate`: an explicit `validate()` call\n- `render`: the render-time visibility check\n- `suggest`: suggestion generation\n\nInclusion only. A rule that names contexts runs in those and no others; there is no `!` form, because the closed list makes the complement writable and one way to say a thing keeps a scope readable.", "items": { "enum": ["pre-merge", "post-merge", "validate", "render", "suggest"], "type": "string" }, "type": "array" }, "rank": { "description": "For exclusive: priority among derived concepts during repair or rollup (first = highest priority). Repair preserves author-stated concepts.", "items": { "type": "string" }, "type": "array" }, "surfaces": { "description": "Surfaces the rule applies to, as scheme scope ids. A leading `!` excludes one. Absent means every surface.", "items": { "type": "string" }, "type": "array" }, "target": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }, { "$ref": "#/definitions/RuleTargetSelectorDoc" }], "description": "What the action acts on: a concept or category id, a list of them, or a selector such as `{ children_of: PROGRAM }` that names concepts by their place in the hierarchy. See `RuleTargetSelectorDoc`." }, "to": { "description": "For copy: the category concepts are copied into. For inherit_parents: the category an inherited parent goes in by preference.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "Trigger condition. See `WhenDoc`." }, "with": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E" }], "description": "For supersede: what replaces the target." } }, "required": ["id", "action"], "type": "object" };
+var schema98 = { "description": "Rule actions recognized by the engine.\n\nThree of them say which of the targets a marking must or may hold:\n\n- `require`: every target must be present. When the rule names `category`, the targets are added there.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.", "enum": ["forbid", "exclusive", "require", "require_any", "restrict", "copy", "inherit_parents", "expand_group", "cardinality", "supersede", "warn"], "type": "string" };
 var pattern5 = new RegExp("^[^_]", "u");
-function validate116(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate118(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -10223,7 +10289,7 @@ function validate116(data, { instancePath = "", parentData, parentDataProperty, 
       errors++;
     }
     for (const key0 in data) {
-      if (!func2.call(schema95.properties, key0)) {
+      if (!func2.call(schema97.properties, key0)) {
         const err2 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err2];
@@ -10245,7 +10311,7 @@ function validate116(data, { instancePath = "", parentData, parentDataProperty, 
         errors++;
       }
       if (!(data0 === "forbid" || data0 === "exclusive" || data0 === "require" || data0 === "require_any" || data0 === "restrict" || data0 === "copy" || data0 === "inherit_parents" || data0 === "expand_group" || data0 === "cardinality" || data0 === "supersede" || data0 === "warn")) {
-        const err4 = { instancePath: instancePath + "/action", schemaPath: "#/definitions/RuleActionDoc/enum", keyword: "enum", params: { allowedValues: schema96.enum }, message: "must be equal to one of the allowed values" };
+        const err4 = { instancePath: instancePath + "/action", schemaPath: "#/definitions/RuleActionDoc/enum", keyword: "enum", params: { allowedValues: schema98.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err4];
         } else {
@@ -10413,7 +10479,7 @@ function validate116(data, { instancePath = "", parentData, parentDataProperty, 
             errors++;
           }
           if (!(data13 === "pre-merge" || data13 === "post-merge" || data13 === "validate" || data13 === "render" || data13 === "suggest")) {
-            const err19 = { instancePath: instancePath + "/phases/" + i0, schemaPath: "#/properties/phases/items/enum", keyword: "enum", params: { allowedValues: schema95.properties.phases.items.enum }, message: "must be equal to one of the allowed values" };
+            const err19 = { instancePath: instancePath + "/phases/" + i0, schemaPath: "#/properties/phases/items/enum", keyword: "enum", params: { allowedValues: schema97.properties.phases.items.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err19];
             } else {
@@ -10677,10 +10743,10 @@ function validate116(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate116.errors = vErrors;
+  validate118.errors = vErrors;
   return errors === 0;
 }
-function validate119(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate121(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -10739,10 +10805,10 @@ function validate119(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate119.errors = vErrors;
+  validate121.errors = vErrors;
   return errors === 0;
 }
-function validate121(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate123(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -10861,7 +10927,7 @@ function validate121(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate121.errors = vErrors;
+  validate123.errors = vErrors;
   return errors === 0;
 }
 function validate11(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
@@ -11155,8 +11221,8 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.render !== void 0) {
-      if (!validate58(data.render, { instancePath: instancePath + "/render", parentData: data, parentDataProperty: "render", rootData })) {
-        vErrors = vErrors === null ? validate58.errors : vErrors.concat(validate58.errors);
+      if (!validate60(data.render, { instancePath: instancePath + "/render", parentData: data, parentDataProperty: "render", rootData })) {
+        vErrors = vErrors === null ? validate60.errors : vErrors.concat(validate60.errors);
         errors = vErrors.length;
       }
     }
@@ -11165,8 +11231,8 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
       if (Array.isArray(data18)) {
         const len1 = data18.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate109(data18[i1], { instancePath: instancePath + "/rollup_pipelines/" + i1, parentData: data18, parentDataProperty: i1, rootData })) {
-            vErrors = vErrors === null ? validate109.errors : vErrors.concat(validate109.errors);
+          if (!validate111(data18[i1], { instancePath: instancePath + "/rollup_pipelines/" + i1, parentData: data18, parentDataProperty: i1, rootData })) {
+            vErrors = vErrors === null ? validate111.errors : vErrors.concat(validate111.errors);
             errors = vErrors.length;
           }
         }
@@ -11185,8 +11251,8 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
       if (Array.isArray(data20)) {
         const len2 = data20.length;
         for (let i2 = 0; i2 < len2; i2++) {
-          if (!validate116(data20[i2], { instancePath: instancePath + "/rules/" + i2, parentData: data20, parentDataProperty: i2, rootData })) {
-            vErrors = vErrors === null ? validate116.errors : vErrors.concat(validate116.errors);
+          if (!validate118(data20[i2], { instancePath: instancePath + "/rules/" + i2, parentData: data20, parentDataProperty: i2, rootData })) {
+            vErrors = vErrors === null ? validate118.errors : vErrors.concat(validate118.errors);
             errors = vErrors.length;
           }
         }
@@ -11346,14 +11412,14 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.vocabulary !== void 0) {
-      if (!validate119(data.vocabulary, { instancePath: instancePath + "/vocabulary", parentData: data, parentDataProperty: "vocabulary", rootData })) {
-        vErrors = vErrors === null ? validate119.errors : vErrors.concat(validate119.errors);
+      if (!validate121(data.vocabulary, { instancePath: instancePath + "/vocabulary", parentData: data, parentDataProperty: "vocabulary", rootData })) {
+        vErrors = vErrors === null ? validate121.errors : vErrors.concat(validate121.errors);
         errors = vErrors.length;
       }
     }
     if (data.whole !== void 0) {
-      if (!validate121(data.whole, { instancePath: instancePath + "/whole", parentData: data, parentDataProperty: "whole", rootData })) {
-        vErrors = vErrors === null ? validate121.errors : vErrors.concat(validate121.errors);
+      if (!validate123(data.whole, { instancePath: instancePath + "/whole", parentData: data, parentDataProperty: "whole", rootData })) {
+        vErrors = vErrors === null ? validate123.errors : vErrors.concat(validate123.errors);
         errors = vErrors.length;
       }
     }

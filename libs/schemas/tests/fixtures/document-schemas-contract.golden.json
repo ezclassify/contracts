@@ -3206,6 +3206,18 @@
                 ],
                 "type": "object"
             },
+            "RequiredWhenPresentDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "when_present": {
+                        "$ref": "#/definitions/ProcessingRole"
+                    }
+                },
+                "required": [
+                    "when_present"
+                ],
+                "type": "object"
+            },
             "RoleRequirementDoc": {
                 "anyOf": [
                     {
@@ -3213,6 +3225,9 @@
                     },
                     {
                         "$ref": "#/definitions/RequiredWhenDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/RequiredWhenPresentDoc"
                     }
                 ]
             },
