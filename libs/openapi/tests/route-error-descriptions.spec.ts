@@ -51,7 +51,7 @@ describe('route error descriptions', () => {
         expect(described).toBeGreaterThan(0);
     });
 
-    it('says a deployment bounds the list-taking marking operations by body size and work, with no schema maximum', () => {
+    it('says a deployment refuses an oversized or over-budget call to the list-taking marking operations with 413, with no schema maximum', () => {
         // The deployment, not the contract, sets these bounds, so the routes
         // say what happens at them and the request schemas state no count.
         const routes = [
@@ -64,8 +64,12 @@ describe('route error descriptions', () => {
         for (const route of routes) {
             const op =
                 spec.paths[`/v1/ctx/{ctxId}/{version}/scheme/${route}`].post;
-            expect(op.description, route).toMatch(/refused with 413/);
-            expect(op.description, route).toMatch(/`_recognition_incomplete`/);
+            expect(op.description, route).toMatch(
+                /refused with 413 and code `BODY_LIMIT`/,
+            );
+            expect(op.description, route).toMatch(
+                /work ceiling is refused with 413 and code `WORK_LIMIT`/,
+            );
             expect(op.responses['413']?.$ref, route).toBe(
                 '#/components/responses/PayloadTooLarge',
             );
@@ -96,6 +100,18 @@ describe('route error descriptions', () => {
             expect(bodies[body].properties.parts).toBeDefined();
             expect(bodies[body].properties.parts.maxItems).toBeUndefined();
         }
+        // A budget stop is a refusal, not a result that reads as invalid.
+        for (const route of routes) {
+            expect(
+                spec.paths[`/v1/ctx/{ctxId}/{version}/scheme/${route}`].post
+                    .description,
+            ).not.toMatch(/_recognition_incomplete/);
+        }
+        // The scan alone answers at the ceiling, and says how far it got.
+        expect(
+            spec.paths['/v1/ctx/{ctxId}/{version}/scheme/scan'].post
+                .description,
+        ).toMatch(/reports how far it got in `limits`/);
         // Negative control: a route that takes no list of markings says
         // nothing about a work ceiling.
         expect(

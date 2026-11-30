@@ -26,14 +26,16 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
  * `scripts/openapi-http-overlay.yaml`. Each string maps to a `$ref` in the
  * emitted spec.
  *
- * There is no `TooManyRequests` or `GatewayTimeout` member. The emitter
- * declares the 429 and 504 envelopes on every operation itself, because the
- * rate limiter and the request time limit answer ahead of every route, so no
- * route declares them and none can leave them out.
+ * There is no `TooManyRequests`, `GatewayTimeout`, `MethodNotAllowed` or
+ * `ServiceUnavailable` member. The emitter declares the 405, 429, 503 and 504
+ * envelopes on every operation itself, because the server answers them ahead
+ * of every route, so no route declares them and none can leave them out. The
+ * readiness probe keeps its own 503, `NotReady`, which states both answers.
  *
- * `PayloadTooLarge` is declared by each route that reads a request body, and
- * only by those: a route whose body the server does not read never answers
- * 413.
+ * `PayloadTooLarge` is declared by each operation that runs engine work on
+ * caller input, and only by those: its 413 carries `BODY_LIMIT` for a body
+ * over the size limit and `WORK_LIMIT` for a call that reached the work
+ * ceiling.
  *
  * There is no `Unauthorized` member. The server answers an unauthenticated
  * request with the constant not-found shape, so no route has a 401 to declare
@@ -133,8 +135,8 @@ export interface RouteDecl<Req = unknown, Res = unknown> {
     /** Query parameters accepted by this route. */
     readonly queryParams?: readonly QueryParam[];
     /**
-     * Error responses this route may return. The 429 every operation answers
-     * is added by the emitter, and so is a plain 400 when the route declares
+     * Error responses this route may return. The 405, 429, 503 and 504 every
+     * operation answers are added by the emitter, and so is a plain 400 when the route declares
      * none, because every operation refuses a query parameter it does not
      * declare. Declare a 400 here only to describe what else makes this
      * route's requests invalid.

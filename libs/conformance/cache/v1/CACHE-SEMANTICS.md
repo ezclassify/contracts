@@ -46,12 +46,12 @@ sends everything else to the server on every call. No wider and no narrower.
 | `context.audit`                 | `POST document/audit`                | `never`    |
 | `context.accessRequirements`    | `POST access/describe-requirements`  | `never`    |
 | `context.translate`             | `POST crosswalk/translate`           | `never`    |
-| `scheme.buildSchemeView`        | `POST scheme/view`                   | `uncached` |
+| `scheme.buildSchemeView`        | `GET scheme/view`                    | `uncached` |
 | `scheme.checkCoverage`          | `POST scheme/check-coverage`         | `uncached` |
 | `scheme.collectNotices`         | `POST scheme/notices`                | `uncached` |
 | `guide.scan`                    | `POST guide/scan`                    | `uncached` |
 | `guide.evaluate`                | `POST guide/evaluate`                | `uncached` |
-| `guide.buildGuideView`          | `POST guide/view`                    | `uncached` |
+| `guide.buildGuideView`          | `GET guide/view`                     | `uncached` |
 | `scheme.summary`                | `GET scheme`                         | `resource` |
 | `scheme.concepts`               | `GET scheme/concepts`                | `resource` |
 | `scheme.categories`             | `GET scheme/categories`              | `resource` |

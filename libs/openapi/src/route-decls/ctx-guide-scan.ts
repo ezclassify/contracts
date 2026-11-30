@@ -1,5 +1,5 @@
 import type { RouteDecl } from './types.js';
-import { documentBounds, payloadTooLarge } from './deployment-bounds.js';
+import { deploymentBounds, payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextGuideScanResult,
     CtxGuideScanRequestBody,
@@ -16,7 +16,7 @@ export const decl: RouteDecl<CtxGuideScanRequestBody, ContextGuideScanResult> =
         path: '/v1/ctx/:ctxId/:version/guide/scan',
         summary: 'Scan text against context guides',
         description:
-            'Scans the provided text against the guides attached to the context and returns per-guide scan results. The optional `guideId` body field restricts the scan to a single guide; otherwise every guide in the context is consulted. ' + documentBounds,
+            'Scans the provided text against the guides attached to the context and returns per-guide scan results. The optional `guideId` body field restricts the scan to a single guide; otherwise every guide in the context is consulted. ' + deploymentBounds,
         tags: ['context', 'guide'],
         pathParams: ['ctxId', 'version'],
         errorResponses: [

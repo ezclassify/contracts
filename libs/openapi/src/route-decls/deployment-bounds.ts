@@ -1,9 +1,9 @@
 import type { ErrorResponse } from './types.js';
 
 /**
- * The 413 a route answers when its request body is larger than the deployment
- * accepts. Declared by every route whose body the server reads, and by no
- * other.
+ * The 413 an operation answers when its request body is over the deployment's
+ * size limit or the call reaches the deployment's work ceiling. Declared by
+ * every operation that runs engine work on caller input, and by no other.
  */
 export const payloadTooLarge = {
     status: 413,
@@ -11,22 +11,16 @@ export const payloadTooLarge = {
 } as const satisfies ErrorResponse;
 
 /**
- * What a deployment bounds on an operation that reads markings, stated in the
- * description of each one that takes a list of them.
+ * What a deployment bounds on an operation that runs engine work on caller
+ * input, stated in the description of each one that takes a list of markings
+ * or a whole document.
  */
-export const markingBounds =
-    'A deployment bounds the request body and the work one call may spend: a body over its size limit is refused with 413, and a call that reaches its work ceiling answers invalid, with a `_recognition_incomplete` error and nothing rendered, never a partial result.';
+export const deploymentBounds =
+    'A deployment bounds the request body and the work one call may spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial or invalid result.';
 
 /**
- * What a deployment bounds on the scheme scan, whose result reports how far
- * the scan got.
+ * What a deployment bounds on the scheme scan, the one operation that answers
+ * when it reaches the work ceiling and reports how far it got.
  */
 export const scanBounds =
-    'A deployment bounds the request body and the work one scan may spend: a body over its size limit is refused with 413, and a scan that reaches its work ceiling says so in `limits`, with `status` `resource-limit` and the ceiling in `limitHit`, rather than passing a partial read off as complete.';
-
-/**
- * What a deployment bounds on the other operations that read a whole
- * document, stated in the description of each one.
- */
-export const documentBounds =
-    'A deployment bounds the size of the request body, and a body over that limit is refused with 413.';
+    'A deployment bounds the request body and the work one scan may spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and a scan that reaches its work ceiling answers with what it read and reports how far it got in `limits`, with `status` `resource-limit` and the ceiling in `limitHit`.';

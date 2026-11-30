@@ -2355,14 +2355,6 @@ components:
         - text
       additionalProperties: false
       description: POST /v1/ctx/{ctxId}/{version?}/guide/scan
-    CtxGuideViewRequestBody:
-      type: object
-      properties:
-        guideId:
-          type: string
-          description: Guide id when the context has multiple guides. Defaults to the first guide.
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/guide/view
     CtxListResponseBody:
       type: object
       properties:
@@ -2785,10 +2777,6 @@ components:
 
         Nothing here changes how the engine settles the marking, so `valid` and `inputWasValid` mean what they mean on
         every other route. `surface`, `context` and `parts` say what the marking is judged as, as on process.
-    CtxSchemeViewRequestBody:
-      type: object
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/view
     CtxVersionsResponseBody:
       type: object
       properties:
@@ -3206,9 +3194,10 @@ components:
             Stable machine-readable classification of the failure, present whenever the server can name one. Set to
             `INVALID_INPUT` when the failure originated in engine input or the request carried something the operation
             does not declare, to `route_not_found` on a 404 that reached routing and matched no route, and to
-            `scheme_not_found` on a 404 for a `?scheme=` key the Context does not hold. A request refused before routing
-            carries the constant refusal body instead, which has no `code` at all by design, so the absence of a code on
-            a 404 is itself uninformative.
+            `scheme_not_found` on a 404 for a `?scheme=` key the Context does not hold. A 413 carries `BODY_LIMIT` when
+            the request body is larger than the deployment accepts and `WORK_LIMIT` when the call reached the
+            deployment's work ceiling. A request refused before routing carries the constant refusal body instead, which
+            has no `code` at all by design, so the absence of a code on a 404 is itself uninformative.
         detail:
           type: string
           description: >-

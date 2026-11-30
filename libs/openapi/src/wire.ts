@@ -273,9 +273,11 @@ export interface ErrorResponseBody {
      * originated in engine input or the request carried something the
      * operation does not declare, to `route_not_found` on a 404 that reached routing and
      * matched no route, and to `scheme_not_found` on a 404 for a `?scheme=` key the
-     * Context does not hold. A request refused before routing carries the constant
-     * refusal body instead, which has no `code` at all by design, so the
-     * absence of a code on a 404 is itself uninformative.
+     * Context does not hold. A 413 carries `BODY_LIMIT` when the request body
+     * is larger than the deployment accepts and `WORK_LIMIT` when the call
+     * reached the deployment's work ceiling. A request refused before routing
+     * carries the constant refusal body instead, which has no `code` at all by
+     * design, so the absence of a code on a 404 is itself uninformative.
      */
     code?: string;
     /**
@@ -631,12 +633,6 @@ export interface CtxSchemeDiffRequestBody {
     inputFormat?: string;
 }
 
-/** POST /v1/ctx/{ctxId}/{version?}/scheme/view */
-export interface CtxSchemeViewRequestBody {
-    // No body fields: the context binds the scheme and the view takes no
-    // selectors.
-}
-
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/notices */
 export interface CtxSchemeNoticesRequestBody {
     /**
@@ -644,15 +640,6 @@ export interface CtxSchemeNoticesRequestBody {
      * collected.
      */
     assertions: Assertion[];
-}
-
-/** POST /v1/ctx/{ctxId}/{version?}/guide/view */
-export interface CtxGuideViewRequestBody {
-    /**
-     * Guide id when the context has multiple guides. Defaults to the first
-     * guide.
-     */
-    guideId?: string;
 }
 
 /**

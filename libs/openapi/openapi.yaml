@@ -75,8 +75,12 @@ paths:
                 abiVersion: v1
         "400":
           $ref: "#/components/responses/BadRequest"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ready:
@@ -100,6 +104,8 @@ paths:
                 status: ready
         "400":
           $ref: "#/components/responses/BadRequest"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "503":
@@ -135,10 +141,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
       parameters:
@@ -176,10 +186,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}:
@@ -242,10 +256,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/document/audit:
@@ -260,8 +278,10 @@ paths:
         answers authored correctness and guide review. The standard response profile is the default; summary suits only
         an initial large-document overview, standard is needed before analyst decisions or remediation, and full only
         when matched text or complete breakdowns are necessary. responseProjection counts and omittedFields state what
-        the profile left out; omitted detail is not absent evidence. A deployment bounds the size of the request body,
-        and a body over that limit is refused with 413.
+        the profile left out; omitted detail is not absent evidence. A deployment bounds the request body and the work
+        one call may spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and a call that
+        reaches its work ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial or invalid
+        result.
       tags:
         - context
         - document
@@ -306,6 +326,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "409":
           $ref: "#/components/responses/Conflict"
           description: A supplied finding determination or manual selection is stale.
@@ -315,6 +337,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme:
@@ -368,10 +392,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/concepts:
@@ -427,10 +455,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/categories:
@@ -486,10 +518,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/formats:
@@ -545,10 +581,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/scopes:
@@ -601,10 +641,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/label-presets:
@@ -660,10 +704,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/apply-preset:
@@ -728,12 +776,16 @@ paths:
           description: Invalid or missing request fields, or an `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/process:
@@ -746,9 +798,9 @@ paths:
         the corrections to the text, proven fix paths, the outputs named in `outputs` and, when `suggestFor` names
         categories, the picker options for them. The :version segment may be omitted to default to "latest"; the
         resolved version is returned in the X-EzClassify-Resolved-Version response header. A deployment bounds the
-        request body and the work one call may spend: a body over its size limit is refused with 413, and a call that
-        reaches its work ceiling answers invalid, with a `_recognition_incomplete` error and nothing rendered, never a
-        partial result.
+        request body and the work one call may spend: a body over its size limit is refused with 413 and code
+        `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`, never answered
+        with a partial or invalid result.
       tags:
         - context
         - scheme
@@ -802,12 +854,16 @@ paths:
             `suggestFor` category the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/validate:
@@ -823,8 +879,8 @@ paths:
         display color. Fix paths and corrections to the text belong to process. The :version segment may be omitted to
         default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header. A
         deployment bounds the request body and the work one call may spend: a body over its size limit is refused with
-        413, and a call that reaches its work ceiling answers invalid, with a `_recognition_incomplete` error and
-        nothing rendered, never a partial result.
+        413 and code `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`,
+        never answered with a partial or invalid result.
       tags:
         - context
         - scheme
@@ -878,12 +934,16 @@ paths:
             `inputFormat` sent with `assertions`; or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/explain:
@@ -896,8 +956,8 @@ paths:
         was written. Use it to answer why a marking came out the way it did. The :version segment may be omitted to
         default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header. A
         deployment bounds the request body and the work one call may spend: a body over its size limit is refused with
-        413, and a call that reaches its work ceiling answers invalid, with a `_recognition_incomplete` error and
-        nothing rendered, never a partial result.
+        413 and code `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`,
+        never answered with a partial or invalid result.
       tags:
         - context
         - scheme
@@ -949,12 +1009,16 @@ paths:
           description: Invalid or missing request fields, or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/render:
@@ -1013,12 +1077,16 @@ paths:
           description: Invalid or missing request fields, or an `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/diff:
@@ -1078,16 +1146,20 @@ paths:
           description: Invalid or missing request fields, or an `inputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/view:
-    post:
+    get:
       operationId: ctxSchemeView
       summary: Build scheme structural view in a context
       description: >-
@@ -1122,12 +1194,6 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/ApplicationId"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CtxSchemeViewRequestBody"
       responses:
         "200":
           description: Scheme view
@@ -1142,10 +1208,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/notices:
@@ -1205,12 +1275,16 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/scan:
@@ -1220,9 +1294,9 @@ paths:
       description: >-
         Scans the provided text for marking occurrences against the context's composed scheme and returns the results in
         a resolved Context envelope. The :version segment may be omitted to default to "latest". A deployment bounds the
-        request body and the work one scan may spend: a body over its size limit is refused with 413, and a scan that
-        reaches its work ceiling says so in `limits`, with `status` `resource-limit` and the ceiling in `limitHit`,
-        rather than passing a partial read off as complete.
+        request body and the work one scan may spend: a body over its size limit is refused with 413 and code
+        `BODY_LIMIT`, and a scan that reaches its work ceiling answers with what it read and reports how far it got in
+        `limits`, with `status` `resource-limit` and the ceiling in `limitHit`.
       tags:
         - context
         - scheme
@@ -1274,12 +1348,16 @@ paths:
           description: Invalid or missing request fields, or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/aggregate:
@@ -1293,8 +1371,8 @@ paths:
         a whole's parts rollup. Supply either `inputs` (marking strings) or `assertionSets` (already-parsed assertion
         arrays for lossless transport of scope-only assertions and capture values): exactly one, not both. The :version
         segment may be omitted to default to "latest". A deployment bounds the request body and the work one call may
-        spend: a body over its size limit is refused with 413, and a call that reaches its work ceiling answers invalid,
-        with a `_recognition_incomplete` error and nothing rendered, never a partial result.
+        spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and a call that reaches its work
+        ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial or invalid result.
       tags:
         - context
         - scheme
@@ -1350,12 +1428,16 @@ paths:
             `inputFormat` sent with `assertionSets`; or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/suggest:
@@ -1419,12 +1501,16 @@ paths:
             `inputFormat` sent with `assertions`; or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/suggest-for-categories:
@@ -1493,12 +1579,16 @@ paths:
           description: Invalid or missing request fields, or an `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/check-coverage:
@@ -1508,9 +1598,9 @@ paths:
       description: >-
         Aggregates the child markings using the context's composed scheme and checks whether the result is covered by
         the parent marking. The :version segment may be omitted to default to "latest". A deployment bounds the request
-        body and the work one call may spend: a body over its size limit is refused with 413, and a call that reaches
-        its work ceiling answers invalid, with a `_recognition_incomplete` error and nothing rendered, never a partial
-        result.
+        body and the work one call may spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and
+        a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial or
+        invalid result.
       tags:
         - context
         - scheme
@@ -1565,12 +1655,16 @@ paths:
           description: Invalid or missing request fields, or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/describe-concept:
@@ -1645,10 +1739,14 @@ paths:
             category carries `code: NOT_FOUND` and a `detail` naming the query parameter and the id; a request refused
             before routing carries the constant codeless refusal body, so a caller can tell an unknown concept from a
             context it may not reach.
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/access/check:
@@ -1706,6 +1804,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
@@ -1715,6 +1815,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/access/describe-requirements:
@@ -1766,6 +1868,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
@@ -1775,6 +1879,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/access/rules:
@@ -1817,6 +1923,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no access policy attached.
@@ -1824,6 +1932,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/guide/scan:
@@ -1833,7 +1943,9 @@ paths:
       description: >-
         Scans the provided text against the guides attached to the context and returns per-guide scan results. The
         optional `guideId` body field restricts the scan to a single guide; otherwise every guide in the context is
-        consulted. A deployment bounds the size of the request body, and a body over that limit is refused with 413.
+        consulted. A deployment bounds the request body and the work one call may spend: a body over its size limit is
+        refused with 413 and code `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code
+        `WORK_LIMIT`, never answered with a partial or invalid result.
       tags:
         - context
         - guide
@@ -1874,6 +1986,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
@@ -1883,6 +1997,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/guide/evaluate:
@@ -1941,6 +2057,8 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
           description: Context or version not found, or the Context has no guide with a `guideId` the request names.
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
@@ -1950,15 +2068,18 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/guide/view:
-    post:
+    get:
       operationId: ctxGuideView
       summary: Build guide structural view in a context
       description: >-
         Returns a structural view of the context-bound guide (categories, rule index, outcomes) suitable for rendering a
-        picker UI. Pass guideId to disambiguate when the context has multiple guides.
+        picker UI. Name a guide with the `guideId` query parameter when the context has more than one; without it the
+        first guide answers.
       tags:
         - context
         - guide
@@ -1976,13 +2097,13 @@ paths:
             response header. The segment may also be left out of the URL, which the server reads as `latest`.
           schema:
             type: string
+        - name: guideId
+          in: query
+          required: false
+          description: Id of the guide to view, when the context holds more than one. Omitted, the first guide.
+          schema:
+            type: string
         - $ref: "#/components/parameters/ApplicationId"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CtxGuideViewRequestBody"
       responses:
         "200":
           description: Guide view
@@ -1998,8 +2119,8 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
           description: Context or version not found, or the Context has no guide with that `guideId`.
-        "413":
-          $ref: "#/components/responses/PayloadTooLarge"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no guides attached.
@@ -2007,6 +2128,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/crosswalk/translate:
@@ -2061,6 +2184,8 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
           description: Context or version not found, or the Context has no crosswalk with that `crosswalkId`.
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
         "422":
@@ -2070,6 +2195,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/crosswalk/describe:
@@ -2114,10 +2241,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
 components:
@@ -4474,14 +4605,6 @@ components:
         - text
       additionalProperties: false
       description: POST /v1/ctx/{ctxId}/{version?}/guide/scan
-    CtxGuideViewRequestBody:
-      type: object
-      properties:
-        guideId:
-          type: string
-          description: Guide id when the context has multiple guides. Defaults to the first guide.
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/guide/view
     CtxListResponseBody:
       type: object
       properties:
@@ -4904,10 +5027,6 @@ components:
 
         Nothing here changes how the engine settles the marking, so `valid` and `inputWasValid` mean what they mean on
         every other route. `surface`, `context` and `parts` say what the marking is judged as, as on process.
-    CtxSchemeViewRequestBody:
-      type: object
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/view
     CtxVersionsResponseBody:
       type: object
       properties:
@@ -5325,9 +5444,10 @@ components:
             Stable machine-readable classification of the failure, present whenever the server can name one. Set to
             `INVALID_INPUT` when the failure originated in engine input or the request carried something the operation
             does not declare, to `route_not_found` on a 404 that reached routing and matched no route, and to
-            `scheme_not_found` on a 404 for a `?scheme=` key the Context does not hold. A request refused before routing
-            carries the constant refusal body instead, which has no `code` at all by design, so the absence of a code on
-            a 404 is itself uninformative.
+            `scheme_not_found` on a 404 for a `?scheme=` key the Context does not hold. A 413 carries `BODY_LIMIT` when
+            the request body is larger than the deployment accepts and `WORK_LIMIT` when the call reached the
+            deployment's work ceiling. A request refused before routing carries the constant refusal body instead, which
+            has no `code` at all by design, so the absence of a code on a 404 is itself uninformative.
         detail:
           type: string
           description: >-
@@ -8940,13 +9060,31 @@ components:
           example:
             error: No scheme files found in /app/schemes
     NotReady:
-      description: Replica has not activated a generation or finished its startup checks
+      description: >
+        Replica has not activated a generation or finished its startup checks, answered with the readiness body. A
+        server already handling as many requests as the deployment allows answers this probe 503 too, with the error
+        body and `Retry-After`, the same busy answer every operation can give.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: |
+            Seconds to wait before retrying. Sent with the busy answer only.
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ReadyResponse"
-          example:
-            status: starting
+            oneOf:
+              - $ref: "#/components/schemas/ReadyResponse"
+              - $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            starting:
+              summary: The replica is not ready
+              value:
+                status: starting
+            busy:
+              summary: The server is busy
+              value:
+                error: The service is busy; retry shortly.
     NotFound:
       description: >
         Context or resource not found. A request that reached routing and matched no route carries `code:
@@ -8980,14 +9118,45 @@ components:
                 error: not_found
     PayloadTooLarge:
       description: >
-        The request body is larger than this deployment accepts. A deployment sets one body limit for marking operations
-        and another for document operations, so the schema states no size. The message names the limit in bytes; branch
-        on the status. Send a smaller body, such as fewer entries or a shorter document, rather than retrying the same
-        one.
+        The request is more than this deployment takes on in one call, and `code` says which way. `BODY_LIMIT`: the
+        request body is over the deployment's size limit, which it sets separately for marking operations and for
+        document operations. `WORK_LIMIT`: the call reached the deployment's work ceiling before it could produce a
+        complete result, so nothing is returned rather than a partial or invalid one. Each deployment sets its own
+        limits, so the schema states none. The same request gets the same answer; send less, such as fewer entries or a
+        shorter document.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
+    MethodNotAllowed:
+      description: |
+        The path exists but does not answer this method. The `Allow` header names the methods it does answer.
+      headers:
+        Allow:
+          schema:
+            type: string
+          description: The methods the path answers, comma separated
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: Method DELETE not allowed on /v1/health
+    ServiceUnavailable:
+      description: >
+        The server is already handling as many requests as this deployment allows, so it turned this one away before
+        reading its body. Wait the number of seconds in `Retry-After` and send it again.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait before retrying
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: The service is busy; retry shortly.
     GatewayTimeout:
       description: >
         The request ran past this deployment's time limit for one request, and the server stopped waiting for its

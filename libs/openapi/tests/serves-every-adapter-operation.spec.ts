@@ -396,60 +396,142 @@ describe('every operation can be rate limited', () => {
 });
 
 describe('the deployment bounds every request', () => {
+    type Op = {
+        responses: Record<string, unknown>;
+        requestBody?: unknown;
+        parameters?: Array<{ name: string; in: string }>;
+    };
     const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
-        Object.entries(
-            item as Record<
-                string,
-                { responses: Record<string, unknown>; requestBody?: unknown }
-            >,
-        )
+        Object.entries(item as Record<string, Op>)
             .filter(([method]) => ['get', 'post'].includes(method))
             .map(([method, operation]) => ({ path, method, operation })),
     );
+    const envelope = (name: string) =>
+        spec.components.responses?.[name] as {
+            headers?: Record<string, unknown>;
+            content: Record<
+                string,
+                { schema: { $ref?: string; oneOf?: Array<{ $ref: string }> } }
+            >;
+        };
 
-    it('declares the 504 envelope on every operation, the probes included', () => {
+    it('declares the 405, 504 and busy 503 envelopes on every operation, the probes included', () => {
         expect(operations.length).toBeGreaterThan(30);
         for (const { path, method, operation } of operations) {
-            expect(
-                operation.responses['504'],
-                `${method.toUpperCase()} ${path}`,
-            ).toEqual({ $ref: '#/components/responses/GatewayTimeout' });
+            const at = `${method.toUpperCase()} ${path}`;
+            expect(operation.responses['405'], at).toEqual({
+                $ref: '#/components/responses/MethodNotAllowed',
+            });
+            expect(operation.responses['504'], at).toEqual({
+                $ref: '#/components/responses/GatewayTimeout',
+            });
+            // The readiness probe's own 503 states both of its answers.
+            expect(operation.responses['503'], at).toMatchObject({
+                $ref:
+                    path === '/v1/ready'
+                        ? '#/components/responses/NotReady'
+                        : '#/components/responses/ServiceUnavailable',
+            });
         }
-        const envelope = spec.components.responses?.['GatewayTimeout'] as {
-            content: Record<string, { schema: { $ref: string } }>;
-        };
-        expect(envelope.content['application/json'].schema.$ref).toBe(
-            '#/components/schemas/ErrorResponse',
+        expect(Object.keys(envelope('MethodNotAllowed').headers ?? {})).toEqual(
+            ['Allow'],
         );
+        expect(
+            Object.keys(envelope('ServiceUnavailable').headers ?? {}),
+        ).toEqual(['Retry-After']);
+        expect(Object.keys(envelope('NotReady').headers ?? {})).toEqual([
+            'Retry-After',
+        ]);
+        expect(
+            envelope('NotReady').content['application/json'].schema.oneOf,
+        ).toEqual([
+            { $ref: '#/components/schemas/ReadyResponse' },
+            { $ref: '#/components/schemas/ErrorResponse' },
+        ]);
+        for (const name of [
+            'MethodNotAllowed',
+            'ServiceUnavailable',
+            'GatewayTimeout',
+            'PayloadTooLarge',
+        ]) {
+            expect(
+                envelope(name).content['application/json'].schema.$ref,
+                name,
+            ).toBe('#/components/schemas/ErrorResponse');
+        }
     });
 
-    it('declares the 413 envelope on every operation whose body the server reads, and on no other', () => {
-        // The structural view takes a body schema with nothing in it, so the
-        // server never reads that body and never answers it with a 413.
-        const unread = '/v1/ctx/{ctxId}/{version}/scheme/view';
+    it('declares the 413 on every operation that runs engine work on caller input, and on no read', () => {
+        // Every POST carries caller input the engine works on; every GET is a
+        // read of the Context, the views included.
         let bounded = 0;
         for (const { path, method, operation } of operations) {
-            const reads =
-                operation.requestBody !== undefined && path !== unread;
-            const declared = operation.responses['413'];
-            if (reads) {
+            const at = `${method.toUpperCase()} ${path}`;
+            if (method === 'post') {
                 bounded += 1;
-                expect(declared, `${method.toUpperCase()} ${path}`).toEqual({
+                expect(operation.requestBody, at).toBeDefined();
+                expect(operation.responses['413'], at).toEqual({
                     $ref: '#/components/responses/PayloadTooLarge',
                 });
             } else {
-                expect(declared, `${method.toUpperCase()} ${path}`).toBe(
-                    undefined,
-                );
+                expect(operation.requestBody, at).toBeUndefined();
+                expect(operation.responses['413'], at).toBeUndefined();
             }
         }
-        expect(bounded).toBeGreaterThan(15);
-        const envelope = spec.components.responses?.['PayloadTooLarge'] as {
-            content: Record<string, { schema: { $ref: string } }>;
-        };
-        expect(envelope.content['application/json'].schema.$ref).toBe(
-            '#/components/schemas/ErrorResponse',
+        expect(bounded).toBe(18);
+        const description = (
+            spec.components.responses?.['PayloadTooLarge'] as {
+                description: string;
+            }
+        ).description;
+        expect(description).toMatch(/`BODY_LIMIT`/);
+        expect(description).toMatch(/`WORK_LIMIT`/);
+    });
+
+    it('serves the scheme and guide views as reads, the guide named in the query', () => {
+        const base = '/v1/ctx/{ctxId}/{version}';
+        for (const view of ['scheme/view', 'guide/view']) {
+            const item = spec.paths[`${base}/${view}`];
+            expect(Object.keys(item), view).not.toContain('post');
+            expect(item['get'], view).toBeDefined();
+        }
+        const guide = spec.paths[`${base}/guide/view`]['get'] as Op;
+        expect(
+            guide.parameters
+                ?.filter((p) => p.in === 'query')
+                .map((p) => p.name),
+        ).toEqual(['guideId']);
+        expect(spec.components.schemas['CtxSchemeViewRequestBody']).toBe(
+            undefined,
         );
+        expect(spec.components.schemas['CtxGuideViewRequestBody']).toBe(
+            undefined,
+        );
+    });
+
+    it('states no size or count limit in any schema', () => {
+        // The deployment sets its limits, so a schema that stated one would
+        // be wrong somewhere. `TextValueEncoding.maxLength` is a property a
+        // scheme author sets, not a facet, so only numeric facets count.
+        const facets: string[] = [];
+        const walk = (node: unknown, at: string): void => {
+            if (Array.isArray(node)) {
+                node.forEach((child, i) => walk(child, `${at}/${i}`));
+                return;
+            }
+            if (!node || typeof node !== 'object') return;
+            for (const [key, value] of Object.entries(node)) {
+                if (
+                    ['maxItems', 'maxLength', 'maxProperties'].includes(key) &&
+                    typeof value === 'number'
+                ) {
+                    facets.push(`${at}/${key}`);
+                }
+                walk(value, `${at}/${key}`);
+            }
+        };
+        walk(spec.components.schemas, 'schemas');
+        expect(facets).toEqual([]);
     });
 });
 

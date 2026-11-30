@@ -121,7 +121,7 @@
         },
         {
             "name": "scheme.buildSchemeView",
-            "method": "POST",
+            "method": "GET",
             "route": "scheme/view",
             "treatment": "uncached"
         },
@@ -151,7 +151,7 @@
         },
         {
             "name": "guide.buildGuideView",
-            "method": "POST",
+            "method": "GET",
             "route": "guide/view",
             "treatment": "uncached"
         },

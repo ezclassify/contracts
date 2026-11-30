@@ -15,11 +15,12 @@
 #     credential travels in a header the transport owns.
 #
 #   - `responses`: shared HTTP error envelopes
-#     (400/404/409/413/422/429/500/503/504). Each `$ref`s a generated body
+#     (400/404/405/409/413/422/429/500/503/504). Each `$ref`s a generated body
 #     schema (`ErrorResponse`, `ReadyResponse` or `RateLimitError`) and adds
 #     the HTTP-level dressing (description, example payload, response headers)
-#     that lives outside the body type. The emitter declares the 429 and the
-#     504 on every operation, and the 400 on every operation whose route
+#     that lives outside the body type. The emitter declares the 405, 429 and
+#     504 on every operation, the busy 503 on every operation whose route
+#     declares no 503 of its own, and the 400 on every operation whose route
 #     declares none of its own. There is no 401 or 403
 #     envelope here, because the server answers an unauthenticated request
 #     with the not-found shape.
@@ -117,13 +118,33 @@ components:
             error: 'No scheme files found in /app/schemes'
 
     NotReady:
-      description: Replica has not activated a generation or finished its startup checks
+      description: >
+        Replica has not activated a generation or finished its startup checks,
+        answered with the readiness body. A server already handling as many
+        requests as the deployment allows answers this probe 503 too, with the
+        error body and `Retry-After`, the same busy answer every operation can
+        give.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: >
+            Seconds to wait before retrying. Sent with the busy answer only.
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ReadyResponse'
-          example:
-            status: 'starting'
+            oneOf:
+              - $ref: '#/components/schemas/ReadyResponse'
+              - $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            starting:
+              summary: The replica is not ready
+              value:
+                status: 'starting'
+            busy:
+              summary: The server is busy
+              value:
+                error: 'The service is busy; retry shortly.'
 
     NotFound:
       description: >
@@ -161,15 +182,52 @@ components:
 
     PayloadTooLarge:
       description: >
-        The request body is larger than this deployment accepts. A deployment
-        sets one body limit for marking operations and another for document
-        operations, so the schema states no size. The message names the limit
-        in bytes; branch on the status. Send a smaller body, such as fewer
-        entries or a shorter document, rather than retrying the same one.
+        The request is more than this deployment takes on in one call, and
+        `code` says which way. `BODY_LIMIT`: the request body is over the
+        deployment's size limit, which it sets separately for marking
+        operations and for document operations. `WORK_LIMIT`: the call reached
+        the deployment's work ceiling before it could produce a complete
+        result, so nothing is returned rather than a partial or invalid one.
+        Each deployment sets its own limits, so the schema states none. The
+        same request gets the same answer; send less, such as fewer entries or
+        a shorter document.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+
+    MethodNotAllowed:
+      description: >
+        The path exists but does not answer this method. The `Allow` header
+        names the methods it does answer.
+      headers:
+        Allow:
+          schema:
+            type: string
+          description: The methods the path answers, comma separated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: 'Method DELETE not allowed on /v1/health'
+
+    ServiceUnavailable:
+      description: >
+        The server is already handling as many requests as this deployment
+        allows, so it turned this one away before reading its body. Wait the
+        number of seconds in `Retry-After` and send it again.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait before retrying
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: 'The service is busy; retry shortly.'
 
     GatewayTimeout:
       description: >

@@ -95,6 +95,12 @@ export const TOO_MANY_REQUESTS = '#/components/responses/TooManyRequests';
 /** The 504 envelope every operation declares; see {@link buildOperation}. */
 export const GATEWAY_TIMEOUT = '#/components/responses/GatewayTimeout';
 
+/** The 405 envelope every operation declares; see {@link buildOperation}. */
+export const METHOD_NOT_ALLOWED = '#/components/responses/MethodNotAllowed';
+
+/** The busy 503 envelope; see {@link buildOperation}. */
+export const SERVICE_UNAVAILABLE = '#/components/responses/ServiceUnavailable';
+
 /** The application id header every Context operation accepts. */
 export const APPLICATION_ID_PARAMETER = '#/components/parameters/ApplicationId';
 
@@ -236,6 +242,13 @@ function buildOperation(decl: RouteDecl): Record<string, unknown> {
     // every operation can answer 400, and one whose own declarations name no
     // other 400 gets the shared envelope here rather than from each route.
     responses['400'] ??= { $ref: ERROR_REF_TARGETS.BadRequest };
+    // Every path answers a method it does not serve with a 405 naming the
+    // ones it does, the probes and discovery routes included.
+    responses['405'] = { $ref: METHOD_NOT_ALLOWED };
+    // The in-flight limit turns a request away before any route sees it, so
+    // every operation can answer the busy 503. A route with a 503 of its own
+    // (the readiness probe) states both answers there.
+    responses['503'] ??= { $ref: SERVICE_UNAVAILABLE };
     // The rate limiter runs ahead of route dispatch, the probes included, so
     // every operation can answer 429. Declaring it here, once, is what puts
     // it on every operation without a route being able to leave it out.
