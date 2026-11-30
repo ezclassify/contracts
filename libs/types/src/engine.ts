@@ -3325,6 +3325,16 @@ export interface RemoteContextAdapter extends ContextAdapter {
     translate(
         input: CrosswalkTranslationInput,
     ): Promise<ContextOperationResult<CrosswalkTranslationResult>>;
+    /**
+     * Resolves the scheme resources and guide metadata the synchronous reads
+     * answer from: the six scheme resource reads for every scheme the Context
+     * holds, and the metadata of every guide it declares.
+     *
+     * A synchronous read, such as `scheme.getScheme()` or
+     * `guide.listGuideMeta()`, throws until this has settled. Calling it again
+     * once it has costs nothing.
+     */
+    load(): Promise<void>;
 }
 
 /**
