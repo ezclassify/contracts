@@ -16,52 +16,59 @@ A repeated identical engine operation must not go over the wire twice. The
 client is the single caching authority in the stack: UI code and stores call
 client methods and never memoize, and a local engine adapter does not cache
 because it has no wire to save. That leaves exactly one place where the decision
-belongs, so it is the one place that has to get it right.
+belongs, so it is the one place that has to get it right. The one other cache
+that may answer a read, an HTTP cache beneath the client, is transport, and
+[HTTP caching](#http-caching) bounds it.
 
 ## Operations
 
 Operations are named here by namespace and method. A port maps each name to its
 own method and may spell it however its language does. The table is the whole
-contract surface for caching: a port caches the operations marked `cached` and
-sends everything else to the server on every call. No wider and no narrower.
+contract surface for caching: a port caches the operations marked `cached`,
+holds the `resource` and `connection` reads as connection state, and sends
+everything else to the server on every call. No wider and no narrower.
 
-| Operation                       | Request                              | Treatment  |
-| ------------------------------- | ------------------------------------ | ---------- |
-| `scheme.process`                | `POST scheme/process`                | `cached`   |
-| `scheme.validate`               | `POST scheme/validate`               | `cached`   |
-| `scheme.explain`                | `POST scheme/explain`                | `cached`   |
-| `scheme.render`                 | `POST scheme/render`                 | `cached`   |
-| `scheme.diff`                   | `POST scheme/diff`                   | `cached`   |
-| `scheme.aggregate`              | `POST scheme/aggregate`              | `cached`   |
-| `scheme.aggregateAssertions`    | `POST scheme/aggregate`              | `cached`   |
-| `scheme.applyPreset`            | `POST scheme/apply-preset`           | `cached`   |
-| `scheme.suggest`                | `POST scheme/suggest`                | `cached`   |
-| `scheme.suggestForCategories`   | `POST scheme/suggest-for-categories` | `cached`   |
-| `scheme.scan`                   | `POST scheme/scan`                   | `cached`   |
-| `scheme.describeConcept`        | `GET scheme/describe-concept`        | `cached`   |
-| `access.describeAllAccessRules` | `GET access/rules`                   | `cached`   |
-| `context.describeCrosswalks`    | `GET crosswalk/describe`             | `cached`   |
-| `access.check`                  | `POST access/check`                  | `never`    |
-| `context.checkAccess`           | `POST access/check`                  | `never`    |
-| `context.audit`                 | `POST document/audit`                | `never`    |
-| `context.accessRequirements`    | `POST access/describe-requirements`  | `never`    |
-| `context.translate`             | `POST crosswalk/translate`           | `never`    |
-| `scheme.buildSchemeView`        | `GET scheme/view`                    | `uncached` |
-| `scheme.checkCoverage`          | `POST scheme/check-coverage`         | `uncached` |
-| `scheme.collectNotices`         | `POST scheme/notices`                | `uncached` |
-| `guide.scan`                    | `POST guide/scan`                    | `uncached` |
-| `guide.evaluate`                | `POST guide/evaluate`                | `uncached` |
-| `guide.buildGuideView`          | `GET guide/view`                     | `uncached` |
-| `scheme.summary`                | `GET scheme`                         | `resource` |
-| `scheme.concepts`               | `GET scheme/concepts`                | `resource` |
-| `scheme.categories`             | `GET scheme/categories`              | `resource` |
-| `scheme.formats`                | `GET scheme/formats`                 | `resource` |
-| `scheme.scopes`                 | `GET scheme/scopes`                  | `resource` |
-| `scheme.labelPresets`           | `GET scheme/label-presets`           | `resource` |
+| Operation                       | Request                              | Treatment    |
+| ------------------------------- | ------------------------------------ | ------------ |
+| `scheme.process`                | `POST scheme/process`                | `cached`     |
+| `scheme.validate`               | `POST scheme/validate`               | `cached`     |
+| `scheme.explain`                | `POST scheme/explain`                | `cached`     |
+| `scheme.render`                 | `POST scheme/render`                 | `cached`     |
+| `scheme.diff`                   | `POST scheme/diff`                   | `cached`     |
+| `scheme.aggregate`              | `POST scheme/aggregate`              | `cached`     |
+| `scheme.aggregateAssertions`    | `POST scheme/aggregate`              | `cached`     |
+| `scheme.applyPreset`            | `POST scheme/apply-preset`           | `cached`     |
+| `scheme.suggest`                | `POST scheme/suggest`                | `cached`     |
+| `scheme.suggestForCategories`   | `POST scheme/suggest-for-categories` | `cached`     |
+| `scheme.scan`                   | `POST scheme/scan`                   | `cached`     |
+| `scheme.describeConcept`        | `GET scheme/describe-concept`        | `cached`     |
+| `access.describeAllAccessRules` | `GET access/rules`                   | `cached`     |
+| `context.describeCrosswalks`    | `GET crosswalk/describe`             | `cached`     |
+| `scheme.buildSchemeView`        | `GET scheme/view`                    | `cached`     |
+| `guide.buildGuideView`          | `GET guide/view`                     | `cached`     |
+| `access.check`                  | `POST access/check`                  | `never`      |
+| `context.checkAccess`           | `POST access/check`                  | `never`      |
+| `context.audit`                 | `POST document/audit`                | `never`      |
+| `context.accessRequirements`    | `POST access/describe-requirements`  | `never`      |
+| `context.translate`             | `POST crosswalk/translate`           | `never`      |
+| `scheme.checkCoverage`          | `POST scheme/check-coverage`         | `uncached`   |
+| `scheme.collectNotices`         | `POST scheme/notices`                | `uncached`   |
+| `guide.scan`                    | `POST guide/scan`                    | `uncached`   |
+| `guide.evaluate`                | `POST guide/evaluate`                | `uncached`   |
+| `scheme.summary`                | `GET scheme`                         | `resource`   |
+| `scheme.concepts`               | `GET scheme/concepts`                | `resource`   |
+| `scheme.categories`             | `GET scheme/categories`              | `resource`   |
+| `scheme.formats`                | `GET scheme/formats`                 | `resource`   |
+| `scheme.scopes`                 | `GET scheme/scopes`                  | `resource`   |
+| `scheme.labelPresets`           | `GET scheme/label-presets`           | `resource`   |
+| `context.describe`              | `GET`                                | `connection` |
 
 Every request path is relative to the binding's base path:
 `/v1/ctx/{ctxId}/{version}/`, or `/v1/ctx/{ctxId}/` when a context token
-supplies the version.
+supplies the version. `context.describe` is the base path itself, read at
+`latest` under a token-defaulted binding because without the version segment
+its URL is the version list. A scheme resource read carries the concrete
+version of the held description, as `resource` below explains.
 A port that builds an operation on top of another one's answer, such as the
 access policy's own marking read off `access.describeAllAccessRules`, inherits
 that operation's treatment and has no entry of its own. A port that does not expose
@@ -72,8 +79,9 @@ substitute a different operation.
 de-duplication, cancellation, lifetime, and invalidation. The set follows
 interactive traffic: typeahead `suggest`, per-edit `process`, on-hover
 `describeConcept`, the whole-rule-list route that rule-id lookups read
-through, and the crosswalk inventory every translation view and handbook on a
-page reads when it mounts.
+through, the crosswalk inventory every translation view and handbook on a
+page reads when it mounts, and the scheme and guide structural views a picker
+or guidebook renders.
 
 **`never`** operations can never be served from a cache, and no option changes
 that. The two single-target access decisions are the reason, as
@@ -82,24 +90,48 @@ same rationale at document scale. `context.accessRequirements` and
 `context.translate` are not decisions, but they answer under the same resolved
 Context envelope and are held to the same rule.
 
-**`uncached`** operations are read-only and could be cached under these rules.
+**`uncached`** operations, the coverage check, notice collection, the guide
+scan and guide evaluation, are read-only and could be cached under these rules.
 They are not, so that two SDKs answer the same integrator with the same
 traffic. Growing the cached set is a change to this document first and to every
 port after, so that it stays one set.
 
-**`resource`** operations are the six scheme resource reads. They are never
-response-cache entries. A port either exposes them as per-call operations, each
-of which reaches the server, or resolves them once when it connects and holds
-the result as connection state outside the response cache. Clearing the cache
-does not drop connection state; it is a request for fresh operation results,
-not a request to be disconnected. Connection state has no TTL. Under a pin the
-composition it describes is immutable; under an unpinned binding the port
-rebuilds it when the composition moves (see [Invalidation](#invalidation)).
+**`resource`** operations are the six scheme resource reads, and every port
+treats them the same way. Each reaches the server on first use, and its answer
+is then held as connection state, outside the response cache. A repeat costs no
+trip. Clearing the cache does not drop it; that is a request for fresh
+operation results, not a request to be disconnected. Held state has no TTL. An
+unpinned composition move drops it, and the next read goes to the server again
+(see [Invalidation](#invalidation)). A resource read is issued at the concrete
+version of the held Context description, and the answer to a read still in
+flight when the composition moves is not installed, so held resources never mix
+two compositions.
 
-The Context description is connection state in the same way: a port may read it
-once at connect and hold it. Health and readiness probes, the Context list and
-the version list are not response-cache entries either. A probe's whole purpose is
-to be current. Nothing on this surface changes server state; keep it that way.
+**`connection`** is the Context description, which [Connecting](#connecting)
+covers.
+
+**Profile load.** A port that serves a synchronous adapter, as the JavaScript
+client does for UI components, offers one awaited load. It issues exactly the
+six resource reads for every scheme the Context holds and one
+`guide.buildGuideView` for every guide the description declares, counted as
+those requests, and files the answers in the same held state and cache entries
+the per-call methods use. A synchronous read before the load settles throws,
+and loading again once it has settled costs nothing. A port without a
+synchronous adapter has no such method and gains no guide-metadata surface.
+
+Health and readiness probes, the Context list and the version list are neither
+response-cache entries nor connection state. A probe's whole purpose is to be
+current. Nothing on this surface changes server state; keep it that way.
+
+## Connecting
+
+Connecting issues at most one request, the Context description, and the client
+holds the answer as connection state. It reads no health or readiness probe, no
+scheme resource and no view. A port without a connect step reads the
+description the first time it needs it, under the same rule. After that,
+`describe` costs no trip. When an unpinned composition moves, the client drops
+the held description along with the held resources, and the next need reads it
+again.
 
 ## Cache key
 
@@ -184,9 +216,9 @@ later cached read returns.
 
 Two regimes, chosen once by the binding.
 
-**Pinned: a Context id with a concrete version.** Entries never expire. A
-published Context version is immutable, so the same inputs answer the same
-forever. An LRU cap is the only bound. `latest` is not a pin, and neither is a
+**Pinned: a Context id with a concrete version.** Entries never expire, and
+neither does held connection state. A released Context version does not change,
+so the same inputs answer the same. An LRU cap is the only bound. `latest` is not a pin, and neither is a
 context token that lets the server pick its version.
 
 **Unpinned: `latest` or a token-defaulted version.** Entries carry a TTL,
@@ -197,16 +229,21 @@ longer than one hour. The exact values are each port's to choose and document.
 Both regimes are bounded by an LRU cap, so a long typeahead session cannot grow
 without limit.
 
+Two things can still change an answer at the same version, and neither is a
+reason for a TTL. A development build can replace content at the same version,
+and a runtime upgrade can change the shape of an answer. A client that must
+observe either reconnects, which drops connection state as well, or clears.
+
 ## Invalidation
 
 **Composition change.** Every Context response carries
 `X-EzClassify-Resolved-Version`. When a response on an unpinned binding names a
 resolved version other than the one the held entries were answered under, the
-composition has moved, and the port clears the cache at once. A port that holds
-connection state rebuilds it too and may finish that rebuild in the background,
-but the clearing does not wait for the rebuild or depend on it succeeding. The
-response that noticed the change is delivered either way. A
-pinned binding's resolved version cannot move.
+composition has moved, and the port clears the cache at once. It drops the held
+description and the held scheme resources in the same moment, and each is read
+again the next time it is needed. The clearing waits for no read. The response
+that noticed the change is delivered either way. A pinned binding names its
+version, so its resolved version does not move.
 
 **Credential and denial.** A key names the operation, the composition and the
 body. It does not name who asked, so a client instance is scoped to one caller
@@ -221,7 +258,8 @@ clears first, since what comes back may not belong to the caller the held
 entries were computed for.
 
 **On request.** `clearCache()`, or the port's equivalent, drops every response
-entry and leaves connection state alone.
+entry and leaves connection state, the held description and scheme resources,
+alone.
 
 ## Access decisions
 
@@ -232,34 +270,52 @@ artifact versions that answered it, and that record is what an accreditation
 review reads. A decision served from client memory never made that trip, so as
 far as the deployment is concerned it never happened.
 
+## HTTP caching
+
+The server sends `ETag`, `Vary` and `Cache-Control` on every GET read of a
+resolved Context and answers `If-None-Match` with a 304. They are for caches
+beneath a client, not for the client. A client does not implement an HTTP
+cache, does not send `If-None-Match` itself, and never sees a 304.
+
+An HTTP cache beneath a client, such as a browser's, is transport. It may
+satisfy a read the client issued, for at most the freshness window the
+deployment's operator sets, and that window can be zero. This is the one place
+a cache other than the client's can serve an answer, and it is limited to GET
+reads: it never serves a POST, and so never an operation the table marks
+`never`.
+
+The plans count the requests the client issues, whatever a cache beneath it
+would have done with them.
+
 ## Conformance
 
 A port is conformant when every item holds. [`plans.json`](plans.json) carries these items by
 id, and every plan names the items it covers.
 
-| ID  | Requirement                                                                                                         |
-| --- | ------------------------------------------------------------------------------------------------------------------- |
-| C01 | A repeated identical `cached` operation costs one wire request.                                                     |
-| C02 | Concurrent identical `cached` operations cost one wire request, and every caller is answered.                       |
-| C03 | Every operation outside the cached set reaches the wire on every call, including the scheme resource reads.         |
-| C04 | Argument order does not create a second entry, a member passed as unset does not either, and an explicit null does. |
-| C05 | A rejected request is not cached; the next call retries.                                                            |
-| C06 | A malformed 200 is not cached: the response check runs inside the cached call, and the next call retries.           |
-| C07 | One caller canceling settles only that caller.                                                                      |
-| C08 | The wire request is canceled only when its last caller has gone.                                                    |
-| C09 | On a pinned binding an entry survives arbitrarily long, past any TTL.                                               |
-| C10 | On an unpinned binding an entry expires, and no later than one hour.                                                |
-| C11 | Access decisions and the other `never` operations reach the wire on every call.                                     |
-| C12 | A composition change clears the cache.                                                                              |
-| C13 | The runtime's denial-shaped 404 clears the cache; a resource 404 does not.                                          |
-| C14 | Results are independent per caller.                                                                                 |
+| ID  | Requirement                                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C01 | A repeated identical `cached` operation costs one wire request.                                                                                       |
+| C02 | Concurrent identical `cached` operations cost one wire request, and every caller is answered.                                                         |
+| C03 | Every operation the table marks `uncached` reaches the wire on every call.                                                                            |
+| C04 | Argument order does not create a second entry, a member passed as unset does not either, and an explicit null does.                                   |
+| C05 | A rejected request is not cached; the next call retries.                                                                                              |
+| C06 | A malformed 200 is not cached: the response check runs inside the cached call, and the next call retries.                                             |
+| C07 | One caller canceling settles only that caller.                                                                                                        |
+| C08 | The wire request is canceled only when its last caller has gone.                                                                                      |
+| C09 | On a pinned binding an entry survives arbitrarily long, past any TTL.                                                                                 |
+| C10 | On an unpinned binding an entry expires, and no later than one hour.                                                                                  |
+| C11 | Access decisions and the other `never` operations reach the wire on every call.                                                                       |
+| C12 | A composition change clears the cache.                                                                                                                |
+| C13 | The runtime's denial-shaped 404 clears the cache; a resource 404 does not.                                                                            |
+| C14 | Results are independent per caller.                                                                                                                   |
+| C15 | Connecting issues at most one request, the Context description, and `describe` after it costs no trip.                                                |
+| C16 | A scheme resource read is held after its first trip: a repeat, a read after a clear and a later pinned read cost none, and an unpinned move drops it. |
+| C17 | A token-defaulted binding sends its operation requests without a version segment.                                                                     |
 
 C07 and C08 apply to ports with a cancellation surface. The null half of C04
 applies to ports whose request types can carry an explicit null; the contract
 declares no nullable request member, so a port whose serializer always omits an
-unset member never sends one. C03's resource half applies to ports that expose
-the scheme resource reads as operations; a port that resolves them into
-connection state covers the same rule by keeping them out of the response cache.
+unset member never sends one.
 
 ## Running the plans
 
@@ -272,13 +328,17 @@ step is one of the forms in [`plans.schema.json`](plans.schema.json). A port's h
 - **A counting replay transport.** It answers each request with the recorded
   response of the case it matches and counts requests per case. Matching takes
   the method, the path and the canonical body as recorded, with two allowances:
-  the `{version}` path segment may carry the binding's version, the resolved
-  version, or be absent under a token-defaulted binding, and query parameters
-  match as a set.
+  the `{version}` path segment may carry the binding's version or the resolved
+  version, and query parameters match as a set. Under a token-defaulted binding
+  an operation request carries no version segment, and one that carries any
+  matches no case; the description is matched at `latest` and a resource read
+  at the resolved version. A request that matches no case fails the plan.
 - **One cache-enabled client per plan**, reused across the plan's steps, built
   from the plan's `client` block with a static context carrier and, where the
-  port has a connect step, connected. Counts start once the client is built and
-  connected; connect traffic is not part of any plan.
+  port has a connect step, connected. Counts start once the client is
+  connected, unless the `client` block sets `countConnect`: then they start
+  when the client is built, so the plan can assert what connecting sent.
+- **The port's public `clearCache()`**, for the `clearCache` step.
 - **A response gate**, so a held request stays in flight until released, and a
   way to observe that every caller of a `concurrent` step has joined the
   in-flight entry before the step ends: a waiter count the cache exposes to

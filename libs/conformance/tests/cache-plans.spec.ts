@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = path.join(root, 'cache', 'v1');
 
-type Treatment = 'cached' | 'never' | 'uncached' | 'resource';
+type Treatment = 'cached' | 'never' | 'uncached' | 'resource' | 'connection';
 
 interface Operation {
     name: string;
@@ -38,6 +38,7 @@ interface Step {
     preCanceled?: boolean;
     expect?: { error: unknown };
     count?: number;
+    cases?: string[];
     synthetic?: string;
 }
 
@@ -46,8 +47,9 @@ interface Plan {
     covers: string[];
     capabilities: string[];
     client: {
-        binding: 'pinned' | 'unpinned';
+        binding: 'pinned' | 'unpinned' | 'token-defaulted';
         context?: string;
+        countConnect?: boolean;
     };
     steps: Step[];
 }
@@ -168,11 +170,6 @@ function capabilitiesUsed(plan: Plan): Set<string> {
         if (step.step === 'expectWireAborted') used.add('cancellation');
         if (step.variant === 'explicitNullMember')
             used.add('explicitNullMember');
-        if (
-            step.operation &&
-            operations.get(step.operation)?.treatment === 'resource'
-        )
-            used.add('schemeResourceOperations');
     }
     return used;
 }
@@ -201,12 +198,12 @@ describe('cache conformance plans', () => {
     it('list the operations the contract table lists, with the same treatment', () => {
         const rows = [
             ...contract.matchAll(
-                /^\| `([a-z]+\.[A-Za-z]+)` +\| `(GET|POST) ([a-z/-]+)` +\| `([a-z]+)` +\|$/gm,
+                /^\| `([a-z]+\.[A-Za-z]+)` +\| `(GET|POST)(?: ([a-z/-]+))?` +\| `([a-z]+)` +\|$/gm,
             ),
         ].map(([, name, method, route, treatment]) => ({
             name,
             method,
-            route,
+            route: route ?? '',
             treatment,
         }));
         expect(rows).toEqual(document.operations);
@@ -267,6 +264,13 @@ describe('cache conformance plans', () => {
         (_id, plan) => {
             const context = plan.client.context ?? 'ez-full';
             for (const step of plan.steps) {
+                for (const id of step.cases ?? []) {
+                    expect(casesById.get(id), id).toBeDefined();
+                    expect(
+                        casesById.get(id)!.request.path.split('/')[3],
+                        id,
+                    ).toBe(context);
+                }
                 if (step.case === undefined) continue;
                 const recorded = casesById.get(step.case);
                 expect(recorded, step.case).toBeDefined();
@@ -278,7 +282,9 @@ describe('cache conformance plans', () => {
                 expect(operation, step.operation).toBeDefined();
                 expect(recorded!.request.method).toBe(operation!.method);
                 expect(recorded!.request.pathTemplate).toBe(
-                    `/v1/ctx/{ctxId}/{version}/${operation!.route}`,
+                    operation!.route
+                        ? `/v1/ctx/{ctxId}/{version}/${operation!.route}`
+                        : '/v1/ctx/{ctxId}/{version}',
                 );
             }
         },
@@ -345,9 +351,10 @@ describe('cache conformance plans', () => {
 
     it('state wire counts that follow from each operation treatment', () => {
         // Plans made only of calls and counts can be worked out from the
-        // operations table alone: a cacheable call files one entry per
-        // request identity, every other call is a wire trip, and a rejected
-        // call files nothing. A plan whose count disagrees has misread the
+        // operations table alone: a cached call files one entry per request
+        // identity, a resource or connection read is held after its first
+        // trip, every other call is a wire trip, and a rejected call files
+        // nothing. A plan whose count disagrees has misread the
         // contract, so this replays them and compares.
         let replayed = 0;
         for (const plan of document.plans) {
@@ -355,7 +362,8 @@ describe('cache conformance plans', () => {
                 (step) =>
                     step.step === 'call' || step.step === 'expectWireCount',
             );
-            if (!simple || plan.steps.length === 0) continue;
+            if (!simple || plan.steps.length === 0 || plan.client.countConnect)
+                continue;
             replayed += 1;
             const requests = new Map<string, number>();
             const entries = new Set<string>();
@@ -372,7 +380,10 @@ describe('cache conformance plans', () => {
                     continue;
                 }
                 const { treatment } = operations.get(step.operation!)!;
-                const cacheable = treatment === 'cached';
+                const cacheable =
+                    treatment === 'cached' ||
+                    treatment === 'resource' ||
+                    treatment === 'connection';
                 const entry = `${step.operation}|${identity}`;
                 for (let i = 0; i < (step.times ?? 1); i += 1) {
                     if (cacheable && entries.has(entry)) continue;
@@ -382,7 +393,7 @@ describe('cache conformance plans', () => {
                 }
             }
         }
-        expect(replayed).toBeGreaterThan(30);
+        expect(replayed).toBeGreaterThan(25);
     });
 
     it('exercise every operation under the item its treatment answers to', () => {
@@ -390,7 +401,8 @@ describe('cache conformance plans', () => {
             cached: ['C01'],
             never: ['C11'],
             uncached: ['C03'],
-            resource: ['C03'],
+            resource: ['C16'],
+            connection: ['C15'],
         };
         const gaps = new Set(
             document.knownGaps.map(
@@ -510,6 +522,16 @@ describe('cache conformance plans', () => {
                         (step.expect?.error as { status?: number } | undefined)
                             ?.status === 404,
                 ),
+            C15: (plan) =>
+                plan.client.countConnect === true &&
+                plan.steps.some((step) => step.step === 'expectWireTotal'),
+            C16: (plan) =>
+                plan.steps.some((step) => step.step === 'clearCache') ||
+                (plan.client.binding === 'unpinned' &&
+                    plan.steps.some(
+                        (step) => step.synthetic === 'resolved-version',
+                    )),
+            C17: (plan) => plan.client.binding === 'token-defaulted',
             C14: (plan) =>
                 plan.steps.some((step) => step.step === 'mutateResult') &&
                 plan.steps.some(
