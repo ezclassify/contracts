@@ -86,10 +86,14 @@ export const ERROR_REF_TARGETS: Record<ErrorRef, string> = {
     UnprocessableEntity: '#/components/responses/UnprocessableEntity',
     InternalError: '#/components/responses/InternalError',
     NotReady: '#/components/responses/NotReady',
+    PayloadTooLarge: '#/components/responses/PayloadTooLarge',
 };
 
 /** The 429 envelope every operation declares; see {@link buildOperation}. */
 export const TOO_MANY_REQUESTS = '#/components/responses/TooManyRequests';
+
+/** The 504 envelope every operation declares; see {@link buildOperation}. */
+export const GATEWAY_TIMEOUT = '#/components/responses/GatewayTimeout';
 
 /** The application id header every Context operation accepts. */
 export const APPLICATION_ID_PARAMETER = '#/components/parameters/ApplicationId';
@@ -236,6 +240,9 @@ function buildOperation(decl: RouteDecl): Record<string, unknown> {
     // every operation can answer 429. Declaring it here, once, is what puts
     // it on every operation without a route being able to leave it out.
     responses['429'] = { $ref: TOO_MANY_REQUESTS };
+    // The deployment's request time limit wraps every route, the probes and
+    // the body read included, so every operation can answer 504 as well.
+    responses['504'] = { $ref: GATEWAY_TIMEOUT };
     op['responses'] = Object.fromEntries(
         Object.entries(responses).sort(([a], [b]) => Number(a) - Number(b)),
     );

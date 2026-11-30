@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextAccessRequirementsResult,
     CtxAccessDescribeRequirementsRequestBody,
@@ -28,6 +29,7 @@ export const decl: RouteDecl<
             ref: 'UnprocessableEntity',
             description: 'Context has no access policy attached.',
         },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxAccessDescribeRequirementsRequestBody' },

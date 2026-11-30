@@ -1,4 +1,5 @@
 import type { ErrorResponse } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 
 /** Errors returned by the Context document audit operation. */
 export const documentRouteErrors = [
@@ -10,5 +11,6 @@ export const documentRouteErrors = [
         description:
             'A supplied finding determination or manual selection is stale.',
     },
+    payloadTooLarge,
     { status: 500, ref: 'InternalError' },
 ] as const satisfies readonly ErrorResponse[];

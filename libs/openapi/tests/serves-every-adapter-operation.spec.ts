@@ -395,6 +395,64 @@ describe('every operation can be rate limited', () => {
     });
 });
 
+describe('the deployment bounds every request', () => {
+    const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
+        Object.entries(
+            item as Record<
+                string,
+                { responses: Record<string, unknown>; requestBody?: unknown }
+            >,
+        )
+            .filter(([method]) => ['get', 'post'].includes(method))
+            .map(([method, operation]) => ({ path, method, operation })),
+    );
+
+    it('declares the 504 envelope on every operation, the probes included', () => {
+        expect(operations.length).toBeGreaterThan(30);
+        for (const { path, method, operation } of operations) {
+            expect(
+                operation.responses['504'],
+                `${method.toUpperCase()} ${path}`,
+            ).toEqual({ $ref: '#/components/responses/GatewayTimeout' });
+        }
+        const envelope = spec.components.responses?.['GatewayTimeout'] as {
+            content: Record<string, { schema: { $ref: string } }>;
+        };
+        expect(envelope.content['application/json'].schema.$ref).toBe(
+            '#/components/schemas/ErrorResponse',
+        );
+    });
+
+    it('declares the 413 envelope on every operation whose body the server reads, and on no other', () => {
+        // The structural view takes a body schema with nothing in it, so the
+        // server never reads that body and never answers it with a 413.
+        const unread = '/v1/ctx/{ctxId}/{version}/scheme/view';
+        let bounded = 0;
+        for (const { path, method, operation } of operations) {
+            const reads =
+                operation.requestBody !== undefined && path !== unread;
+            const declared = operation.responses['413'];
+            if (reads) {
+                bounded += 1;
+                expect(declared, `${method.toUpperCase()} ${path}`).toEqual({
+                    $ref: '#/components/responses/PayloadTooLarge',
+                });
+            } else {
+                expect(declared, `${method.toUpperCase()} ${path}`).toBe(
+                    undefined,
+                );
+            }
+        }
+        expect(bounded).toBeGreaterThan(15);
+        const envelope = spec.components.responses?.['PayloadTooLarge'] as {
+            content: Record<string, { schema: { $ref: string } }>;
+        };
+        expect(envelope.content['application/json'].schema.$ref).toBe(
+            '#/components/schemas/ErrorResponse',
+        );
+    });
+});
+
 /**
  * A generator reads this document and writes a client. Without the bearer
  * scheme declared here it writes an unauthenticated one for a runtime that

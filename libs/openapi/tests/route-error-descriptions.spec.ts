@@ -23,7 +23,10 @@ const spec = yaml.load(
 ) as {
     paths: Record<
         string,
-        Record<string, { responses: Record<string, Response> }>
+        Record<
+            string,
+            { description?: string; responses: Record<string, Response> }
+        >
     >;
 };
 
@@ -48,15 +51,26 @@ describe('route error descriptions', () => {
         expect(described).toBeGreaterThan(0);
     });
 
-    it('says the parts cap on process, validate and explain is set by the deployment, with no schema maximum', () => {
-        // `parts` changes what the whole is judged against, so the reader's
-        // call takes it as well as the author's, and all three share one cap.
-        const routes = ['process', 'validate', 'explain'];
+    it('says a deployment bounds the list-taking marking operations by body size and work, with no schema maximum', () => {
+        // The deployment, not the contract, sets these bounds, so the routes
+        // say what happens at them and the request schemas state no count.
+        const routes = [
+            'process',
+            'validate',
+            'explain',
+            'aggregate',
+            'check-coverage',
+        ];
         for (const route of routes) {
             const op =
                 spec.paths[`/v1/ctx/{ctxId}/{version}/scheme/${route}`].post;
-            expect(op.responses['400'].description).toMatch(
-                /`parts` holds more entries than this deployment allows/,
+            expect(op.description, route).toMatch(/refused with 413/);
+            expect(op.description, route).toMatch(/`_recognition_incomplete`/);
+            expect(op.responses['413']?.$ref, route).toBe(
+                '#/components/responses/PayloadTooLarge',
+            );
+            expect(op.responses['400'].description ?? '', route).not.toMatch(
+                /`parts`/,
             );
         }
         const bodies = (
@@ -82,10 +96,11 @@ describe('route error descriptions', () => {
             expect(bodies[body].properties.parts).toBeDefined();
             expect(bodies[body].properties.parts.maxItems).toBeUndefined();
         }
-        // Negative control: a route without `parts` says nothing about a cap.
+        // Negative control: a route that takes no list of markings says
+        // nothing about a work ceiling.
         expect(
             spec.paths['/v1/ctx/{ctxId}/{version}/scheme/render'].post
-                .responses['400'].description ?? '',
-        ).not.toMatch(/`parts`/);
+                .description,
+        ).not.toMatch(/work ceiling/);
     });
 });

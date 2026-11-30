@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeNoticesResult,
@@ -25,6 +26,7 @@ export const decl: RouteDecl<
     errorResponses: [
         { status: 400, ref: 'BadRequest' },
         { status: 404, ref: 'NotFound' },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxSchemeNoticesRequestBody' },

@@ -77,6 +77,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "429":
           $ref: "#/components/responses/TooManyRequests"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ready:
     get:
       operationId: getReady
@@ -103,6 +105,8 @@ paths:
         "503":
           $ref: "#/components/responses/NotReady"
           description: Runtime host is starting or required local artifacts are unavailable
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx:
     get:
       operationId: ctxList
@@ -135,6 +139,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
       parameters:
         - $ref: "#/components/parameters/ApplicationId"
   /v1/ctx/{ctxId}:
@@ -174,6 +180,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}:
     get:
       operationId: ctxDescribe
@@ -238,6 +246,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/document/audit:
     post:
       operationId: ctxDocumentAudit
@@ -250,7 +260,8 @@ paths:
         answers authored correctness and guide review. The standard response profile is the default; summary suits only
         an initial large-document overview, standard is needed before analyst decisions or remediation, and full only
         when matched text or complete breakdowns are necessary. responseProjection counts and omittedFields state what
-        the profile left out; omitted detail is not absent evidence.
+        the profile left out; omitted detail is not absent evidence. A deployment bounds the size of the request body,
+        and a body over that limit is refused with 413.
       tags:
         - context
         - document
@@ -298,10 +309,14 @@ paths:
         "409":
           $ref: "#/components/responses/Conflict"
           description: A supplied finding determination or manual selection is stale.
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme:
     get:
       operationId: ctxSchemeSummary
@@ -357,6 +372,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/concepts:
     get:
       operationId: ctxSchemeConcepts
@@ -414,6 +431,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/categories:
     get:
       operationId: ctxSchemeCategories
@@ -471,6 +490,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/formats:
     get:
       operationId: ctxSchemeFormats
@@ -528,6 +549,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/scopes:
     get:
       operationId: ctxSchemeScopes
@@ -582,6 +605,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/label-presets:
     get:
       operationId: ctxSchemeLabelPresets
@@ -639,6 +664,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/apply-preset:
     post:
       operationId: ctxSchemeApplyPreset
@@ -701,10 +728,14 @@ paths:
           description: Invalid or missing request fields, or an `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/process:
     post:
       operationId: ctxSchemeProcess
@@ -714,7 +745,10 @@ paths:
         composed scheme (base + layers), settles it, and returns everything validate returns plus what an author needs:
         the corrections to the text, proven fix paths, the outputs named in `outputs` and, when `suggestFor` names
         categories, the picker options for them. The :version segment may be omitted to default to "latest"; the
-        resolved version is returned in the X-EzClassify-Resolved-Version response header.
+        resolved version is returned in the X-EzClassify-Resolved-Version response header. A deployment bounds the
+        request body and the work one call may spend: a body over its size limit is refused with 413, and a call that
+        reaches its work ceiling answers invalid, with a `_recognition_incomplete` error and nothing rendered, never a
+        partial result.
       tags:
         - context
         - scheme
@@ -764,15 +798,18 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
           description: >-
-            Invalid or missing request fields; an `inputFormat`, an `outputFormat`, an `outputs` address or a
-            `suggestFor` category the scheme does not declare; or `parts` holds more entries than this deployment
-            allows. The deployment sets that cap, so the schema states no maximum.
+            Invalid or missing request fields, or an `inputFormat`, an `outputFormat`, an `outputs` address or a
+            `suggestFor` category the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/validate:
     post:
       operationId: ctxSchemeValidate
@@ -784,7 +821,10 @@ paths:
         do on process. Returns the settled facts, the verdicts, errors and warnings, the changes settling made, the
         marking written back with what that writing left out, how recognition read it, the notices it requires, and its
         display color. Fix paths and corrections to the text belong to process. The :version segment may be omitted to
-        default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header.
+        default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header. A
+        deployment bounds the request body and the work one call may spend: a body over its size limit is refused with
+        413, and a call that reaches its work ceiling answers invalid, with a `_recognition_incomplete` error and
+        nothing rendered, never a partial result.
       tags:
         - context
         - scheme
@@ -835,15 +875,17 @@ paths:
           $ref: "#/components/responses/BadRequest"
           description: >-
             Invalid or missing request fields; a request that carries both `input` and `assertions`, or neither;
-            `inputFormat` sent with `assertions`; an `inputFormat` or `outputFormat` the scheme does not declare; or
-            `parts` holds more entries than this deployment allows. The deployment sets that cap, so the schema states
-            no maximum.
+            `inputFormat` sent with `assertions`; or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/explain:
     post:
       operationId: ctxSchemeExplain
@@ -852,7 +894,10 @@ paths:
         Processes the input exactly as the process operation does and returns the trace of that processing instead of
         its result: what was read, what was repaired, what the scheme's rules inferred, what was found wrong, and what
         was written. Use it to answer why a marking came out the way it did. The :version segment may be omitted to
-        default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header.
+        default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header. A
+        deployment bounds the request body and the work one call may spend: a body over its size limit is refused with
+        413, and a call that reaches its work ceiling answers invalid, with a `_recognition_incomplete` error and
+        nothing rendered, never a partial result.
       tags:
         - context
         - scheme
@@ -901,16 +946,17 @@ paths:
                 $ref: "#/components/schemas/ContextSchemeExplainResult"
         "400":
           $ref: "#/components/responses/BadRequest"
-          description: >-
-            Invalid or missing request fields; an `inputFormat` or `outputFormat` the scheme does not declare; or
-            `parts` holds more entries than this deployment allows. The deployment sets that cap, so the schema states
-            no maximum.
+          description: Invalid or missing request fields, or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/render:
     post:
       operationId: ctxSchemeRender
@@ -967,10 +1013,14 @@ paths:
           description: Invalid or missing request fields, or an `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/diff:
     post:
       operationId: ctxSchemeDiff
@@ -1028,10 +1078,14 @@ paths:
           description: Invalid or missing request fields, or an `inputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/view:
     post:
       operationId: ctxSchemeView
@@ -1092,6 +1146,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/notices:
     post:
       operationId: ctxSchemeNotices
@@ -1149,17 +1205,24 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/scan:
     post:
       operationId: ctxSchemeScan
       summary: Scan text for markings in a context
       description: >-
         Scans the provided text for marking occurrences against the context's composed scheme and returns the results in
-        a resolved Context envelope. The :version segment may be omitted to default to "latest".
+        a resolved Context envelope. The :version segment may be omitted to default to "latest". A deployment bounds the
+        request body and the work one scan may spend: a body over its size limit is refused with 413, and a scan that
+        reaches its work ceiling says so in `limits`, with `status` `resource-limit` and the ceiling in `limitHit`,
+        rather than passing a partial read off as complete.
       tags:
         - context
         - scheme
@@ -1211,10 +1274,14 @@ paths:
           description: Invalid or missing request fields, or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/aggregate:
     post:
       operationId: ctxSchemeAggregate
@@ -1225,7 +1292,9 @@ paths:
         names the role the inputs are read in, and `{ role: 'part', partOf }` reads each as a part of that whole, as in
         a whole's parts rollup. Supply either `inputs` (marking strings) or `assertionSets` (already-parsed assertion
         arrays for lossless transport of scope-only assertions and capture values): exactly one, not both. The :version
-        segment may be omitted to default to "latest".
+        segment may be omitted to default to "latest". A deployment bounds the request body and the work one call may
+        spend: a body over its size limit is refused with 413, and a call that reaches its work ceiling answers invalid,
+        with a `_recognition_incomplete` error and nothing rendered, never a partial result.
       tags:
         - context
         - scheme
@@ -1281,10 +1350,14 @@ paths:
             `inputFormat` sent with `assertionSets`; or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/suggest:
     post:
       operationId: ctxSchemeSuggest
@@ -1346,10 +1419,14 @@ paths:
             `inputFormat` sent with `assertions`; or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/suggest-for-categories:
     post:
       operationId: ctxSchemeSuggestForCategories
@@ -1416,17 +1493,24 @@ paths:
           description: Invalid or missing request fields, or an `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/check-coverage:
     post:
       operationId: ctxSchemeCheckCoverage
       summary: Check marking coverage in a context
       description: >-
         Aggregates the child markings using the context's composed scheme and checks whether the result is covered by
-        the parent marking. The :version segment may be omitted to default to "latest".
+        the parent marking. The :version segment may be omitted to default to "latest". A deployment bounds the request
+        body and the work one call may spend: a body over its size limit is refused with 413, and a call that reaches
+        its work ceiling answers invalid, with a `_recognition_incomplete` error and nothing rendered, never a partial
+        result.
       tags:
         - context
         - scheme
@@ -1481,10 +1565,14 @@ paths:
           description: Invalid or missing request fields, or an `inputFormat` or `outputFormat` the scheme does not declare.
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/scheme/describe-concept:
     get:
       operationId: ctxSchemeDescribeConcept
@@ -1561,6 +1649,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/access/check:
     post:
       operationId: ctxAccessCheck
@@ -1616,6 +1706,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no access policy attached.
@@ -1623,6 +1715,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/access/describe-requirements:
     post:
       operationId: ctxAccessDescribeRequirements
@@ -1672,6 +1766,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no access policy attached.
@@ -1679,6 +1775,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/access/rules:
     get:
       operationId: ctxAccessRules
@@ -1726,6 +1824,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/guide/scan:
     post:
       operationId: ctxGuideScan
@@ -1733,7 +1833,7 @@ paths:
       description: >-
         Scans the provided text against the guides attached to the context and returns per-guide scan results. The
         optional `guideId` body field restricts the scan to a single guide; otherwise every guide in the context is
-        consulted.
+        consulted. A deployment bounds the size of the request body, and a body over that limit is refused with 413.
       tags:
         - context
         - guide
@@ -1774,6 +1874,8 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no guides attached.
@@ -1781,6 +1883,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/guide/evaluate:
     post:
       operationId: ctxGuideEvaluate
@@ -1837,6 +1941,8 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
           description: Context or version not found, or the Context has no guide with a `guideId` the request names.
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no guides attached.
@@ -1844,6 +1950,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/guide/view:
     post:
       operationId: ctxGuideView
@@ -1890,6 +1998,8 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
           description: Context or version not found, or the Context has no guide with that `guideId`.
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no guides attached.
@@ -1897,6 +2007,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/crosswalk/translate:
     post:
       operationId: ctxCrosswalkTranslate
@@ -1949,6 +2061,8 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
           description: Context or version not found, or the Context has no crosswalk with that `crosswalkId`.
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "422":
           $ref: "#/components/responses/UnprocessableEntity"
           description: Context has no crosswalks attached.
@@ -1956,6 +2070,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /v1/ctx/{ctxId}/{version}/crosswalk/describe:
     get:
       operationId: ctxCrosswalkDescribe
@@ -2002,6 +2118,8 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/InternalError"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
 components:
   schemas:
     AccessComparisonResult:
@@ -8860,6 +8978,28 @@ components:
                 from being refused.
               value:
                 error: not_found
+    PayloadTooLarge:
+      description: >
+        The request body is larger than this deployment accepts. A deployment sets one body limit for marking operations
+        and another for document operations, so the schema states no size. The message names the limit in bytes; branch
+        on the status. Send a smaller body, such as fewer entries or a shorter document, rather than retrying the same
+        one.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    GatewayTimeout:
+      description: >
+        The request ran past this deployment's time limit for one request, and the server stopped waiting for its
+        answer. This is the server's limit, not the caller's own timeout. Nothing from the request is returned. The same
+        request may succeed when the server is less busy; a request that times out every time is too large for this
+        deployment.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error: Request timed out
     UnprocessableEntity:
       description: >
         The request is well formed, but the Context cannot serve it: the Context has no component of the kind the

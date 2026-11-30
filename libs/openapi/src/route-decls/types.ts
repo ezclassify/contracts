@@ -26,9 +26,14 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
  * `scripts/openapi-http-overlay.yaml`. Each string maps to a `$ref` in the
  * emitted spec.
  *
- * There is no `TooManyRequests` member. The emitter declares the 429 envelope
- * on every operation itself, because the rate limiter answers ahead of every
- * route, so no route declares it and none can leave it out.
+ * There is no `TooManyRequests` or `GatewayTimeout` member. The emitter
+ * declares the 429 and 504 envelopes on every operation itself, because the
+ * rate limiter and the request time limit answer ahead of every route, so no
+ * route declares them and none can leave them out.
+ *
+ * `PayloadTooLarge` is declared by each route that reads a request body, and
+ * only by those: a route whose body the server does not read never answers
+ * 413.
  *
  * There is no `Unauthorized` member. The server answers an unauthenticated
  * request with the constant not-found shape, so no route has a 401 to declare
@@ -41,7 +46,8 @@ export type ErrorRef =
     | 'NotFound'
     | 'UnprocessableEntity'
     | 'InternalError'
-    | 'NotReady';
+    | 'NotReady'
+    | 'PayloadTooLarge';
 
 /** A single error response entry declared by a route. */
 export interface ErrorResponse {

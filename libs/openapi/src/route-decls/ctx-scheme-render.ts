@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     CtxSchemeRenderRequestBody,
@@ -30,6 +31,7 @@ export const decl: RouteDecl<
                 'Invalid or missing request fields, or an `outputFormat` the scheme does not declare.',
         },
         { status: 404, ref: 'NotFound' },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxSchemeRenderRequestBody' },
