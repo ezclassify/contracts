@@ -147,7 +147,7 @@
                     "description": "Human-readable label for UI display."
                 },
                 "marking": {
-                    "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.",
+                    "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                     "type": "string"
                 },
                 "position": {
@@ -538,7 +538,7 @@
                     "type": "array"
                 },
                 "marking": {
-                    "description": "This concept's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.",
+                    "description": "This concept's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                     "type": "string"
                 },
                 "members": {
@@ -578,7 +578,7 @@
                     "type": "array"
                 },
                 "stands_for_whole": {
-                    "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `_stand_in_requires_whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme.",
+                    "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `_stand_in_requires_whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme. Only in a scheme with a part block.",
                     "type": "string"
                 },
                 "text_input": {
@@ -797,11 +797,11 @@
                 },
                 "role": {
                     "$ref": "#/definitions/ProcessingRole",
-                    "description": "Processing-context role filter ('whole' or 'part')."
+                    "description": "Processing-context role filter ('whole' or 'part'). 'part' needs the scheme's part block."
                 },
                 "target": {
                     "$ref": "#/definitions/RuleConditionTarget",
-                    "description": "Which assertion set to evaluate: 'self' (default), 'context' (whole marking), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)."
+                    "description": "Which assertion set to evaluate: 'self' (default), 'context' (the whole a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)."
                 },
                 "value": {
                     "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.",
@@ -850,7 +850,7 @@
             "description": "A surface's default view for each role, where the right default depends on whether the marking is a whole or a part.\n\n`{ whole: full, part: short }` writes a whole marking in `full` and a part in `short`. `whole` is required and `part` falls back to it, so `{ whole: block }` and `{ whole: block, part: block }` mean what the view id `block` means. A marking with no role is written as a whole, the same way the engine reads a call that names no role as a call about the whole marking. Each value is one of the surface's own views, and no other key is allowed.\n\nWhere `part` names a view of its own, that view is a view of part markings and the `whole` view is not, so a marking written in either is read back as that view and written in it again: a part, as a part, and a whole, as a whole or as a marking with no role. The exception is text that a form of a view of another role writes the same way: it reads back with no role, as `RenderConfigDoc.surfaces` decides, and a request that names neither an output nor a role writes it as a whole.",
             "properties": {
                 "part": {
-                    "description": "The view a part marking is written in. Where the surface has views of part markings, one of them, and a view of part markings whenever it is not the `whole` view. Absent, the `whole` view.",
+                    "description": "The view a part marking is written in. Where the surface has views of part markings, one of them, and a view of part markings whenever it is not the `whole` view. Absent, the `whole` view. Only in a scheme with a part block.",
                     "type": "string"
                 },
                 "whole": {
@@ -878,19 +878,14 @@
         },
         "EmbeddedMarkingStyleDoc": {
             "additionalProperties": false,
-            "description": "Embedded-marking style: pattern wrapping an inner marking in free text.",
+            "description": "One way a part is written inside running text: the pattern that finds it and the template that writes it.",
             "properties": {
-                "auto_insert": {
-                    "const": "every-paragraph",
-                    "description": "Set to `every-paragraph` to have the host UI prompt for a marking on each new paragraph. Absent, the host never prompts on its own.",
-                    "type": "string"
-                },
                 "pattern": {
-                    "description": "Regex with one capture group around the inner marking text.",
+                    "description": "Regex with one capture group around the marking inside the wrapper.",
                     "type": "string"
                 },
                 "template": {
-                    "description": "Output template when re-emitting the wrapper. `{marking}` is replaced. Required: an insertion has to round-trip through this scheme's own `pattern`, so the engine cannot supply a wrapper syntax of its own.",
+                    "description": "The text written when a part is inserted, with `{marking}` replaced by the rendered marking. Holds `{marking}` exactly once, and what it writes is read back by `pattern`, so the engine supplies no wrapper of its own.",
                     "type": "string"
                 }
             },
@@ -988,7 +983,7 @@
                             "type": "array"
                         },
                         "marking": {
-                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.",
+                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                             "type": "string"
                         },
                         "mode": {
@@ -997,7 +992,7 @@
                             "type": "string"
                         },
                         "omit_whole_values": {
-                            "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values.",
+                            "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values. Only in a scheme with a part block, and only where some concept declares `stands_for_whole`.",
                             "type": "boolean"
                         },
                         "prefix": {
@@ -1051,7 +1046,7 @@
                             "type": "array"
                         },
                         "marking": {
-                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.",
+                            "description": "This format's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                             "type": "string"
                         },
                         "mode": {
@@ -1060,7 +1055,7 @@
                             "type": "string"
                         },
                         "omit_whole_values": {
-                            "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values.",
+                            "description": "Write a part's stand-in in place of the values it took from its whole.\n\nA part that holds a stand-in (a concept that declares `stands_for_whole`) and was read against a whole holds the whole's values in the category the stand-in names. This format leaves those values out, so the part is written back with the word it was read with. It applies only to a part read on its own: a rollup is a whole, and is always written with its values. A print filter only: every condition in this format still sees the values. Only in a scheme with a part block, and only where some concept declares `stands_for_whole`.",
                             "type": "boolean"
                         },
                         "prefix": {
@@ -1470,7 +1465,7 @@
                 },
                 "role": {
                     "$ref": "#/definitions/ProcessingRole",
-                    "description": "The role of the markings this is a view of.\n\nText read as this view is a marking of this role, so a request about it that names no output and no context role is written in its surface's default for this role. Absent, the view has no role, as an attribute list or a block that is neither a whole nor a part has none, and text read as it has none either.\n\nText read in a form has one role, so the views on other surfaces that name one of this view's forms state the role this view states, or no role when this view states none."
+                    "description": "The role of the markings this is a view of.\n\nText read as this view is a marking of this role, so a request about it that names no output and no context role is written in its surface's default for this role. Absent, the view has no role, as an attribute list or a block that is neither a whole nor a part has none, and text read as it has none either.\n\nText read in a form has one role, so the views on other surfaces that name one of this view's forms state the role this view states, or no role when this view states none. `part` only in a scheme with a part block."
                 }
             },
             "required": ["format", "id"],
@@ -1491,6 +1486,50 @@
                     "type": "array"
                 }
             },
+            "type": "object"
+        },
+        "PartBlockDoc": {
+            "additionalProperties": false,
+            "description": "What a scheme says about its parts. A scheme without this block has no parts: nothing in a document is read as a part, a document audit requires none, and a request that names the part role is refused.\n\nA layer writes only the fields it changes, and may give a stack its first `part` block. Each field it states replaces the stack's; each it leaves out is inherited. A layer that writes `part` states `required`. That `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal; a layer that gives a stack its first `part` block may state any value.",
+            "properties": {
+                "called": {
+                    "$ref": "#/definitions/RoleTermDoc",
+                    "description": "What a part is called, such as `{ singular: section mark, plural: section marks }`. Absent, \"part\"."
+                },
+                "embedded": {
+                    "description": "The ways a part is written inside running text. Text a pattern wraps is a part, whatever format it reads in. The first entry is the one a host writes.",
+                    "items": {
+                        "$ref": "#/definitions/EmbeddedMarkingStyleDoc"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "governs": {
+                    "description": "How much text a part governs in a document audit: `paragraph` (the default), the line its mark stands on; or `until-next`, from its mark through to the next part mark, for a scheme where one mark heads a section.",
+                    "enum": ["paragraph", "until-next"],
+                    "type": "string"
+                },
+                "leads": {
+                    "const": "every-paragraph",
+                    "description": "`every-paragraph`: a part leads every paragraph. A host prompts for a part on each new paragraph, and a document audit reads a wrapper at a paragraph's start as a part mark even when its marking does not read. Needs `embedded`, and cannot be stated with `governs: until-next`.",
+                    "type": "string"
+                },
+                "read_in": {
+                    "description": "The formats a part is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`. A line read in one of these formats, and in none `whole.read_in` lists, is a part.",
+                    "items": { "type": "string" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "read_with_whole": {
+                    "description": "When true, a marking is read in the role its request gives, a request that gives none reads a whole, and a part's rules can read the whole it is part of. Whether or not it is, `process`, `validate` and `explain` compare a part that is valid on its own with a whole that reads and is valid.",
+                    "type": "boolean"
+                },
+                "required": {
+                    "$ref": "#/definitions/RoleRequirementDoc",
+                    "description": "Whether a document needs part markings: `true`, `false` or `{ when }`, which may test `{ present: whole }` or `{ present: part }`. Always stated. While it holds, document text no part governs is flagged. Anything but `false` needs a way to find a part in text: `embedded`, `read_in`, or a view of parts."
+                }
+            },
+            "required": ["required"],
             "type": "object"
         },
         "PhraseDoc": {
@@ -1545,6 +1584,18 @@
                 }
             ],
             "description": "Position spec for a concept: where it renders among the concepts of its category.\n\n- `'first'` / `'last'`: ahead of or behind every other position.\n- Number: absolute position; lower renders earlier.\n- `{ after: <id> }`: renders after the named concept.\n\nA relative spec names a concept of the same category. A name that resolves to no concept places this one last and reports a warning; relative specs that form a cycle are a load error."
+        },
+        "PresenceTestDoc": {
+            "additionalProperties": false,
+            "description": "A test of whether the document carries a marking in a role, whatever it says. Only a role requirement's `when` takes it, in place of a condition.",
+            "properties": {
+                "present": {
+                    "$ref": "#/definitions/ProcessingRole",
+                    "description": "The role whose presence makes the marking required. A document audit counts a marking in that role once it finds one, whether or not it reads in full or is valid: a whole is any line it takes for a whole, and a part is any part mark it finds, a mark it cannot read included. `part` needs the scheme's `part` block. A whole is never required when a whole is present, so `whole.required` cannot name `whole`."
+                }
+            },
+            "required": ["present"],
+            "type": "object"
         },
         "ProcessingRole": {
             "description": "Structural role of a marking within a processing operation.",
@@ -1676,6 +1727,44 @@
                     "type": "array"
                 }
             },
+            "type": "object"
+        },
+        "RequiredWhenDoc": {
+            "additionalProperties": false,
+            "description": "The condition under which a document needs a marking in a role.",
+            "properties": {
+                "when": {
+                    "anyOf": [
+                        { "$ref": "#/definitions/WhenDoc" },
+                        { "$ref": "#/definitions/PresenceTestDoc" }
+                    ],
+                    "description": "Holds when the document needs the marking. Either a condition or a presence test, `{ present: whole }` or `{ present: part }`, which holds when the document carries a marking in that role.\n\nA document audit asks a condition after it has found the document's markings: of the facts of the document's first whole, with each part it read as a contributor, and with the role being required as the marking's role. A condition about the parts is written with `target: contributors`: `{ target: contributors, quantifier: any, all: [{ named_condition: some-restricted }] }` holds when some part is restricted. A condition about the whole's own facts holds only when the whole reads with those facts. To require a marking because the document carries a whole or a part at all, whatever it says, use a presence test. Named conditions come from `named_conditions`. While the condition does not hold, the marking is optional."
+                }
+            },
+            "required": ["when"],
+            "type": "object"
+        },
+        "RoleRequirementDoc": {
+            "anyOf": [
+                { "type": "boolean" },
+                { "$ref": "#/definitions/RequiredWhenDoc" }
+            ],
+            "description": "Whether a document needs a marking in a role: always (`true`), never (`false`), or while a condition or presence test holds (`{ when }`)."
+        },
+        "RoleTermDoc": {
+            "additionalProperties": false,
+            "description": "What a role is called: the word for one and, when it is not `singular` with an `s`, for more than one.",
+            "properties": {
+                "plural": {
+                    "description": "The word for more than one, such as `headers`. Absent, `singular` followed by `s`.",
+                    "type": "string"
+                },
+                "singular": {
+                    "description": "The word for one, such as `header`.",
+                    "type": "string"
+                }
+            },
+            "required": ["singular"],
             "type": "object"
         },
         "RollupIntersectDoc": {
@@ -1900,13 +1989,6 @@
                     "description": "Longer description of what this scheme covers.",
                     "type": "string"
                 },
-                "embedded_marking": {
-                    "description": "Embedded-marking styles for inline parsing/rendering.",
-                    "items": {
-                        "$ref": "#/definitions/EmbeddedMarkingStyleDoc"
-                    },
-                    "type": "array"
-                },
                 "filters": {
                     "description": "View filters.",
                     "items": { "$ref": "#/definitions/FilterDoc" },
@@ -1947,73 +2029,13 @@
                     "$ref": "#/definitions/ParseConfigDoc",
                     "description": "Parse configuration."
                 },
-                "part_scope": {
-                    "description": "How much text a part marking governs in a document audit: `'paragraph'` (default, the mark's own line(s)) or `'until-next'` (through to the next part marking, a section style). Lets schemes that place/scope markings differently audit correctly. Maps to runtime `Scheme.partScope`.",
-                    "enum": ["paragraph", "until-next"],
-                    "type": "string"
+                "part": {
+                    "$ref": "#/definitions/PartBlockDoc",
+                    "description": "Parts. Absent: this scheme has no parts."
                 },
                 "render": {
                     "$ref": "#/definitions/RenderConfigDoc",
                     "description": "Render configuration."
-                },
-                "role_aware": {
-                    "description": "When true, this scheme reads a marking in the role its context gives, and a part's rules can read the whole it is part of. Whether or not it is, `process`, `validate` and `explain` compare a part that is valid on its own with a whole that reads and is valid.",
-                    "type": "boolean"
-                },
-                "role_detection": {
-                    "additionalProperties": false,
-                    "description": "When a marking in each role is required and, for a scheme without `render.surfaces`, the formats each role is read in.\n\nA role's `required_when` condition evaluates after discovery against authored whole assertions and authored part contributors. Omitted, a whole is optional and a part required. Named conditions use the same scheme condition registry.\n\nA scheme that declares `render.surfaces` lists no formats here: each of its views states its own `role`, and a role is read in the forms of the views that state it. A role takes `{ required_when: ... }` and nothing else, and a list, flat or under `views`, is refused.\n\nA scheme without `render.surfaces` lists the format ids each role is read in, in one of two shapes:\n\n- Flat: `{ whole: ['full'], part: ['wrapped'] }`.\n- Nested: `{ whole: { views: [...] }, part: { views: [...] } }`: the same list under `views`, beside an optional `required_when`.\n\nEither way the lists are about reading. The view or format a marking in each role is written in, when a request names none, comes from the surface's `default`, or from `render.default`. A role entry that says nothing is refused.",
-                    "properties": {
-                        "part": {
-                            "anyOf": [
-                                {
-                                    "items": { "type": "string" },
-                                    "type": "array"
-                                },
-                                {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "required_when": {
-                                            "$ref": "#/definitions/WhenDoc",
-                                            "description": "The condition under which a part marking is required."
-                                        },
-                                        "views": {
-                                            "description": "The format ids a part marking is read in.",
-                                            "items": { "type": "string" },
-                                            "type": "array"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            ],
-                            "description": "How a part marking is detected."
-                        },
-                        "whole": {
-                            "anyOf": [
-                                {
-                                    "items": { "type": "string" },
-                                    "type": "array"
-                                },
-                                {
-                                    "additionalProperties": false,
-                                    "properties": {
-                                        "required_when": {
-                                            "$ref": "#/definitions/WhenDoc",
-                                            "description": "The condition under which a whole marking is required."
-                                        },
-                                        "views": {
-                                            "description": "The format ids a whole marking is read in.",
-                                            "items": { "type": "string" },
-                                            "type": "array"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            ],
-                            "description": "How a whole marking is detected."
-                        }
-                    },
-                    "type": "object"
                 },
                 "rollup_pipelines": {
                     "description": "Rollup pipelines for categories with `rollup: pipeline`.",
@@ -2067,7 +2089,11 @@
                 },
                 "vocabulary": {
                     "$ref": "#/definitions/VocabularyDoc",
-                    "description": "Display-term overrides consulted by runtime UI components. Same shape and chokepoint as guide's and access's own top-level `vocabulary` block: an open map from a term key to a `{ singular, plural }` pair (or a bare `singular`, auto-pluralized). Reserved scheme keys are `handbook`, which renames the scheme's reference surface, `whole` / `part`, which name the structural context roles, and `marking`, the word a document written in this scheme labels its `marking` fields with (a host shows \"Marking\" when the marking scheme declares none). For example: `{ handbook: { singular: \"Register\" }, whole: { singular: \"banner\" }, marking: { singular: \"label\" } }`."
+                    "description": "Display words consulted by runtime UI components. Same shape and chokepoint as guide's and access's own top-level `vocabulary` block: an open map from a term key to a `{ singular, plural }` pair; a term with only `singular` takes `singular` with an `s` as its plural. Reserved scheme keys are `handbook`, which renames the scheme's reference surface, and `marking`, the word a document written in this scheme labels its `marking` fields with (a host shows \"Marking\" when the marking scheme declares none). A role's words are its block's `called`, so `whole` and `part` are not vocabulary keys. For example: `{ handbook: { singular: \"Register\" }, marking: { singular: \"label\" } }`."
+                },
+                "whole": {
+                    "$ref": "#/definitions/WholeBlockDoc",
+                    "description": "Wholes: what they are called, how they are read, and when one is required."
                 }
             },
             "required": ["id", "version", "name", "data"],
@@ -2130,7 +2156,7 @@
                     "type": "string"
                 },
                 "marking": {
-                    "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.",
+                    "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
                     "type": "string"
                 },
                 "max": {
@@ -2503,6 +2529,27 @@
                     "const": "contributors",
                     "description": "Evaluate the complete boolean expression separately for each contributor.",
                     "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "WholeBlockDoc": {
+            "additionalProperties": false,
+            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer writes only the fields it changes. Each field it states replaces the stack's; each it leaves out is inherited. A layer's `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal.",
+            "properties": {
+                "called": {
+                    "$ref": "#/definitions/RoleTermDoc",
+                    "description": "What a whole is called, such as `{ singular: header, plural: headers }`. Absent, \"whole\"."
+                },
+                "read_in": {
+                    "description": "The formats a whole is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`.\n\nA line read in one of these formats is a whole. A format both blocks list is read as a whole, so a scheme whose wholes and parts share a format tells a part by `part.embedded` alone.",
+                    "items": { "type": "string" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "required": {
+                    "$ref": "#/definitions/RoleRequirementDoc",
+                    "description": "Whether a document needs a whole marking: `true`, `false` (the default) or `{ when }`, which may test `{ present: part }`. While it holds, a document with no whole is flagged."
                 }
             },
             "type": "object"

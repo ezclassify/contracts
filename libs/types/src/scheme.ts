@@ -1996,12 +1996,22 @@ export interface EmbeddedMarkingStyle {
      */
     template: string;
     /**
-     * Whether the host UI should prompt the user to add a marking.
-     * "every-paragraph" pops the picker on each new paragraph. Absent, the
-     * host never prompts on its own.
+     * "every-paragraph" when the scheme's parts lead every paragraph
+     * (`part.leads`): a host prompts for a part on each new paragraph, and a
+     * document audit reads a wrapper at a paragraph's start as a part mark even
+     * when its marking does not read. Absent, a host never prompts on its own.
      */
     autoInsert?: EmbeddedMarkingStyleAutoInsert;
 }
+
+/** A test of whether the document carries a marking in a role. */
+export interface PresenceTest {
+    /** The role whose marking the document carries. */
+    present: ProcessingRole;
+}
+
+/** Whether a document needs a marking in a role: always, never, or while a condition or presence test holds. */
+export type RoleRequirement = boolean | { when: When | PresenceTest };
 
 /** A singular/plural display-word pair. */
 export interface Term {
@@ -2087,17 +2097,19 @@ export interface ConceptDescription {
 export interface ProcessingContext {
     /**
      * Role of the marking being read: `'whole'` (the default) or `'part'`. On
-     * a rollup, the role of each contributor.
+     * a rollup, the role of each contributor. `'part'` is refused with
+     * INVALID_INPUT under a scheme that has no parts, as is a `partOf`.
      */
     role?: ProcessingRole;
     /**
      * The whole marking this is part of (when role='part').
      *
-     * The whole does two jobs. In a role-aware scheme it is the reading
-     * context for the scheme's whole-aware rules: a rule condition with
-     * `target: 'context'` is answered from it. And in every scheme, role-aware
-     * or not, `process`, `validate` and `explain` compare a part that is valid
-     * on its own with its whole. That is the comparison a whole is judged by
+     * The whole does two jobs. In a scheme that reads parts with their whole
+     * it is the reading context for the scheme's whole-aware rules: a rule
+     * condition with `target: 'context'` is answered from it. And in every
+     * scheme, whether or not it reads parts with their whole, `process`,
+     * `validate` and `explain` compare a part that is valid on its own with
+     * its whole. That is the comparison a whole is judged by
      * against its parts and the one `checkCoverage` gives, asked of this one
      * part: category by category, in the direction each category's rollup
      * declares. A category a rollup pipeline resolves is judged instead by
@@ -2398,10 +2410,10 @@ export interface Scheme {
     /** Display label for the scope selector. */
     scopeLabel?: string;
     /**
-     * When true, the scheme reads a marking in the role its context gives: a
-     * marking given no context is a whole, and a part's rules read the whole in
-     * its `partOf`. When false or absent, a marking is read with no context.
-     * Either way, `process`, `validate` and `explain` compare a part that is
+     * Whether parts are read with their whole, from `part.read_with_whole`: a
+     * part's rules read the whole in its `partOf`. False or absent, a marking
+     * is read with no context, and always false without parts. Either way,
+     * `process`, `validate` and `explain` compare a part that is
      * valid on its own with a whole that reads and is valid, as
      * `ProcessingContext.partOf` describes.
      */
@@ -2409,13 +2421,14 @@ export interface Scheme {
     /**
      * Render format IDs grouped by role.
      *
-     * For a scheme without `render.surfaces`, the lists `role_detection`
-     * gives, which the scanner reads a marking's role from. For a scheme with
-     * them, the scanner takes the role from the view a marking was read as,
-     * and these lists are derived from the views for a caller that picks a
-     * format per role: each role lists the forms of the views that state it,
-     * `format`, case formats and `also_read_in` in that order, surfaces and
-     * views in declared order and each format once. A view with no role adds
+     * For a scheme without `render.surfaces`, `whole.read_in` and
+     * `part.read_in`, which the scanner reads a marking's role from (the part
+     * list is empty without parts). For a scheme with them, the scanner takes
+     * the role from the view a marking was read as, and these lists are
+     * derived from the views for a caller that picks a format per role:
+     * each role lists the forms of the views that state it, `format`, case
+     * formats and `also_read_in` in that order, surfaces and views in
+     * declared order and each format once. A view with no role adds
      * nothing.
      */
     contextFormats?: {
@@ -2425,29 +2438,31 @@ export interface Scheme {
         part: string[];
     };
     /**
-     * How much text a part (portion) marking governs, used by document audit to
+     * How much text a part marking governs, used by document audit to
      * associate body text with a marking:
      *
-     * - `'paragraph'` (DEFAULT): the marking governs only the line(s) it sits on
-     *   (US-Gov leading/trailing portion convention).
+     * - `'paragraph'` (DEFAULT): the marking governs only the line(s) it sits on.
      * - `'until-next'`: the marking governs from its line through to the next
      *   part marking, a section/heading style where one mark covers several
      *   paragraphs.
      *
      * Whole markings always govern the document regardless of this setting; it
-     * only affects parts.
+     * only affects parts. From `part.governs`; present exactly when the scheme
+     * has parts.
      */
     partScope?: 'paragraph' | 'until-next';
     /**
-     * When a document audit requires each role's marking, from
-     * `role_detection.<role>.required_when`. A role without a condition keeps
-     * the default: a whole marking is optional and part markings are required.
+     * When a document audit requires each role's marking, from the scheme's
+     * `whole.required` and `part.required`. `whole` is `false` unless the
+     * scheme says otherwise. `part` is absent when the scheme has no parts.
+     * The engine's own view always carries it; a view built from the REST
+     * scheme summary does not.
      */
     markingRequirements?: {
-        /** Condition under which the document needs a whole marking. */
-        whole?: When;
-        /** Condition under which body text needs a part marking. */
-        part?: When;
+        /** When the document needs a whole marking. */
+        whole: RoleRequirement;
+        /** When body text needs part markings. Absent: the scheme has no parts. */
+        part?: RoleRequirement;
     };
 }
 

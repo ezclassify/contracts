@@ -7,15 +7,17 @@ scheme:
   id: p1-f19
   version: 1.0.0
   name: 'F19: surfaces and defaults'
-  role_aware: true
   default_scope: banner
   scopes:
     - { id: banner, label: Banner }
     - { id: portion, label: Portion }
     - { id: authority, label: Authority }
-  role_detection:
-    whole: [banner]
-    part: [portion]
+  whole:
+    read_in: [banner]
+  part:
+    read_in: [portion]
+    read_with_whole: true
+    required: true
   data:
     categories:
       - id: level

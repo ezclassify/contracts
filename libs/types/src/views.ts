@@ -13,15 +13,16 @@ import type {
     ConditionalDefaultConcept,
     ConceptNotice,
     EachAffix,
+    EmbeddedMarkingStyle,
     MarkingColorRule,
     ProcessingRole,
     ReferenceSurfaceLabel,
+    RoleRequirement,
     Rollup,
     SortType,
     TierComposition,
     ValueEncoding,
     Vocabulary,
-    When,
 } from './scheme';
 import type { SyntaxDoc } from './scheme-definition';
 
@@ -308,13 +309,16 @@ export interface SchemeMetaView {
     /** Display label for the scope selector shown in UIs. */
     scopeLabel?: string;
     /**
-     * When true, this scheme reads a marking in the role its context gives, and
-     * a part's rules can read the whole it is part of. Whether or not it is,
-     * `process`, `validate` and `explain` compare a part that is valid on its
-     * own with a whole that reads and is valid.
+     * Whether parts are read with their whole, from `part.read_with_whole`:
+     * a part's rules can read the whole it is part of. False without parts.
+     * Either way, `process`, `validate` and `explain` compare a part that is
+     * valid on its own with a whole that reads and is valid.
      */
     roleAware?: boolean;
-    /** Scheme-authored display vocabulary. */
+    /**
+     * Display vocabulary: the scheme's `vocabulary` terms, followed by `whole`
+     * and `part` from `whole.called` and `part.called` when stated.
+     */
     vocabulary?: Vocabulary;
     /**
      * Display label for this scheme's own reference component, the Handbook:
@@ -351,7 +355,7 @@ export interface SchemeMetaView {
     /**
      * Resolved default render-format ID for part markings (the `part` role).
      * Taken from `contextFormats.part[0]`, falling back to
-     * `defaultRenderFormat`.
+     * `defaultRenderFormat`. Absent when the scheme has no parts.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
      * of the default scope's surface's default for a part, from that
@@ -466,7 +470,10 @@ export interface SchemePublicView {
     scopeLabel?: string;
     /** See {@link SchemeMetaView.roleAware}. */
     roleAware?: boolean;
-    /** Scheme-authored display vocabulary. */
+    /**
+     * Display vocabulary: the scheme's `vocabulary` terms, followed by `whole`
+     * and `part` from `whole.called` and `part.called` when stated.
+     */
     vocabulary?: Vocabulary;
     /**
      * Display label for this scheme's own reference component, the Handbook.
@@ -528,26 +535,17 @@ export interface SchemePublicView {
     labelPresets: LabelPresetView[];
     /**
      * Ways a marking can appear inside free text, which a scanner matches and
-     * an editor uses to insert a new marking.
+     * an editor uses to insert a new marking. Present when the scheme's part
+     * block declares embedded styles.
      */
-    embeddedMarking?: Array<{
-        /**
-         * Regular expression source, without flags, whose first capture group
-         * is the marking text.
-         */
-        pattern: string;
-        /**
-         * Text written when a marking is inserted, with `{marking}` replaced by
-         * the rendered marking.
-         */
-        template: string;
-    }>;
+    embeddedMarking?: EmbeddedMarkingStyle[];
     /**
      * The format ids each role is read in. For a scheme without
-     * `render.surfaces`, the lists `role_detection` gives. For a scheme with
-     * them, derived from the views: each role lists the forms of the views
-     * that state it, `format`, case formats and `also_read_in` in that order,
-     * surfaces and views in declared order and each format once.
+     * `render.surfaces`, `whole.read_in` for the whole and `part.read_in` for
+     * the part (empty without parts). For a scheme with them, derived from the
+     * views: each role lists the forms of the views that state it, `format`,
+     * case formats and `also_read_in` in that order, surfaces and views in
+     * declared order and each format once.
      */
     contextFormats?: {
         /** Format ids a whole marking is read in. */
@@ -557,19 +555,28 @@ export interface SchemePublicView {
     };
     /**
      * How much text a part marking governs in a document audit: 'paragraph'
-     * (default) or 'until-next'.
+     * (default) or 'until-next', from `part.governs`. The engine's own view
+     * carries it exactly when the scheme has parts; a view built from the
+     * REST scheme summary does not.
      */
     partScope?: 'paragraph' | 'until-next';
     /**
-     * When a document audit requires each role's marking, from
-     * `role_detection.<role>.required_when`. A role without a condition keeps
-     * the default: a whole marking is optional and part markings are required.
+     * Whether the scheme declares parts. False: nothing is read as a part, no
+     * part is required, and a request that names the part role is refused.
+     */
+    hasParts: boolean;
+    /**
+     * When a document audit requires each role's marking, from the scheme's
+     * `whole.required` and `part.required`. `whole` is `false` unless the
+     * scheme says otherwise. `part` is absent when the scheme has no parts.
+     * The engine's own view always carries it; a view built from the REST
+     * scheme summary does not.
      */
     markingRequirements?: {
-        /** Condition under which the document needs a whole marking. */
-        whole?: When;
-        /** Condition under which body text needs a part marking. */
-        part?: When;
+        /** When the document needs a whole marking. */
+        whole: RoleRequirement;
+        /** When body text needs part markings. Absent: the scheme has no parts. */
+        part?: RoleRequirement;
     };
 }
 

@@ -117,33 +117,47 @@ describe('schemeSchema: accept paths', () => {
         expect(validate(MINIMAL_VALID_SCHEME)).toBe(true);
     });
 
-    it('accepts conditional and named marking requirements on nested roles', () => {
+    it('accepts whole and part blocks and refuses a part block without required', () => {
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
         Object.assign(doc.scheme, {
             named_conditions: { has_high: { category: 'level', has: 'HIGH' } },
-            role_detection: {
-                whole: {
-                    views: ['banner'],
-                    required_when: { named_condition: 'has_high' },
-                },
-                part: {
-                    views: ['portion'],
-                    required_when: {
-                        target: 'contributors',
-                        quantifier: 'any',
-                        all: [],
-                    },
-                },
+            whole: {
+                called: { singular: 'banner', plural: 'banners' },
+                read_in: ['banner'],
+                required: { when: { named_condition: 'has_high' } },
+            },
+            part: {
+                read_in: ['portion'],
+                read_with_whole: true,
+                required: { when: { named_condition: 'has_high' } },
             },
         });
         expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
         const invalid = structuredClone(doc);
-        Object.assign(invalid.scheme, {
-            role_detection: {
-                part: { views: ['portion'], required_when: true },
-            },
-        });
+        Object.assign(invalid.scheme, { part: { read_in: ['portion'] } });
         expect(validate(invalid)).toBe(false);
+        Object.assign(invalid.scheme, { part: { required: 'yes' } });
+        expect(validate(invalid)).toBe(false);
+    });
+
+    it('accepts a presence test as a role requirement and refuses it anywhere else or mixed', () => {
+        const doc = structuredClone(MINIMAL_VALID_SCHEME);
+        Object.assign(doc.scheme, {
+            whole: { required: { when: { present: 'part' } } },
+            part: { read_in: ['portion'], required: { when: { present: 'whole' } } },
+        });
+        expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
+        for (const required of [
+            { when: { present: 'whole', category: 'level', has: 'HIGH' } },
+            { when: { present: 'paragraph' } },
+            { when: { present: 'part', extra: true } },
+            { when: { all: [{ present: 'whole' }] } },
+            { present: 'part' },
+        ]) {
+            const invalid = structuredClone(doc);
+            Object.assign(invalid.scheme, { part: { read_in: ['portion'], required } });
+            expect(validate(invalid), JSON.stringify(required)).toBe(false);
+        }
     });
 
     it('accepts conditional category defaults and refuses malformed conditions', () => {

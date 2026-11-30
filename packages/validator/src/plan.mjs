@@ -925,8 +925,6 @@ class PlanBuilder {
      * listed surfaces, because a result with nothing else to go on writes that
      * surface. A form a view is only read in reads a spelling two concepts
      * share as both or as neither, where a written form reads it as the other.
-     * A view states its own role, so `role_detection` lists no formats beside
-     * `render.surfaces`.
      *
      * A layer is held only to what it decides on its own. It restates an
      * inherited surface to add or override views, so the scopes, formats, named
@@ -950,7 +948,6 @@ class PlanBuilder {
                     '`render.surface_separator` is declared without `render.surfaces`, where every format is an output under its own id and no string carries the outputs of two surfaces. Nothing would ever be written between them; remove it.',
                 );
             }
-            this.checkRoleDetection(false, layer);
             return;
         }
         if (render.default !== undefined) {
@@ -1139,7 +1136,6 @@ class PlanBuilder {
             });
             this.checkSurfaceDefault(entry, path, views, roles, layer);
         });
-        this.checkRoleDetection(true, layer);
         if (layer) return;
         this.checkFormsNamed(formats, mentioned, named, listed);
         this.checkDefaultScopeListed(listed);
@@ -1522,81 +1518,6 @@ class PlanBuilder {
     /** One spelling as the scheme compares text: trimmed, and in one case. */
     spellingKey(text) {
         return text.trim().toUpperCase();
-    }
-
-    /**
-     * `role_detection` lists formats only where views do not state roles.
-     *
-     * Beside `render.surfaces` each view states its own role and a role is read
-     * in the forms of the views that state it, so a list of formats would be a
-     * second answer to the same question. There a role keeps only
-     * `required_when`. Without `render.surfaces` the lists are the only answer,
-     * so the nested shape has to carry its `views`, except in a layer, which
-     * may sit on a stack that declares surfaces, and each format a list names
-     * is one `render.formats` declares. A role entry that lists no formats and
-     * names no condition says nothing in any document. A condition is checked
-     * against the named conditions this document declares. A layer's lists and
-     * conditions may lean on the stack below, so neither is checked there.
-     *
-     * @param {boolean} surfaces Whether this document declares
-     *   `render.surfaces`.
-     * @param {boolean} layer Whether this document is a layer.
-     */
-    checkRoleDetection(surfaces, layer) {
-        const report = (path, message) =>
-            this.report(PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE, path, message);
-        const formats = new Set(
-            (this.scheme?.render?.formats ?? []).map((format) => format?.id),
-        );
-        // A list names formats this document declares; a layer's may name the
-        // stack's, so a layer is never asked.
-        const declaresFormats = (list, at) => {
-            if (!Array.isArray(list)) return;
-            list.forEach((id, k) => {
-                if (formats.has(id)) return;
-                report(
-                    `${at}/${k}`,
-                    `\`role_detection\` names format \`${id}\`, which \`render.formats\` does not declare.`,
-                );
-            });
-        };
-        for (const role of ROLES) {
-            const declared = this.scheme?.role_detection?.[role];
-            if (declared === undefined || declared === null) continue;
-            const path = `/scheme/role_detection/${role}`;
-            const lists = `\`role_detection.${role}\` lists formats beside \`render.surfaces\`, where each view states its own \`role\` and a role is read in the forms of the views that state it. Give those views their \`role\`, and keep only \`required_when\` here.`;
-            if (Array.isArray(declared)) {
-                if (surfaces) report(path, lists);
-                else if (!layer) declaresFormats(declared, path);
-                continue;
-            }
-            // Any other shape is the schema's to refuse.
-            if (typeof declared !== 'object') continue;
-            const views = declared.views !== undefined;
-            const when = declared.required_when !== undefined;
-            if (surfaces && views) {
-                report(`${path}/views`, lists);
-            } else if (!views && !when) {
-                report(
-                    path,
-                    `\`role_detection.${role}\` says nothing: it lists no formats and names no \`required_when\`. Remove it.`,
-                );
-            } else if (!surfaces && !layer && !views) {
-                report(
-                    path,
-                    `\`role_detection.${role}\` names no formats. Without \`render.surfaces\`, the formats a role is read in are listed here under \`views\`. List them, or declare \`render.surfaces\` and give each view its \`role\`.`,
-                );
-            } else if (!surfaces && !layer) {
-                declaresFormats(declared.views, `${path}/views`);
-            }
-            if (when && !layer) {
-                this.checkWhen(
-                    declared.required_when,
-                    `${path}/required_when`,
-                    `a ${role} marking would never be required by it`,
-                );
-            }
-        }
     }
 
     /**

@@ -28,12 +28,30 @@ type DocumentByteOffset = number;
 /** Analyst determination for a nominated guide finding. */
 export type GuideFindingDecision = 'accepted' | 'rejected';
 
-/** Structural verdict derived from authored document markings. */
+/**
+ * Structural verdict derived from authored document markings. Every value
+ * describes the text the audit scanned: under a `scan-incomplete` limitation
+ * the rest of the document was not scanned.
+ *
+ * - `pass`: markings are present, every one is valid as written, the whole
+ * covers its parts, and nothing the scheme requires is missing.
+ * - `inadequate-coverage`: a marking is not valid as written, or the whole
+ * does not cover its parts.
+ * - `procedural-gap`: the markings are valid, and the document misses a
+ * marking or a step.
+ * - `mixed`: both of the two above.
+ * - `unmarked`: the document carries no markings at all, not even an attempt
+ * that does not read. This is the same under every scheme and says nothing
+ * about whether the scheme requires markings: `markingRequirements` and
+ * `proceduralFlags` report that. What an unmarked document is, and what
+ * happens to it, is the caller's decision.
+ */
 export type DocumentOverallVerdict =
     | 'pass'
     | 'inadequate-coverage'
     | 'procedural-gap'
-    | 'mixed';
+    | 'mixed'
+    | 'unmarked';
 
 /** Explains why an assessment dimension or conclusion is constrained. */
 export interface AssessmentLimitation {
@@ -433,8 +451,9 @@ export interface DocumentPartAssessment {
 }
 
 /**
- * Canonical marking requirements evaluated for this document from the loaded
- * scheme. Without declared conditions, whole defaults to false and part to true.
+ * Marking requirements evaluated for this document from the scheme's
+ * whole.required and part.required. A whole is required only when its block
+ * says so; part is false under a scheme with no parts.
  */
 export interface DocumentMarkingRequirements {
     /** Whether an authored document-wide marking is required. */
@@ -461,7 +480,7 @@ export interface DocumentAuditReport {
     parts: DocumentPartAssessment[];
     /** Authored whole coverage of authored parts. */
     wholeCoversParts: CoverageReport | null;
-    /** Authored ranges not governed by a marking. */
+    /** Text no part marking governs. Empty under a scheme with no parts. */
     unmarkedSpans: DocumentUnmarkedSpan[];
     /** Stable authored-procedure findings. */
     proceduralFlags: string[];

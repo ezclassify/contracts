@@ -125,6 +125,34 @@ describe('validateFile', () => {
         expect(JSON.stringify(result.errors)).toContain('version');
     });
 
+    it('accepts a presence test as a role requirement and refuses it mixed with a condition', () => {
+        const scheme = JSON.parse(readFileSync(referenceScheme, 'utf8'));
+        Object.assign(scheme.scheme, {
+            whole: { required: { when: { present: 'part' } } },
+            part: {
+                read_in: ['portion'],
+                required: { when: { present: 'whole' } },
+            },
+        });
+        const accepted = validateFile(
+            scratchFile('present.json', JSON.stringify(scheme)),
+        );
+        expect(accepted.errors).toEqual([]);
+        expect(accepted.ok).toBe(true);
+        scheme.scheme.part.required = {
+            when: { present: 'whole', category: 'level', has: 'HIGH' },
+        };
+        const refused = validateFile(
+            scratchFile('mixed.json', JSON.stringify(scheme)),
+        );
+        expect(refused.ok).toBe(false);
+        scheme.scheme.part.required = { when: { all: [{ present: 'whole' }] } };
+        const inCondition = validateFile(
+            scratchFile('in-condition.json', JSON.stringify(scheme)),
+        );
+        expect(inCondition.ok).toBe(false);
+    });
+
     it('reports a parse failure instead of throwing', () => {
         const file = scratchFile('bad.json', '{ not json');
         const result = validateFile(file);

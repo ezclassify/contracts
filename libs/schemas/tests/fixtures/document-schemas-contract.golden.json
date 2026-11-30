@@ -2300,10 +2300,6 @@
             "EmbeddedMarkingStyleDoc": {
                 "additionalProperties": false,
                 "properties": {
-                    "auto_insert": {
-                        "const": "every-paragraph",
-                        "type": "string"
-                    },
                     "pattern": {
                         "type": "string"
                     },
@@ -2940,6 +2936,49 @@
                 },
                 "type": "object"
             },
+            "PartBlockDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "called": {
+                        "$ref": "#/definitions/RoleTermDoc"
+                    },
+                    "embedded": {
+                        "items": {
+                            "$ref": "#/definitions/EmbeddedMarkingStyleDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "governs": {
+                        "enum": [
+                            "paragraph",
+                            "until-next"
+                        ],
+                        "type": "string"
+                    },
+                    "leads": {
+                        "const": "every-paragraph",
+                        "type": "string"
+                    },
+                    "read_in": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "read_with_whole": {
+                        "type": "boolean"
+                    },
+                    "required": {
+                        "$ref": "#/definitions/RoleRequirementDoc"
+                    }
+                },
+                "required": [
+                    "required"
+                ],
+                "type": "object"
+            },
             "PhraseDoc": {
                 "additionalProperties": false,
                 "properties": {
@@ -3001,6 +3040,18 @@
                         "type": "object"
                     }
                 ]
+            },
+            "PresenceTestDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "present": {
+                        "$ref": "#/definitions/ProcessingRole"
+                    }
+                },
+                "required": [
+                    "present"
+                ],
+                "type": "object"
             },
             "ProcessingRole": {
                 "enum": [
@@ -3153,6 +3204,50 @@
                         "type": "array"
                     }
                 },
+                "type": "object"
+            },
+            "RequiredWhenDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "when": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/definitions/WhenDoc"
+                            },
+                            {
+                                "$ref": "#/definitions/PresenceTestDoc"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "when"
+                ],
+                "type": "object"
+            },
+            "RoleRequirementDoc": {
+                "anyOf": [
+                    {
+                        "type": "boolean"
+                    },
+                    {
+                        "$ref": "#/definitions/RequiredWhenDoc"
+                    }
+                ]
+            },
+            "RoleTermDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "plural": {
+                        "type": "string"
+                    },
+                    "singular": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "singular"
+                ],
                 "type": "object"
             },
             "RollupIntersectDoc": {
@@ -3395,12 +3490,6 @@
                     "definition": {
                         "type": "string"
                     },
-                    "embedded_marking": {
-                        "items": {
-                            "$ref": "#/definitions/EmbeddedMarkingStyleDoc"
-                        },
-                        "type": "array"
-                    },
                     "filters": {
                         "items": {
                             "$ref": "#/definitions/FilterDoc"
@@ -3439,74 +3528,11 @@
                     "parse": {
                         "$ref": "#/definitions/ParseConfigDoc"
                     },
-                    "part_scope": {
-                        "enum": [
-                            "paragraph",
-                            "until-next"
-                        ],
-                        "type": "string"
+                    "part": {
+                        "$ref": "#/definitions/PartBlockDoc"
                     },
                     "render": {
                         "$ref": "#/definitions/RenderConfigDoc"
-                    },
-                    "role_aware": {
-                        "type": "boolean"
-                    },
-                    "role_detection": {
-                        "additionalProperties": false,
-                        "properties": {
-                            "part": {
-                                "anyOf": [
-                                    {
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "type": "array"
-                                    },
-                                    {
-                                        "additionalProperties": false,
-                                        "properties": {
-                                            "required_when": {
-                                                "$ref": "#/definitions/WhenDoc"
-                                            },
-                                            "views": {
-                                                "items": {
-                                                    "type": "string"
-                                                },
-                                                "type": "array"
-                                            }
-                                        },
-                                        "type": "object"
-                                    }
-                                ]
-                            },
-                            "whole": {
-                                "anyOf": [
-                                    {
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "type": "array"
-                                    },
-                                    {
-                                        "additionalProperties": false,
-                                        "properties": {
-                                            "required_when": {
-                                                "$ref": "#/definitions/WhenDoc"
-                                            },
-                                            "views": {
-                                                "items": {
-                                                    "type": "string"
-                                                },
-                                                "type": "array"
-                                            }
-                                        },
-                                        "type": "object"
-                                    }
-                                ]
-                            }
-                        },
-                        "type": "object"
                     },
                     "rollup_pipelines": {
                         "items": {
@@ -3560,6 +3586,9 @@
                     },
                     "vocabulary": {
                         "$ref": "#/definitions/VocabularyDoc"
+                    },
+                    "whole": {
+                        "$ref": "#/definitions/WholeBlockDoc"
                     }
                 },
                 "required": [
@@ -4025,6 +4054,25 @@
                     "target": {
                         "const": "contributors",
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "WholeBlockDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "called": {
+                        "$ref": "#/definitions/RoleTermDoc"
+                    },
+                    "read_in": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "required": {
+                        "$ref": "#/definitions/RoleRequirementDoc"
                     }
                 },
                 "type": "object"
