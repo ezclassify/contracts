@@ -739,3 +739,73 @@ describe('the document lets a client name its application', () => {
         expect(contextOperations).toBeGreaterThan(0);
     });
 });
+
+describe('a read of a resolved Context can be revalidated', () => {
+    type Op = {
+        parameters?: Array<{ $ref?: string; name?: string }>;
+        responses: Record<
+            string,
+            { $ref?: string; headers?: Record<string, unknown> }
+        >;
+    };
+    const conditional = (path: string, method: string) =>
+        method === 'get' && path.startsWith('/v1/ctx/{ctxId}/{version}');
+
+    it('sends validators and freshness on exactly the GET reads under a Context version', () => {
+        let reads = 0;
+        for (const [path, item] of Object.entries(spec.paths)) {
+            for (const [method, raw] of Object.entries(item)) {
+                if (!['get', 'post'].includes(method)) continue;
+                const op = raw as Op;
+                const at = `${method.toUpperCase()} ${path}`;
+                const headers = Object.keys(op.responses['200']?.headers ?? {});
+                const accepts = (op.parameters ?? []).some(
+                    (p) => p.$ref === '#/components/parameters/IfNoneMatch',
+                );
+                if (conditional(path, method)) {
+                    reads += 1;
+                    expect(headers, at).toEqual(
+                        expect.arrayContaining([
+                            'ETag',
+                            'Cache-Control',
+                            'Vary',
+                        ]),
+                    );
+                    expect(accepts, at).toBe(true);
+                    expect(op.responses['304'], at).toEqual({
+                        $ref: '#/components/responses/NotModified',
+                    });
+                } else {
+                    expect(headers, at).not.toContain('ETag');
+                    expect(headers, at).not.toContain('Cache-Control');
+                    expect(accepts, at).toBe(false);
+                    expect(op.responses['304'], at).toBeUndefined();
+                }
+                // Errors never carry caching headers.
+                for (const [status, response] of Object.entries(op.responses)) {
+                    if (Number(status) < 400) continue;
+                    expect(
+                        Object.keys(response.headers ?? {}),
+                        `${at} ${status}`,
+                    ).not.toContain('Cache-Control');
+                }
+            }
+        }
+        // The description and the eleven GET operations under a Context.
+        expect(reads).toBe(12);
+        const notModified = spec.components.responses?.['NotModified'] as {
+            content?: unknown;
+        };
+        expect(notModified.content).toBeUndefined();
+    });
+
+    it('states no freshness lifetime', () => {
+        const control = (
+            spec.components as unknown as {
+                headers: Record<string, { description: string }>;
+            }
+        ).headers['CacheControl'];
+        expect(control.description).toMatch(/max-age=N/);
+        expect(control.description).not.toMatch(/max-age=\d/);
+    });
+});

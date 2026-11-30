@@ -221,6 +221,7 @@ paths:
             response header. Without this segment the URL lists the context's versions instead.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -228,6 +229,12 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
@@ -252,6 +259,8 @@ paths:
                   id: corp-access
                   version: latest
                   resolvedVersion: 1.0.0
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -377,6 +386,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -384,10 +394,18 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SchemeSummary"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -438,6 +456,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -445,12 +464,20 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/ConceptView"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -501,6 +528,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -508,12 +536,20 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/CategoryView"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -564,6 +600,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -571,12 +608,20 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/FormatView"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -626,6 +671,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -633,10 +679,18 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SchemeScopesResponse"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -687,6 +741,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -694,12 +749,20 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/LabelPresetView"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -1193,6 +1256,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -1200,10 +1264,18 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContextSchemeViewResult"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -1719,6 +1791,7 @@ paths:
             never falls back to the primary. Name it once: a repeated selector answers 400.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -1726,10 +1799,18 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContextSchemeConceptDescriptionResult"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -1908,6 +1989,7 @@ paths:
             response header. The segment may also be left out of the URL, which the server reads as `latest`.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -1915,10 +1997,18 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CtxAccessRulesResponseBody"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -2103,6 +2193,7 @@ paths:
           description: Id of the guide to view, when the context holds more than one. Omitted, the first guide.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -2110,10 +2201,18 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContextGuideViewResult"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -2226,6 +2325,7 @@ paths:
             response header. The segment may also be left out of the URL, which the server reads as `latest`.
           schema:
             type: string
+        - $ref: "#/components/parameters/IfNoneMatch"
         - $ref: "#/components/parameters/ApplicationId"
       responses:
         "200":
@@ -2233,10 +2333,18 @@ paths:
           headers:
             X-EzClassify-Resolved-Version:
               $ref: "#/components/headers/ResolvedVersion"
+            ETag:
+              $ref: "#/components/headers/ETag"
+            Cache-Control:
+              $ref: "#/components/headers/CacheControl"
+            Vary:
+              $ref: "#/components/headers/Vary"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/CtxCrosswalkDescribeResponseBody"
+        "304":
+          $ref: "#/components/responses/NotModified"
         "400":
           $ref: "#/components/responses/BadRequest"
         "404":
@@ -9023,7 +9131,37 @@ components:
         pattern: ^[\x21-\x7e]{1,128}$
         maxLength: 128
       example: case-intake-portal
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: >
+        The `ETag` of an answer the caller already holds. When it still matches, the server answers 304 with no body and
+        the held answer stands.
+      schema:
+        type: string
+      example: "\"5f2b1c0e9a\""
   headers:
+    ETag:
+      description: >
+        Strong validator for this answer. Send it back in `If-None-Match` to be told with a 304 that the answer has not
+        changed.
+      schema:
+        type: string
+      example: "\"5f2b1c0e9a\""
+    CacheControl:
+      description: >
+        `private, max-age=N` when the request names an exact Context version and every component of its composition is
+        pinned, where N is a number of seconds the deployment's operator sets. `private, no-cache` otherwise, so a cache
+        must revalidate before reusing the answer.
+      schema:
+        type: string
+      example: private, no-cache
+    Vary:
+      description: |
+        The request headers that select this answer. A cache keys a stored answer on them as well as on the URL.
+      schema:
+        type: string
     ResolvedVersion:
       description: >
         The concrete semver version the request resolved to. A route under /v1/ctx/{ctxId}/{version} accepts "latest" as
@@ -9034,6 +9172,18 @@ components:
         type: string
       example: 1.2.0
   responses:
+    NotModified:
+      description: |
+        The answer named in `If-None-Match` is still current. No body; reuse the held answer.
+      headers:
+        ETag:
+          $ref: "#/components/headers/ETag"
+        Cache-Control:
+          $ref: "#/components/headers/CacheControl"
+        Vary:
+          $ref: "#/components/headers/Vary"
+        X-EzClassify-Resolved-Version:
+          $ref: "#/components/headers/ResolvedVersion"
     BadRequest:
       description: |
         Invalid or missing request parameters, or a query parameter or body field the operation does not declare

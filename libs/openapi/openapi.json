@@ -268,6 +268,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -277,6 +280,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -315,6 +327,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -473,6 +488,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -482,6 +500,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -491,6 +518,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -553,6 +583,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -562,6 +595,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -574,6 +616,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -636,6 +681,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -645,6 +693,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -657,6 +714,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -719,6 +779,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -728,6 +791,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -740,6 +812,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -802,6 +877,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -811,6 +889,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -820,6 +907,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -882,6 +972,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -891,6 +984,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -903,6 +1005,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -1541,6 +1646,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -1550,6 +1658,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -1559,6 +1676,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -2242,6 +2362,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -2251,6 +2374,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -2260,6 +2392,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -2505,6 +2640,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -2514,6 +2652,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -2523,6 +2670,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -2777,6 +2927,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -2786,6 +2939,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -2795,6 +2957,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -2946,6 +3111,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
             "$ref": "#/components/parameters/ApplicationId"
           }
         ],
@@ -2955,6 +3123,15 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
               }
             },
             "content": {
@@ -2964,6 +3141,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "$ref": "#/components/responses/NotModified"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -10038,9 +10218,39 @@
           "maxLength": 128
         },
         "example": "case-intake-portal"
+      },
+      "IfNoneMatch": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "description": "The `ETag` of an answer the caller already holds. When it still matches, the server answers 304 with no body and the held answer stands.\n",
+        "schema": {
+          "type": "string"
+        },
+        "example": "\"5f2b1c0e9a\""
       }
     },
     "headers": {
+      "ETag": {
+        "description": "Strong validator for this answer. Send it back in `If-None-Match` to be told with a 304 that the answer has not changed.\n",
+        "schema": {
+          "type": "string"
+        },
+        "example": "\"5f2b1c0e9a\""
+      },
+      "CacheControl": {
+        "description": "`private, max-age=N` when the request names an exact Context version and every component of its composition is pinned, where N is a number of seconds the deployment's operator sets. `private, no-cache` otherwise, so a cache must revalidate before reusing the answer.\n",
+        "schema": {
+          "type": "string"
+        },
+        "example": "private, no-cache"
+      },
+      "Vary": {
+        "description": "The request headers that select this answer. A cache keys a stored answer on them as well as on the URL.\n",
+        "schema": {
+          "type": "string"
+        }
+      },
       "ResolvedVersion": {
         "description": "The concrete semver version the request resolved to. A route under /v1/ctx/{ctxId}/{version} accepts \"latest\" as its version, and an operation route also accepts the version segment left out; this header reports what the server actually served, so callers always know the resolved version even when they didn't ask for one explicitly.\n",
         "schema": {
@@ -10050,6 +10260,23 @@
       }
     },
     "responses": {
+      "NotModified": {
+        "description": "The answer named in `If-None-Match` is still current. No body; reuse the held answer.\n",
+        "headers": {
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/Vary"
+          },
+          "X-EzClassify-Resolved-Version": {
+            "$ref": "#/components/headers/ResolvedVersion"
+          }
+        }
+      },
       "BadRequest": {
         "description": "Invalid or missing request parameters, or a query parameter or body field the operation does not declare\n",
         "content": {

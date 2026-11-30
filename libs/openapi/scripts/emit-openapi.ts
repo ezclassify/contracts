@@ -101,6 +101,12 @@ export const METHOD_NOT_ALLOWED = '#/components/responses/MethodNotAllowed';
 /** The busy 503 envelope; see {@link buildOperation}. */
 export const SERVICE_UNAVAILABLE = '#/components/responses/ServiceUnavailable';
 
+/** The validator a conditional read accepts; see {@link isConditionalRead}. */
+export const IF_NONE_MATCH_PARAMETER = '#/components/parameters/IfNoneMatch';
+
+/** The 304 a conditional read answers; see {@link isConditionalRead}. */
+export const NOT_MODIFIED = '#/components/responses/NotModified';
+
 /** The application id header every Context operation accepts. */
 export const APPLICATION_ID_PARAMETER = '#/components/parameters/ApplicationId';
 
@@ -155,6 +161,17 @@ function buildRequestBody(
     return { required: true, content };
 }
 
+/**
+ * Whether the route is a read of one resolved Context: a GET whose path names
+ * the Context version. The server sends validators and freshness on every such
+ * read and answers `If-None-Match` with a 304. The Context list, the version
+ * list and the probes name no version, and every POST runs an operation, so
+ * none of them is a conditional read.
+ */
+export function isConditionalRead(decl: RouteDecl): boolean {
+    return decl.method === 'GET' && decl.path.includes(':version');
+}
+
 function buildSuccessResponse(decl: RouteDecl): Record<string, unknown> {
     const description = decl.responseDescription ?? decl.summary;
     const out: Record<string, unknown> = { description };
@@ -163,6 +180,15 @@ function buildSuccessResponse(decl: RouteDecl): Record<string, unknown> {
             'X-EzClassify-Resolved-Version': {
                 $ref: '#/components/headers/ResolvedVersion',
             },
+            ...(isConditionalRead(decl)
+                ? {
+                      'ETag': { $ref: '#/components/headers/ETag' },
+                      'Cache-Control': {
+                          $ref: '#/components/headers/CacheControl',
+                      },
+                      'Vary': { $ref: '#/components/headers/Vary' },
+                  }
+                : {}),
         };
     }
     if (decl.responseSchema) {
@@ -220,6 +246,8 @@ function buildOperation(decl: RouteDecl): Record<string, unknown> {
             parameters.push(buildInlineQueryParam(q));
         }
     }
+    if (isConditionalRead(decl))
+        parameters.push({ $ref: IF_NONE_MATCH_PARAMETER });
     if (parameters.length > 0) op['parameters'] = parameters;
 
     const requestBody = buildRequestBody(decl);
@@ -241,6 +269,8 @@ function buildOperation(decl: RouteDecl): Record<string, unknown> {
     // does not declare, on every route, before it reads anything else. So
     // every operation can answer 400, and one whose own declarations name no
     // other 400 gets the shared envelope here rather than from each route.
+    // A conditional read whose validator still matches is answered 304.
+    if (isConditionalRead(decl)) responses['304'] = { $ref: NOT_MODIFIED };
     responses['400'] ??= { $ref: ERROR_REF_TARGETS.BadRequest };
     // Every path answers a method it does not serve with a 405 naming the
     // ones it does, the probes and discovery routes included.
