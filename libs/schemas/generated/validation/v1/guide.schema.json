@@ -329,8 +329,10 @@
                     "type": "string"
                 },
                 "id": {
-                    "description": "Unique identifier within the guide.",
+                    "description": "Unique identifier within the guide: at most 256 characters, with no white space at either end.",
+                    "maxLength": 256,
                     "minLength": 1,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
                     "type": "string"
                 },
                 "keywords": {

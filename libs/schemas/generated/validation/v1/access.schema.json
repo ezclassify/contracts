@@ -149,7 +149,10 @@
                     "type": "string"
                 },
                 "id": {
-                    "description": "Unique identifier for this rule.",
+                    "description": "Unique identifier for this rule: at most 256 characters, with no white space at either end. Decision output and audit records name the rule by this id.",
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
                     "type": "string"
                 },
                 "marking": {

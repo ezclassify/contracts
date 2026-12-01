@@ -146,6 +146,30 @@ describe('accessSchema: reject paths', () => {
         ).toBe(true);
     });
 
+    it('takes a rule id of 1 to 256 characters with no white space at either end', () => {
+        const doc = (id: string) => ({
+            access: {
+                id: 'x',
+                target_scheme: { id: 'demo' },
+                rules: [{ id, name: 'Rule' }],
+            },
+        });
+        // Characters are code points: 256 astral characters are 512 UTF-16 units.
+        for (const id of ['r', 'rule a', 'r'.repeat(256), '\u{1F512}'.repeat(256)])
+            expect(validate(doc(id)), JSON.stringify(id)).toBe(true);
+        for (const id of [
+            '',
+            'r'.repeat(257),
+            ' lvl',
+            'lvl ',
+            '   ',
+            '\tlvl',
+            'lvl\n',
+            '\uFEFFlvl',
+        ])
+            expect(validate(doc(id)), JSON.stringify(id)).toBe(false);
+    });
+
     it('rejects a document missing access.id', () => {
         const doc = { access: { target_scheme: { id: 'demo' }, rules: [] } };
         expect(validate(doc)).toBe(false);
