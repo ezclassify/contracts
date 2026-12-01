@@ -295,8 +295,8 @@ export interface ErrorResponseBody {
      * role is part, otherwise `context.partOf`. A 413 with code
      * `WORK_LIMIT` names the limit the call reached, written
      * `workLimit: <limit>`, where the limit is `input-length`,
-     * `transitions`, `lookups` or `live-states`. Absent, never empty, when
-     * there is nothing to name.
+     * `transitions`, `lookups`, `live-states` or `sweep`. Absent, never
+     * empty, when there is nothing to name.
      */
     detail?: string;
 }

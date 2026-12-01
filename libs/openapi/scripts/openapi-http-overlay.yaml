@@ -264,8 +264,8 @@ components:
         result, so nothing is returned rather than a partial or invalid one.
         A `WORK_LIMIT` refusal names the limit the call reached in `detail`,
         written `workLimit: <limit>`, where the limit is `input-length`,
-        `transitions`, `lookups` or `live-states`; `detail` is absent when
-        the limit is not known. Each deployment sets its own limits, so the
+        `transitions`, `lookups`, `live-states` or `sweep`; `detail` is
+        absent when the limit is not known. Each deployment sets its own limits, so the
         schema states none. The
         same request gets the same answer; send less, such as fewer entries or
         a shorter document.

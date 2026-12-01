@@ -3210,8 +3210,8 @@ components:
             it, `: ` and the field, such as `body: extra` or `body/context: extra`. Never a scheme's internals. For a
             request whose context makes the marking a part under a scheme with no parts, `context.role: part` when the
             role is part, otherwise `context.partOf`. A 413 with code `WORK_LIMIT` names the limit the call reached,
-            written `workLimit: <limit>`, where the limit is `input-length`, `transitions`, `lookups` or `live-states`.
-            Absent, never empty, when there is nothing to name.
+            written `workLimit: <limit>`, where the limit is `input-length`, `transitions`, `lookups`, `live-states` or
+            `sweep`. Absent, never empty, when there is nothing to name.
       required:
         - error
       description: Response body for error responses (4xx / 5xx).
@@ -5164,13 +5164,15 @@ components:
         - transitions
         - lookups
         - live-states
+        - sweep
       description: >-
         The ceilings recognition can reach.
 
 
         Closed, because a caller telling one exhausted ceiling from another is writing a branch, not a message.
         `input-length` is the longest input the engine reads, `transitions` and `lookups` are the work it spends
-        reading, and `live-states` is how many readings it keeps open at once.
+        reading, `live-states` is how many readings it keeps open at once, and `sweep` is the text that pattern and
+        keyword searches pass over, in bytes.
     RecognitionResult:
       type: object
       properties:
@@ -5640,9 +5642,6 @@ components:
         regionsFound:
           type: integer
           description: Candidate regions the scan considered.
-        regionsCapped:
-          type: boolean
-          description: Whether the per-document region cap was reached.
       required:
         - status
         - regionsFound
@@ -5651,17 +5650,16 @@ components:
 
 
         A scan spends one work budget over a whole document: finding the regions a marking could occupy costs against
-        it, and so does reading each one. A document large enough exhausts it, and a document that offers more regions
-        than the scanner will hold is capped. Either way the answer is a shorter list of markings than the document
-        holds, and a shorter list is indistinguishable from a clean one unless the scanner says so. For a scanner whose
-        answer decides how a document is handled, that is the difference between "this document carries no marking" and
-        "this document was not read to the end", so it is reported rather than inferred.
+        it, and so does reading each one. A document large enough exhausts it, and then the answer is a shorter list of
+        markings than the document holds, and a shorter list is indistinguishable from a clean one unless the scanner
+        says so. For a scanner whose answer decides how a document is handled, that is the difference between "this
+        document carries no marking" and "this document was not read to the end", so it is reported rather than
+        inferred.
 
 
         `complete` means the whole document was offered to recognition. `resource-limit` means the budget was spent or
-        the caller aborted, and `limitHit` names which. `truncated` means the region cap was reached with budget to
-        spare. `regionsFound` is how many candidate regions the scan considered, which is the number that makes a zero
-        result legible.
+        the caller aborted, and `limitHit` names which. `regionsFound` is how many candidate regions the scan
+        considered, which is the number that makes a zero result legible.
     ScanResponseBody:
       type: object
       properties:
@@ -5769,14 +5767,13 @@ components:
       type: string
       enum:
         - complete
-        - truncated
         - resource-limit
       description: >-
         How far a scan got.
 
 
-        `complete` means the whole document was offered to recognition. `truncated` means the region cap was reached
-        with budget to spare. `resource-limit` means the budget was spent or the caller aborted.
+        `complete` means the whole document was offered to recognition. `resource-limit` means the budget was spent or
+        the caller aborted.
     SchemeScope:
       type: object
       properties:

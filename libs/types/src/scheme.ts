@@ -2760,13 +2760,15 @@ export type RecognitionStatus =
  * Closed, because a caller telling one exhausted ceiling from another is
  * writing a branch, not a message. `input-length` is the longest input the
  * engine reads, `transitions` and `lookups` are the work it spends reading,
- * and `live-states` is how many readings it keeps open at once.
+ * `live-states` is how many readings it keeps open at once, and `sweep` is the
+ * text that pattern and keyword searches pass over, in bytes.
  */
 export type RecognitionLimit =
     | 'input-length'
     | 'transitions'
     | 'lookups'
-    | 'live-states';
+    | 'live-states'
+    | 'sweep';
 
 /**
  * What recognition made of an input string: how far it got, what it read, and

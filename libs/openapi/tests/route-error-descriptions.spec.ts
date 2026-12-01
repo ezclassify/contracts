@@ -157,6 +157,7 @@ describe('route error descriptions', () => {
             'transitions',
             'lookups',
             'live-states',
+            'sweep',
         ]) {
             expect(description).toContain(`\`${limit}\``);
         }
