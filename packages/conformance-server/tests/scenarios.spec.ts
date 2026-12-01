@@ -250,6 +250,9 @@ describe('integration scenarios', () => {
         expect(
             preflight.headers.get('access-control-expose-headers'),
         ).toContain('X-EzClassify-Resolved-Version');
+        expect(
+            preflight.headers.get('access-control-expose-headers'),
+        ).toContain('X-EzClassify-Resolved-Composition');
         const other = await fetch(`${server.url}/v1/ready`, {
             headers: { origin: 'http://other.test' },
         });

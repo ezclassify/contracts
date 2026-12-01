@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeSuggestResult,
@@ -30,6 +31,7 @@ export const decl: RouteDecl<
                 'Invalid or missing request fields; a request that carries both `input` and `assertions`, or neither; `inputFormat` sent with `assertions`; or an `inputFormat` or `outputFormat` the scheme does not declare.',
         },
         { status: 404, ref: 'NotFound' },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxSchemeSuggestRequestBody' },

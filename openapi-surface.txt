@@ -3,6 +3,7 @@ GET /v1/ctx/{ctxId} ctxVersions
 GET /v1/ctx/{ctxId}/{version} ctxDescribe
 GET /v1/ctx/{ctxId}/{version}/access/rules ctxAccessRules
 GET /v1/ctx/{ctxId}/{version}/crosswalk/describe ctxCrosswalkDescribe
+GET /v1/ctx/{ctxId}/{version}/guide/view ctxGuideView
 GET /v1/ctx/{ctxId}/{version}/scheme ctxSchemeSummary
 GET /v1/ctx/{ctxId}/{version}/scheme/categories ctxSchemeCategories
 GET /v1/ctx/{ctxId}/{version}/scheme/concepts ctxSchemeConcepts
@@ -10,6 +11,7 @@ GET /v1/ctx/{ctxId}/{version}/scheme/describe-concept ctxSchemeDescribeConcept
 GET /v1/ctx/{ctxId}/{version}/scheme/formats ctxSchemeFormats
 GET /v1/ctx/{ctxId}/{version}/scheme/label-presets ctxSchemeLabelPresets
 GET /v1/ctx/{ctxId}/{version}/scheme/scopes ctxSchemeScopes
+GET /v1/ctx/{ctxId}/{version}/scheme/view ctxSchemeView
 GET /v1/health getHealth
 GET /v1/ready getReady
 POST /v1/ctx/{ctxId}/{version}/access/check ctxAccessCheck
@@ -18,7 +20,6 @@ POST /v1/ctx/{ctxId}/{version}/crosswalk/translate ctxCrosswalkTranslate
 POST /v1/ctx/{ctxId}/{version}/document/audit ctxDocumentAudit
 POST /v1/ctx/{ctxId}/{version}/guide/evaluate ctxGuideEvaluate
 POST /v1/ctx/{ctxId}/{version}/guide/scan ctxGuideScan
-POST /v1/ctx/{ctxId}/{version}/guide/view ctxGuideView
 POST /v1/ctx/{ctxId}/{version}/scheme/aggregate ctxSchemeAggregate
 POST /v1/ctx/{ctxId}/{version}/scheme/apply-preset ctxSchemeApplyPreset
 POST /v1/ctx/{ctxId}/{version}/scheme/check-coverage ctxSchemeCheckCoverage
@@ -31,4 +32,3 @@ POST /v1/ctx/{ctxId}/{version}/scheme/scan ctxSchemeScan
 POST /v1/ctx/{ctxId}/{version}/scheme/suggest ctxSchemeSuggest
 POST /v1/ctx/{ctxId}/{version}/scheme/suggest-for-categories ctxSchemeSuggestForCategories
 POST /v1/ctx/{ctxId}/{version}/scheme/validate ctxSchemeValidate
-POST /v1/ctx/{ctxId}/{version}/scheme/view ctxSchemeView

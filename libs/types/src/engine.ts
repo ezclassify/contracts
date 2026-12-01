@@ -282,20 +282,18 @@ export interface UnreadMark {
 /**
  * How far a scan got.
  *
- * `complete` means the whole document was offered to recognition. `truncated`
- * means the region cap was reached with budget to spare. `resource-limit`
- * means the budget was spent or the caller aborted.
+ * `complete` means the whole document was offered to recognition.
+ * `resource-limit` means the budget was spent or the caller aborted.
  */
-export type ScanStatus = 'complete' | 'truncated' | 'resource-limit';
+export type ScanStatus = 'complete' | 'resource-limit';
 
 /**
  * How far a scan got, and what stopped it.
  *
  * A scan spends one work budget over a whole document: finding the regions a
  * marking could occupy costs against it, and so does reading each one. A
- * document large enough exhausts it, and a document that offers more regions
- * than the scanner will hold is capped. Either way the answer is a shorter list
- * of markings than the document holds, and a shorter list is indistinguishable
+ * document large enough exhausts it, and then the answer is a shorter list of
+ * markings than the document holds, and a shorter list is indistinguishable
  * from a clean one unless the scanner says so. For a scanner whose answer
  * decides how a document is handled, that is the difference between "this
  * document carries no marking" and "this document was not read to the end", so
@@ -303,9 +301,8 @@ export type ScanStatus = 'complete' | 'truncated' | 'resource-limit';
  *
  * `complete` means the whole document was offered to recognition.
  * `resource-limit` means the budget was spent or the caller aborted, and
- * `limitHit` names which. `truncated` means the region cap was reached with
- * budget to spare. `regionsFound` is how many candidate regions the scan
- * considered, which is the number that makes a zero result legible.
+ * `limitHit` names which. `regionsFound` is how many candidate regions the
+ * scan considered, which is the number that makes a zero result legible.
  */
 export interface ScanLimits {
     /** Whether the document was read to the end, and if not, why not. */
@@ -318,8 +315,6 @@ export interface ScanLimits {
      * @asType integer
      */
     regionsFound: number;
-    /** Whether the per-document region cap was reached. */
-    regionsCapped?: boolean;
 }
 
 /**
@@ -3325,6 +3320,40 @@ export interface RemoteContextAdapter extends ContextAdapter {
     translate(
         input: CrosswalkTranslationInput,
     ): Promise<ContextOperationResult<CrosswalkTranslationResult>>;
+    /**
+     * Resolves the scheme resources and guide metadata the synchronous reads
+     * answer from. Every port implements it the same way, and the cache
+     * conformance plans measure it.
+     *
+     * It issues these requests and no others, skipping any the client already
+     * holds: the Context description, when the client does not hold one; then,
+     * at the concrete version that description names, the six scheme resource
+     * reads (`GET scheme`, `scheme/concepts`, `scheme/categories`,
+     * `scheme/formats`, `scheme/scopes` and `scheme/label-presets`) for every
+     * scheme it lists, the primary scheme's without a selector and every other
+     * scheme's with its key as `?scheme=`; and one
+     * `GET guide/view?guideId=<id>` for every guide it declares, naming the
+     * guide even when there is only one.
+     *
+     * Calls made while a load is in flight join it and send nothing of their
+     * own. A load that fails rejects every joined caller and is not
+     * remembered: reads that succeeded stay held, and the next call issues
+     * only the reads that did not.
+     *
+     * Scheme resources are held exactly as the per-call resource reads hold
+     * them. Guide metadata is held as connection state beside them, and each
+     * guide view is also filed as the cached entry `buildGuideView` uses for
+     * that guide id. The client's `clearCache()` drops only that entry, so
+     * the metadata stays and calling this again still costs nothing.
+     *
+     * A synchronous read, such as `scheme.getScheme()` or
+     * `guide.listGuideMeta()`, throws until this has settled, and calling it
+     * again once it has costs nothing. When an answer names a different
+     * resolved composition in `X-EzClassify-Resolved-Composition`, everything
+     * it holds is dropped: synchronous reads throw again until a new call
+     * settles, and that call issues its requests again.
+     */
+    load(): Promise<void>;
 }
 
 /**

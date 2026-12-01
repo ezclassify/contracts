@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextGuideEvaluationResult,
     CtxGuideEvaluateRequestBody,
@@ -38,6 +39,7 @@ export const decl: RouteDecl<
             ref: 'UnprocessableEntity',
             description: 'Context has no guides attached.',
         },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxGuideEvaluateRequestBody' },

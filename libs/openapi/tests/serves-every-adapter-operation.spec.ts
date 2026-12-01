@@ -395,6 +395,169 @@ describe('every operation can be rate limited', () => {
     });
 });
 
+describe('the deployment bounds every request', () => {
+    type Op = {
+        responses: Record<string, unknown>;
+        requestBody?: unknown;
+        parameters?: Array<{ name: string; in: string }>;
+    };
+    const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
+        Object.entries(item as Record<string, Op>)
+            .filter(([method]) => ['get', 'post'].includes(method))
+            .map(([method, operation]) => ({ path, method, operation })),
+    );
+    const envelope = (name: string) =>
+        spec.components.responses?.[name] as {
+            headers?: Record<string, unknown>;
+            content: Record<
+                string,
+                { schema: { $ref?: string; oneOf?: Array<{ $ref: string }> } }
+            >;
+        };
+
+    it('declares the 405, 504 and 503 envelopes on every operation, the probes included', () => {
+        expect(operations.length).toBeGreaterThan(30);
+        for (const { path, method, operation } of operations) {
+            const at = `${method.toUpperCase()} ${path}`;
+            expect(operation.responses['405'], at).toEqual({
+                $ref: '#/components/responses/MethodNotAllowed',
+            });
+            expect(operation.responses['504'], at).toEqual({
+                $ref: '#/components/responses/GatewayTimeout',
+            });
+            // The readiness probe's own 503 states both of its answers.
+            expect(operation.responses['503'], at).toMatchObject({
+                $ref:
+                    path === '/v1/ready'
+                        ? '#/components/responses/NotReady'
+                        : '#/components/responses/ServiceUnavailable',
+            });
+        }
+        expect(Object.keys(envelope('MethodNotAllowed').headers ?? {})).toEqual(
+            ['Allow'],
+        );
+        expect(
+            Object.keys(envelope('ServiceUnavailable').headers ?? {}),
+        ).toEqual(['Retry-After']);
+        // A Context source that is unavailable may answer without it.
+        expect(
+            (
+                envelope('ServiceUnavailable').headers as Record<
+                    string,
+                    { required?: boolean }
+                >
+            )['Retry-After']!.required,
+        ).toBe(false);
+        expect(Object.keys(envelope('NotReady').headers ?? {})).toEqual([
+            'Retry-After',
+        ]);
+        expect(
+            envelope('NotReady').content['application/json'].schema.oneOf,
+        ).toEqual([
+            { $ref: '#/components/schemas/ReadyResponse' },
+            { $ref: '#/components/schemas/ErrorResponse' },
+        ]);
+        for (const name of [
+            'MethodNotAllowed',
+            'ServiceUnavailable',
+            'GatewayTimeout',
+            'PayloadTooLarge',
+        ]) {
+            expect(
+                envelope(name).content['application/json'].schema.$ref,
+                name,
+            ).toBe('#/components/schemas/ErrorResponse');
+        }
+    });
+
+    it('declares the 413 on every operation that runs engine work on caller input, and on no other read', () => {
+        // Every POST carries caller input the engine works on. A GET is a
+        // read of the Context, the views included, except the concept
+        // description, whose ids come from the caller's query and can reach
+        // the work ceiling; it reads no body, so it can only answer WORK_LIMIT.
+        const describeConcept =
+            '/v1/ctx/{ctxId}/{version}/scheme/describe-concept';
+        let bounded = 0;
+        for (const { path, method, operation } of operations) {
+            const at = `${method.toUpperCase()} ${path}`;
+            if (method === 'post') {
+                bounded += 1;
+                expect(operation.requestBody, at).toBeDefined();
+                expect(operation.responses['413'], at).toEqual({
+                    $ref: '#/components/responses/PayloadTooLarge',
+                });
+            } else if (path === describeConcept) {
+                expect(operation.requestBody, at).toBeUndefined();
+                const declared = operation.responses['413'] as {
+                    $ref?: string;
+                    description?: string;
+                };
+                expect(declared?.description, at).toMatch(/`WORK_LIMIT`/);
+                expect(declared?.description, at).toMatch(
+                    /never answers `BODY_LIMIT`/,
+                );
+            } else {
+                expect(operation.requestBody, at).toBeUndefined();
+                expect(operation.responses['413'], at).toBeUndefined();
+            }
+        }
+        expect(bounded).toBe(18);
+        const description = (
+            spec.components.responses?.['PayloadTooLarge'] as {
+                description: string;
+            }
+        ).description;
+        expect(description).toMatch(/`BODY_LIMIT`/);
+        expect(description).toMatch(/`WORK_LIMIT`/);
+    });
+
+    it('serves the scheme and guide views as reads, the guide named in the query', () => {
+        const base = '/v1/ctx/{ctxId}/{version}';
+        for (const view of ['scheme/view', 'guide/view']) {
+            const item = spec.paths[`${base}/${view}`];
+            expect(Object.keys(item), view).not.toContain('post');
+            expect(item['get'], view).toBeDefined();
+        }
+        const guide = spec.paths[`${base}/guide/view`]['get'] as Op;
+        expect(
+            guide.parameters
+                ?.filter((p) => p.in === 'query')
+                .map((p) => p.name),
+        ).toEqual(['guideId']);
+        expect(spec.components.schemas['CtxSchemeViewRequestBody']).toBe(
+            undefined,
+        );
+        expect(spec.components.schemas['CtxGuideViewRequestBody']).toBe(
+            undefined,
+        );
+    });
+
+    it('states no size or count limit in any schema', () => {
+        // The deployment sets its limits, so a schema that stated one would
+        // be wrong somewhere. `TextValueEncoding.maxLength` is a property a
+        // scheme author sets, not a facet, so only numeric facets count.
+        const facets: string[] = [];
+        const walk = (node: unknown, at: string): void => {
+            if (Array.isArray(node)) {
+                node.forEach((child, i) => walk(child, `${at}/${i}`));
+                return;
+            }
+            if (!node || typeof node !== 'object') return;
+            for (const [key, value] of Object.entries(node)) {
+                if (
+                    ['maxItems', 'maxLength', 'maxProperties'].includes(key) &&
+                    typeof value === 'number'
+                ) {
+                    facets.push(`${at}/${key}`);
+                }
+                walk(value, `${at}/${key}`);
+            }
+        };
+        walk(spec.components.schemas, 'schemas');
+        expect(facets).toEqual([]);
+    });
+});
+
 /**
  * A generator reads this document and writes a client. Without the bearer
  * scheme declared here it writes an unauthenticated one for a runtime that
@@ -597,5 +760,108 @@ describe('the document lets a client name its application', () => {
             }
         }
         expect(contextOperations).toBeGreaterThan(0);
+    });
+});
+
+describe('a read of a resolved Context can be revalidated', () => {
+    type Op = {
+        parameters?: Array<{ $ref?: string; name?: string }>;
+        responses: Record<
+            string,
+            { $ref?: string; headers?: Record<string, unknown> }
+        >;
+    };
+    const conditional = (path: string, method: string) =>
+        method === 'get' && path.startsWith('/v1/ctx/{ctxId}/{version}');
+
+    it('sends validators and freshness on exactly the GET reads under a Context version', () => {
+        let reads = 0;
+        for (const [path, item] of Object.entries(spec.paths)) {
+            for (const [method, raw] of Object.entries(item)) {
+                if (!['get', 'post'].includes(method)) continue;
+                const op = raw as Op;
+                const at = `${method.toUpperCase()} ${path}`;
+                const headers = Object.keys(op.responses['200']?.headers ?? {});
+                const accepts = (op.parameters ?? []).some(
+                    (p) => p.$ref === '#/components/parameters/IfNoneMatch',
+                );
+                if (conditional(path, method)) {
+                    reads += 1;
+                    expect(headers, at).toEqual(
+                        expect.arrayContaining([
+                            'ETag',
+                            'Cache-Control',
+                            'Vary',
+                        ]),
+                    );
+                    expect(accepts, at).toBe(true);
+                    expect(op.responses['304'], at).toEqual({
+                        $ref: '#/components/responses/NotModified',
+                    });
+                } else {
+                    expect(headers, at).not.toContain('ETag');
+                    expect(headers, at).not.toContain('Cache-Control');
+                    expect(accepts, at).toBe(false);
+                    expect(op.responses['304'], at).toBeUndefined();
+                }
+                // Errors never carry caching headers.
+                for (const [status, response] of Object.entries(op.responses)) {
+                    if (Number(status) < 400) continue;
+                    expect(
+                        Object.keys(response.headers ?? {}),
+                        `${at} ${status}`,
+                    ).not.toContain('Cache-Control');
+                }
+            }
+        }
+        // The description and the eleven GET operations under a Context.
+        expect(reads).toBe(12);
+        const notModified = spec.components.responses?.['NotModified'] as {
+            content?: unknown;
+        };
+        expect(notModified.content).toBeUndefined();
+    });
+
+    it('names the resolved composition wherever it names the resolved version, the 304 included', () => {
+        const components = spec.components as unknown as {
+            responses: Record<string, { headers?: Record<string, unknown> }>;
+        };
+        const named: string[] = [];
+        const check = (at: string, headers: Record<string, unknown>) => {
+            const keys = Object.keys(headers);
+            const version = keys.includes('X-EzClassify-Resolved-Version');
+            expect(keys.includes('X-EzClassify-Resolved-Composition'), at).toBe(
+                version,
+            );
+            if (version) named.push(at);
+        };
+        for (const [path, item] of Object.entries(spec.paths)) {
+            for (const [method, raw] of Object.entries(item)) {
+                if (!['get', 'post'].includes(method)) continue;
+                for (const [status, response] of Object.entries(
+                    (raw as Op).responses,
+                )) {
+                    check(
+                        `${method.toUpperCase()} ${path} ${status}`,
+                        response.headers ?? {},
+                    );
+                }
+            }
+        }
+        for (const [name, response] of Object.entries(components.responses)) {
+            check(name, response.headers ?? {});
+        }
+        expect(named).toContain('NotModified');
+        expect(named.length).toBeGreaterThan(30);
+    });
+
+    it('states no freshness lifetime', () => {
+        const control = (
+            spec.components as unknown as {
+                headers: Record<string, { description: string }>;
+            }
+        ).headers['CacheControl'];
+        expect(control.description).toMatch(/max-age=N/);
+        expect(control.description).not.toMatch(/max-age=\d/);
     });
 });

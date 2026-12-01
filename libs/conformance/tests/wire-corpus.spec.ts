@@ -66,15 +66,18 @@ describe('wire corpus', () => {
     });
 
     it('records no credential header', () => {
-        // The recording keeps `accept` and `content-type` and nothing else, so
-        // a credential cannot arrive as a header without breaking this.
+        // The recording keeps `accept`, `content-type` and `if-none-match` and
+        // nothing else, so a credential cannot arrive as a header without
+        // breaking this.
         const carried = corpus.cases
             .flatMap((entry) =>
                 Object.keys(entry.request.headers).map(
                     (name) => `${entry.id}: ${name}`,
                 ),
             )
-            .filter((line) => !/: (accept|content-type)$/.test(line));
+            .filter(
+                (line) => !/: (accept|content-type|if-none-match)$/.test(line),
+            );
         expect(carried).toEqual([]);
     });
 
@@ -98,13 +101,17 @@ describe('wire corpus', () => {
         expect(offenders).toEqual([]);
     });
 
-    it('records a status and a media type for every case', () => {
+    it('records a status for every case and a media type for every body', () => {
         for (const entry of corpus.cases) {
             expect(Number.isInteger(entry.response.status), entry.id).toBe(
                 true,
             );
+            // A 304 answers with no body, so it names no media type.
             expect(entry.response.headers['content-type'], entry.id).toBe(
-                'application/json',
+                entry.response.status === 304 ? undefined : 'application/json',
+            );
+            expect(entry.response.body === null, entry.id).toBe(
+                entry.response.status === 304,
             );
         }
     });

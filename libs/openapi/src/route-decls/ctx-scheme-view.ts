@@ -1,20 +1,14 @@
 import type { RouteDecl } from './types.js';
 import { schemeSelector } from './scheme-selector.js';
-import type {
-    ContextSchemeViewResult,
-    CtxSchemeViewRequestBody,
-} from '../wire.js';
+import type { ContextSchemeViewResult } from '../wire.js';
 
 /**
- * POST /v1/ctx/:ctxId/:version/scheme/view: structural view of the context's
+ * GET /v1/ctx/:ctxId/:version/scheme/view: structural view of the context's
  * composed scheme.
  */
-export const decl: RouteDecl<
-    CtxSchemeViewRequestBody,
-    ContextSchemeViewResult
-> = {
+export const decl: RouteDecl<undefined, ContextSchemeViewResult> = {
     operationId: 'ctxSchemeView',
-    method: 'POST',
+    method: 'GET',
     path: '/v1/ctx/:ctxId/:version/scheme/view',
     summary: 'Build scheme structural view in a context',
     description:
@@ -27,7 +21,6 @@ export const decl: RouteDecl<
         { status: 404, ref: 'NotFound' },
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeViewRequestBody' },
     responseDescription: 'Scheme view',
     responseSchema: { ref: 'ContextSchemeViewResult' },
 } as const;

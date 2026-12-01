@@ -14,12 +14,20 @@
 #     counterpart because no request or response body carries it; the
 #     credential travels in a header the transport owns.
 #
-#   - `responses`: shared HTTP error envelopes (400/404/409/422/429/500/503).
-#     Each `$ref`s a generated body schema (`ErrorResponse`, `ReadyResponse`
-#     or `RateLimitError`) and adds the HTTP-level dressing (description,
-#     example payload, response headers) that lives outside the body type.
-#     The emitter declares the 429 on every operation, and the 400 on every
-#     operation whose route declares none of its own. There is no 401 or 403
+#   - `headers`: response headers reused across operations. The emitter
+#     puts `ETag`, `Cache-Control` and `Vary` on the 200 of every GET read of
+#     a resolved Context, beside the resolved-version and
+#     resolved-composition headers, and gives the
+#     same reads the `If-None-Match` parameter and the `NotModified` 304.
+#
+#   - `responses`: the 304 for a conditional read, and the shared HTTP error
+#     envelopes (400/404/405/409/413/422/429/500/503/504). Each `$ref`s a generated body
+#     schema (`ErrorResponse`, `ReadyResponse` or `RateLimitError`) and adds
+#     the HTTP-level dressing (description, example payload, response headers)
+#     that lives outside the body type. The emitter declares the 405, 429 and
+#     504 on every operation, the 503 on every operation whose route
+#     declares no 503 of its own, and the 400 on every operation whose route
+#     declares none of its own. There is no 401 or 403
 #     envelope here, because the server answers an unauthenticated request
 #     with the not-found shape.
 #
@@ -73,7 +81,44 @@ components:
         maxLength: 128
       example: 'case-intake-portal'
 
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: >
+        The `ETag` of an answer the caller already holds. When it still
+        matches, the server answers 304 with no body and the held answer
+        stands.
+      schema:
+        type: string
+      example: '"5f2b1c0e9a"'
+
   headers:
+    ETag:
+      description: >
+        Strong validator for this answer. Send it back in `If-None-Match` to
+        be told with a 304 that the answer has not changed.
+      schema:
+        type: string
+      example: '"5f2b1c0e9a"'
+
+    CacheControl:
+      description: >
+        `private, max-age=N` when the request names an exact Context version
+        and every component of its composition is pinned, where N is a number
+        of seconds the deployment's operator sets. `private, no-cache`
+        otherwise, so a cache must revalidate before reusing the answer.
+      schema:
+        type: string
+      example: 'private, no-cache'
+
+    Vary:
+      description: >
+        The request headers that select this answer. A cache keys a stored
+        answer on them as well as on the URL.
+      schema:
+        type: string
+
     ResolvedVersion:
       description: >
         The concrete semver version the request resolved to. A route under
@@ -85,7 +130,38 @@ components:
         type: string
       example: '1.2.0'
 
+    ResolvedComposition:
+      description: >
+        Names the resolved composition that produced this answer. It covers
+        every component the Context resolves to, of every kind and layers
+        included, each with its resolved version and content, together with
+        the Context document itself. It changes exactly when any of them
+        changes: a new resolved version, a floating component republished
+        under the same Context version, or content replaced at the same
+        version. Sent on every response that carries
+        `X-EzClassify-Resolved-Version`, a 304 included. The value is opaque,
+        so compare it for equality and read nothing else into it.
+      schema:
+        type: string
+      example: '9c1b6f0e2d4a8b7c3e5f1a0d2c4b6e8f0a1b3c5d7e9f2a4c6e8b0d1f3a5c7e9b'
+
   responses:
+    NotModified:
+      description: >
+        The answer named in `If-None-Match` is still current. No body; reuse
+        the held answer.
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+        Vary:
+          $ref: '#/components/headers/Vary'
+        X-EzClassify-Resolved-Version:
+          $ref: '#/components/headers/ResolvedVersion'
+        X-EzClassify-Resolved-Composition:
+          $ref: '#/components/headers/ResolvedComposition'
+
     BadRequest:
       description: >
         Invalid or missing request parameters, or a query parameter or body
@@ -116,13 +192,33 @@ components:
             error: 'No scheme files found in /app/schemes'
 
     NotReady:
-      description: Replica has not activated a generation or finished its startup checks
+      description: >
+        Replica has not activated a generation or finished its startup checks,
+        answered with the readiness body. A server already handling as many
+        requests as the deployment allows answers this probe 503 too, with the
+        error body and `Retry-After`, the same busy answer every operation can
+        give.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: >
+            Seconds to wait before retrying. Sent with the busy answer only.
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ReadyResponse'
-          example:
-            status: 'starting'
+            oneOf:
+              - $ref: '#/components/schemas/ReadyResponse'
+              - $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            starting:
+              summary: The replica is not ready
+              value:
+                status: 'starting'
+            busy:
+              summary: The server is busy
+              value:
+                error: 'The service is busy; retry shortly.'
 
     NotFound:
       description: >
@@ -157,6 +253,80 @@ components:
                 caller learns nothing about what exists from being refused.
               value:
                 error: not_found
+
+    PayloadTooLarge:
+      description: >
+        The request is more than this deployment takes on in one call, and
+        `code` says which way. `BODY_LIMIT`: the request body is over the
+        deployment's size limit, which it sets separately for marking
+        operations and for document operations. `WORK_LIMIT`: the call reached
+        the deployment's work ceiling before it could produce a complete
+        result, so nothing is returned rather than a partial or invalid one.
+        A `WORK_LIMIT` refusal names the limit the call reached in `detail`,
+        written `workLimit: <limit>`, where the limit is `input-length`,
+        `transitions`, `lookups`, `live-states` or `sweep`; `detail` is
+        absent when the limit is not known. Each deployment sets its own limits, so the
+        schema states none. The
+        same request gets the same answer; send less, such as fewer entries or
+        a shorter document.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    MethodNotAllowed:
+      description: >
+        The path exists but does not answer this method. The `Allow` header
+        names the methods it does answer.
+      headers:
+        Allow:
+          schema:
+            type: string
+          description: The methods the path answers, comma separated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: 'Method DELETE not allowed on /v1/health'
+
+    ServiceUnavailable:
+      description: >
+        The server cannot answer this request right now, for one of two
+        reasons. It is already handling as many requests as this deployment
+        allows, so it turned this one away before reading its body; wait the
+        number of seconds in `Retry-After` and send it again. Or a source the
+        Context resolves from is temporarily unavailable; `Retry-After` may be
+        absent, and the message says which case it is. Either way the same
+        request may succeed later.
+      headers:
+        Retry-After:
+          required: false
+          schema:
+            type: integer
+          description: >
+            Seconds to wait before retrying. Always sent when the server is
+            busy; may be absent when a Context source is unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: 'The service is busy; retry shortly.'
+
+    GatewayTimeout:
+      description: >
+        The request ran past this deployment's time limit for one request, and
+        the server stopped waiting for its answer. This is the server's limit,
+        not the caller's own timeout. Nothing from the request is returned.
+        The same request may succeed when the server is less busy; a request
+        that times out every time is too large for this deployment.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Request timed out
 
     UnprocessableEntity:
       description: >

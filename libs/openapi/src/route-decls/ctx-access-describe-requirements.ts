@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextAccessRequirementsResult,
     CtxAccessDescribeRequirementsRequestBody,
@@ -17,7 +18,7 @@ export const decl: RouteDecl<
     path: '/v1/ctx/:ctxId/:version/access/describe-requirements',
     summary: 'Describe access requirements for a target in a context',
     description:
-        'Describes requirements imposed by immutable policy for a trusted target supplied as `marking`, structured `assertions`, or both. Both target forms are normalized through the same Context scheme path used by access check. These are policy requirements for the supplied target, not remediation instructions and not advice to change immutable `userAttributes`.',
+        'Describes requirements imposed by immutable policy for a trusted target supplied as `marking`, structured `assertions`, or both. Both target forms are normalized through the same Context scheme path used by access check. These are policy requirements for the supplied target, not remediation instructions and not advice to change immutable `userAttributes`. A call that reaches the deployment\'s work ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial list, and a body over the deployment\'s size limit is refused with 413 and code `BODY_LIMIT`.',
     tags: ['context', 'access'],
     pathParams: ['ctxId', 'version'],
     errorResponses: [
@@ -28,6 +29,7 @@ export const decl: RouteDecl<
             ref: 'UnprocessableEntity',
             description: 'Context has no access policy attached.',
         },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxAccessDescribeRequirementsRequestBody' },

@@ -23,7 +23,10 @@ const spec = yaml.load(
 ) as {
     paths: Record<
         string,
-        Record<string, { responses: Record<string, Response> }>
+        Record<
+            string,
+            { description?: string; responses: Record<string, Response> }
+        >
     >;
 };
 
@@ -48,15 +51,30 @@ describe('route error descriptions', () => {
         expect(described).toBeGreaterThan(0);
     });
 
-    it('says the parts cap on process, validate and explain is set by the deployment, with no schema maximum', () => {
-        // `parts` changes what the whole is judged against, so the reader's
-        // call takes it as well as the author's, and all three share one cap.
-        const routes = ['process', 'validate', 'explain'];
+    it('says a deployment refuses an oversized or over-budget call to the list-taking marking operations with 413, with no schema maximum', () => {
+        // The deployment, not the contract, sets these bounds, so the routes
+        // say what happens at them and the request schemas state no count.
+        const routes = [
+            'process',
+            'validate',
+            'explain',
+            'aggregate',
+            'check-coverage',
+        ];
         for (const route of routes) {
             const op =
                 spec.paths[`/v1/ctx/{ctxId}/{version}/scheme/${route}`].post;
-            expect(op.responses['400'].description).toMatch(
-                /`parts` holds more entries than this deployment allows/,
+            expect(op.description, route).toMatch(
+                /refused with 413 and code `BODY_LIMIT`/,
+            );
+            expect(op.description, route).toMatch(
+                /work ceiling is refused with 413 and code `WORK_LIMIT`/,
+            );
+            expect(op.responses['413']?.$ref, route).toBe(
+                '#/components/responses/PayloadTooLarge',
+            );
+            expect(op.responses['400'].description ?? '', route).not.toMatch(
+                /`parts`/,
             );
         }
         const bodies = (
@@ -82,10 +100,78 @@ describe('route error descriptions', () => {
             expect(bodies[body].properties.parts).toBeDefined();
             expect(bodies[body].properties.parts.maxItems).toBeUndefined();
         }
-        // Negative control: a route without `parts` says nothing about a cap.
+        // A budget stop is a refusal, not a result that reads as invalid.
+        for (const route of routes) {
+            expect(
+                spec.paths[`/v1/ctx/{ctxId}/{version}/scheme/${route}`].post
+                    .description,
+            ).not.toMatch(/_recognition_incomplete/);
+        }
+        // The scan alone answers at the ceiling, and says how far it got.
+        expect(
+            spec.paths['/v1/ctx/{ctxId}/{version}/scheme/scan'].post
+                .description,
+        ).toMatch(/reports how far it got in `limits`/);
+        // Negative control: a route that takes no list of markings says
+        // nothing about a work ceiling.
         expect(
             spec.paths['/v1/ctx/{ctxId}/{version}/scheme/render'].post
-                .responses['400'].description ?? '',
-        ).not.toMatch(/`parts`/);
+                .description,
+        ).not.toMatch(/work ceiling/);
+    });
+
+    it('says an access operation refuses a budget stop with 413 rather than answering it', () => {
+        // A denial must always mean a rule denied, so a call that runs out of
+        // budget cannot come back as `granted: false`.
+        for (const route of ['check', 'describe-requirements']) {
+            const op =
+                spec.paths[`/v1/ctx/{ctxId}/{version}/access/${route}`].post;
+            expect(op.responses['413']?.$ref, route).toBe(
+                '#/components/responses/PayloadTooLarge',
+            );
+            expect(op.description, route).toMatch(
+                /work ceiling is refused with 413 and code `WORK_LIMIT`/,
+            );
+        }
+        expect(
+            spec.paths['/v1/ctx/{ctxId}/{version}/access/check'].post
+                .description,
+        ).toMatch(/`granted: false` always means a rule denied/);
+    });
+
+    it('tells a caller which limit a work-limit refusal reached', () => {
+        const components = (
+            yaml.load(
+                fs.readFileSync(
+                    path.join(PACKAGE_ROOT, 'openapi.yaml'),
+                    'utf8',
+                ),
+            ) as {
+                components: { responses: Record<string, Response> };
+            }
+        ).components.responses;
+        const description = components['PayloadTooLarge']!.description!;
+        expect(description).toMatch(/`workLimit: <limit>`/);
+        for (const limit of [
+            'input-length',
+            'transitions',
+            'lookups',
+            'live-states',
+            'sweep',
+        ]) {
+            expect(description).toContain(`\`${limit}\``);
+        }
+        expect(description).toMatch(/`detail` is absent/);
+    });
+
+    it('separates a describe-concept stop the query caused from one the authored catalog caused', () => {
+        const op =
+            spec.paths['/v1/ctx/{ctxId}/{version}/scheme/describe-concept'].get;
+        expect(op.responses['413']?.description).toMatch(
+            /Only the caller's query can cause this answer/,
+        );
+        expect(op.responses['500']?.description).toMatch(
+            /defect in the scheme's content/,
+        );
     });
 });

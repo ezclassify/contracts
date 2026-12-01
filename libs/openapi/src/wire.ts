@@ -270,12 +270,15 @@ export interface ErrorResponseBody {
     /**
      * Stable machine-readable classification of the failure, present whenever
      * the server can name one. Set to `INVALID_INPUT` when the failure
-     * originated in engine input or the request carried something the
-     * operation does not declare, to `route_not_found` on a 404 that reached routing and
+     * originated in engine input, the request carried something the
+     * operation does not declare, or an object in the request body names a
+     * key twice, to `route_not_found` on a 404 that reached routing and
      * matched no route, and to `scheme_not_found` on a 404 for a `?scheme=` key the
-     * Context does not hold. A request refused before routing carries the constant
-     * refusal body instead, which has no `code` at all by design, so the
-     * absence of a code on a 404 is itself uninformative.
+     * Context does not hold. A 413 carries `BODY_LIMIT` when the request body
+     * is larger than the deployment accepts and `WORK_LIMIT` when the call
+     * reached the deployment's work ceiling. A request refused before routing
+     * carries the constant refusal body instead, which has no `code` at all by
+     * design, so the absence of a code on a 404 is itself uninformative.
      */
     code?: string;
     /**
@@ -287,10 +290,18 @@ export interface ErrorResponseBody {
      * query parameter the operation does not declare, or names a declared
      * one twice, it is `query: ` and the parameter's name; for an undeclared
      * body field, `body`, the JSON pointer of the object that holds it, `: `
-     * and the field, such as `body: extra` or `body/context: extra`. Never a
+     * and the field, such as `body: extra` or `body/context: extra`. For a
+     * body in which an object names a key twice, at any depth, `body`, the
+     * JSON pointer of that object, `: ` and the key, such as `body: text` or
+     * `body/options: parts`; such a body is refused whole, never read with
+     * either value. Never a
      * scheme's internals. For a request whose context makes the marking a
      * part under a scheme with no parts, `context.role: part` when the
-     * role is part, otherwise `context.partOf`.
+     * role is part, otherwise `context.partOf`. A 413 with code
+     * `WORK_LIMIT` names the limit the call reached, written
+     * `workLimit: <limit>`, where the limit is `input-length`,
+     * `transitions`, `lookups`, `live-states` or `sweep`. Absent, never
+     * empty, when there is nothing to name.
      */
     detail?: string;
 }
@@ -631,12 +642,6 @@ export interface CtxSchemeDiffRequestBody {
     inputFormat?: string;
 }
 
-/** POST /v1/ctx/{ctxId}/{version?}/scheme/view */
-export interface CtxSchemeViewRequestBody {
-    // No body fields: the context binds the scheme and the view takes no
-    // selectors.
-}
-
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/notices */
 export interface CtxSchemeNoticesRequestBody {
     /**
@@ -644,15 +649,6 @@ export interface CtxSchemeNoticesRequestBody {
      * collected.
      */
     assertions: Assertion[];
-}
-
-/** POST /v1/ctx/{ctxId}/{version?}/guide/view */
-export interface CtxGuideViewRequestBody {
-    /**
-     * Guide id when the context has multiple guides. Defaults to the first
-     * guide.
-     */
-    guideId?: string;
 }
 
 /**

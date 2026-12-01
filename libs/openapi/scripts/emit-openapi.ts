@@ -86,10 +86,29 @@ export const ERROR_REF_TARGETS: Record<ErrorRef, string> = {
     UnprocessableEntity: '#/components/responses/UnprocessableEntity',
     InternalError: '#/components/responses/InternalError',
     NotReady: '#/components/responses/NotReady',
+    PayloadTooLarge: '#/components/responses/PayloadTooLarge',
 };
 
 /** The 429 envelope every operation declares; see {@link buildOperation}. */
 export const TOO_MANY_REQUESTS = '#/components/responses/TooManyRequests';
+
+/** The 504 envelope every operation declares; see {@link buildOperation}. */
+export const GATEWAY_TIMEOUT = '#/components/responses/GatewayTimeout';
+
+/** The 405 envelope every operation declares; see {@link buildOperation}. */
+export const METHOD_NOT_ALLOWED = '#/components/responses/MethodNotAllowed';
+
+/**
+ * The 503 envelope for a busy server or an unavailable Context source; see
+ * {@link buildOperation}.
+ */
+export const SERVICE_UNAVAILABLE = '#/components/responses/ServiceUnavailable';
+
+/** The validator a conditional read accepts; see {@link isConditionalRead}. */
+export const IF_NONE_MATCH_PARAMETER = '#/components/parameters/IfNoneMatch';
+
+/** The 304 a conditional read answers; see {@link isConditionalRead}. */
+export const NOT_MODIFIED = '#/components/responses/NotModified';
 
 /** The application id header every Context operation accepts. */
 export const APPLICATION_ID_PARAMETER = '#/components/parameters/ApplicationId';
@@ -145,6 +164,17 @@ function buildRequestBody(
     return { required: true, content };
 }
 
+/**
+ * Whether the route is a read of one resolved Context: a GET whose path names
+ * the Context version. The server sends validators and freshness on every such
+ * read and answers `If-None-Match` with a 304. The Context list, the version
+ * list and the probes name no version, and every POST runs an operation, so
+ * none of them is a conditional read.
+ */
+export function isConditionalRead(decl: RouteDecl): boolean {
+    return decl.method === 'GET' && decl.path.includes(':version');
+}
+
 function buildSuccessResponse(decl: RouteDecl): Record<string, unknown> {
     const description = decl.responseDescription ?? decl.summary;
     const out: Record<string, unknown> = { description };
@@ -153,6 +183,18 @@ function buildSuccessResponse(decl: RouteDecl): Record<string, unknown> {
             'X-EzClassify-Resolved-Version': {
                 $ref: '#/components/headers/ResolvedVersion',
             },
+            'X-EzClassify-Resolved-Composition': {
+                $ref: '#/components/headers/ResolvedComposition',
+            },
+            ...(isConditionalRead(decl)
+                ? {
+                      'ETag': { $ref: '#/components/headers/ETag' },
+                      'Cache-Control': {
+                          $ref: '#/components/headers/CacheControl',
+                      },
+                      'Vary': { $ref: '#/components/headers/Vary' },
+                  }
+                : {}),
         };
     }
     if (decl.responseSchema) {
@@ -210,6 +252,8 @@ function buildOperation(decl: RouteDecl): Record<string, unknown> {
             parameters.push(buildInlineQueryParam(q));
         }
     }
+    if (isConditionalRead(decl))
+        parameters.push({ $ref: IF_NONE_MATCH_PARAMETER });
     if (parameters.length > 0) op['parameters'] = parameters;
 
     const requestBody = buildRequestBody(decl);
@@ -231,11 +275,24 @@ function buildOperation(decl: RouteDecl): Record<string, unknown> {
     // does not declare, on every route, before it reads anything else. So
     // every operation can answer 400, and one whose own declarations name no
     // other 400 gets the shared envelope here rather than from each route.
+    // A conditional read whose validator still matches is answered 304.
+    if (isConditionalRead(decl)) responses['304'] = { $ref: NOT_MODIFIED };
     responses['400'] ??= { $ref: ERROR_REF_TARGETS.BadRequest };
+    // Every path answers a method it does not serve with a 405 naming the
+    // ones it does, the probes and discovery routes included.
+    responses['405'] = { $ref: METHOD_NOT_ALLOWED };
+    // The in-flight limit turns a request away before any route sees it, so
+    // every operation can answer the busy 503, and a Context whose source is
+    // temporarily unavailable answers 503 as well. A route with a 503 of its
+    // own (the readiness probe) states its answers there.
+    responses['503'] ??= { $ref: SERVICE_UNAVAILABLE };
     // The rate limiter runs ahead of route dispatch, the probes included, so
     // every operation can answer 429. Declaring it here, once, is what puts
     // it on every operation without a route being able to leave it out.
     responses['429'] = { $ref: TOO_MANY_REQUESTS };
+    // The deployment's request time limit wraps every route, the probes and
+    // the body read included, so every operation can answer 504 as well.
+    responses['504'] = { $ref: GATEWAY_TIMEOUT };
     op['responses'] = Object.fromEntries(
         Object.entries(responses).sort(([a], [b]) => Number(a) - Number(b)),
     );

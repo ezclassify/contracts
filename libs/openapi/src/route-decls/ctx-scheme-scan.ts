@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge, scanBounds } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeScanResult,
@@ -18,7 +19,7 @@ export const decl: RouteDecl<
     path: '/v1/ctx/:ctxId/:version/scheme/scan',
     summary: 'Scan text for markings in a context',
     description:
-        'Scans the provided text for marking occurrences against the context\'s composed scheme and returns the results in a resolved Context envelope. The :version segment may be omitted to default to "latest".',
+        'Scans the provided text for marking occurrences against the context\'s composed scheme and returns the results in a resolved Context envelope. The :version segment may be omitted to default to "latest". ' + scanBounds,
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [schemeSelector],
@@ -30,6 +31,7 @@ export const decl: RouteDecl<
                 'Invalid or missing request fields, or an `inputFormat` or `outputFormat` the scheme does not declare.',
         },
         { status: 404, ref: 'NotFound' },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxSchemeScanRequestBody' },

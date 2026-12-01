@@ -1,4 +1,5 @@
 import type { RouteDecl } from './types.js';
+import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextCrosswalkTranslationResult,
     CtxCrosswalkTranslateRequestBody,
@@ -33,6 +34,7 @@ export const decl: RouteDecl<
             ref: 'UnprocessableEntity',
             description: 'Context has no crosswalks attached.',
         },
+        payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
     requestSchema: { ref: 'CtxCrosswalkTranslateRequestBody' },
