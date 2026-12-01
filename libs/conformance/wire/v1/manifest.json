@@ -8,7 +8,7 @@
     "determinism": {
         "objectKeyOrder": "Object keys are ordered on serialization, recursively, including inside recorded response bodies. Array order is the server's own and is preserved.",
         "omittedResponseHeaders": {
-            "access-control-*": "CORS is deployment configuration (CORS_ORIGIN), not operation semantics. The recording would pin one deployment.",
+            "access-control-*": "CORS is deployment configuration (EZCLASSIFY_ALLOWED_ORIGINS), not operation semantics. The recording would pin one deployment.",
             "connection": "Transport framing, decided by the HTTP agent.",
             "content-length": "Derived from the body already recorded, and a stale copy of it would be worse than none.",
             "date": "Wall clock. Changes on every run by construction.",
@@ -29,6 +29,8 @@
             "allow",
             "cache-control",
             "content-type",
+            "etag",
+            "vary",
             "x-content-type-options",
             "x-ezclassify-resolved-version"
         ]
@@ -36,13 +38,13 @@
     "generation": {
         "contractVersion": "1.0.0-dev.30",
         "generator": "ezclassify-wire-corpus-recorder",
-        "generatorDigest": "sha256:e2afd13d0bb4822b1b96b072bcb3c96988f10aa86c785824829cf0313f387732"
+        "generatorDigest": "sha256:774a4b3e81770482c325177bb353a75948bd9656332ca0580d31e7f02fb90ee3"
     },
     "runtime": {
         "engineVersion": "1.0.0-dev.30"
     },
     "spec": {
-        "digest": "sha256:68a7f794dfcbe66f3e6c24970a127b5b2adbe60ba2f459e43df462698500c02b",
+        "digest": "sha256:d7b0c6db3eae157303b3f0e6e00c367be57f13f25a140b65655f2999ea1b1b37",
         "infoVersion": "1.0.0-dev.30",
         "package": "@ezclassify/openapi",
         "packageVersion": "1.0.0-dev.30"

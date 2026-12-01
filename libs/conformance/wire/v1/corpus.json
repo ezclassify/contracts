@@ -157,7 +157,10 @@
                     "version": "1.0.0"
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"24582938fea639e1ddb8e671d66c58835c32633056b07b152dbefcdef24490e7\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -216,7 +219,10 @@
                     "version": "1.0.0"
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"cb7852d210ea0ced6880519e63d62f6b18069ae33f7309182d731bae27ae875b\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -287,7 +293,10 @@
                     "version": "1.0.0"
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"25108e7a3871b928d1f0bdc2edc22c2c3280f422472d46287dd1ee236cd4b143\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -507,7 +516,10 @@
                     "version": "1.0.0"
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"9e366c420d7465805765f6bc079b5149873dc9d91b8b2276dffe37689dfdce89\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -544,7 +556,10 @@
                     "version": "1.0.0"
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"33c16a3045c7dc9cbe1504e6ef6e2bc57aea0a027e6d0a49406b51f272080dca\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -601,7 +616,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"4b40614949273a1aae3289206f5776605a55615d9c099d100f7d471c9c17c296\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -637,7 +655,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"b61b5eb386cec425743c19fc454bd56c8f40e0808f6e464b0c02e181cbe9bf5b\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -674,7 +695,10 @@
                     "version": "1.0.0"
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"e66e4edba8e7792502f22630084908f4aed256ad57d5b01831cc6269fa01b5af\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -741,7 +765,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"bd70659ab5861f5705f9fd1b782cf1a063a9fbabb3c715ddb5812bcd49514319\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -782,7 +809,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"d2f0ee197d7c8fe1f108012de22af4b8e1efdefc3b71fd8a04eb6371bfe64ef4\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -833,7 +863,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"d809b560c9c451c3d15a52c4dc033eb8b726bd25b3a0c7f9c27541390802e451\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -862,7 +895,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"75cc699a1df62e1990b3f0abe52fb6d74188db2a82946d269d8d11318daa4d11\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -886,7 +922,10 @@
             "response": {
                 "body": [],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -917,7 +956,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"845d98c818d354126f4af2ae8facc599ad8c0798cf1a8f61e29a5f1e32c75033\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -1066,7 +1108,10 @@
                     "version": "1.0.0"
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"14e58cd0f2ab65d666b4213f37475749c548c29d74a476405433de3dbca75451\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -1120,7 +1165,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"49c0e796e5b7ddc2f4d8c1811a85ba41ef9147fc75943ea7651a60033fcd163c\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -1153,7 +1201,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"918dc1b4826d364428e688f6a7c23c83defbbdef22ac53b3ae7398c18cf1bf8b\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -1191,7 +1242,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"7b62c0f5a08f397869d36384d077f000e7c864dcb7aebac95e18620208d20f6b\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -1220,7 +1274,10 @@
                     }
                 ],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"5c05c0c49e0454a0afbb467c2c17bf5d610b246e9a5a0859c3d256d0a14e8450\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -1244,7 +1301,10 @@
             "response": {
                 "body": [],
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -2240,11 +2300,8 @@
             "id": "ctx-scheme-view.ok",
             "operationId": "ctxSchemeView",
             "request": {
-                "body": {},
-                "headers": {
-                    "content-type": "application/json"
-                },
-                "method": "POST",
+                "headers": {},
+                "method": "GET",
                 "path": "/v1/ctx/ez-full/1.0.0/scheme/view",
                 "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/view"
             },
@@ -2322,13 +2379,16 @@
                     }
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"a0647eb6d6798c72a670141d5f19152ed2260e7522731c91f8489ef5eb50695a\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
                 "statusDeclaredInContract": true
             },
-            "summary": "Structural view under the context envelope, from an empty body."
+            "summary": "Structural view under the context envelope."
         },
         {
             "auth": {
@@ -2338,11 +2398,8 @@
             "id": "ctx-scheme-view.marked",
             "operationId": "ctxSchemeView",
             "request": {
-                "body": {},
-                "headers": {
-                    "content-type": "application/json"
-                },
-                "method": "POST",
+                "headers": {},
+                "method": "GET",
                 "path": "/v1/ctx/ez-marked/1.0.0/scheme/view",
                 "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/view"
             },
@@ -2455,7 +2512,10 @@
                     }
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"dd3669ab659314645a331fe3515bcadaa44616f6b16c94b7f586577538ea4e93\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -3752,7 +3812,10 @@
                     }
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"16d0acba83c2099ed20362c1980615e08328224b5eee6e8e5f62a3d6d05aa694\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -4299,7 +4362,10 @@
                     ]
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"8c68267f6177b971b4ba3f524f9a8d952f59b837a52d14f7a6d9c300a51b7e67\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -4355,7 +4421,10 @@
                     ]
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"d96d34b821772f8dd786dc801cc35e373e5325740f7615686736812789e653ac\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -4715,14 +4784,9 @@
             "id": "ctx-guide-view.by-id",
             "operationId": "ctxGuideView",
             "request": {
-                "body": {
-                    "guideId": "ez-test"
-                },
-                "headers": {
-                    "content-type": "application/json"
-                },
-                "method": "POST",
-                "path": "/v1/ctx/ez-full/1.0.0/guide/view",
+                "headers": {},
+                "method": "GET",
+                "path": "/v1/ctx/ez-full/1.0.0/guide/view?guideId=ez-test",
                 "pathTemplate": "/v1/ctx/{ctxId}/{version}/guide/view"
             },
             "response": {
@@ -4779,7 +4843,10 @@
                     }
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"e08e5a548ac7898e7052503739ef70576d3e7a6db3cd46b35d524ec0336c4c6a\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -4795,11 +4862,8 @@
             "id": "ctx-guide-view.ok",
             "operationId": "ctxGuideView",
             "request": {
-                "body": {},
-                "headers": {
-                    "content-type": "application/json"
-                },
-                "method": "POST",
+                "headers": {},
+                "method": "GET",
                 "path": "/v1/ctx/ez-full/1.0.0/guide/view",
                 "pathTemplate": "/v1/ctx/{ctxId}/{version}/guide/view"
             },
@@ -4857,7 +4921,10 @@
                     }
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"e08e5a548ac7898e7052503739ef70576d3e7a6db3cd46b35d524ec0336c4c6a\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -4873,11 +4940,8 @@
             "id": "ctx-guide-view.marked",
             "operationId": "ctxGuideView",
             "request": {
-                "body": {},
-                "headers": {
-                    "content-type": "application/json"
-                },
-                "method": "POST",
+                "headers": {},
+                "method": "GET",
                 "path": "/v1/ctx/ez-marked/1.0.0/guide/view",
                 "pathTemplate": "/v1/ctx/{ctxId}/{version}/guide/view"
             },
@@ -4945,7 +5009,10 @@
                     }
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"a227ef202b2ae233c40b548ec8ff61f5a480cf5fca46e1d8a3f68d7eabcce8c8\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -5006,7 +5073,10 @@
                     ]
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"fc1f4afd7fb2261ffc2f659c3baefc59dc7659093433fc3b0976d12b6199f416\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
@@ -5113,7 +5183,10 @@
                     ]
                 },
                 "headers": {
+                    "cache-control": "private, no-cache",
                     "content-type": "application/json",
+                    "etag": "\"612cd16a491b0a9d7b0b2941bb3002652567e8af92e7911afab455072760f506\"",
+                    "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-version": "1.0.0"
                 },
                 "status": 200,
