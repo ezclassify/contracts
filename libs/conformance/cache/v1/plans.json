@@ -237,7 +237,7 @@
         },
         {
             "id": "C10",
-            "requirement": "On an unpinned binding an entry expires, and no later than one hour."
+            "requirement": "On an unpinned binding an entry expires at the TTL the table fixes for its operation, never later."
         },
         {
             "id": "C11",
@@ -245,7 +245,7 @@
         },
         {
             "id": "C12",
-            "requirement": "An answer naming a different composition clears the cache and drops the held description, resources and loaded profile, under every binding."
+            "requirement": "An answer, a success or an error, naming a different composition clears that binding's entries and drops its held description, resources and loaded profile."
         },
         {
             "id": "C13",
@@ -303,6 +303,11 @@
             "checklist": "C16",
             "operation": "scheme.concepts",
             "reason": "A read in flight when the composition moves must not be installed. Ordering that read against the move needs the response that reports the move to arrive while the read is held, and a held recorded response would itself carry the moved version, so the corpus cannot yet tell a port that discards the late answer from one that installs it."
+        },
+        {
+            "checklist": "C12",
+            "operation": "scheme.process",
+            "reason": "A plan holds one client bound once, so no plan can show that a composition move under one binding leaves the entries and held state of another binding in place."
         }
     ],
     "plans": [
@@ -1961,6 +1966,120 @@
             ]
         },
         {
+            "id": "unpinned-expiry.fixed-ttls",
+            "title": "Unpinned entries live exactly the TTL the contract fixes for their operation: two minutes for scheme.scan, five for every other cached operation, one hour for scheme.describeConcept.",
+            "covers": [
+                "C10"
+            ],
+            "capabilities": [
+                "clock"
+            ],
+            "client": {
+                "binding": "unpinned"
+            },
+            "steps": [
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.ok"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.scan",
+                    "case": "ctx-scheme-scan.ok"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.describeConcept",
+                    "case": "ctx-scheme-describe-concept.ok"
+                },
+                {
+                    "step": "advanceClock",
+                    "ms": 119000
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.scan",
+                    "case": "ctx-scheme-scan.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-scan.ok",
+                    "count": 1
+                },
+                {
+                    "step": "advanceClock",
+                    "ms": 2000
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.scan",
+                    "case": "ctx-scheme-scan.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-scan.ok",
+                    "count": 2
+                },
+                {
+                    "step": "advanceClock",
+                    "ms": 178000
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-process.ok",
+                    "count": 1
+                },
+                {
+                    "step": "advanceClock",
+                    "ms": 2000
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-process.ok",
+                    "count": 2
+                },
+                {
+                    "step": "advanceClock",
+                    "ms": 3298000
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.describeConcept",
+                    "case": "ctx-scheme-describe-concept.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-describe-concept.ok",
+                    "count": 1
+                },
+                {
+                    "step": "advanceClock",
+                    "ms": 2000
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.describeConcept",
+                    "case": "ctx-scheme-describe-concept.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-describe-concept.ok",
+                    "count": 2
+                }
+            ]
+        },
+        {
             "id": "never-cached.decisions",
             "title": "Every access decision is a wire trip, even on a pinned binding.",
             "covers": [
@@ -2235,6 +2354,61 @@
                 {
                     "step": "expectWireCount",
                     "case": "ctx-describe.ok",
+                    "count": 2
+                }
+            ]
+        },
+        {
+            "id": "composition-change-clears.error",
+            "title": "An error answer naming a different composition clears the cache as a success does: the client reads the composition from every response that carries it.",
+            "covers": [
+                "C12"
+            ],
+            "capabilities": [
+                "scriptedResponses",
+                "quiesce"
+            ],
+            "client": {
+                "binding": "pinned"
+            },
+            "steps": [
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-process.ok",
+                    "count": 1
+                },
+                {
+                    "step": "respond",
+                    "synthetic": "resolved-composition",
+                    "composition": "5d8a3f1e9c2b7046a1e8d3c5b9f2e7a4c6d1b8e3f5a7c9d2e4b6f8a1c3e5d7b9"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.undeclared-format",
+                    "expect": {
+                        "error": {
+                            "kind": "http",
+                            "status": 400
+                        }
+                    }
+                },
+                {
+                    "step": "quiesce"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-process.ok",
                     "count": 2
                 }
             ]

@@ -101,7 +101,7 @@ treats them the same way. Each reaches the server on first use, and its answer
 is then held as connection state, outside the response cache. A repeat costs no
 trip. Clearing the cache does not drop it; that is a request for fresh
 operation results, not a request to be disconnected. Held state has no TTL. A
-composition move drops it, under every binding, and the next read goes to the
+composition move under its binding drops it, and the next read goes to the
 server again (see [Invalidation](#invalidation)). A resource read is issued at
 the concrete version of the held Context description, never at `latest`, and
 the answer to a read still in flight when the composition moves is not
@@ -137,10 +137,11 @@ method and gains no guide-metadata surface.
 - **Settled.** A synchronous read answers from held state and sends nothing. A
   synchronous read before a load has settled throws. Calling `load()` again
   once it has settled costs nothing.
-- **Composition move.** An answer that names a different composition (see
-  [Invalidation](#invalidation)) drops everything `load()` holds along with
-  the rest of the connection state. Synchronous reads throw until a new
-  `load()` settles, and that load issues its requests again.
+- **Composition move.** An answer under the binding that names a different
+  composition (see [Invalidation](#invalidation)) drops everything `load()`
+  holds along with the rest of that binding's connection state. Synchronous
+  reads throw until a new `load()` settles, and that load issues its requests
+  again.
 
 Health and readiness probes, the Context list and the version list are neither
 response-cache entries nor connection state. A probe's whole purpose is to be
@@ -152,9 +153,9 @@ Connecting issues at most one request, the Context description, and the client
 holds the answer as connection state. It reads no health or readiness probe, no
 scheme resource and no view. A port without a connect step reads the
 description the first time it needs it, under the same rule. After that,
-`describe` costs no trip. When the composition moves, the client drops the
-held description along with the held resources and the loaded profile, and the
-next need reads it again.
+`describe` costs no trip. When the binding's composition moves, the client
+drops the held description along with the held resources and the loaded
+profile, and the next need reads it again.
 
 ## Cache key
 
@@ -166,10 +167,10 @@ key = operation + binding + canonical(body)
 - **binding** is what the operation was sent to: `records@1.2.3`, `records`
   at `latest`, or the Context id alone when a signed context token supplies
   the version. Which components that resolves to belongs to the server, and
-  the client never holds its layer ids. It learns only that the resolved
-  composition changed, which empties the cache (see
-  [Invalidation](#invalidation)), so every entry belongs to the one composition
-  the client currently records.
+  the client never holds its layer ids. It learns only that the binding's
+  resolved composition changed, which empties that binding's entries (see
+  [Invalidation](#invalidation)), so every entry belongs to the composition
+  the client currently records for its binding.
 - **canonical(body)** is the JSON value that will be sent, with object keys
   sorted for the key. Array order is significant and preserved. A member the
   caller left out and a member the caller passed as unset both serialize to an
@@ -254,11 +255,22 @@ pin, and neither is a context token that lets the server pick its version.
 
 **Unpinned: `latest` or a token-defaulted version.** Entries carry a TTL,
 because the artifact behind the binding can be republished under the client.
-The default is short, operations may override it, and no unpinned entry lives
-longer than one hour. The exact values are each port's to choose and document.
+The TTL starts when a successful response arrives, and every port uses these
+values, so the same calls cost the same round trips in every port:
 
-Both regimes are bounded by an LRU cap, so a long typeahead session cannot grow
-without limit.
+| Operation                                                                               | TTL       |
+| --------------------------------------------------------------------------------------- | --------- |
+| `scheme.scan`                                                                           | 2 minutes |
+| `scheme.describeConcept`, `access.describeAllAccessRules`, `context.describeCrosswalks` | 1 hour    |
+| every other `cached` operation                                                          | 5 minutes |
+
+Both regimes are bounded by an LRU cap of 500 entries per client, so a long
+typeahead session cannot grow without limit. When a new entry would make 501,
+the entry least recently filed or read is evicted.
+
+None of these values is configurable: no port offers an option that changes a
+TTL or the LRU cap, so an integrator's round trips do not depend on how a port
+was set up.
 
 A runtime upgrade can change the shape of an answer without changing the
 composition, and that is no reason for a TTL either. A client that must observe
@@ -266,24 +278,28 @@ it reconnects, which drops connection state as well, or clears.
 
 ## Invalidation
 
-**Composition change.** A client's state belongs to one resolved composition,
-and every answer says which composition produced it. Each response that carries
-`X-EzClassify-Resolved-Version` also carries
-`X-EzClassify-Resolved-Composition`, an opaque value naming every component the
-Context resolves to, each at its resolved version and content, together with
-the Context document. It changes exactly when any of them changes: a new
-resolved version, a floating component republished under the same Context
-version, or content replaced at the same version. The client compares it for
-equality and reads nothing else into it.
+**Composition change.** A binding's state belongs to one resolved
+composition, and every answer says which composition produced it. Every
+response the runtime sends once it has resolved the Context, a success or an
+error alike, carries `X-EzClassify-Resolved-Composition`, an opaque value
+naming every component the Context resolves to, each at its resolved version
+and content, together with the Context document. It changes exactly when any
+of them changes: a new resolved version, a floating component republished
+under the same Context version, or content replaced at the same version. The
+client compares it for equality and reads nothing else into it.
 
-The client records the composition named by the answers it holds. When an
-answer names a different one, the client clears the response cache and drops
-the held description, the held scheme resources and the loaded profile at once,
-under every binding, pinned ones included. The description and resources are
-read again the next time they are needed, and the profile when `load()` is next
-called. The clearing waits for no read, and the response that noticed the
-change is delivered either way. A response that carries no composition, such as
-a denial or an error, says nothing about it and changes nothing.
+The client records, for each binding, the composition named by the answers it
+holds under that binding. It reads the header from every response that carries
+it, whatever its status. When an answer under a binding names a different
+composition, the client drops, at once and for that binding only, its response
+entries, the held description, the held scheme resources and the loaded
+profile, whether the binding is pinned or not. Entries and state held under
+other bindings stay. What was dropped is read again the next time it is
+needed, and the profile when `load()` is next called. The clearing waits for no
+read, and the response that noticed the change is delivered either way, an
+error raised as an error. A response without the header, such as a denial or a
+refusal sent before the Context resolved, says nothing about the composition
+and changes nothing.
 
 This is the only composition rule. A moved resolved version always arrives with
 a different composition, so the resolved-version header triggers nothing of its
@@ -324,9 +340,16 @@ cache, does not send `If-None-Match` itself, and never sees a 304.
 An HTTP cache beneath a client, such as a browser's, is transport. It may
 satisfy a read the client issued, for at most the freshness window the
 deployment's operator sets, and that window can be zero. The server grants one
-only on an exact-version read of a Context whose every component is pinned,
-where the composition can change only by content replaced at the same version;
-every other read is sent `no-cache`. This is the one place a cache other than
+only on an exact-version read of a Context whose every component is pinned;
+every other read is sent `no-cache`.
+
+An exact version is immutable: the content published at it does not change.
+Replacing content at an exact version, as a development build may, is outside
+this contract. If it happens, a transport cache may replay a read answered by
+the earlier composition, with that composition's header, for up to the
+`max-age` the read was sent with; the client sees no move until a response
+from the server names the new composition. The client adds no machinery for
+it. This is the one place a cache other than
 the client's can serve an answer, and it is limited to GET reads: it never
 serves a POST, and so never an operation the table marks `never`.
 
@@ -349,9 +372,9 @@ id, and every plan names the items it covers.
 | C07 | One caller canceling settles only that caller.                                                                                                                                                       |
 | C08 | The wire request is canceled only when its last caller has gone.                                                                                                                                     |
 | C09 | On a pinned binding an entry survives arbitrarily long, past any TTL.                                                                                                                                |
-| C10 | On an unpinned binding an entry expires, and no later than one hour.                                                                                                                                 |
+| C10 | On an unpinned binding an entry expires at the TTL the table fixes for its operation, never later.                                                                                                   |
 | C11 | Access decisions and the other `never` operations reach the wire on every call.                                                                                                                      |
-| C12 | An answer naming a different composition clears the cache and drops the held description, resources and loaded profile, under every binding.                                                         |
+| C12 | An answer, a success or an error, naming a different composition clears that binding's entries and drops its held description, resources and loaded profile.                                         |
 | C13 | The runtime's denial-shaped 404 clears the cache; a resource 404 does not.                                                                                                                           |
 | C14 | Results are independent per caller.                                                                                                                                                                  |
 | C15 | Connecting issues at most one request, the Context description, and `describe` after it costs no trip.                                                                                               |
@@ -360,7 +383,9 @@ id, and every plan names the items it covers.
 | C18 | `load()` issues the profile reads once, joins concurrent calls, keeps what it loaded through `clearCache()`, and loads again after a composition move.                                               |
 
 C07 and C08 apply to ports with a cancellation surface, and C18 to ports that
-serve a synchronous adapter. The null half of C04 applies to ports whose request
+serve a synchronous adapter. A plan holds one client with one binding, so no
+plan shows that a move under one binding leaves another binding's state in
+place; `knownGaps` in [`plans.json`](plans.json) records that half of C12. The null half of C04 applies to ports whose request
 types can carry an explicit null; the contract declares no nullable request
 member, so a port whose serializer always omits an unset member never sends one.
 
