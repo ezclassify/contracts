@@ -2547,10 +2547,7 @@ export interface ValidateResult {
      */
     errors: ValidationError[];
     /**
-     * Advisories that do not affect `valid`, such as a deprecated concept. On
-     * a process result whose fix paths were not all proven, this carries a
-     * notice whose `ruleId` is `_fixes_unproven`, as
-     * `ProcessResult.proposedFixes` describes.
+     * Advisories that do not affect `valid`, such as a deprecated concept.
      */
     warnings: Warning[];
     /**
@@ -2666,11 +2663,9 @@ export interface ProcessResult extends ValidateResult {
      * can mend, so it does not keep a fix from being offered, and it may
      * still fail beside the fix.
      *
-     * Proofs spend what is left of the call's work budget. When a proof runs
-     * out of it, or the caller cancels the call, the paths not yet proven are
-     * not offered, and `warnings` carries a notice whose `ruleId` is
-     * `_fixes_unproven`, so a short list or an empty one is not taken for
-     * every fix there is.
+     * Proofs spend the call's work budget like the rest of the call. A call
+     * that reaches the deployment's work ceiling while proving is refused with
+     * `WORK_LIMIT`, never answered with a shorter list.
      */
     proposedFixes: Fix[];
     /**

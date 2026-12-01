@@ -461,9 +461,13 @@ describe('the deployment bounds every request', () => {
         }
     });
 
-    it('declares the 413 on every operation that runs engine work on caller input, and on no read', () => {
-        // Every POST carries caller input the engine works on; every GET is a
-        // read of the Context, the views included.
+    it('declares the 413 on every operation that runs engine work on caller input, and on no other read', () => {
+        // Every POST carries caller input the engine works on. A GET is a
+        // read of the Context, the views included, except the concept
+        // description, whose ids come from the caller's query and can reach
+        // the work ceiling; it reads no body, so it can only answer WORK_LIMIT.
+        const describeConcept =
+            '/v1/ctx/{ctxId}/{version}/scheme/describe-concept';
         let bounded = 0;
         for (const { path, method, operation } of operations) {
             const at = `${method.toUpperCase()} ${path}`;
@@ -473,6 +477,16 @@ describe('the deployment bounds every request', () => {
                 expect(operation.responses['413'], at).toEqual({
                     $ref: '#/components/responses/PayloadTooLarge',
                 });
+            } else if (path === describeConcept) {
+                expect(operation.requestBody, at).toBeUndefined();
+                const declared = operation.responses['413'] as {
+                    $ref?: string;
+                    description?: string;
+                };
+                expect(declared?.description, at).toMatch(/`WORK_LIMIT`/);
+                expect(declared?.description, at).toMatch(
+                    /never answers `BODY_LIMIT`/,
+                );
             } else {
                 expect(operation.requestBody, at).toBeUndefined();
                 expect(operation.responses['413'], at).toBeUndefined();

@@ -46,6 +46,12 @@ export const decl: RouteDecl<undefined, ContextSchemeConceptDescriptionResult> =
                 description:
                     'The context is not found, or the concept or category is not one its scheme declares. An unknown concept or category carries `code: NOT_FOUND` and a `detail` naming the query parameter and the id; a request refused before routing carries the constant codeless refusal body, so a caller can tell an unknown concept from a context it may not reach.',
             },
+            {
+                status: 413,
+                ref: 'PayloadTooLarge',
+                description:
+                    'Reading the ids and view the query names reached the deployment\'s work ceiling, so the call is refused with 413 and code `WORK_LIMIT`. The route reads no body, so it never answers `BODY_LIMIT`.',
+            },
             { status: 500, ref: 'InternalError' },
         ],
         responseDescription: 'Concept description',
