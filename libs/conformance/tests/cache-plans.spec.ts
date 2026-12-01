@@ -40,6 +40,10 @@ interface Step {
     count?: number;
     cases?: string[];
     synthetic?: string;
+    composition?: string;
+    together?: boolean;
+    source?: string;
+    notLoaded?: boolean;
 }
 
 interface Plan {
@@ -170,6 +174,8 @@ function capabilitiesUsed(plan: Plan): Set<string> {
         if (step.step === 'expectWireAborted') used.add('cancellation');
         if (step.variant === 'explicitNullMember')
             used.add('explicitNullMember');
+        if (step.step === 'load' || step.step === 'readLoaded')
+            used.add('profileLoad');
     }
     return used;
 }
@@ -223,16 +229,18 @@ describe('cache conformance plans', () => {
         expect([...ids].filter((id) => !covered.has(id))).toEqual([]);
     });
 
-    it('let no optional capability hollow out an item other than C07 and C08', () => {
+    it('let no optional capability hollow out an item other than C07, C08 and C18', () => {
         // A port may declare an optional capability absent, so an item covered
         // only by plans needing one could pass by being skipped. That is
-        // allowed for the two cancellation items.
+        // allowed for the two cancellation items and for the profile load,
+        // which only a port serving a synchronous adapter has.
         const optional = new Set(
             Object.entries(document.capabilities)
                 .filter(([, capability]) => capability.notApplicable)
                 .map(([id]) => id),
         );
         expect(optional.has('cancellation')).toBe(true);
+        expect(optional.has('profileLoad')).toBe(true);
         const coveredUnconditionally = new Set(
             document.plans
                 .filter((plan) =>
@@ -244,7 +252,7 @@ describe('cache conformance plans', () => {
             document.checklist
                 .map((item) => item.id)
                 .filter((id) => !coveredUnconditionally.has(id)),
-        ).toEqual(['C07', 'C08']);
+        ).toEqual(['C07', 'C08', 'C18']);
     });
 
     it.each(document.plans.map((plan) => [plan.id, plan] as const))(
@@ -511,9 +519,8 @@ describe('cache conformance plans', () => {
                 plan.client.binding !== 'pinned' &&
                 plan.steps.some((step) => step.step === 'advanceClock'),
             C12: (plan) =>
-                plan.client.binding !== 'pinned' &&
                 plan.steps.some(
-                    (step) => step.synthetic === 'resolved-version',
+                    (step) => step.synthetic === 'resolved-composition',
                 ),
             C13: (plan) =>
                 plan.steps.some((step) => step.synthetic === 'denial-404') ||
@@ -527,11 +534,11 @@ describe('cache conformance plans', () => {
                 plan.steps.some((step) => step.step === 'expectWireTotal'),
             C16: (plan) =>
                 plan.steps.some((step) => step.step === 'clearCache') ||
-                (plan.client.binding === 'unpinned' &&
-                    plan.steps.some(
-                        (step) => step.synthetic === 'resolved-version',
-                    )),
+                plan.steps.some(
+                    (step) => step.synthetic === 'resolved-composition',
+                ),
             C17: (plan) => plan.client.binding === 'token-defaulted',
+            C18: (plan) => plan.steps.some((step) => step.step === 'load'),
             C14: (plan) =>
                 plan.steps.some((step) => step.step === 'mutateResult') &&
                 plan.steps.some(
@@ -547,6 +554,38 @@ describe('cache conformance plans', () => {
         expect(
             document.plans.some((plan) =>
                 plan.steps.some((step) => step.synthetic === 'denial-404'),
+            ),
+        ).toBe(true);
+    });
+
+    it('move the composition under every kind of binding, the exact-version one included', () => {
+        // The composition, not the binding, decides when held state is stale,
+        // so a pinned client has to be shown clearing too.
+        const moved = (binding: string) =>
+            document.plans.some(
+                (plan) =>
+                    plan.client.binding === binding &&
+                    plan.covers.includes('C12') &&
+                    plan.steps.some(
+                        (step) => step.synthetic === 'resolved-composition',
+                    ),
+            );
+        expect(moved('pinned')).toBe(true);
+        expect(moved('unpinned')).toBe(true);
+    });
+
+    it('read scheme resources under a token-defaulted binding, where only the resolved version matches', () => {
+        expect(
+            document.plans.some(
+                (plan) =>
+                    plan.client.binding === 'token-defaulted' &&
+                    plan.covers.includes('C16') &&
+                    plan.steps.some(
+                        (step) =>
+                            step.operation !== undefined &&
+                            operations.get(step.operation)?.treatment ===
+                                'resource',
+                    ),
             ),
         ).toBe(true);
     });

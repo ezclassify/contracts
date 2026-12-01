@@ -3327,12 +3327,36 @@ export interface RemoteContextAdapter extends ContextAdapter {
     ): Promise<ContextOperationResult<CrosswalkTranslationResult>>;
     /**
      * Resolves the scheme resources and guide metadata the synchronous reads
-     * answer from: the six scheme resource reads for every scheme the Context
-     * holds, and the metadata of every guide it declares.
+     * answer from. Every port implements it the same way, and the cache
+     * conformance plans measure it.
+     *
+     * It issues these requests and no others, skipping any the client already
+     * holds: the Context description, when the client does not hold one; then,
+     * at the concrete version that description names, the six scheme resource
+     * reads (`GET scheme`, `scheme/concepts`, `scheme/categories`,
+     * `scheme/formats`, `scheme/scopes` and `scheme/label-presets`) for every
+     * scheme it lists, the primary scheme's without a selector and every other
+     * scheme's with its key as `?scheme=`; and one
+     * `GET guide/view?guideId=<id>` for every guide it declares, naming the
+     * guide even when there is only one.
+     *
+     * Calls made while a load is in flight join it and send nothing of their
+     * own. A load that fails rejects every joined caller and is not
+     * remembered: reads that succeeded stay held, and the next call issues
+     * only the reads that did not.
+     *
+     * Scheme resources are held exactly as the per-call resource reads hold
+     * them. Guide metadata is held as connection state beside them, and each
+     * guide view is also filed as the cached entry `buildGuideView` uses for
+     * that guide id. The client's `clearCache()` drops only that entry, so
+     * the metadata stays and calling this again still costs nothing.
      *
      * A synchronous read, such as `scheme.getScheme()` or
-     * `guide.listGuideMeta()`, throws until this has settled. Calling it again
-     * once it has costs nothing.
+     * `guide.listGuideMeta()`, throws until this has settled, and calling it
+     * again once it has costs nothing. When an answer names a different
+     * resolved composition in `X-EzClassify-Resolved-Composition`, everything
+     * it holds is dropped: synchronous reads throw again until a new call
+     * settles, and that call issues its requests again.
      */
     load(): Promise<void>;
 }

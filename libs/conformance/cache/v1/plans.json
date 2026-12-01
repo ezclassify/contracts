@@ -245,7 +245,7 @@
         },
         {
             "id": "C12",
-            "requirement": "A composition change clears the cache."
+            "requirement": "An answer naming a different composition clears the cache and drops the held description, resources and loaded profile, under every binding."
         },
         {
             "id": "C13",
@@ -261,11 +261,15 @@
         },
         {
             "id": "C16",
-            "requirement": "A scheme resource read is held after its first trip: a repeat, a read after a clear and a later pinned read cost none, and an unpinned move drops it."
+            "requirement": "A scheme resource read is held after its first trip and is read at the resolved concrete version: a repeat, a read after a clear and a later pinned read cost none, and a composition move drops it."
         },
         {
             "id": "C17",
             "requirement": "A token-defaulted binding sends its operation requests without a version segment."
+        },
+        {
+            "id": "C18",
+            "requirement": "load() issues the profile reads once, joins concurrent calls, keeps what it loaded through clearCache, and loads again after a composition move."
         }
     ],
     "capabilities": {
@@ -276,7 +280,7 @@
             "description": "Move the clock the response cache reads, so lifetimes are measured without waiting."
         },
         "scriptedResponses": {
-            "description": "Answer one request with a response derived from recorded bytes: a malformed success, the denial-shaped 404, or a moved resolved version."
+            "description": "Answer one request with a response derived from recorded bytes: a malformed success, the denial-shaped 404, or a moved composition."
         },
         "quiesce": {
             "description": "Wait until the client has finished any background work a response started, such as rebuilding connection state."
@@ -288,6 +292,10 @@
         "explicitNullMember": {
             "description": "Send a request whose optional member is an explicit null through the public API.",
             "notApplicable": "The port's request types cannot carry an explicit null: an unset member is always omitted from the body."
+        },
+        "profileLoad": {
+            "description": "Call the port's load() and read synchronously from what it holds: the primary scheme's resources and the guide metadata.",
+            "notApplicable": "The port serves no synchronous adapter, so it offers no load()."
         }
     },
     "knownGaps": [
@@ -1231,7 +1239,7 @@
         },
         {
             "id": "resource-composition-move",
-            "title": "An unpinned composition move drops the held description and every held scheme resource, and each is read again once, at the moved version.",
+            "title": "A composition move on an unpinned binding drops the held description and every held scheme resource, and each is read again once, at the moved version.",
             "covers": [
                 "C16"
             ],
@@ -1281,7 +1289,8 @@
                 },
                 {
                     "step": "respond",
-                    "synthetic": "resolved-version",
+                    "synthetic": "resolved-composition",
+                    "composition": "5d8a3f1e9c2b7046a1e8d3c5b9f2e7a4c6d1b8e3f5a7c9d2e4b6f8a1c3e5d7b9",
                     "version": "1.0.1"
                 },
                 {
@@ -1361,6 +1370,37 @@
                     "step": "expectWireCount",
                     "case": "ctx-describe.ok",
                     "count": 2
+                }
+            ]
+        },
+        {
+            "id": "resource.token-defaulted",
+            "title": "Under a binding whose version the context token supplies, a scheme resource read goes to the resolved concrete version, never latest, and is then held through clearCache.",
+            "covers": [
+                "C16"
+            ],
+            "capabilities": [],
+            "client": {
+                "binding": "token-defaulted"
+            },
+            "steps": [
+                {
+                    "step": "call",
+                    "operation": "scheme.summary",
+                    "case": "ctx-scheme-summary.full"
+                },
+                {
+                    "step": "clearCache"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.summary",
+                    "case": "ctx-scheme-summary.full"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-summary.full",
+                    "count": 1
                 }
             ]
         },
@@ -2064,7 +2104,7 @@
         },
         {
             "id": "composition-change-clears",
-            "title": "A response naming a new resolved version on an unpinned binding clears what was filed under the old one.",
+            "title": "An answer naming a different composition on an unpinned binding clears what was filed under the old one.",
             "covers": [
                 "C12"
             ],
@@ -2089,7 +2129,8 @@
                 },
                 {
                     "step": "respond",
-                    "synthetic": "resolved-version",
+                    "synthetic": "resolved-composition",
+                    "composition": "5d8a3f1e9c2b7046a1e8d3c5b9f2e7a4c6d1b8e3f5a7c9d2e4b6f8a1c3e5d7b9",
                     "version": "1.0.1"
                 },
                 {
@@ -2108,6 +2149,92 @@
                 {
                     "step": "expectWireCount",
                     "case": "ctx-scheme-process.ok",
+                    "count": 2
+                }
+            ]
+        },
+        {
+            "id": "composition-change-clears.pinned",
+            "title": "Under an exact-version binding, an answer naming a different composition at the same version clears the cache and drops the held description and resources: the next cached operation and the next resource read each cost a trip again, and the description is read again.",
+            "covers": [
+                "C12",
+                "C16"
+            ],
+            "capabilities": [
+                "scriptedResponses",
+                "quiesce"
+            ],
+            "client": {
+                "binding": "pinned",
+                "countConnect": true
+            },
+            "steps": [
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.ok"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.summary",
+                    "case": "ctx-scheme-summary.full"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-process.ok",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-summary.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-describe.ok",
+                    "count": 1
+                },
+                {
+                    "step": "respond",
+                    "synthetic": "resolved-composition",
+                    "composition": "5d8a3f1e9c2b7046a1e8d3c5b9f2e7a4c6d1b8e3f5a7c9d2e4b6f8a1c3e5d7b9"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.suggest",
+                    "case": "ctx-scheme-suggest.ok"
+                },
+                {
+                    "step": "quiesce"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.process",
+                    "case": "ctx-scheme-process.ok"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.summary",
+                    "case": "ctx-scheme-summary.full"
+                },
+                {
+                    "step": "call",
+                    "operation": "context.describe",
+                    "case": "ctx-describe.ok"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-process.ok",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-summary.full",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-describe.ok",
                     "count": 2
                 }
             ]
@@ -2323,6 +2450,367 @@
                     "cases": [
                         "ctx-describe.ok"
                     ]
+                }
+            ]
+        },
+        {
+            "id": "profile-load.once",
+            "title": "load() reads the six scheme resources and names the one guide's view once each, and nothing else.",
+            "covers": [
+                "C18"
+            ],
+            "capabilities": [
+                "profileLoad"
+            ],
+            "client": {
+                "binding": "pinned"
+            },
+            "steps": [
+                {
+                    "step": "load"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-summary.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-concepts.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-categories.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-formats.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-scopes.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-label-presets.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-guide-view.by-id",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireTotal",
+                    "atMost": 7,
+                    "cases": [
+                        "ctx-scheme-summary.full",
+                        "ctx-scheme-concepts.full",
+                        "ctx-scheme-categories.full",
+                        "ctx-scheme-formats.full",
+                        "ctx-scheme-scopes.full",
+                        "ctx-scheme-label-presets.full",
+                        "ctx-guide-view.by-id"
+                    ]
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "schemeResources"
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "guideMetadata"
+                },
+                {
+                    "step": "expectWireTotal",
+                    "atMost": 7,
+                    "cases": [
+                        "ctx-scheme-summary.full",
+                        "ctx-scheme-concepts.full",
+                        "ctx-scheme-categories.full",
+                        "ctx-scheme-formats.full",
+                        "ctx-scheme-scopes.full",
+                        "ctx-scheme-label-presets.full",
+                        "ctx-guide-view.by-id"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "profile-load.twice",
+            "title": "Loading again once a load has settled costs nothing, and concurrent loads join one.",
+            "covers": [
+                "C18"
+            ],
+            "capabilities": [
+                "profileLoad"
+            ],
+            "client": {
+                "binding": "pinned"
+            },
+            "steps": [
+                {
+                    "step": "load",
+                    "times": 2,
+                    "together": true
+                },
+                {
+                    "step": "load"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-summary.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-concepts.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-categories.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-formats.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-scopes.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-label-presets.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-guide-view.by-id",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireTotal",
+                    "atMost": 7,
+                    "cases": [
+                        "ctx-scheme-summary.full",
+                        "ctx-scheme-concepts.full",
+                        "ctx-scheme-categories.full",
+                        "ctx-scheme-formats.full",
+                        "ctx-scheme-scopes.full",
+                        "ctx-scheme-label-presets.full",
+                        "ctx-guide-view.by-id"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "profile-load.after-clear",
+            "title": "clearCache drops the guide view entry load() filed and keeps the loaded profile: synchronous reads still answer, load() costs nothing, and the per-call guide view costs one trip.",
+            "covers": [
+                "C18"
+            ],
+            "capabilities": [
+                "profileLoad"
+            ],
+            "client": {
+                "binding": "pinned"
+            },
+            "steps": [
+                {
+                    "step": "load"
+                },
+                {
+                    "step": "call",
+                    "operation": "guide.buildGuideView",
+                    "case": "ctx-guide-view.by-id"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-guide-view.by-id",
+                    "count": 1
+                },
+                {
+                    "step": "clearCache"
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "schemeResources"
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "guideMetadata"
+                },
+                {
+                    "step": "load"
+                },
+                {
+                    "step": "expectWireTotal",
+                    "atMost": 7,
+                    "cases": [
+                        "ctx-scheme-summary.full",
+                        "ctx-scheme-concepts.full",
+                        "ctx-scheme-categories.full",
+                        "ctx-scheme-formats.full",
+                        "ctx-scheme-scopes.full",
+                        "ctx-scheme-label-presets.full",
+                        "ctx-guide-view.by-id"
+                    ]
+                },
+                {
+                    "step": "call",
+                    "operation": "guide.buildGuideView",
+                    "case": "ctx-guide-view.by-id"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-summary.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-concepts.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-categories.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-formats.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-scopes.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-label-presets.full",
+                    "count": 1
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-guide-view.by-id",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireTotal",
+                    "atMost": 8,
+                    "cases": [
+                        "ctx-scheme-summary.full",
+                        "ctx-scheme-concepts.full",
+                        "ctx-scheme-categories.full",
+                        "ctx-scheme-formats.full",
+                        "ctx-scheme-scopes.full",
+                        "ctx-scheme-label-presets.full",
+                        "ctx-guide-view.by-id"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "profile-load.composition-move",
+            "title": "An answer naming a different composition drops what load() holds: synchronous reads throw until a new load() settles, and that load reads the description, the six scheme resources and the guide view again.",
+            "covers": [
+                "C18"
+            ],
+            "capabilities": [
+                "profileLoad",
+                "scriptedResponses",
+                "quiesce"
+            ],
+            "client": {
+                "binding": "pinned",
+                "countConnect": true
+            },
+            "steps": [
+                {
+                    "step": "load"
+                },
+                {
+                    "step": "respond",
+                    "synthetic": "resolved-composition",
+                    "composition": "5d8a3f1e9c2b7046a1e8d3c5b9f2e7a4c6d1b8e3f5a7c9d2e4b6f8a1c3e5d7b9"
+                },
+                {
+                    "step": "call",
+                    "operation": "scheme.suggest",
+                    "case": "ctx-scheme-suggest.ok"
+                },
+                {
+                    "step": "quiesce"
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "schemeResources",
+                    "notLoaded": true
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "guideMetadata",
+                    "notLoaded": true
+                },
+                {
+                    "step": "load"
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "schemeResources"
+                },
+                {
+                    "step": "readLoaded",
+                    "source": "guideMetadata"
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-summary.full",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-concepts.full",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-categories.full",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-formats.full",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-scopes.full",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-scheme-label-presets.full",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-guide-view.by-id",
+                    "count": 2
+                },
+                {
+                    "step": "expectWireCount",
+                    "case": "ctx-describe.ok",
+                    "count": 2
                 }
             ]
         },

@@ -329,6 +329,12 @@
                     "$ref": "#/$defs/clearCache"
                 },
                 {
+                    "$ref": "#/$defs/load"
+                },
+                {
+                    "$ref": "#/$defs/readLoaded"
+                },
+                {
                     "$ref": "#/$defs/mutateResult"
                 },
                 {
@@ -533,7 +539,7 @@
             }
         },
         "respond": {
-            "description": "Script a response derived from recorded bytes. malformed-success answers the next request matching case with its recorded response, the JSON pointers in removeMembers removed; each pointer names a member the contract requires. denial-404 answers the next request matching case with the denialCase response. resolved-version makes every later response carry version wherever the recorded bytes name the resolved Context version: the X-EzClassify-Resolved-Version header, /resolution/resolvedVersion, and the version of a Context description.",
+            "description": "Script a response derived from recorded bytes. malformed-success answers the next request matching case with its recorded response, the JSON pointers in removeMembers removed; each pointer names a member the contract requires. denial-404 answers the next request matching case with the denialCase response. resolved-composition makes every later response that carries X-EzClassify-Resolved-Version carry composition in X-EzClassify-Resolved-Composition instead of the recorded value. With version it also carries version wherever the recorded bytes name the resolved Context version: the X-EzClassify-Resolved-Version header, /resolution/resolvedVersion, and the version of a Context description. Without version the composition moves at the same resolved version.",
             "oneOf": [
                 {
                     "type": "object",
@@ -590,16 +596,22 @@
                     "required": [
                         "step",
                         "synthetic",
-                        "version"
+                        "composition"
                     ],
                     "properties": {
                         "step": {
                             "const": "respond"
                         },
                         "synthetic": {
-                            "const": "resolved-version"
+                            "const": "resolved-composition"
+                        },
+                        "composition": {
+                            "description": "The composition later responses name, an opaque SHA-256 hex digest no recorded response carries.",
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
                         },
                         "version": {
+                            "description": "The resolved version later responses name, when the move changes it.",
                             "type": "string",
                             "minLength": 1
                         }
@@ -621,7 +633,7 @@
             }
         },
         "clearCache": {
-            "description": "Drop every response entry through the port's public clearCache(). Connection state stays.",
+            "description": "Drop every response entry through the port's public clearCache(). Connection state, the loaded profile included, stays.",
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -630,6 +642,54 @@
             "properties": {
                 "step": {
                     "const": "clearCache"
+                }
+            }
+        },
+        "load": {
+            "description": "Call the port's load() times times and await every call. With together the calls start at once, before any has settled; otherwise each is awaited before the next starts. Each call must succeed.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "step"
+            ],
+            "properties": {
+                "step": {
+                    "const": "load"
+                },
+                "times": {
+                    "type": "integer",
+                    "minimum": 2
+                },
+                "together": {
+                    "const": true
+                }
+            },
+            "dependentRequired": {
+                "together": [
+                    "times"
+                ]
+            }
+        },
+        "readLoaded": {
+            "description": "Read source synchronously from what load() holds. schemeResources reads the primary scheme's held resources, such as getScheme() in the JavaScript client; guideMetadata reads the held guide metadata, such as listGuideMeta(). The read must answer without a request. With notLoaded it must throw instead, because nothing is loaded.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "step",
+                "source"
+            ],
+            "properties": {
+                "step": {
+                    "const": "readLoaded"
+                },
+                "source": {
+                    "enum": [
+                        "schemeResources",
+                        "guideMetadata"
+                    ]
+                },
+                "notLoaded": {
+                    "const": true
                 }
             }
         },

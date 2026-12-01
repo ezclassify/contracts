@@ -100,24 +100,47 @@ port after, so that it stays one set.
 treats them the same way. Each reaches the server on first use, and its answer
 is then held as connection state, outside the response cache. A repeat costs no
 trip. Clearing the cache does not drop it; that is a request for fresh
-operation results, not a request to be disconnected. Held state has no TTL. An
-unpinned composition move drops it, and the next read goes to the server again
-(see [Invalidation](#invalidation)). A resource read is issued at the concrete
-version of the held Context description, and the answer to a read still in
-flight when the composition moves is not installed, so held resources never mix
-two compositions.
+operation results, not a request to be disconnected. Held state has no TTL. A
+composition move drops it, under every binding, and the next read goes to the
+server again (see [Invalidation](#invalidation)). A resource read is issued at
+the concrete version of the held Context description, never at `latest`, and
+the answer to a read still in flight when the composition moves is not
+installed, so held resources never mix two compositions.
 
 **`connection`** is the Context description, which [Connecting](#connecting)
 covers.
 
 **Profile load.** A port that serves a synchronous adapter, as the JavaScript
-client does for UI components, offers one awaited load. It issues exactly the
-six resource reads for every scheme the Context holds and one
-`guide.buildGuideView` for every guide the description declares, counted as
-those requests, and files the answers in the same held state and cache entries
-the per-call methods use. A synchronous read before the load settles throws,
-and loading again once it has settled costs nothing. A port without a
-synchronous adapter has no such method and gains no guide-metadata surface.
+client does for UI components, offers one awaited `load()`, and every such port
+implements it the same way. A port without a synchronous adapter has no such
+method and gains no guide-metadata surface.
+
+- **Requests.** It issues these and no others, skipping any the client already
+  holds: the Context description, when the client does not hold one; then, at
+  the concrete version that description names, the six scheme resource reads
+  for every scheme it lists, the primary scheme's without a selector and every
+  other scheme's with its key as `?scheme=`; and one
+  `GET guide/view?guideId=<id>` for every guide it declares, naming the guide
+  even when there is only one.
+- **Joining.** Calls made while a load is in flight join it and send nothing of
+  their own.
+- **Failure.** A load that fails rejects every caller joined to it and is not
+  remembered. Reads that succeeded stay held, and the next call issues only
+  the reads that did not.
+- **What it holds.** Scheme resource answers are held exactly as the
+  per-call resource reads hold them. The guide metadata read from each guide
+  view, together with the version the description names for that guide, is
+  held as connection state beside the scheme resources. The view itself is
+  also filed as the cached entry `guide.buildGuideView` uses for that guide id.
+  `clearCache()` drops only that entry: the metadata stays, synchronous reads
+  still answer, and `load()` still costs nothing.
+- **Settled.** A synchronous read answers from held state and sends nothing. A
+  synchronous read before a load has settled throws. Calling `load()` again
+  once it has settled costs nothing.
+- **Composition move.** An answer that names a different composition (see
+  [Invalidation](#invalidation)) drops everything `load()` holds along with
+  the rest of the connection state. Synchronous reads throw until a new
+  `load()` settles, and that load issues its requests again.
 
 Health and readiness probes, the Context list and the version list are neither
 response-cache entries nor connection state. A probe's whole purpose is to be
@@ -129,21 +152,24 @@ Connecting issues at most one request, the Context description, and the client
 holds the answer as connection state. It reads no health or readiness probe, no
 scheme resource and no view. A port without a connect step reads the
 description the first time it needs it, under the same rule. After that,
-`describe` costs no trip. When an unpinned composition moves, the client drops
-the held description along with the held resources, and the next need reads it
-again.
+`describe` costs no trip. When the composition moves, the client drops the
+held description along with the held resources and the loaded profile, and the
+next need reads it again.
 
 ## Cache key
 
 ```
-key = operation + composition + canonical(body)
+key = operation + binding + canonical(body)
 ```
 
 - **operation** is the operation name above, not the URL.
-- **composition** is what the operation ran against: the Context binding,
-  `records@1.2.3`, or the Context id alone when a signed context token supplies
-  the version. The composition behind a Context belongs to the server, and the
-  client never holds its layer ids.
+- **binding** is what the operation was sent to: `records@1.2.3`, `records`
+  at `latest`, or the Context id alone when a signed context token supplies
+  the version. Which components that resolves to belongs to the server, and
+  the client never holds its layer ids. It learns only that the resolved
+  composition changed, which empties the cache (see
+  [Invalidation](#invalidation)), so every entry belongs to the one composition
+  the client currently records.
 - **canonical(body)** is the JSON value that will be sent, with object keys
   sorted for the key. Array order is significant and preserved. A member the
   caller left out and a member the caller passed as unset both serialize to an
@@ -216,10 +242,15 @@ later cached read returns.
 
 Two regimes, chosen once by the binding.
 
-**Pinned: a Context id with a concrete version.** Entries never expire, and
-neither does held connection state. A released Context version does not change,
-so the same inputs answer the same. An LRU cap is the only bound. `latest` is not a pin, and neither is a
-context token that lets the server pick its version.
+**Pinned: a Context id with a concrete version.** Entries and held connection
+state never expire by time, and an LRU cap is the only bound. They last as long
+as the composition that answered them. A Context version whose components are
+all pinned names one composition for good. One with a floating component can
+resolve to a new composition when that component is republished, and a
+development build can replace content at the same version. Either way the
+answers say so, and the client drops what it holds (see
+[Invalidation](#invalidation)); a clock has nothing to add. `latest` is not a
+pin, and neither is a context token that lets the server pick its version.
 
 **Unpinned: `latest` or a token-defaulted version.** Entries carry a TTL,
 because the artifact behind the binding can be republished under the client.
@@ -229,23 +260,36 @@ longer than one hour. The exact values are each port's to choose and document.
 Both regimes are bounded by an LRU cap, so a long typeahead session cannot grow
 without limit.
 
-Two things can still change an answer at the same version, and neither is a
-reason for a TTL. A development build can replace content at the same version,
-and a runtime upgrade can change the shape of an answer. A client that must
-observe either reconnects, which drops connection state as well, or clears.
+A runtime upgrade can change the shape of an answer without changing the
+composition, and that is no reason for a TTL either. A client that must observe
+it reconnects, which drops connection state as well, or clears.
 
 ## Invalidation
 
-**Composition change.** Every Context response carries
-`X-EzClassify-Resolved-Version`. When a response on an unpinned binding names a
-resolved version other than the one the held entries were answered under, the
-composition has moved, and the port clears the cache at once. It drops the held
-description and the held scheme resources in the same moment, and each is read
-again the next time it is needed. The clearing waits for no read. The response
-that noticed the change is delivered either way. A pinned binding names its
-version, so its resolved version does not move.
+**Composition change.** A client's state belongs to one resolved composition,
+and every answer says which composition produced it. Each response that carries
+`X-EzClassify-Resolved-Version` also carries
+`X-EzClassify-Resolved-Composition`, an opaque value naming every component the
+Context resolves to, each at its resolved version and content, together with
+the Context document. It changes exactly when any of them changes: a new
+resolved version, a floating component republished under the same Context
+version, or content replaced at the same version. The client compares it for
+equality and reads nothing else into it.
 
-**Credential and denial.** A key names the operation, the composition and the
+The client records the composition named by the answers it holds. When an
+answer names a different one, the client clears the response cache and drops
+the held description, the held scheme resources and the loaded profile at once,
+under every binding, pinned ones included. The description and resources are
+read again the next time they are needed, and the profile when `load()` is next
+called. The clearing waits for no read, and the response that noticed the
+change is delivered either way. A response that carries no composition, such as
+a denial or an error, says nothing about it and changes nothing.
+
+This is the only composition rule. A moved resolved version always arrives with
+a different composition, so the resolved-version header triggers nothing of its
+own.
+
+**Credential and denial.** A key names the operation, the binding and the
 body. It does not name who asked, so a client instance is scoped to one caller
 identity. A host that switches to a different person builds a new client. A
 token supplier refreshing the same person's credential needs nothing extra.
@@ -258,8 +302,8 @@ clears first, since what comes back may not belong to the caller the held
 entries were computed for.
 
 **On request.** `clearCache()`, or the port's equivalent, drops every response
-entry and leaves connection state, the held description and scheme resources,
-alone.
+entry and leaves connection state, the held description, scheme resources and
+loaded profile, alone.
 
 ## Access decisions
 
@@ -279,10 +323,12 @@ cache, does not send `If-None-Match` itself, and never sees a 304.
 
 An HTTP cache beneath a client, such as a browser's, is transport. It may
 satisfy a read the client issued, for at most the freshness window the
-deployment's operator sets, and that window can be zero. This is the one place
-a cache other than the client's can serve an answer, and it is limited to GET
-reads: it never serves a POST, and so never an operation the table marks
-`never`.
+deployment's operator sets, and that window can be zero. The server grants one
+only on an exact-version read of a Context whose every component is pinned,
+where the composition can change only by content replaced at the same version;
+every other read is sent `no-cache`. This is the one place a cache other than
+the client's can serve an answer, and it is limited to GET reads: it never
+serves a POST, and so never an operation the table marks `never`.
 
 The plans count the requests the client issues, whatever a cache beneath it
 would have done with them.
@@ -292,30 +338,31 @@ would have done with them.
 A port is conformant when every item holds. [`plans.json`](plans.json) carries these items by
 id, and every plan names the items it covers.
 
-| ID  | Requirement                                                                                                                                           |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C01 | A repeated identical `cached` operation costs one wire request.                                                                                       |
-| C02 | Concurrent identical `cached` operations cost one wire request, and every caller is answered.                                                         |
-| C03 | Every operation the table marks `uncached` reaches the wire on every call.                                                                            |
-| C04 | Argument order does not create a second entry, a member passed as unset does not either, and an explicit null does.                                   |
-| C05 | A rejected request is not cached; the next call retries.                                                                                              |
-| C06 | A malformed 200 is not cached: the response check runs inside the cached call, and the next call retries.                                             |
-| C07 | One caller canceling settles only that caller.                                                                                                        |
-| C08 | The wire request is canceled only when its last caller has gone.                                                                                      |
-| C09 | On a pinned binding an entry survives arbitrarily long, past any TTL.                                                                                 |
-| C10 | On an unpinned binding an entry expires, and no later than one hour.                                                                                  |
-| C11 | Access decisions and the other `never` operations reach the wire on every call.                                                                       |
-| C12 | A composition change clears the cache.                                                                                                                |
-| C13 | The runtime's denial-shaped 404 clears the cache; a resource 404 does not.                                                                            |
-| C14 | Results are independent per caller.                                                                                                                   |
-| C15 | Connecting issues at most one request, the Context description, and `describe` after it costs no trip.                                                |
-| C16 | A scheme resource read is held after its first trip: a repeat, a read after a clear and a later pinned read cost none, and an unpinned move drops it. |
-| C17 | A token-defaulted binding sends its operation requests without a version segment.                                                                     |
+| ID  | Requirement                                                                                                                                                                                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C01 | A repeated identical `cached` operation costs one wire request.                                                                                                                                      |
+| C02 | Concurrent identical `cached` operations cost one wire request, and every caller is answered.                                                                                                        |
+| C03 | Every operation the table marks `uncached` reaches the wire on every call.                                                                                                                           |
+| C04 | Argument order does not create a second entry, a member passed as unset does not either, and an explicit null does.                                                                                  |
+| C05 | A rejected request is not cached; the next call retries.                                                                                                                                             |
+| C06 | A malformed 200 is not cached: the response check runs inside the cached call, and the next call retries.                                                                                            |
+| C07 | One caller canceling settles only that caller.                                                                                                                                                       |
+| C08 | The wire request is canceled only when its last caller has gone.                                                                                                                                     |
+| C09 | On a pinned binding an entry survives arbitrarily long, past any TTL.                                                                                                                                |
+| C10 | On an unpinned binding an entry expires, and no later than one hour.                                                                                                                                 |
+| C11 | Access decisions and the other `never` operations reach the wire on every call.                                                                                                                      |
+| C12 | An answer naming a different composition clears the cache and drops the held description, resources and loaded profile, under every binding.                                                         |
+| C13 | The runtime's denial-shaped 404 clears the cache; a resource 404 does not.                                                                                                                           |
+| C14 | Results are independent per caller.                                                                                                                                                                  |
+| C15 | Connecting issues at most one request, the Context description, and `describe` after it costs no trip.                                                                                               |
+| C16 | A scheme resource read is held after its first trip and is read at the resolved concrete version: a repeat, a read after a clear and a later pinned read cost none, and a composition move drops it. |
+| C17 | A token-defaulted binding sends its operation requests without a version segment.                                                                                                                    |
+| C18 | `load()` issues the profile reads once, joins concurrent calls, keeps what it loaded through `clearCache()`, and loads again after a composition move.                                               |
 
-C07 and C08 apply to ports with a cancellation surface. The null half of C04
-applies to ports whose request types can carry an explicit null; the contract
-declares no nullable request member, so a port whose serializer always omits an
-unset member never sends one.
+C07 and C08 apply to ports with a cancellation surface, and C18 to ports that
+serve a synchronous adapter. The null half of C04 applies to ports whose request
+types can carry an explicit null; the contract declares no nullable request
+member, so a port whose serializer always omits an unset member never sends one.
 
 ## Running the plans
 
@@ -327,12 +374,18 @@ step is one of the forms in [`plans.schema.json`](plans.schema.json). A port's h
   request. The same table usually serves the port's corpus replay suite.
 - **A counting replay transport.** It answers each request with the recorded
   response of the case it matches and counts requests per case. Matching takes
-  the method, the path and the canonical body as recorded, with two allowances:
-  the `{version}` path segment may carry the binding's version or the resolved
-  version, and query parameters match as a set. Under a token-defaulted binding
-  an operation request carries no version segment, and one that carries any
-  matches no case; the description is matched at `latest` and a resource read
-  at the resolved version. A request that matches no case fails the plan.
+  the method, the path and the canonical body as recorded, with these
+  allowances. Query parameters match as a set. The `{version}` path segment of
+  a `cached`, `never`, `uncached` or `connection` request may carry the
+  binding's version or the resolved version. A `resource` request matches only
+  at the resolved version, so under an unpinned or token-defaulted binding a
+  resource read at `latest`, or with no version segment, matches no case, and
+  so does one at a version a composition move has left behind. Under a
+  token-defaulted binding an operation request carries no version segment, and
+  one that carries any matches no case; the description is matched at
+  `latest`. The resolved version is the one the recorded responses name, or
+  the one a scripted composition move names. A request that matches no case
+  fails the plan.
 - **One cache-enabled client per plan**, reused across the plan's steps, built
   from the plan's `client` block with a static context carrier and, where the
   port has a connect step, connected. Counts start once the client is
@@ -348,13 +401,20 @@ step is one of the forms in [`plans.schema.json`](plans.schema.json). A port's h
 - **A clock hook**, so `advanceClock` moves the clock the cache reads. Transport
   timers, such as a request timeout, do not move with it.
 - **Scripted responses** for what a recording cannot provide: a malformed 200,
-  the denial-shaped 404 in the middle of a sequence, and a moved resolved
-  version, which rewrites the version everywhere the recorded bytes name it,
-  including a Context description. Each is derived from recorded bytes, never
-  authored.
+  the denial-shaped 404 in the middle of a sequence, and a moved composition,
+  which sets `X-EzClassify-Resolved-Composition` to the plan's value on every
+  later response that carries `X-EzClassify-Resolved-Version` and, when the plan names a version, rewrites
+  the resolved version everywhere the recorded bytes name it, including a
+  Context description. Each is derived from recorded bytes; a moved
+  composition changes only the values the plan names.
 - **A quiesce hook**, so a step can wait for work the client does in the
   background after a response, such as rebuilding connection state.
 - **Cancellation**, or a declaration that the port has none.
+- **The profile load**, for the `load` and `readLoaded` steps: the port's
+  `load()`, a way to start several calls at once, and two synchronous reads,
+  one of the primary scheme's held resources and one of the held guide
+  metadata, each observed to answer or to throw. A port that serves no
+  synchronous adapter declares the capability not applicable.
 
 One case has no recording, and the plans say how it is covered. An
 explicit-null request has none because the contract declares no nullable
