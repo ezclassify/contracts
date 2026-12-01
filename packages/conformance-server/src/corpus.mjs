@@ -113,6 +113,11 @@ export function readCorpusFile(file) {
  * that told them apart on the wire was a credential the corpus deliberately
  * does not record.
  *
+ * A conditional read, one sent with `If-None-Match`, is left out as well: it
+ * records the 304 a server answers when the validator still matches, and it is
+ * the same method, path and body as the read it revalidates. This server
+ * answers every read with its full recording.
+ *
  * What is left has to be unambiguous, and that is asserted rather than assumed.
  *
  * @param {string} [file] - Corpus path; the bundled corpus when omitted
@@ -149,6 +154,7 @@ export function loadCorpus(file = BUNDLED_CORPUS_PATH) {
     const servable = cases.filter(
         (entry) =>
             entry.auth?.deployment === 'open' &&
+            entry.request?.headers?.['if-none-match'] === undefined &&
             responseIdentity(entry.response) !== denialIdentity,
     );
     if (servable.length === 0) {
