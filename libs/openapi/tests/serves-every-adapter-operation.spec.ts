@@ -680,6 +680,28 @@ describe('a 404 says which kind of 404 it is', () => {
         ).toMatch(/scheme_not_found/);
     });
 
+    it('carries a code for a guide the Context does not hold', () => {
+        expect(notFound.description).toMatch(/guide_not_found/);
+        expect(examples()).toContainEqual({
+            error: 'Guide not found in context: no-such-guide',
+            code: 'guide_not_found',
+        });
+        expect(
+            schema('ErrorResponse').properties?.['code']?.description,
+        ).toMatch(/guide_not_found/);
+        for (const [route, method] of [
+            ['/v1/ctx/{ctxId}/{version}/guide/view', 'get'],
+            ['/v1/ctx/{ctxId}/{version}/guide/scan', 'post'],
+            ['/v1/ctx/{ctxId}/{version}/guide/evaluate', 'post'],
+        ] as const) {
+            const notFoundAnswer = operation(route, method).responses['404'] as
+                { description?: string } | undefined;
+            expect(notFoundAnswer?.description, route).toMatch(
+                /guide_not_found/,
+            );
+        }
+    });
+
     it('names the code on the error body every 404 shares', () => {
         expect(
             schema('ErrorResponse').properties?.['code']?.description,

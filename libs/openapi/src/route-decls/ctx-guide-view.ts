@@ -19,7 +19,7 @@ export const decl: RouteDecl<undefined, ContextGuideViewResult> =
             {
                 name: 'guideId',
                 description:
-                    'Id of the guide to view, when the context holds more than one. Omitted, the first guide.',
+                    'Id of the guide to view, when the context holds more than one. Omitted, the first guide. An id the context does not hold, a blank one included, answers 404 with code `guide_not_found`; it never falls back to the first guide.',
                 required: false,
                 schema: 'string',
             },
@@ -30,7 +30,7 @@ export const decl: RouteDecl<undefined, ContextGuideViewResult> =
                 status: 404,
                 ref: 'NotFound',
                 description:
-                    'Context or version not found, or the Context has no guide with that `guideId`.',
+                    'Context or version not found, or the Context has no guide with that `guideId`, which carries `code: guide_not_found`.',
             },
             {
                 status: 422,
