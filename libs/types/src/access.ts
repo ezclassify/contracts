@@ -105,7 +105,9 @@ export interface AccessRuleResult {
  * Returned by `AccessEngineAdapter.check()`. `granted` is `true` only when
  * every non-skipped rule granted access. Inspect `rules` to surface
  * per-category denial reasons in an authorization UI: each `AccessRuleResult`
- * carries a human-readable `reason` field.
+ * carries a human-readable `reason` field. A check that reaches its work
+ * ceiling is refused rather than answered, so `granted: false` always means a
+ * rule denied.
  */
 export interface AccessDecision {
     /** True when every rule that was not skipped granted access. */

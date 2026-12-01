@@ -281,6 +281,9 @@
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
               },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
+              },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
               },
@@ -410,6 +413,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -500,6 +506,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -595,6 +604,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -694,6 +706,9 @@
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
               },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
+              },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
               },
@@ -791,6 +806,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -890,6 +908,9 @@
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
               },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
+              },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
               },
@@ -984,6 +1005,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -1092,6 +1116,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1189,6 +1216,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1286,6 +1316,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1383,6 +1416,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1477,6 +1513,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1571,6 +1610,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1658,6 +1700,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -1760,6 +1805,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1856,6 +1904,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -1956,6 +2007,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2053,6 +2107,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2159,6 +2216,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2260,6 +2320,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2375,6 +2438,9 @@
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
               },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
+              },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
               },
@@ -2408,13 +2474,14 @@
           },
           "413": {
             "$ref": "#/components/responses/PayloadTooLarge",
-            "description": "Reading the ids and view the query names reached the deployment's work ceiling, so the call is refused with 413 and code `WORK_LIMIT`. The route reads no body, so it never answers `BODY_LIMIT`."
+            "description": "The query names a concept or category id too long for the deployment's work ceiling to read, so the call is refused with 413 and code `WORK_LIMIT`. Only the caller's query can cause this answer. The route reads no body, so it never answers `BODY_LIMIT`."
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
           "500": {
-            "$ref": "#/components/responses/InternalError"
+            "$ref": "#/components/responses/InternalError",
+            "description": "Describing the concept reached the work ceiling on the scheme's authored catalog rather than on the query. That is a defect in the scheme's content, answered as the other views of authored documents answer one."
           },
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
@@ -2429,7 +2496,7 @@
       "post": {
         "operationId": "ctxAccessCheck",
         "summary": "Check access decision in a context",
-        "description": "Evaluates the context's access policy against a TARGET (a `marking` string or its structured `assertions` form, merged when both are given) and the SUBJECT (`userAttributes`), with optional comparison `context`. When decision audit is enabled, configured JSON Pointer paths select required user and resource identifiers from `context`. The :version segment may be omitted to default to \"latest\".",
+        "description": "Evaluates the context's access policy against a TARGET (a `marking` string or its structured `assertions` form, merged when both are given) and the SUBJECT (`userAttributes`), with optional comparison `context`. When decision audit is enabled, configured JSON Pointer paths select required user and resource identifiers from `context`. The :version segment may be omitted to default to \"latest\". A call that reaches the deployment's work ceiling is refused with 413 and code `WORK_LIMIT`, never answered as a denial, so `granted: false` always means a rule denied. A body over the deployment's size limit is refused with 413 and code `BODY_LIMIT`.",
         "tags": [
           "context",
           "access"
@@ -2484,6 +2551,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2529,7 +2599,7 @@
       "post": {
         "operationId": "ctxAccessDescribeRequirements",
         "summary": "Describe access requirements for a target in a context",
-        "description": "Describes requirements imposed by immutable policy for a trusted target supplied as `marking`, structured `assertions`, or both. Both target forms are normalized through the same Context scheme path used by access check. These are policy requirements for the supplied target, not remediation instructions and not advice to change immutable `userAttributes`.",
+        "description": "Describes requirements imposed by immutable policy for a trusted target supplied as `marking`, structured `assertions`, or both. Both target forms are normalized through the same Context scheme path used by access check. These are policy requirements for the supplied target, not remediation instructions and not advice to change immutable `userAttributes`. A call that reaches the deployment's work ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial list, and a body over the deployment's size limit is refused with 413 and code `BODY_LIMIT`.",
         "tags": [
           "context",
           "access"
@@ -2575,6 +2645,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2656,6 +2729,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -2756,6 +2832,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2851,6 +2930,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -2943,6 +3025,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -3045,6 +3130,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               }
             },
             "content": {
@@ -3127,6 +3215,9 @@
             "headers": {
               "X-EzClassify-Resolved-Version": {
                 "$ref": "#/components/headers/ResolvedVersion"
+              },
+              "X-EzClassify-Resolved-Composition": {
+                "$ref": "#/components/headers/ResolvedComposition"
               },
               "ETag": {
                 "$ref": "#/components/headers/ETag"
@@ -3236,7 +3327,7 @@
           "rules",
           "warnings"
         ],
-        "description": "Overall access decision with per-rule breakdown.\n\nReturned by `AccessEngineAdapter.check()`. `granted` is `true` only when every non-skipped rule granted access. Inspect `rules` to surface per-category denial reasons in an authorization UI: each `AccessRuleResult` carries a human-readable `reason` field."
+        "description": "Overall access decision with per-rule breakdown.\n\nReturned by `AccessEngineAdapter.check()`. `granted` is `true` only when every non-skipped rule granted access. Inspect `rules` to surface per-category denial reasons in an authorization UI: each `AccessRuleResult` carries a human-readable `reason` field. A check that reaches its work ceiling is refused rather than answered, so `granted: false` always means a rule denied."
       },
       "AccessOperand": {
         "type": "object",
@@ -6803,7 +6894,7 @@
           },
           "detail": {
             "type": "string",
-            "description": "What the failure is about, beside `code`: a stable operation-specific detail used to classify it. For a request that names a format, a concept or a category the scheme does not declare, it is the request field and the id it named, written `field: id`, such as `outputFormat: nope` or `conceptId: NOPE`. For a request that carries a query parameter the operation does not declare, or names a declared one twice, it is `query: ` and the parameter's name; for an undeclared body field, `body`, the JSON pointer of the object that holds it, `: ` and the field, such as `body: extra` or `body/context: extra`. Never a scheme's internals. For a request whose context makes the marking a part under a scheme with no parts, `context.role: part` when the role is part, otherwise `context.partOf`."
+            "description": "What the failure is about, beside `code`: a stable operation-specific detail used to classify it. For a request that names a format, a concept or a category the scheme does not declare, it is the request field and the id it named, written `field: id`, such as `outputFormat: nope` or `conceptId: NOPE`. For a request that carries a query parameter the operation does not declare, or names a declared one twice, it is `query: ` and the parameter's name; for an undeclared body field, `body`, the JSON pointer of the object that holds it, `: ` and the field, such as `body: extra` or `body/context: extra`. Never a scheme's internals. For a request whose context makes the marking a part under a scheme with no parts, `context.role: part` when the role is part, otherwise `context.partOf`. A 413 with code `WORK_LIMIT` names the limit the call reached, written `workLimit: <limit>`, where the limit is `input-length`, `transitions`, `lookups` or `live-states`. Absent, never empty, when there is nothing to name."
           }
         },
         "required": [
@@ -10261,6 +10352,13 @@
           "type": "string"
         },
         "example": "1.2.0"
+      },
+      "ResolvedComposition": {
+        "description": "Names the resolved composition that produced this answer. It covers every component the Context resolves to, of every kind and layers included, each with its resolved version and content, together with the Context document itself. It changes exactly when any of them changes: a new resolved version, a floating component republished under the same Context version, or content replaced at the same version. Sent on every response that carries `X-EzClassify-Resolved-Version`, a 304 included. The value is opaque, so compare it for equality and read nothing else into it.\n",
+        "schema": {
+          "type": "string"
+        },
+        "example": "9c1b6f0e2d4a8b7c3e5f1a0d2c4b6e8f0a1b3c5d7e9f2a4c6e8b0d1f3a5c7e9b"
       }
     },
     "responses": {
@@ -10278,6 +10376,9 @@
           },
           "X-EzClassify-Resolved-Version": {
             "$ref": "#/components/headers/ResolvedVersion"
+          },
+          "X-EzClassify-Resolved-Composition": {
+            "$ref": "#/components/headers/ResolvedComposition"
           }
         }
       },
@@ -10398,7 +10499,7 @@
         }
       },
       "PayloadTooLarge": {
-        "description": "The request is more than this deployment takes on in one call, and `code` says which way. `BODY_LIMIT`: the request body is over the deployment's size limit, which it sets separately for marking operations and for document operations. `WORK_LIMIT`: the call reached the deployment's work ceiling before it could produce a complete result, so nothing is returned rather than a partial or invalid one. Each deployment sets its own limits, so the schema states none. The same request gets the same answer; send less, such as fewer entries or a shorter document.\n",
+        "description": "The request is more than this deployment takes on in one call, and `code` says which way. `BODY_LIMIT`: the request body is over the deployment's size limit, which it sets separately for marking operations and for document operations. `WORK_LIMIT`: the call reached the deployment's work ceiling before it could produce a complete result, so nothing is returned rather than a partial or invalid one. A `WORK_LIMIT` refusal names the limit the call reached in `detail`, written `workLimit: <limit>`, where the limit is `input-length`, `transitions`, `lookups` or `live-states`; `detail` is absent when the limit is not known. Each deployment sets its own limits, so the schema states none. The same request gets the same answer; send less, such as fewer entries or a shorter document.\n",
         "content": {
           "application/json": {
             "schema": {
@@ -10429,13 +10530,14 @@
         }
       },
       "ServiceUnavailable": {
-        "description": "The server is already handling as many requests as this deployment allows, so it turned this one away before reading its body. Wait the number of seconds in `Retry-After` and send it again.\n",
+        "description": "The server cannot answer this request right now, for one of two reasons. It is already handling as many requests as this deployment allows, so it turned this one away before reading its body; wait the number of seconds in `Retry-After` and send it again. Or a source the Context resolves from is temporarily unavailable; `Retry-After` may be absent, and the message says which case it is. Either way the same request may succeed later.\n",
         "headers": {
           "Retry-After": {
+            "required": false,
             "schema": {
               "type": "integer"
             },
-            "description": "Seconds to wait before retrying"
+            "description": "Seconds to wait before retrying. Always sent when the server is busy; may be absent when a Context source is unavailable.\n"
           }
         },
         "content": {

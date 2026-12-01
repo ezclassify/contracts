@@ -119,4 +119,58 @@ describe('route error descriptions', () => {
                 .description,
         ).not.toMatch(/work ceiling/);
     });
+
+    it('says an access operation refuses a budget stop with 413 rather than answering it', () => {
+        // A denial must always mean a rule denied, so a call that runs out of
+        // budget cannot come back as `granted: false`.
+        for (const route of ['check', 'describe-requirements']) {
+            const op =
+                spec.paths[`/v1/ctx/{ctxId}/{version}/access/${route}`].post;
+            expect(op.responses['413']?.$ref, route).toBe(
+                '#/components/responses/PayloadTooLarge',
+            );
+            expect(op.description, route).toMatch(
+                /work ceiling is refused with 413 and code `WORK_LIMIT`/,
+            );
+        }
+        expect(
+            spec.paths['/v1/ctx/{ctxId}/{version}/access/check'].post
+                .description,
+        ).toMatch(/`granted: false` always means a rule denied/);
+    });
+
+    it('tells a caller which limit a work-limit refusal reached', () => {
+        const components = (
+            yaml.load(
+                fs.readFileSync(
+                    path.join(PACKAGE_ROOT, 'openapi.yaml'),
+                    'utf8',
+                ),
+            ) as {
+                components: { responses: Record<string, Response> };
+            }
+        ).components.responses;
+        const description = components['PayloadTooLarge']!.description!;
+        expect(description).toMatch(/`workLimit: <limit>`/);
+        for (const limit of [
+            'input-length',
+            'transitions',
+            'lookups',
+            'live-states',
+        ]) {
+            expect(description).toContain(`\`${limit}\``);
+        }
+        expect(description).toMatch(/`detail` is absent/);
+    });
+
+    it('separates a describe-concept stop the query caused from one the authored catalog caused', () => {
+        const op =
+            spec.paths['/v1/ctx/{ctxId}/{version}/scheme/describe-concept'].get;
+        expect(op.responses['413']?.description).toMatch(
+            /Only the caller's query can cause this answer/,
+        );
+        expect(op.responses['500']?.description).toMatch(
+            /defect in the scheme's content/,
+        );
+    });
 });

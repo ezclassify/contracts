@@ -278,10 +278,11 @@ server stops. `scenario` and `corpus` are mutually exclusive. Without
 
 `corsOrigin` (CLI `--cors-origin`) permits one exact HTTP or HTTPS origin. It has
 no wildcard default. Preflight permits the client authorization and context-token
-headers and exposes resolved version, retry and simulation headers. It does not
-issue credentials or configure real runtime authentication. To test missing,
-invalid and accepted credentials, combine any profile with `--auth simulated`
-and use the published test bearer described above.
+headers and exposes the resolved version, resolved composition, retry and
+simulation headers. It does not issue credentials or configure real runtime
+authentication. To test missing, invalid and accepted credentials, combine any
+profile with `--auth simulated` and use the published test bearer described
+above.
 
 ### Observing access requests and outcomes
 

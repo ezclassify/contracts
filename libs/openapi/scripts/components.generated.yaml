@@ -56,7 +56,8 @@ components:
 
         Returned by `AccessEngineAdapter.check()`. `granted` is `true` only when every non-skipped rule granted access.
         Inspect `rules` to surface per-category denial reasons in an authorization UI: each `AccessRuleResult` carries a
-        human-readable `reason` field.
+        human-readable `reason` field. A check that reaches its work ceiling is refused rather than answered, so
+        `granted: false` always means a rule denied.
     AccessOperand:
       type: object
       properties:
@@ -3208,7 +3209,9 @@ components:
             ` and the parameter's name; for an undeclared body field, `body`, the JSON pointer of the object that holds
             it, `: ` and the field, such as `body: extra` or `body/context: extra`. Never a scheme's internals. For a
             request whose context makes the marking a part under a scheme with no parts, `context.role: part` when the
-            role is part, otherwise `context.partOf`.
+            role is part, otherwise `context.partOf`. A 413 with code `WORK_LIMIT` names the limit the call reached,
+            written `workLimit: <limit>`, where the limit is `input-length`, `transitions`, `lookups` or `live-states`.
+            Absent, never empty, when there is nothing to name.
       required:
         - error
       description: Response body for error responses (4xx / 5xx).

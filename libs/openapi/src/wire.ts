@@ -292,7 +292,11 @@ export interface ErrorResponseBody {
      * and the field, such as `body: extra` or `body/context: extra`. Never a
      * scheme's internals. For a request whose context makes the marking a
      * part under a scheme with no parts, `context.role: part` when the
-     * role is part, otherwise `context.partOf`.
+     * role is part, otherwise `context.partOf`. A 413 with code
+     * `WORK_LIMIT` names the limit the call reached, written
+     * `workLimit: <limit>`, where the limit is `input-length`,
+     * `transitions`, `lookups` or `live-states`. Absent, never empty, when
+     * there is nothing to name.
      */
     detail?: string;
 }

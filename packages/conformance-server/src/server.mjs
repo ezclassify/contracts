@@ -419,7 +419,7 @@ export async function startConformanceServer(options = {}) {
             response.setHeader('vary', 'Origin');
             response.setHeader(
                 'access-control-expose-headers',
-                `X-EzClassify-Resolved-Version, Retry-After, ${DIAGNOSTIC_HEADER}, ${SIMULATION_HEADER}`,
+                `X-EzClassify-Resolved-Version, X-EzClassify-Resolved-Composition, Retry-After, ${DIAGNOSTIC_HEADER}, ${SIMULATION_HEADER}`,
             );
             if (method === 'OPTIONS') {
                 response.writeHead(204, {

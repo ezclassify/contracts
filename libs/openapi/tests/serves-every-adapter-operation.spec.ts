@@ -415,7 +415,7 @@ describe('the deployment bounds every request', () => {
             >;
         };
 
-    it('declares the 405, 504 and busy 503 envelopes on every operation, the probes included', () => {
+    it('declares the 405, 504 and 503 envelopes on every operation, the probes included', () => {
         expect(operations.length).toBeGreaterThan(30);
         for (const { path, method, operation } of operations) {
             const at = `${method.toUpperCase()} ${path}`;
@@ -439,6 +439,15 @@ describe('the deployment bounds every request', () => {
         expect(
             Object.keys(envelope('ServiceUnavailable').headers ?? {}),
         ).toEqual(['Retry-After']);
+        // A Context source that is unavailable may answer without it.
+        expect(
+            (
+                envelope('ServiceUnavailable').headers as Record<
+                    string,
+                    { required?: boolean }
+                >
+            )['Retry-After']!.required,
+        ).toBe(false);
         expect(Object.keys(envelope('NotReady').headers ?? {})).toEqual([
             'Retry-After',
         ]);
@@ -811,6 +820,39 @@ describe('a read of a resolved Context can be revalidated', () => {
             content?: unknown;
         };
         expect(notModified.content).toBeUndefined();
+    });
+
+    it('names the resolved composition wherever it names the resolved version, the 304 included', () => {
+        const components = spec.components as unknown as {
+            responses: Record<string, { headers?: Record<string, unknown> }>;
+        };
+        const named: string[] = [];
+        const check = (at: string, headers: Record<string, unknown>) => {
+            const keys = Object.keys(headers);
+            const version = keys.includes('X-EzClassify-Resolved-Version');
+            expect(keys.includes('X-EzClassify-Resolved-Composition'), at).toBe(
+                version,
+            );
+            if (version) named.push(at);
+        };
+        for (const [path, item] of Object.entries(spec.paths)) {
+            for (const [method, raw] of Object.entries(item)) {
+                if (!['get', 'post'].includes(method)) continue;
+                for (const [status, response] of Object.entries(
+                    (raw as Op).responses,
+                )) {
+                    check(
+                        `${method.toUpperCase()} ${path} ${status}`,
+                        response.headers ?? {},
+                    );
+                }
+            }
+        }
+        for (const [name, response] of Object.entries(components.responses)) {
+            check(name, response.headers ?? {});
+        }
+        expect(named).toContain('NotModified');
+        expect(named.length).toBeGreaterThan(30);
     });
 
     it('states no freshness lifetime', () => {

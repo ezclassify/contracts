@@ -98,7 +98,10 @@ export const GATEWAY_TIMEOUT = '#/components/responses/GatewayTimeout';
 /** The 405 envelope every operation declares; see {@link buildOperation}. */
 export const METHOD_NOT_ALLOWED = '#/components/responses/MethodNotAllowed';
 
-/** The busy 503 envelope; see {@link buildOperation}. */
+/**
+ * The 503 envelope for a busy server or an unavailable Context source; see
+ * {@link buildOperation}.
+ */
 export const SERVICE_UNAVAILABLE = '#/components/responses/ServiceUnavailable';
 
 /** The validator a conditional read accepts; see {@link isConditionalRead}. */
@@ -179,6 +182,9 @@ function buildSuccessResponse(decl: RouteDecl): Record<string, unknown> {
         out['headers'] = {
             'X-EzClassify-Resolved-Version': {
                 $ref: '#/components/headers/ResolvedVersion',
+            },
+            'X-EzClassify-Resolved-Composition': {
+                $ref: '#/components/headers/ResolvedComposition',
             },
             ...(isConditionalRead(decl)
                 ? {
@@ -276,8 +282,9 @@ function buildOperation(decl: RouteDecl): Record<string, unknown> {
     // ones it does, the probes and discovery routes included.
     responses['405'] = { $ref: METHOD_NOT_ALLOWED };
     // The in-flight limit turns a request away before any route sees it, so
-    // every operation can answer the busy 503. A route with a 503 of its own
-    // (the readiness probe) states both answers there.
+    // every operation can answer the busy 503, and a Context whose source is
+    // temporarily unavailable answers 503 as well. A route with a 503 of its
+    // own (the readiness probe) states its answers there.
     responses['503'] ??= { $ref: SERVICE_UNAVAILABLE };
     // The rate limiter runs ahead of route dispatch, the probes included, so
     // every operation can answer 429. Declaring it here, once, is what puts

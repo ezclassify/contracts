@@ -50,9 +50,14 @@ export const decl: RouteDecl<undefined, ContextSchemeConceptDescriptionResult> =
                 status: 413,
                 ref: 'PayloadTooLarge',
                 description:
-                    'Reading the ids and view the query names reached the deployment\'s work ceiling, so the call is refused with 413 and code `WORK_LIMIT`. The route reads no body, so it never answers `BODY_LIMIT`.',
+                    'The query names a concept or category id too long for the deployment\'s work ceiling to read, so the call is refused with 413 and code `WORK_LIMIT`. Only the caller\'s query can cause this answer. The route reads no body, so it never answers `BODY_LIMIT`.',
             },
-            { status: 500, ref: 'InternalError' },
+            {
+                status: 500,
+                ref: 'InternalError',
+                description:
+                    'Describing the concept reached the work ceiling on the scheme\'s authored catalog rather than on the query. That is a defect in the scheme\'s content, answered as the other views of authored documents answer one.',
+            },
         ],
         responseDescription: 'Concept description',
         responseSchema: { ref: 'ContextSchemeConceptDescriptionResult' },

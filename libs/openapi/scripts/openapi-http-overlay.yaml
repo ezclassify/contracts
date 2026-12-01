@@ -16,7 +16,8 @@
 #
 #   - `headers`: response headers reused across operations. The emitter
 #     puts `ETag`, `Cache-Control` and `Vary` on the 200 of every GET read of
-#     a resolved Context, beside the resolved-version header, and gives the
+#     a resolved Context, beside the resolved-version and
+#     resolved-composition headers, and gives the
 #     same reads the `If-None-Match` parameter and the `NotModified` 304.
 #
 #   - `responses`: the 304 for a conditional read, and the shared HTTP error
@@ -24,7 +25,7 @@
 #     schema (`ErrorResponse`, `ReadyResponse` or `RateLimitError`) and adds
 #     the HTTP-level dressing (description, example payload, response headers)
 #     that lives outside the body type. The emitter declares the 405, 429 and
-#     504 on every operation, the busy 503 on every operation whose route
+#     504 on every operation, the 503 on every operation whose route
 #     declares no 503 of its own, and the 400 on every operation whose route
 #     declares none of its own. There is no 401 or 403
 #     envelope here, because the server answers an unauthenticated request
@@ -129,6 +130,21 @@ components:
         type: string
       example: '1.2.0'
 
+    ResolvedComposition:
+      description: >
+        Names the resolved composition that produced this answer. It covers
+        every component the Context resolves to, of every kind and layers
+        included, each with its resolved version and content, together with
+        the Context document itself. It changes exactly when any of them
+        changes: a new resolved version, a floating component republished
+        under the same Context version, or content replaced at the same
+        version. Sent on every response that carries
+        `X-EzClassify-Resolved-Version`, a 304 included. The value is opaque,
+        so compare it for equality and read nothing else into it.
+      schema:
+        type: string
+      example: '9c1b6f0e2d4a8b7c3e5f1a0d2c4b6e8f0a1b3c5d7e9f2a4c6e8b0d1f3a5c7e9b'
+
   responses:
     NotModified:
       description: >
@@ -143,6 +159,8 @@ components:
           $ref: '#/components/headers/Vary'
         X-EzClassify-Resolved-Version:
           $ref: '#/components/headers/ResolvedVersion'
+        X-EzClassify-Resolved-Composition:
+          $ref: '#/components/headers/ResolvedComposition'
 
     BadRequest:
       description: >
@@ -244,7 +262,11 @@ components:
         operations and for document operations. `WORK_LIMIT`: the call reached
         the deployment's work ceiling before it could produce a complete
         result, so nothing is returned rather than a partial or invalid one.
-        Each deployment sets its own limits, so the schema states none. The
+        A `WORK_LIMIT` refusal names the limit the call reached in `detail`,
+        written `workLimit: <limit>`, where the limit is `input-length`,
+        `transitions`, `lookups` or `live-states`; `detail` is absent when
+        the limit is not known. Each deployment sets its own limits, so the
+        schema states none. The
         same request gets the same answer; send less, such as fewer entries or
         a shorter document.
       content:
@@ -270,14 +292,21 @@ components:
 
     ServiceUnavailable:
       description: >
-        The server is already handling as many requests as this deployment
-        allows, so it turned this one away before reading its body. Wait the
-        number of seconds in `Retry-After` and send it again.
+        The server cannot answer this request right now, for one of two
+        reasons. It is already handling as many requests as this deployment
+        allows, so it turned this one away before reading its body; wait the
+        number of seconds in `Retry-After` and send it again. Or a source the
+        Context resolves from is temporarily unavailable; `Retry-After` may be
+        absent, and the message says which case it is. Either way the same
+        request may succeed later.
       headers:
         Retry-After:
+          required: false
           schema:
             type: integer
-          description: Seconds to wait before retrying
+          description: >
+            Seconds to wait before retrying. Always sent when the server is
+            busy; may be absent when a Context source is unavailable.
       content:
         application/json:
           schema:
