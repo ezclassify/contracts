@@ -11,7 +11,7 @@
     "generation": {
         "contentDigest": "sha256:d9a85885e9b469d34f55e5781947fa033a7d8bee56683758b1e52c38b32adef7",
         "generator": "ezclassify-integration-scenario-recorder",
-        "generatorDigest": "sha256:774a4b3e81770482c325177bb353a75948bd9656332ca0580d31e7f02fb90ee3"
+        "generatorDigest": "sha256:754df806e4719a13d3d510444a48188079b649cb43e6516359a05a6818003e7b"
     },
     "recordedResponseHeaders": [
         "allow",
@@ -20,15 +20,16 @@
         "etag",
         "vary",
         "x-content-type-options",
+        "x-ezclassify-resolved-composition",
         "x-ezclassify-resolved-version"
     ],
     "runtime": {
         "engineVersion": "1.0.0-dev.30"
     },
     "spec": {
-        "digest": "sha256:d7b0c6db3eae157303b3f0e6e00c367be57f13f25a140b65655f2999ea1b1b37",
+        "digest": "sha256:69cd8b75a490dffb57b24b20d0d7825d1040f01f4b7882b807b4d3c2bcca77a9",
         "infoVersion": "1.0.0-dev.30",
         "package": "@ezclassify/openapi",
-        "validationJsonDigest": "sha256:df089e6aebc7a48db75443781330db6d6dd87c7fb220cc77ec5a03a23e678a8f"
+        "validationJsonDigest": "sha256:35371b3b0d998caa517e713449ed6103cb46cc117adbe2ecc6d84d59894e4c63"
     }
 }
