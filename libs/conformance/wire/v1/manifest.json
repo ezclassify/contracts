@@ -46,7 +46,7 @@
         "engineVersion": "1.0.0-dev.30"
     },
     "spec": {
-        "digest": "sha256:df7e1e44719e06e9afc9dd62c0919b8c9ae63e0ae855646162bbd6fcfb60799f",
+        "digest": "sha256:d09b9ae9d11eb6c367e51e1e70912472b533a10fbfbd8890080564e2a89f6fd4",
         "infoVersion": "1.0.0-dev.30",
         "package": "@ezclassify/openapi",
         "packageVersion": "1.0.0-dev.30"

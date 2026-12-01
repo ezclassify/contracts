@@ -2145,7 +2145,7 @@
                             },
                             {
                                 "action": "recognize",
-                                "detail": "Recognition: complete as `default`; 20 transitions, 2 lookups",
+                                "detail": "Recognition: complete as `default`; 21 transitions, 3 lookups",
                                 "stage": "parse"
                             },
                             {
