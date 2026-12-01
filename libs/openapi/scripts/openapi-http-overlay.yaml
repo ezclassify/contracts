@@ -223,8 +223,10 @@ components:
     NotFound:
       description: >
         Context or resource not found. A request that reached routing and
-        matched no route carries `code: route_not_found`, and a `?scheme=` key
-        the Context does not hold carries `code: scheme_not_found`; a request refused
+        matched no route carries `code: route_not_found`, a `?scheme=` key the
+        Context does not hold carries `code: scheme_not_found`, and a `guideId`
+        the Context does not hold, a blank one included, carries
+        `code: guide_not_found`; a request refused
         before routing carries the constant refusal body, which has no `code`
         by design. Branch on the code, never on the message. See the API
         description for why the two bodies differ.
@@ -242,6 +244,11 @@ components:
               value:
                 error: 'Scheme not found in context: no-such-scheme'
                 code: scheme_not_found
+            guideAbsent:
+              summary: The Context holds no guide with the `guideId` the request names
+              value:
+                error: 'Guide not found in context: no-such-guide'
+                code: guide_not_found
             routeAbsent:
               summary: The request reached routing and matched no route
               value:

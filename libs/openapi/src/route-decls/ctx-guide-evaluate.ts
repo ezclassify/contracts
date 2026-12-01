@@ -32,7 +32,7 @@ export const decl: RouteDecl<
             status: 404,
             ref: 'NotFound',
             description:
-                'Context or version not found, or the Context has no guide with a `guideId` the request names.',
+                'Context or version not found, or the Context has no guide with a `guideId` the request names, which carries `code: guide_not_found`.',
         },
         {
             status: 422,

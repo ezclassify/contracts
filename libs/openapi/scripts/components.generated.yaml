@@ -2321,7 +2321,9 @@ components:
       properties:
         guideId:
           type: string
-          description: ID of the one guide to evaluate, with `selectedRuleIds`. Refused with `selections`.
+          description: >-
+            ID of the one guide to evaluate, with `selectedRuleIds`. Refused with `selections`. An id the Context does
+            not hold answers 404 with code `guide_not_found`, as does a selection that names one.
         selectedRuleIds:
           type: array
           items:
@@ -2351,7 +2353,9 @@ components:
           description: Text to scan against the context's guides.
         guideId:
           type: string
-          description: Optional guide id to scope scanning to a single guide.
+          description: >-
+            Optional guide id to scope scanning to a single guide. An id the Context does not hold, a blank one
+            included, answers 404 with code `guide_not_found`.
       required:
         - text
       additionalProperties: false
@@ -3195,11 +3199,12 @@ components:
             Stable machine-readable classification of the failure, present whenever the server can name one. Set to
             `INVALID_INPUT` when the failure originated in engine input, the request carried something the operation
             does not declare, or an object in the request body names a key twice, to `route_not_found` on a 404 that
-            reached routing and matched no route, and to `scheme_not_found` on a 404 for a `?scheme=` key the Context
-            does not hold. A 413 carries `BODY_LIMIT` when the request body is larger than the deployment accepts and
-            `WORK_LIMIT` when the call reached the deployment's work ceiling. A request refused before routing carries
-            the constant refusal body instead, which has no `code` at all by design, so the absence of a code on a 404
-            is itself uninformative.
+            reached routing and matched no route, to `scheme_not_found` on a 404 for a `?scheme=` key the Context does
+            not hold, and to `guide_not_found` on a 404 for a `guideId` the Context does not hold, a blank one included.
+            A 413 carries `BODY_LIMIT` when the request body is larger than the deployment accepts and `WORK_LIMIT` when
+            the call reached the deployment's work ceiling. A request refused before routing carries the constant
+            refusal body instead, which has no `code` at all by design, so the absence of a code on a 404 is itself
+            uninformative.
         detail:
           type: string
           description: >-

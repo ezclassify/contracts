@@ -273,8 +273,9 @@ export interface ErrorResponseBody {
      * originated in engine input, the request carried something the
      * operation does not declare, or an object in the request body names a
      * key twice, to `route_not_found` on a 404 that reached routing and
-     * matched no route, and to `scheme_not_found` on a 404 for a `?scheme=` key the
-     * Context does not hold. A 413 carries `BODY_LIMIT` when the request body
+     * matched no route, to `scheme_not_found` on a 404 for a `?scheme=` key the
+     * Context does not hold, and to `guide_not_found` on a 404 for a `guideId`
+     * the Context does not hold, a blank one included. A 413 carries `BODY_LIMIT` when the request body
      * is larger than the deployment accepts and `WORK_LIMIT` when the call
      * reached the deployment's work ceiling. A request refused before routing
      * carries the constant refusal body instead, which has no `code` at all by
@@ -929,7 +930,11 @@ export type ContextGuideViewResult =
 export interface CtxGuideScanRequestBody {
     /** Text to scan against the context's guides. */
     text: string;
-    /** Optional guide id to scope scanning to a single guide. */
+    /**
+     * Optional guide id to scope scanning to a single guide. An id the
+     * Context does not hold, a blank one included, answers 404 with code
+     * `guide_not_found`.
+     */
     guideId?: string;
 }
 
@@ -945,7 +950,8 @@ export interface CtxGuideScanRequestBody {
 export interface CtxGuideEvaluateRequestBody {
     /**
      * ID of the one guide to evaluate, with `selectedRuleIds`. Refused with
-     * `selections`.
+     * `selections`. An id the Context does not hold answers 404 with code
+     * `guide_not_found`, as does a selection that names one.
      */
     guideId?: string;
     /**

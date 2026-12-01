@@ -11793,7 +11793,8 @@
             },
             "response": {
                 "body": {
-                    "error": "Guide 'no-such-guide' not found in context"
+                    "code": "guide_not_found",
+                    "error": "Guide not found in context: no-such-guide"
                 },
                 "headers": {
                     "content-type": "application/json",
