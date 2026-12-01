@@ -11,6 +11,10 @@
         },
         {
             "syntaxKind": "block",
+            "tagName": "@maxLength"
+        },
+        {
+            "syntaxKind": "block",
             "tagName": "@minItems"
         },
         {

@@ -138,6 +138,9 @@
                         "type": "string"
                     },
                     "id": {
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
                         "type": "string"
                     },
                     "marking": {
@@ -1120,7 +1123,9 @@
                         "type": "string"
                     },
                     "id": {
+                        "maxLength": 256,
                         "minLength": 1,
+                        "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
                         "type": "string"
                     },
                     "keywords": {

@@ -112,7 +112,15 @@ export interface AccessRuleCheckDoc {
  * @public
  */
 export interface AccessRuleDoc {
-    /** Unique identifier for this rule. */
+    /**
+     * Unique identifier for this rule: at most 256 characters, with no white
+     * space at either end. Decision output and audit records name the rule
+     * by this id.
+     *
+     * @minLength 1
+     * @maxLength 256
+     * @pattern ^\S(?:[\s\S]*\S)?$
+     */
     id: string;
     /** Human-readable name for this rule, shown in access decision output. */
     name: string;

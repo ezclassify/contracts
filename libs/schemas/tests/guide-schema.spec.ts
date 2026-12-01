@@ -160,6 +160,24 @@ describe('guideSchema: reject paths', () => {
         ).toBe(true);
     });
 
+    it('takes a rule id of 1 to 256 characters with no white space at either end', () => {
+        const doc = (id: string) => ({
+            guide: {
+                id: 'x',
+                version: '1.0.0',
+                name: 'X',
+                target_schemes: [{ id: 'demo' }],
+                rules: [
+                    { id, name: 'Rule', outcome: { rendered: 'SECRET' } },
+                ],
+            },
+        });
+        for (const id of ['r', 'rule a', 'r'.repeat(256), '\u{1F512}'.repeat(256)])
+            expect(validate(doc(id)), JSON.stringify(id)).toBe(true);
+        for (const id of ['', 'r'.repeat(257), ' lvl', 'lvl\n', '\u00A0'])
+            expect(validate(doc(id)), JSON.stringify(id)).toBe(false);
+    });
+
     it('rejects a document missing guide.name', () => {
         const doc = {
             guide: {

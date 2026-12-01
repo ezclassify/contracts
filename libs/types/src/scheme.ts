@@ -2011,7 +2011,12 @@ export interface PresenceTest {
 }
 
 /** Whether a document needs a marking in a role: always, never, or while a condition or presence test holds. */
-export type RoleRequirement = boolean | { when: When | PresenceTest };
+export type RoleRequirement =
+    | boolean
+    | {
+          /** The condition or presence test under which the marking is needed. */
+          when: When | PresenceTest;
+      };
 
 /** A singular/plural display-word pair. */
 export interface Term {

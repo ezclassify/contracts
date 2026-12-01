@@ -367,7 +367,14 @@ export interface GuideCategoryDoc {
  * @public
  */
 export interface GuideRuleDoc {
-    /** Unique identifier within the guide. */
+    /**
+     * Unique identifier within the guide: at most 256 characters, with no white
+     * space at either end.
+     *
+     * @minLength 1
+     * @maxLength 256
+     * @pattern ^\S(?:[\s\S]*\S)?$
+     */
     id: string;
     /** Human-readable display name. */
     name: string;

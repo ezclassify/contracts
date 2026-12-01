@@ -141,7 +141,7 @@ function guideView(schema) {
         nonempty(guide.properties[key]);
     for (const [name, fields] of [
         ['GuideCategoryDoc', ['id', 'label']],
-        ['GuideRuleDoc', ['id', 'name']],
+        ['GuideRuleDoc', ['name']],
         ['ConceptRefDoc', ['id']],
         ['TermDoc', ['singular', 'plural']],
         ['GuideLayer', ['base']],
