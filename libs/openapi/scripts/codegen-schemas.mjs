@@ -133,6 +133,7 @@ const ROOT_TYPES = [
     'RateLimitErrorBody',
     // Context-scoped (path-based) bodies and responses
     'CtxDocumentAuditRequestBody',
+    'CtxDocumentDecisionRequestBody',
     'CtxSchemeProcessRequestBody',
     'CtxSchemeValidateRequestBody',
     'CtxSchemeExplainRequestBody',
@@ -159,6 +160,7 @@ const ROOT_TYPES = [
     'ContextSchemeRole',
     'CtxDescribeResponseBody',
     'ContextDocumentAuditResult',
+    'ContextDocumentDecisionResult',
     'ContextSchemeProcessResult',
     'ContextSchemeValidateResult',
     'ContextSchemeExplainResult',

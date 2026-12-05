@@ -162,8 +162,13 @@
             "assertions": [
                 {
                     "operator": "equals",
-                    "path": "error.detail",
-                    "value": "stale-guide-determination"
+                    "path": "result.guideAssessment.evaluation.determinations",
+                    "value": []
+                },
+                {
+                    "operator": "equals",
+                    "path": "result.guideAssessment.acceptedCount",
+                    "value": 0
                 }
             ],
             "implementation": "recorded",
@@ -171,7 +176,7 @@
             "operation": "auditDocument",
             "requestId": "case-07",
             "required": true,
-            "semanticId": "stale-determination"
+            "semanticId": "unknown-finding-ignored"
         },
         {
             "assertions": [
@@ -202,8 +207,13 @@
             "assertions": [
                 {
                     "operator": "equals",
-                    "path": "error.detail",
-                    "value": "stale-guide-determination"
+                    "path": "result.guideAssessment.evaluation.determinations",
+                    "value": []
+                },
+                {
+                    "operator": "equals",
+                    "path": "result.guideAssessment.acceptedCount",
+                    "value": 0
                 }
             ],
             "implementation": "recorded",
@@ -211,7 +221,7 @@
             "operation": "auditDocument",
             "requestId": "case-15",
             "required": true,
-            "semanticId": "revised-document"
+            "semanticId": "revised-passage-asked-again"
         },
         {
             "assertions": [

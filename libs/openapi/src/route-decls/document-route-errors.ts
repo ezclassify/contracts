@@ -9,7 +9,7 @@ export const documentRouteErrors = [
         status: 409,
         ref: 'Conflict',
         description:
-            'A supplied finding determination or manual selection is stale.',
+            'A supplied manual selection is stale.',
     },
     payloadTooLarge,
     { status: 500, ref: 'InternalError' },

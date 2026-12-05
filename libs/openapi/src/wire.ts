@@ -30,6 +30,8 @@ import type {
     CrosswalkTranslationResult,
     DiffResult,
     DocumentResponseProfile,
+    GuideActor,
+    GuideFindingDetermination,
     EmbeddedMarkingStyle,
     EvaluationResult,
     ExplanationTrace,
@@ -56,6 +58,7 @@ import type {
 
 export type {
     ContextDocumentAuditResult,
+    ContextDocumentDecisionResult,
 } from '@ezclassify/types';
 
 /** Response body for Context rendering. */
@@ -329,6 +332,36 @@ export interface CtxDocumentAuditRequestBody {
     guideDeterminations?: GuideDeterminationInput;
     /** Detail projection applied after the complete audit is evaluated. */
     responseProfile?: DocumentResponseProfile;
+    /**
+     * The document's date, as YYYY-MM-DD, which a duration in years counts
+     * from. Absent, such a duration is not resolved.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    documentDate?: string;
+    /** The person applying guidance. Absent, no marking names them. */
+    actor?: GuideActor;
+}
+
+/** POST /v1/ctx/{ctxId}/{version?}/document/decision */
+export interface CtxDocumentDecisionRequestBody {
+    /** Full document text the decision was made on. */
+    text: string;
+    /** Optional analyst decisions applied to nominations for this document. */
+    guideDeterminations?: GuideDeterminationInput;
+    /** Detail projection applied after the complete audit is evaluated. */
+    responseProfile?: DocumentResponseProfile;
+    /**
+     * The document's date, as YYYY-MM-DD, which a duration in years counts
+     * from. Absent, such a duration is not resolved.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    documentDate?: string;
+    /** The person deciding, as the host identified them. */
+    actor: GuideActor;
+    /** The decision. It replaces any determination on the same finding. */
+    decision: GuideFindingDetermination;
 }
 
 

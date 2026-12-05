@@ -39,7 +39,7 @@
     "determinations": {
       "type": "object", "additionalProperties": false, "required": ["findings", "manualSelections"],
       "properties": {
-        "findings": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["findingId", "documentDigest", "decision", "reason"], "properties": { "findingId": { "$ref": "#/$defs/sha" }, "documentDigest": { "$ref": "#/$defs/sha" }, "decision": { "enum": ["accepted", "rejected"] }, "reason": { "type": "string", "minLength": 1 } } } },
+        "findings": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["findingId", "decision"], "properties": { "findingId": { "$ref": "#/$defs/sha" }, "decision": { "enum": ["accepted", "rejected"] }, "reason": { "type": "string", "minLength": 1 } } } },
         "manualSelections": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["documentDigest", "rule", "evidence", "reason"], "properties": { "documentDigest": { "$ref": "#/$defs/sha" }, "rule": { "$ref": "#/$defs/rule" }, "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }, "reason": { "type": "string", "minLength": 1 } } } }
       }
     },

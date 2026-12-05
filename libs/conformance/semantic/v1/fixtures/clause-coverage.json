@@ -49,7 +49,7 @@
       "expectedAssertionId": "case-02-expected-01",
       "operation": "auditDocument",
       "fixtureScope": "case-02",
-      "expectedOutcome": "specific findings are accepted for the same digest"
+      "expectedOutcome": "specific findings are accepted for the same passage"
     },
     {
       "clauseId": "case-02-clause-02",
@@ -220,49 +220,21 @@
       "expectedAssertionId": "case-07-expected-01",
       "operation": "auditDocument",
       "fixtureScope": "case-07",
-      "expectedOutcome": "text revision is stale"
+      "expectedOutcome": "a determination naming a finding the document does not hold is ignored"
     },
     {
       "clauseId": "case-07-clause-02",
       "expectedAssertionId": "case-07-expected-02",
       "operation": "auditDocument",
       "fixtureScope": "case-07",
-      "expectedOutcome": "guide revision is stale"
+      "expectedOutcome": "the ignored determination is not listed in the evaluation"
     },
     {
       "clauseId": "case-07-clause-03",
       "expectedAssertionId": "case-07-expected-03",
       "operation": "auditDocument",
       "fixtureScope": "case-07",
-      "expectedOutcome": "evidence revision is stale"
-    },
-    {
-      "clauseId": "case-07-clause-04",
-      "expectedAssertionId": "case-07-expected-04",
-      "operation": "auditDocument",
-      "fixtureScope": "case-07",
-      "expectedOutcome": "composition revision is stale"
-    },
-    {
-      "clauseId": "case-07-clause-05",
-      "expectedAssertionId": "case-07-expected-05",
-      "operation": "auditDocument",
-      "fixtureScope": "case-07",
-      "expectedOutcome": "remote status is 409"
-    },
-    {
-      "clauseId": "case-07-clause-06",
-      "expectedAssertionId": "case-07-expected-06",
-      "operation": "auditDocument",
-      "fixtureScope": "case-07",
-      "expectedOutcome": "local error is typed"
-    },
-    {
-      "clauseId": "case-07-clause-07",
-      "expectedAssertionId": "case-07-expected-07",
-      "operation": "auditDocument",
-      "fixtureScope": "case-07",
-      "expectedOutcome": "both document routes have stale-error parity"
+      "expectedOutcome": "both document routes answer an ignored determination alike"
     }
   ],
   "case-08": [
@@ -308,14 +280,14 @@
       "expectedAssertionId": "case-15-expected-02",
       "operation": "auditDocument",
       "fixtureScope": "case-15",
-      "expectedOutcome": "prior determinations become stale"
+      "expectedOutcome": "prior determinations on the revised passage are ignored"
     },
     {
       "clauseId": "case-15-clause-03",
       "expectedAssertionId": "case-15-expected-03",
       "operation": "auditDocument",
       "fixtureScope": "case-15",
-      "expectedOutcome": "re-evaluation is required before grant"
+      "expectedOutcome": "the revised passage is asked about again before it is granted"
     }
   ],
   "case-16": [
