@@ -17,7 +17,7 @@ This package is data. There is no runner in it and no code of any kind, which is
 
 ## Where the expected outputs come from
 
-The reference runner is not in this package and is not published. It executes the engine to produce [`recordings/v1/`](recordings/v1/), so it lives in the runtime repository, and shipping it here would ship the engine with it. What that runner wrote is what you check your implementation against.
+The reference runner is not in this package and is not published. It executes the engine to produce [`recordings/v1/`](recordings/v1/), so it lives in the runtime repository, and shipping it here would ship the engine with it. What that runner wrote is what you check your implementation against. The same runner answers every request of the document-assessment contract and writes [`semantic/v1/fixtures/recordings.json`](semantic/v1/fixtures/recordings.json): one output per case, which you read beside the contract's assertions. A case no engine in process can answer, such as one that hands over invalid UTF-16, keeps the output it already holds.
 
 This only covers the engine-slice plans. `ctx-process` and `ctx-scheme-selector` ([`matrix.json`](matrix.json) marks them `slice: server`) exercise the Context operations against a live REST API server serving the Context fixtures, not the reference engine directly, so they fall outside the engine runner's recording flow. `ctx-scheme-selector` names a scheme with `scheme`, sent as `?scheme=`, and its `refusedWith` cases are the ones the server refuses with that status. Their cases carry their expected output inline in the plan instead.
 

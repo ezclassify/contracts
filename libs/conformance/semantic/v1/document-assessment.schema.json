@@ -46,7 +46,7 @@
                         "type": "array"
                     },
                     "implementation": {
-                        "enum": ["pending-engine-replay", "recorded"]
+                        "const": "recorded"
                     },
                     "number": {
                         "maximum": 39,

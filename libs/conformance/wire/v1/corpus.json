@@ -469,7 +469,6 @@
                 "deployment": "open"
             },
             "id": "ctx-document-audit.guide-finding",
-            "neverCache": "A document operation carries an access decision, and every access decision is an audit event on the runtime. No SDK serves it from cache, and the access-decision opt-in does not reach it.",
             "operationId": "ctxDocumentAudit",
             "request": {
                 "body": {

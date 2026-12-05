@@ -410,7 +410,7 @@
                 {
                     "operator": "equals",
                     "path": "result.guideAssessment.evaluation.nominations[0].findingId",
-                    "value": "sha256:d76eea18ec73f4e1e8c1da9f8c0863ec49e3741fb54b7b3582048c9f23bc074b"
+                    "value": "sha256:8fedb87bc172a4596e1b007c7400138162e0c14fb35f3584bc9fa301e5ca9b11"
                 },
                 {
                     "operator": "equals",
@@ -485,7 +485,7 @@
                     "value": 1
                 }
             ],
-            "implementation": "pending-engine-replay",
+            "implementation": "recorded",
             "number": 35,
             "operation": "auditDocument",
             "requestId": "case-35",
@@ -505,7 +505,7 @@
                     "value": 1
                 }
             ],
-            "implementation": "pending-engine-replay",
+            "implementation": "recorded",
             "number": 36,
             "operation": "auditDocument",
             "requestId": "case-36",
@@ -525,7 +525,7 @@
                     "value": 1
                 }
             ],
-            "implementation": "pending-engine-replay",
+            "implementation": "recorded",
             "number": 37,
             "operation": "auditDocument",
             "requestId": "case-37",
@@ -545,7 +545,7 @@
                     "value": "guide"
                 }
             ],
-            "implementation": "pending-engine-replay",
+            "implementation": "recorded",
             "number": 38,
             "operation": "auditDocument",
             "requestId": "case-38",
@@ -565,7 +565,7 @@
                     "value": "unknown-finding"
                 }
             ],
-            "implementation": "pending-engine-replay",
+            "implementation": "recorded",
             "number": 39,
             "operation": "documentDecision",
             "requestId": "case-39",
