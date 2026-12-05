@@ -691,8 +691,12 @@ export interface GuideDecisionResult {
 /** What a decision on a guide finding was, as the runtime keeps it. */
 export interface GuideDecisionRecord {
     /**
-     * Content identifier of this record, which leaves out `decidedAt`, so
-     * confirming the same decision again yields the same identifier.
+     * Content identifier of the decision and what it was decided about: the
+     * finding, decision, reason, proposal origin, guide, rule, passage,
+     * evidence, document date and document digest. It leaves out `decidedAt`,
+     * `actor` and `result`, so confirming the same decision again, by anyone,
+     * yields the same identifier, and a copy of the record that hides the
+     * person carries the same one.
      */
     recordId: string;
     /** When the runtime answered, as an ISO 8601 timestamp. */
