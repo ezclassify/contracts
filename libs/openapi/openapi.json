@@ -461,7 +461,7 @@
       "post": {
         "operationId": "ctxDocumentDecision",
         "summary": "Record a decision on a guide finding in a context",
-        "description": "Applies one analyst decision to a guide finding and answers with the audit of the document that decision leads to, as `document/audit` would for the same document with the decision added. `decision` replaces any determination on the same finding. A runtime with an administrative audit log writes the decision there before it answers and reports `recorded: true`; one without a log answers `recorded: false`, and a runtime that has a log but could not write the record answers 500 rather than claim it. The record holds the person deciding, the rule and its reference, the passage the finding was found in, the matched text, the document date and digest, and the marking the decision led to. It is a REST operation only and is not offered as an MCP tool. The standard response profile is the default. A deployment bounds the request body and the work one call may spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial or invalid result.",
+        "description": "Applies one analyst decision to a guide finding and answers with the audit of the document that decision leads to, as `document/audit` would for the same document with the decision added. `decision` replaces any determination on the same finding. A decision on a finding the document does not hold is refused with 400 `INVALID_INPUT` and detail `unknown-finding`; `document/audit` ignores such a determination instead. A runtime with an administrative audit log writes the decision there before it answers and reports `recorded: true`; one without a log answers `recorded: false`, and a runtime that has a log but could not write the record answers 500 rather than claim it. The record is always returned in full, whatever the response profile, and when `recorded` is false it is what the runtime would keep. It holds the person deciding, the rule and its reference, the passage the finding was found in, the matched text, the document date and digest, and the marking the decision led to. `actor` is the person as the host identified them: the runtime does not verify it, and its own audit entry for the decision also binds the authenticated caller. It is a REST operation only and is not offered as an MCP tool. The standard response profile is the default. A deployment bounds the request body and the work one call may spend: a body over its size limit is refused with 413 and code `BODY_LIMIT`, and a call that reaches its work ceiling is refused with 413 and code `WORK_LIMIT`, never answered with a partial or invalid result.",
         "tags": [
           "context",
           "document"
@@ -6048,7 +6048,7 @@
           },
           "documentDate": {
             "type": "string",
-            "description": "The document's date, as YYYY-MM-DD, which a duration in years counts from. Absent, such a duration is not resolved.",
+            "description": "The document's date, a real calendar date as YYYY-MM-DD, which a duration in years counts from. Absent, such a duration is not resolved.",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "actor": {
@@ -6079,12 +6079,12 @@
           },
           "documentDate": {
             "type": "string",
-            "description": "The document's date, as YYYY-MM-DD, which a duration in years counts from. Absent, such a duration is not resolved.",
+            "description": "The document's date, a real calendar date as YYYY-MM-DD, which a duration in years counts from. Absent, such a duration is not resolved.",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "actor": {
             "$ref": "#/components/schemas/GuideActor",
-            "description": "The person deciding, as the host identified them."
+            "description": "The person deciding, as the host identified them. The runtime does not verify it."
           },
           "decision": {
             "$ref": "#/components/schemas/GuideFindingDetermination",
@@ -6690,7 +6690,7 @@
             "items": {
               "$ref": "#/components/schemas/AssessmentLimitation"
             },
-            "description": "Document-level assessment limitations."
+            "description": "Document-level assessment limitations. With scope `guide`, a code is one of:\n\n- `duration-not-resolved`: a duration in years, and no `documentDate`.\n- `duration-not-combined`: differing events, or a date and an event.\n- `basis-not-combined`: several bases, and no concept for them."
           }
         },
         "required": [
@@ -6719,7 +6719,7 @@
           },
           "record": {
             "$ref": "#/components/schemas/GuideDecisionRecord",
-            "description": "The record the runtime made of the decision."
+            "description": "The record, always in full whatever the response profile. When `recorded` is false it is what the runtime would keep."
           },
           "report": {
             "$ref": "#/components/schemas/DocumentAuditReport",
@@ -6850,7 +6850,7 @@
           "stale-manual-selection",
           "unknown-finding"
         ],
-        "description": "Stable INVALID_INPUT detail values emitted by document operations."
+        "description": "Stable INVALID_INPUT detail values emitted by document operations.\n\n`unknown-finding` is answered only by the decision route, with status 400, when the decision names a finding the document does not hold. The audit route ignores such a determination instead of refusing it."
       },
       "DocumentMarkingRequirements": {
         "type": "object",
@@ -7490,12 +7490,12 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "The identifier the host knows the person by, at most 2048 characters.",
+            "description": "The identifier the host knows the person by.",
             "minLength": 1
           },
           "name": {
             "type": "string",
-            "description": "The person's name, and position where the host has it, as a marking writes it, at most 256 characters.",
+            "description": "The person's name, and position where the host has it, as a marking writes it.",
             "minLength": 1
           }
         },
@@ -7503,7 +7503,7 @@
           "id",
           "name"
         ],
-        "description": "The person the host identified as applying guidance. The host takes it from its sign-in; it is never typed into the document."
+        "description": "The person the host identified as applying guidance. The host takes it from its sign-in; it is never typed into the document. The runtime does not verify it: it is the person as the host identified them, and the runtime's own audit entry for a decision also binds the authenticated caller."
       },
       "GuideBasis": {
         "type": "object",
@@ -7767,7 +7767,7 @@
             "items": {
               "$ref": "#/components/schemas/AssessmentLimitation"
             },
-            "description": "Guide-dimension limitations, each with scope `guide`. Three describe a marking's provenance:\n\n- `duration-not-resolved`: a rule's duration is in years and the request   gave no `documentDate`, so none was recorded.\n- `duration-not-combined`: the decided rules state different events, or a   date and an event, so no duration was recorded.\n- `basis-not-combined`: several bases apply and the scheme names no   concept for more than one, so none was recorded."
+            "description": "Guide-dimension limitations."
           }
         },
         "required": [
@@ -7789,15 +7789,15 @@
         "properties": {
           "recordId": {
             "type": "string",
-            "description": "Content identifier of this record without `at`."
+            "description": "Content identifier of this record, which leaves out `decidedAt`, so confirming the same decision again yields the same identifier."
           },
-          "at": {
+          "decidedAt": {
             "type": "string",
-            "description": "The RFC 3339 instant the runtime answered."
+            "description": "When the runtime answered, as an ISO 8601 timestamp."
           },
           "actor": {
             "$ref": "#/components/schemas/GuideActor",
-            "description": "The person who decided, as the host identified them."
+            "description": "The person who decided, as the host identified them. The runtime does not verify it; its own audit entry for the decision also binds the authenticated caller."
           },
           "findingId": {
             "type": "string",
@@ -7831,14 +7831,13 @@
             "type": "string",
             "description": "The rule's reference in its guide, such as an item number."
           },
-          "passage": {
+          "passageText": {
             "type": "string",
-            "description": "The passage the finding was found in, at most 8 KiB of UTF-8 cut on a character boundary."
+            "description": "The passage the finding was found in, cut on a character boundary at 8 KiB: 8192 bytes of UTF-8."
           },
           "passageTruncated": {
             "type": "boolean",
-            "const": true,
-            "description": "True when `passage` was cut."
+            "description": "True when `passageText` was cut."
           },
           "evidence": {
             "type": "array",
@@ -7849,7 +7848,8 @@
           },
           "documentDate": {
             "type": "string",
-            "description": "The document's date, when the request gave one."
+            "description": "The document's date, when the request gave one: a real calendar date, as YYYY-MM-DD.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "documentDigest": {
             "type": "string",
@@ -7858,40 +7858,7 @@
           "result": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "rendered": {
-                    "type": "string",
-                    "description": "The marking, rendered."
-                  },
-                  "assertions": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/AssertionReference"
-                    },
-                    "description": "The facts the marking states."
-                  },
-                  "surfaces": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/RenderedSurface"
-                    },
-                    "description": "The marking's other surfaces that hold facts."
-                  },
-                  "basis": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/GuideBasis"
-                    },
-                    "description": "Each basis the marking rests on."
-                  }
-                },
-                "required": [
-                  "rendered",
-                  "assertions",
-                  "surfaces",
-                  "basis"
-                ]
+                "$ref": "#/components/schemas/GuideDecisionResult"
               },
               {
                 "type": "null"
@@ -7902,19 +7869,57 @@
         },
         "required": [
           "recordId",
-          "at",
+          "decidedAt",
           "actor",
           "findingId",
           "decision",
           "guide",
           "rule",
           "ruleName",
-          "passage",
+          "passageText",
+          "passageTruncated",
           "evidence",
           "documentDigest",
           "result"
         ],
         "description": "What a decision on a guide finding was, as the runtime keeps it."
+      },
+      "GuideDecisionResult": {
+        "type": "object",
+        "properties": {
+          "rendered": {
+            "type": "string",
+            "description": "The marking, rendered."
+          },
+          "assertions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssertionReference"
+            },
+            "description": "The facts the marking states."
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedSurface"
+            },
+            "description": "The marking's other surfaces that hold facts."
+          },
+          "basis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideBasis"
+            },
+            "description": "Each basis the marking rests on."
+          }
+        },
+        "required": [
+          "rendered",
+          "assertions",
+          "surfaces",
+          "basis"
+        ],
+        "description": "The whole marking a decision led to."
       },
       "GuideDeterminationInput": {
         "type": "object",
@@ -7942,48 +7947,25 @@
         "description": "Set-semantic analyst input supplied to guide evaluation."
       },
       "GuideDuration": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "years": {
-                "type": "integer",
-                "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
-                "minimum": 1
-              }
-            },
-            "required": [
-              "years"
-            ]
+        "type": "object",
+        "properties": {
+          "years": {
+            "type": "integer",
+            "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
+            "minimum": 1
           },
-          {
-            "type": "object",
-            "properties": {
-              "until": {
-                "type": "string",
-                "description": "A fixed date, as YYYY-MM-DD.",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-              }
-            },
-            "required": [
-              "until"
-            ]
+          "until": {
+            "type": "string",
+            "description": "A fixed date, a real calendar date as YYYY-MM-DD.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
-          {
-            "type": "object",
-            "properties": {
-              "event": {
-                "type": "string",
-                "description": "An event, in the guide's words.",
-                "minLength": 1
-              }
-            },
-            "required": [
-              "event"
-            ]
+          "event": {
+            "type": "string",
+            "description": "An event, in the guide's words.",
+            "minLength": 1
           }
-        ],
-        "description": "How long a rule's outcome lasts, as the guide states it. Exactly one key is present."
+        },
+        "description": "How long a rule's outcome lasts, as the guide states it. Exactly one member is present."
       },
       "GuideFactKind": {
         "type": "string",
@@ -8025,7 +8007,7 @@
         "properties": {
           "findingId": {
             "type": "string",
-            "description": "The nominated occurrence decided on. Its identifier is the content address of the rule and the passage it was found in. It stays the same while that passage reads the same, wherever it moves, and changes when its words change. Markings in the passage do not count. A determination naming a finding the document no longer holds is ignored."
+            "description": "The nominated occurrence decided on. Its identifier is the content address of the rule and the passage it was found in. It depends on the rule and the passage's words only, so it stays the same while that passage reads the same, wherever it moves, and a decision carries across revisions of the scheme and the composition. It changes, and the finding is asked about again, when the rule itself or the passage's words change. Markings in the passage do not count. The audit ignores a determination naming a finding the document does not hold; the decision route refuses a decision on one with `unknown-finding`."
           },
           "decision": {
             "$ref": "#/components/schemas/GuideFindingDecision",
@@ -8033,7 +8015,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Optional note from the analyst on the decision, at most 1000 characters."
+            "description": "Optional note from the analyst on the decision."
           },
           "proposalOrigin": {
             "$ref": "#/components/schemas/DecisionProposalOrigin",
@@ -8081,7 +8063,7 @@
         "properties": {
           "findingId": {
             "type": "string",
-            "description": "Deterministic identity of this evidence occurrence: the content address of the rule and the passage it was found in. It stays the same while that passage reads the same, wherever it moves, and changes when its words change. Markings in the passage do not count."
+            "description": "Deterministic identity of this evidence occurrence: the content address of the rule and the passage it was found in. It depends on the rule and the passage's words only, so it stays the same while that passage reads the same, wherever it moves, and a decision carries across revisions of the scheme and the composition. It changes, and the finding is asked about again, when the rule itself or the passage's words change. Markings in the passage do not count."
           },
           "origin": {
             "type": "string",
@@ -8092,7 +8074,7 @@
             "$ref": "#/components/schemas/RuleReference",
             "description": "Qualified rule nominated by the evidence."
           },
-          "name": {
+          "ruleName": {
             "type": "string",
             "description": "The rule's name."
           },
@@ -8139,7 +8121,7 @@
           "findingId",
           "origin",
           "rule",
-          "name",
+          "ruleName",
           "passage",
           "evidence",
           "proposedAssertions",
@@ -8458,7 +8440,7 @@
           },
           "issued": {
             "type": "string",
-            "description": "The date the guide was issued or last reviewed, as YYYY-MM-DD.",
+            "description": "The date the guide was issued or last reviewed, a real calendar date as YYYY-MM-DD.",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "contact": {
@@ -8547,19 +8529,6 @@
           "name": {
             "type": "string",
             "description": "The guide's display name."
-          },
-          "issuer": {
-            "type": "string",
-            "description": "Who issued the guide and owns the decisions in it."
-          },
-          "issued": {
-            "type": "string",
-            "description": "The date the guide was issued or last reviewed, as YYYY-MM-DD.",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-          },
-          "contact": {
-            "type": "string",
-            "description": "Whom to ask about this guide. Shown only: nothing is ever sent to it."
           },
           "description": {
             "type": "string",

@@ -333,8 +333,9 @@ export interface CtxDocumentAuditRequestBody {
     /** Detail projection applied after the complete audit is evaluated. */
     responseProfile?: DocumentResponseProfile;
     /**
-     * The document's date, as YYYY-MM-DD, which a duration in years counts
-     * from. Absent, such a duration is not resolved.
+     * The document's date, a real calendar date as YYYY-MM-DD, which a
+     * duration in years counts from. Absent, such a duration is not
+     * resolved.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -352,13 +353,17 @@ export interface CtxDocumentDecisionRequestBody {
     /** Detail projection applied after the complete audit is evaluated. */
     responseProfile?: DocumentResponseProfile;
     /**
-     * The document's date, as YYYY-MM-DD, which a duration in years counts
-     * from. Absent, such a duration is not resolved.
+     * The document's date, a real calendar date as YYYY-MM-DD, which a
+     * duration in years counts from. Absent, such a duration is not
+     * resolved.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
     documentDate?: string;
-    /** The person deciding, as the host identified them. */
+    /**
+     * The person deciding, as the host identified them. The runtime does not
+     * verify it.
+     */
     actor: GuideActor;
     /** The decision. It replaces any determination on the same finding. */
     decision: GuideFindingDetermination;

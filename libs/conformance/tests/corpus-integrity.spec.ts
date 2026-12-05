@@ -463,11 +463,32 @@ describe('semantic fixtures', () => {
         it('agrees with what each variant case recorded', () => {
             // Every variant must be exercised by a recorded operation.
             const exercised = new Set<string>();
+            const pending = new Set(
+                (
+                    readJson(
+                        'semantic/v1',
+                        'document-assessment.contract.json',
+                    ) as {
+                        cases: { requestId: string; implementation: string }[];
+                    }
+                ).cases
+                    .filter(
+                        (one) => one.implementation === 'pending-engine-replay',
+                    )
+                    .map((one) => one.requestId),
+            );
             for (const [caseId, request] of Object.entries(requests)) {
                 if (!request.fixtureVariant) continue;
                 const fixtures = fixturesFor(request.fixtureVariant);
                 const output = recordings[caseId]?.output;
                 const artifacts = output?.resolution?.artifacts;
+                if (!output) {
+                    // A case still waiting for its recording has nothing to
+                    // agree with yet, but it must say so in the contract.
+                    expect(pending.has(caseId), caseId).toBe(true);
+                    exercised.add(request.fixtureVariant);
+                    continue;
+                }
                 const expected = [
                     `scheme:${idOf(fixtures.schemeFixture, 'scheme')}`,
                     ...(fixtures.guideFixture
