@@ -146,7 +146,7 @@ export function loadCorpus(file = BUNDLED_CORPUS_PATH) {
             );
         }
         seenIds.add(entry.id);
-        checkAssignedMembers(file, entry);
+        checkAssignedInstants(file, entry);
     }
 
     const denialCase = findDenialResponse(cases);
@@ -193,12 +193,21 @@ export function loadCorpus(file = BUNDLED_CORPUS_PATH) {
 }
 
 /**
- * Refuse a case whose `assignedPerCall` names a member its recorded response
- * does not hold.
+ * The shape of an instant the runtime assigns: an RFC 3339 timestamp in UTC
+ * with a fractional second, as `2026-01-01T00:00:00.000Z`.
+ */
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z$/;
+
+/**
+ * Refuse a case whose `assignedPerCall` names anything but an instant its
+ * recorded response holds.
  *
- * The member exists in the recording, at the sample value, so a client parses
- * the replayed response; a pointer at nothing would mean the declaration
- * describes a response other than the one served.
+ * `assignedPerCall` lists the instants the runtime assigns on each call, such
+ * as the time it stamps on a decision record. The recording holds the sample
+ * instant at each pointer, so a client parses the replayed response. A pointer
+ * at an object, an array, an array's length or any other member would exempt
+ * more than one instant from exact comparison, so each pointer must name a
+ * string member that holds an instant.
  *
  * @param {string} file - Corpus path, for the message
  * @param {{
@@ -208,7 +217,7 @@ export function loadCorpus(file = BUNDLED_CORPUS_PATH) {
  * }} entry
  *   A recorded case
  */
-function checkAssignedMembers(file, entry) {
+function checkAssignedInstants(file, entry) {
     if (entry.assignedPerCall === undefined) return;
     const pointers = entry.assignedPerCall;
     if (
@@ -222,32 +231,44 @@ function checkAssignedMembers(file, entry) {
         );
     }
     for (const pointer of pointers) {
-        if (!resolvesIn(entry.response?.body, pointer)) {
+        const held = memberAt(entry.response?.body, pointer);
+        if (typeof held !== 'string' || !INSTANT.test(held)) {
             throw new CorpusError(
                 `${file}: case ${entry.id} declares ${pointer} as assigned ` +
-                    'per call, and its response body has no such member',
+                    'per call, and it does not name a string member of its ' +
+                    'response body that holds an instant',
             );
         }
     }
 }
 
 /**
- * Whether a JSON pointer (RFC 6901) names a member of a value.
+ * The member of a value a JSON pointer (RFC 6901) names, or `undefined` when a
+ * step finds none. A step into an array takes an index, never `length`.
  *
  * @param {unknown} value - The document
  * @param {string} pointer - Pointer starting with `/`
- * @returns {boolean} True when every step finds a member
+ * @returns {unknown} The member
  */
-function resolvesIn(value, pointer) {
-    if (!pointer.startsWith('/')) return false;
+function memberAt(value, pointer) {
+    if (!pointer.startsWith('/')) return undefined;
     let current = value;
     for (const raw of pointer.slice(1).split('/')) {
         const step = raw.replaceAll('~1', '/').replaceAll('~0', '~');
-        if (current === null || typeof current !== 'object') return false;
-        if (!Object.hasOwn(current, step)) return false;
-        current = current[step];
+        if (Array.isArray(current)) {
+            if (!/^(?:0|[1-9]\d*)$/.test(step)) return undefined;
+            current = current[Number(step)];
+        } else if (
+            current !== null &&
+            typeof current === 'object' &&
+            Object.hasOwn(current, step)
+        ) {
+            current = current[step];
+        } else {
+            return undefined;
+        }
     }
-    return true;
+    return current;
 }
 
 /**

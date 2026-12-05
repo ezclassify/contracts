@@ -66,9 +66,14 @@ export interface AssessmentLimitation {
 /**
  * Stable INVALID_INPUT detail values emitted by document operations.
  *
- * `unknown-finding` is answered only by the decision route, with status 400,
- * when the decision names a finding the document does not hold. The audit
- * route ignores such a determination instead of refusing it.
+ * - `unknown-finding`: answered only by the decision route, with status 400,
+ *   when the decision names a finding the document does not hold. The audit
+ *   route ignores such a determination instead of refusing it.
+ * - `invalid-document-date`: the `documentDate` is not a real calendar date.
+ * - `invalid-actor`: the `actor` has an `id` or `name` that is empty after
+ *   trimming, or that contains a control character or a line break.
+ * - `invalid-reason`: a determination's `reason` contains a control character
+ *   other than a line break or a tab.
  */
 export type DocumentInputErrorDetail =
     | 'empty-document'
@@ -77,9 +82,20 @@ export type DocumentInputErrorDetail =
     | 'conflicting-manual-selection'
     | 'manual-selection-duplicates-finding'
     | 'stale-manual-selection'
-    | 'unknown-finding';
+    | 'unknown-finding'
+    | 'invalid-document-date'
+    | 'invalid-actor'
+    | 'invalid-reason';
 
-/** Controls how much evidence detail a document operation returns. */
+/**
+ * Controls how much evidence detail a document operation returns.
+ *
+ * - `summary`: statuses and counts, without the guide evaluation.
+ * - `standard`: the default. Each nomination carries its passage and the
+ *   passage's text, which is all a caller needs to show a match to a person.
+ * - `full`: also the matched text of every evidence span, the text of every
+ *   authored part, and the complete guide and scheme breakdowns.
+ */
 export type DocumentResponseProfile = 'summary' | 'standard' | 'full';
 
 /** Counts the full, unprojected semantic result of a document operation. */
@@ -136,6 +152,11 @@ export interface ContextOperationResult<T> {
  * its sign-in; it is never typed into the document. The runtime does not
  * verify it: it is the person as the host identified them, and the runtime's
  * own audit entry for a decision also binds the authenticated caller.
+ *
+ * The runtime refuses an actor whose `id` or `name` is empty after trimming,
+ * or contains a control character or a line break, with 400 `INVALID_INPUT`
+ * and the detail `invalid-actor`. It sets no limit on their length beyond the
+ * deployment's request body limit.
  */
 export interface GuideActor {
     /**
@@ -160,16 +181,23 @@ export interface GuideFindingDetermination {
      * address of the rule and the passage it was found in. It depends on the
      * rule and the passage's words only, so it stays the same while that
      * passage reads the same, wherever it moves, and a decision carries across
-     * revisions of the scheme and the composition. It changes, and the finding
-     * is asked about again, when the rule itself or the passage's words
-     * change. Markings in the passage do not count. The audit ignores a
+     * revisions of the scheme and the composition. Identical passages of one
+     * rule are told apart by their order in the document. It changes, and the
+     * finding is asked about again, when the rule itself or the passage's
+     * words change. Markings in the passage do not count. The audit ignores a
      * determination naming a finding the document does not hold; the decision
      * route refuses a decision on one with `unknown-finding`.
      */
     findingId: string;
     /** Analyst decision for the nominated occurrence. */
     decision: GuideFindingDecision;
-    /** Optional note from the analyst on the decision. */
+    /**
+     * Optional note from the analyst on the decision. It may run to several
+     * lines. The runtime refuses a reason that contains a control character
+     * other than a line break or a tab, with 400 `INVALID_INPUT` and the detail
+     * `invalid-reason`. It sets no limit on its length beyond the deployment's
+     * request body limit.
+     */
     reason?: string;
     /** Optional provenance for how the decision proposal was drafted. */
     proposalOrigin?: DecisionProposalOrigin;
@@ -209,7 +237,10 @@ export interface GuideDeterminationInput {
     manualSelections: ManualGuideSelectionInput[];
 }
 
-/** The paragraph a finding was found in. */
+/**
+ * The passage a finding was found in: one or more whole paragraphs holding
+ * the evidence. Findings of one rule whose passages overlap are one finding.
+ */
 export interface DocumentPassage {
     /** Zero-based inclusive UTF-8 byte offset. @asType integer */
     start: DocumentByteOffset;
@@ -217,20 +248,21 @@ export interface DocumentPassage {
     end: DocumentByteOffset;
     /** Frozen byte-offset encoding. */
     offsetEncoding: 'utf-8-bytes';
-    /** The passage's text, present only in the full response profile. */
+    /** The passage's text, present in the standard and full response profiles. */
     text?: string;
 }
 
 /** Evidence-preserving lexical nomination requiring analyst review. */
 export interface GuideNomination {
     /**
-     * Deterministic identity of this evidence occurrence: the content address
-     * of the rule and the passage it was found in. It depends on the rule and
-     * the passage's words only, so it stays the same while that passage reads
-     * the same, wherever it moves, and a decision carries across revisions of
-     * the scheme and the composition. It changes, and the finding is asked
-     * about again, when the rule itself or the passage's words change. Markings
-     * in the passage do not count.
+     * Deterministic identity of this finding: the content address of the rule
+     * and the passage it was found in. It depends on the rule and the
+     * passage's words only, so it stays the same while that passage reads the
+     * same, wherever it moves, and a decision carries across revisions of the
+     * scheme and the composition. Identical passages of one rule are told
+     * apart by their order in the document. It changes, and the finding is
+     * asked about again, when the rule itself or the passage's words change.
+     * Markings in the passage do not count.
      */
     findingId: string;
     /**
@@ -257,7 +289,7 @@ export interface GuideNomination {
     rationale?: string;
     /** How long the rule's outcome lasts, as the guide states it. */
     duration?: GuideDuration;
-    /** The paragraph the evidence was found in: what the author is asked about. */
+    /** The passage the evidence was found in: what the author is asked about. */
     passage: DocumentPassage;
     /** Evidence occurrences supporting the nomination. */
     evidence: ContentEvidenceSpan[];
@@ -281,8 +313,8 @@ export interface GuideCompiledDetail {
 
 /** One surface of a marking other than its default, with the facts it holds. */
 export interface RenderedSurface {
-    /** The surface's scope id. */
-    surface: string;
+    /** The scope id of the surface. */
+    scopeId: string;
     /** The surface's display label. */
     label: string;
     /** The surface rendered in its default view. */
@@ -436,9 +468,7 @@ export interface GuideScopeCoverage {
 }
 
 /** A guide the audit searched, as a person cites it. */
-export interface GuideSummary {
-    /** The guide. */
-    guide: ArtifactReference;
+export interface GuideSummary extends ArtifactReference {
     /** The guide's name. */
     name: string;
     /** Who issued the guide and owns the decisions in it. */
@@ -637,8 +667,10 @@ export interface DocumentAuditReport {
      * Document-level assessment limitations. With scope `guide`, a code is one
      * of:
      *
-     * - `duration-not-resolved`: a duration in years, and no `documentDate`.
-     * - `duration-not-combined`: differing events, or a date and an event.
+     * - `duration-not-resolved`: a duration in years and no `documentDate`, or
+     *   an end date that cannot be represented.
+     * - `duration-not-combined`: differing events, a date and an event, or
+     *   contributing rules that do not all state a duration.
      * - `basis-not-combined`: several bases, and no concept for them.
      */
     limitations: AssessmentLimitation[];
@@ -648,14 +680,16 @@ export interface DocumentAuditReport {
 export interface DocumentAssessmentInput {
     /** Exact plain-text document to assess. */
     text: string;
-    /** Explicit analyst decisions for this document revision. */
+    /** Explicit analyst decisions for this document. */
     guideDeterminations?: GuideDeterminationInput;
     /** Requested response detail profile; defaults to standard. */
     responseProfile?: DocumentResponseProfile;
     /**
      * The document's date, a real calendar date as YYYY-MM-DD, which a
      * duration in years counts from. Absent, such a duration is not resolved
-     * and the audit reports the limitation `duration-not-resolved`.
+     * and the audit reports the limitation `duration-not-resolved`. A date
+     * that is not a real calendar date is refused with 400 `INVALID_INPUT` and
+     * the detail `invalid-document-date`.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -672,8 +706,8 @@ export interface DocumentAssessmentInput {
 export interface DocumentDecisionInput extends DocumentAssessmentInput {
     /** The person deciding, as the host identified them. */
     actor: GuideActor;
-    /** The decision. It replaces any determination on the same finding. */
-    decision: GuideFindingDetermination;
+    /** The determination. It replaces any determination on the same finding. */
+    determination: GuideFindingDetermination;
 }
 
 /** The whole marking a decision led to. */
@@ -691,14 +725,17 @@ export interface GuideDecisionResult {
 /** What a decision on a guide finding was, as the runtime keeps it. */
 export interface GuideDecisionRecord {
     /**
-     * Content identifier of the decision and what it was decided about: the
-     * finding, decision, reason, proposal origin, guide, rule, passage,
-     * evidence, document date and document digest. It leaves out `decidedAt`,
-     * `actor` and `result`, so confirming the same decision again, by anyone,
-     * yields the same identifier, and a copy of the record that hides the
-     * person carries the same one.
+     * Digest of the decision and what it was decided about: `findingId`,
+     * `decision`, `proposalOrigin`, `guide`, `rule`, `ruleName`, `reference`,
+     * `passageText`, `passageTruncated`, `evidence`, `documentDate` and
+     * `documentDigest`. It does not cover the time, the person, the person's
+     * `reason` or the `result`.
+     *
+     * It is not unique per record. The same decision confirmed again, or by
+     * another person, has the same digest. A record is told apart by who
+     * decided and when.
      */
-    recordId: string;
+    decisionDigest: string;
     /** When the runtime answered, as an ISO 8601 timestamp. */
     decidedAt: string;
     /**

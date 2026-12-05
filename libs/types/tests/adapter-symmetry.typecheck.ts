@@ -281,7 +281,7 @@ expectTypeOf(context.audit({ text: 'body' })).toEqualTypeOf<
 const decision: DocumentDecisionInput = {
     text: 'body',
     actor: { id: 'user', name: 'A. User' },
-    decision: { findingId: 'sha256:finding', decision: 'accepted' },
+    determination: { findingId: 'sha256:finding', decision: 'accepted' },
 };
 expectTypeOf(context.decide(decision)).toEqualTypeOf<
     MaybePromise<ContextOperationResult<DocumentDecisionResult>>

@@ -305,6 +305,9 @@ export interface GuideRuleOutcome {
 /**
  * How long a rule's outcome lasts, as the guide states it. Exactly one member
  * is present.
+ *
+ * @minProperties 1
+ * @maxProperties 1
  */
 export interface GuideDuration {
     /**

@@ -535,7 +535,10 @@ describe('the deployment bounds every request', () => {
     it('states no size or count limit in any schema', () => {
         // The deployment sets its limits, so a schema that stated one would
         // be wrong somewhere. `TextValueEncoding.maxLength` is a property a
-        // scheme author sets, not a facet, so only numeric facets count.
+        // scheme author sets, not a facet, so only numeric facets count. A node
+        // that states one count as both `minProperties` and `maxProperties` is
+        // a shape ("exactly one member"), not a bound on size, so its maximum
+        // does not count.
         const facets: string[] = [];
         const walk = (node: unknown, at: string): void => {
             if (Array.isArray(node)) {
@@ -544,9 +547,14 @@ describe('the deployment bounds every request', () => {
             }
             if (!node || typeof node !== 'object') return;
             for (const [key, value] of Object.entries(node)) {
+                const exactlyOne =
+                    key === 'maxProperties' &&
+                    (node as { minProperties?: unknown }).minProperties ===
+                        value;
                 if (
                     ['maxItems', 'maxLength', 'maxProperties'].includes(key) &&
-                    typeof value === 'number'
+                    typeof value === 'number' &&
+                    !exactlyOne
                 ) {
                     facets.push(`${at}/${key}`);
                 }

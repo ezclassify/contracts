@@ -115,6 +115,9 @@ expectTypeOf<DocumentInputErrorDetail>().toEqualTypeOf<
     | 'manual-selection-duplicates-finding'
     | 'stale-manual-selection'
     | 'unknown-finding'
+    | 'invalid-document-date'
+    | 'invalid-actor'
+    | 'invalid-reason'
 >();
 expectTypeOf<DocumentResponseProfile>().toEqualTypeOf<
     'summary' | 'standard' | 'full'
@@ -192,7 +195,7 @@ expectTypeOf<GuideNomination>().toEqualTypeOf<{
     proposedRendered: string;
 }>();
 expectTypeOf<RenderedSurface>().toEqualTypeOf<{
-    surface: string;
+    scopeId: string;
     label: string;
     rendered: string;
     valid: boolean;
@@ -276,7 +279,10 @@ expectTypeOf<GuideScopeCoverage>().toEqualTypeOf<{
     projectedCoverage: CoverageReport | null;
 }>();
 expectTypeOf<GuideSummary>().toEqualTypeOf<{
-    guide: ArtifactReference;
+    kind: ArtifactReference['kind'];
+    id: string;
+    version: string;
+    digest?: string;
     name: string;
     issuer?: string;
     issued?: string;
@@ -431,10 +437,10 @@ expectTypeOf<DocumentDecisionInput>().toEqualTypeOf<{
     responseProfile?: DocumentResponseProfile;
     documentDate?: string;
     actor: GuideActor;
-    decision: GuideFindingDetermination;
+    determination: GuideFindingDetermination;
 }>();
 expectTypeOf<GuideDecisionRecord>().toEqualTypeOf<{
-    recordId: string;
+    decisionDigest: string;
     decidedAt: string;
     actor: GuideActor;
     findingId: string;

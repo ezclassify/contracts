@@ -15,6 +15,10 @@
         },
         {
             "syntaxKind": "block",
+            "tagName": "@maxProperties"
+        },
+        {
+            "syntaxKind": "block",
             "tagName": "@minItems"
         },
         {

@@ -57,18 +57,33 @@ function member(value: unknown, pointer: string): unknown {
     if (!pointer.startsWith('/')) return undefined;
     let current = value;
     for (const raw of pointer.slice(1).split('/')) {
-        if (current === null || typeof current !== 'object') return undefined;
         const step = raw.replaceAll('~1', '/').replaceAll('~0', '~');
-        current = (current as Record<string, unknown>)[step];
+        if (Array.isArray(current)) {
+            if (!/^(?:0|[1-9]\d*)$/.test(step)) return undefined;
+            current = current[Number(step)];
+        } else if (
+            current !== null &&
+            typeof current === 'object' &&
+            Object.hasOwn(current, step)
+        ) {
+            current = (current as Record<string, unknown>)[step];
+        } else {
+            return undefined;
+        }
     }
     return current;
 }
 
-/** The pointers a case declares as assigned per call that name nothing. */
-function declaredButAbsent(entry: (typeof corpus.cases)[number]): string[] {
-    return (entry.assignedPerCall ?? []).filter(
-        (pointer) => member(entry.response.body, pointer) === undefined,
-    );
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z$/;
+
+/** The pointers a case declares as assigned per call that name no instant. */
+function declaredButNotAnInstant(
+    entry: (typeof corpus.cases)[number],
+): string[] {
+    return (entry.assignedPerCall ?? []).filter((pointer) => {
+        const held = member(entry.response.body, pointer);
+        return typeof held !== 'string' || !INSTANT.test(held);
+    });
 }
 const manifest = JSON.parse(
     readFileSync(path.join(wireRoot, 'manifest.json'), 'utf8'),
@@ -140,7 +155,7 @@ describe('wire corpus', () => {
         }
     });
 
-    it('holds the sample instant at every member declared as assigned per call', () => {
+    it('holds the sample instant at every instant declared as assigned per call', () => {
         const declared = corpus.cases.filter(
             (entry) => entry.assignedPerCall !== undefined,
         );
@@ -149,7 +164,7 @@ describe('wire corpus', () => {
         );
         for (const entry of declared) {
             expect(entry.assignedPerCall!.length, entry.id).toBeGreaterThan(0);
-            expect(declaredButAbsent(entry), entry.id).toEqual([]);
+            expect(declaredButNotAnInstant(entry), entry.id).toEqual([]);
             for (const pointer of entry.assignedPerCall!) {
                 expect(member(entry.response.body, pointer), entry.id).toBe(
                     '2026-01-01T00:00:00.000Z',
@@ -158,11 +173,26 @@ describe('wire corpus', () => {
         }
     });
 
-    it('finds a declaration that points at nothing (negative control)', () => {
+    it('finds a declaration that names no instant (negative control)', () => {
         const [first] = corpus.cases;
+        const body = { at: '2026-01-01T00:00:00.000Z', list: ['x'], n: 1 };
+        const declared = (pointers: string[]) =>
+            declaredButNotAnInstant({
+                ...first!,
+                assignedPerCall: pointers,
+                response: { ...first!.response, body },
+            });
+        expect(declared(['/at'])).toEqual([]);
         expect(
-            declaredButAbsent({ ...first!, assignedPerCall: ['/absent'] }),
-        ).toEqual(['/absent']);
+            declared([
+                '/absent',
+                '/list',
+                '/list/length',
+                '/list/0',
+                '/n',
+                '/',
+            ]),
+        ).toEqual(['/absent', '/list', '/list/length', '/list/0', '/n', '/']);
     });
 
     it('agrees with the manifest it was recorded with', () => {
