@@ -41,7 +41,7 @@
     "generation": {
         "contractVersion": "1.0.0-dev.30",
         "generator": "ezclassify-wire-corpus-recorder",
-        "generatorDigest": "sha256:cad0e5030c7c838d5157a5befa1c949813da8589e71a5203322231a742b57b84"
+        "generatorDigest": "sha256:979a1503e95fe0742a304b0aa1d4cec6581932474fd0d9f53711677bff8755e2"
     },
     "runtime": {
         "engineVersion": "1.0.0-dev.30"
