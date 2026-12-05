@@ -120,6 +120,49 @@ describe('loading a corpus', () => {
         );
     });
 
+    it('accepts members declared as assigned per call that the response holds', () => {
+        const file = writeCorpus('assigned', [
+            refusal,
+            {
+                ...operation,
+                assignedPerCall: ['/at', '/list/0'],
+                response: {
+                    ...operation.response,
+                    body: { at: '2026-01-01T00:00:00.000Z', list: ['x'] },
+                },
+            },
+        ]);
+        expect(loadCorpus(file).servable.map((entry) => entry.id)).toEqual([
+            'ping.ok',
+        ]);
+    });
+
+    it('refuses a declaration of an assigned member the response does not hold', () => {
+        for (const pointer of ['/missing', '/list/3', 'at', '/at/deeper']) {
+            const file = writeCorpus('assigned-nothing', [
+                refusal,
+                {
+                    ...operation,
+                    assignedPerCall: [pointer],
+                    response: {
+                        ...operation.response,
+                        body: { at: '2026-01-01T00:00:00.000Z', list: ['x'] },
+                    },
+                },
+            ]);
+            expect(() => loadCorpus(file), pointer).toThrow(CorpusError);
+        }
+        for (const declared of [[], 'at', [3]]) {
+            const file = writeCorpus('assigned-malformed', [
+                refusal,
+                { ...operation, assignedPerCall: declared },
+            ]);
+            expect(() => loadCorpus(file)).toThrow(
+                /assignedPerCall, which must list JSON pointers/,
+            );
+        }
+    });
+
     it('refuses a corpus it cannot read', () => {
         expect(() => loadCorpus(path.join(scratch, 'absent.json'))).toThrow(
             CorpusError,

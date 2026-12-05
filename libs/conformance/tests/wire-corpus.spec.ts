@@ -43,9 +43,33 @@ const corpus = JSON.parse(corpusText) as {
             path: string;
             headers: Record<string, string>;
         };
-        response: { status: number; headers: Record<string, string> };
+        response: {
+            status: number;
+            headers: Record<string, string>;
+            body: unknown;
+        };
+        assignedPerCall?: string[];
     }[];
 };
+
+/** The member of `value` a JSON pointer names, or `undefined` when none. */
+function member(value: unknown, pointer: string): unknown {
+    if (!pointer.startsWith('/')) return undefined;
+    let current = value;
+    for (const raw of pointer.slice(1).split('/')) {
+        if (current === null || typeof current !== 'object') return undefined;
+        const step = raw.replaceAll('~1', '/').replaceAll('~0', '~');
+        current = (current as Record<string, unknown>)[step];
+    }
+    return current;
+}
+
+/** The pointers a case declares as assigned per call that name nothing. */
+function declaredButAbsent(entry: (typeof corpus.cases)[number]): string[] {
+    return (entry.assignedPerCall ?? []).filter(
+        (pointer) => member(entry.response.body, pointer) === undefined,
+    );
+}
 const manifest = JSON.parse(
     readFileSync(path.join(wireRoot, 'manifest.json'), 'utf8'),
 ) as {
@@ -114,6 +138,31 @@ describe('wire corpus', () => {
                 entry.response.status === 304,
             );
         }
+    });
+
+    it('holds the sample instant at every member declared as assigned per call', () => {
+        const declared = corpus.cases.filter(
+            (entry) => entry.assignedPerCall !== undefined,
+        );
+        expect(declared.map((entry) => entry.id)).toContain(
+            'ctx-document-decision.accepted',
+        );
+        for (const entry of declared) {
+            expect(entry.assignedPerCall!.length, entry.id).toBeGreaterThan(0);
+            expect(declaredButAbsent(entry), entry.id).toEqual([]);
+            for (const pointer of entry.assignedPerCall!) {
+                expect(member(entry.response.body, pointer), entry.id).toBe(
+                    '2026-01-01T00:00:00.000Z',
+                );
+            }
+        }
+    });
+
+    it('finds a declaration that points at nothing (negative control)', () => {
+        const [first] = corpus.cases;
+        expect(
+            declaredButAbsent({ ...first!, assignedPerCall: ['/absent'] }),
+        ).toEqual(['/absent']);
     });
 
     it('agrees with the manifest it was recorded with', () => {

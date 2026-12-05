@@ -33,6 +33,8 @@ A recording's key is the lowercase hex SHA-256 of the case's `method`, `args`, `
 
 Two ways to use it. Replay it in process against a transport stub, which is the fast in-process path: assert your client emitted the recorded request, hand it the recorded response, assert what it parsed. Or run `@ezclassify/conformance-server`, which serves the same corpus over real HTTP so a client is exercised through its own stack.
 
+A case may carry `assignedPerCall`, a list of JSON pointers into `response.body` to members the runtime assigns on each call, such as the instant it stamps on a decision record. Those values differ every time, so the recording holds the same sample instant, `2026-01-01T00:00:00.000Z`, at each pointer. A client compares the rest of the body exactly, and checks only that each listed member is present and is a value its response schema accepts. A pointer at a member the response does not hold is refused when the corpus is loaded.
+
 This repository does not generate the corpus. It is recorded off the licensed runtime, so a change to it means the wire moved.
 
 ## Cache conformance

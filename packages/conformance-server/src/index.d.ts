@@ -128,6 +128,14 @@ export interface CorpusCase {
      * why.
      */
     neverCache?: string;
+    /**
+     * JSON pointers into `response.body` to the members the runtime assigns on
+     * each call, such as the instant it stamps on a decision. The recording
+     * holds a fixed sample instant at each, so a client compares the rest of
+     * the body exactly and checks only that these members are present and valid
+     * for the response schema.
+     */
+    assignedPerCall?: string[];
 }
 
 /** A corpus file as {@link loadCorpus} reads and indexes it. */

@@ -146,6 +146,7 @@ export function loadCorpus(file = BUNDLED_CORPUS_PATH) {
             );
         }
         seenIds.add(entry.id);
+        checkAssignedMembers(file, entry);
     }
 
     const denialCase = findDenialResponse(cases);
@@ -189,6 +190,64 @@ export function loadCorpus(file = BUNDLED_CORPUS_PATH) {
         file,
         servable,
     };
+}
+
+/**
+ * Refuse a case whose `assignedPerCall` names a member its recorded response
+ * does not hold.
+ *
+ * The member exists in the recording, at the sample value, so a client parses
+ * the replayed response; a pointer at nothing would mean the declaration
+ * describes a response other than the one served.
+ *
+ * @param {string} file - Corpus path, for the message
+ * @param {{
+ *     id: string;
+ *     assignedPerCall?: unknown;
+ *     response?: { body?: unknown };
+ * }} entry
+ *   A recorded case
+ */
+function checkAssignedMembers(file, entry) {
+    if (entry.assignedPerCall === undefined) return;
+    const pointers = entry.assignedPerCall;
+    if (
+        !Array.isArray(pointers) ||
+        pointers.length === 0 ||
+        pointers.some((pointer) => typeof pointer !== 'string')
+    ) {
+        throw new CorpusError(
+            `${file}: case ${entry.id} declares assignedPerCall, which must ` +
+                'list JSON pointers into the response body',
+        );
+    }
+    for (const pointer of pointers) {
+        if (!resolvesIn(entry.response?.body, pointer)) {
+            throw new CorpusError(
+                `${file}: case ${entry.id} declares ${pointer} as assigned ` +
+                    'per call, and its response body has no such member',
+            );
+        }
+    }
+}
+
+/**
+ * Whether a JSON pointer (RFC 6901) names a member of a value.
+ *
+ * @param {unknown} value - The document
+ * @param {string} pointer - Pointer starting with `/`
+ * @returns {boolean} True when every step finds a member
+ */
+function resolvesIn(value, pointer) {
+    if (!pointer.startsWith('/')) return false;
+    let current = value;
+    for (const raw of pointer.slice(1).split('/')) {
+        const step = raw.replaceAll('~1', '/').replaceAll('~0', '~');
+        if (current === null || typeof current !== 'object') return false;
+        if (!Object.hasOwn(current, step)) return false;
+        current = current[step];
+    }
+    return true;
 }
 
 /**
