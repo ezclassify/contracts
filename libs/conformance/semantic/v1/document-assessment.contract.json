@@ -223,7 +223,7 @@
                 {
                     "operator": "contains",
                     "path": "result.guideAssessment.evaluation.unresolvedFindingIds",
-                    "value": "sha256:c30fc30fc30fc30fc30fc30fc30fc30fc30fc30fc30fc30fc30fc30fc30fc30f"
+                    "value": "sha256:a6664a2ff0d46129f5702f4d153e13c8169586b0fbbca7663fa184764ccaeadc"
                 }
             ],
             "implementation": "recorded",
@@ -601,7 +601,7 @@
                 {
                     "operator": "equals",
                     "path": "result.record.findingId",
-                    "value": "sha256:c328c328c328c328c328c328c328c328c328c328c328c328c328c328c328c328"
+                    "value": "sha256:ff4db712c42bf2129600c60b5e8b317aac0d0a67dd7e653ee0467ea9a3fabb9d"
                 },
                 {
                     "operator": "equals",
