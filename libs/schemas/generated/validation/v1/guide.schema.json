@@ -1,5 +1,46 @@
 {
     "$defs": {
+        "GuideDurationDoc": {
+            "anyOf": [
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "years": {
+                            "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "required": ["years"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "until": {
+                            "description": "A fixed date, as YYYY-MM-DD.",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["until"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "event": {
+                            "description": "An event, in the guide's words.",
+                            "minLength": 1,
+                            "type": "string"
+                        }
+                    },
+                    "required": ["event"],
+                    "type": "object"
+                }
+            ],
+            "description": "How long a rule's outcome lasts, as the guide states it. Exactly one key."
+        },
         "character_window": {
             "additionalProperties": false,
             "description": "Proximity measured in characters.",
@@ -328,6 +369,10 @@
                     "description": "Description of the data element this rule covers.",
                     "type": "string"
                 },
+                "duration": {
+                    "$ref": "#/$defs/GuideDurationDoc",
+                    "description": "How long the rule's outcome lasts, as the guide states it. A scheme records it where its `provenance` says to."
+                },
                 "id": {
                     "description": "Unique identifier within the guide: at most 256 characters, with no white space at either end.",
                     "maxLength": 256,
@@ -365,6 +410,10 @@
                 },
                 "rationale": {
                     "description": "Explanation of why this outcome applies.",
+                    "type": "string"
+                },
+                "reference": {
+                    "description": "The rule's own reference in its guide, such as an item number. Shown with the guide's name when the rule may apply.",
                     "type": "string"
                 },
                 "when": {
@@ -578,6 +627,14 @@
                     "items": { "$ref": "#/$defs/guide_category" },
                     "type": "array"
                 },
+                "citation": {
+                    "description": "How a marking cites this guide as its basis, in the words its owner prescribes. Absent, the guide's `name`.",
+                    "type": "string"
+                },
+                "contact": {
+                    "description": "Whom to ask about this guide. Shown only: nothing is ever sent to it.",
+                    "type": "string"
+                },
                 "description": {
                     "description": "Longer description of what this guide covers.",
                     "type": "string"
@@ -585,6 +642,15 @@
                 "id": {
                     "description": "Unique guide identifier.",
                     "minLength": 1,
+                    "type": "string"
+                },
+                "issued": {
+                    "description": "The date the guide was issued or last reviewed, as YYYY-MM-DD.",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                },
+                "issuer": {
+                    "description": "Who issued the guide and owns the decisions in it. Shown when a rule may apply.",
                     "type": "string"
                 },
                 "layer": {

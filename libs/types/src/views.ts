@@ -25,6 +25,7 @@ import type {
     Vocabulary,
 } from './scheme';
 import type { SyntaxDoc } from './scheme-definition';
+import type { GuideDuration } from './guide';
 
 /**
  * One section of a structural view: a labeled bucket of Handbook concepts or
@@ -717,6 +718,8 @@ export interface GuideRuleView {
     id: string;
     /** The rule's display name. */
     name: string;
+    /** The rule's own reference in its guide, such as an item number. */
+    reference?: string;
     /** The rule's description, when it declares one. */
     description?: string;
     /**
@@ -754,6 +757,8 @@ export interface GuideRuleView {
     overrideNames: string[];
     /** Optional rationale text from the rule definition. */
     rationale?: string;
+    /** How long the rule's outcome lasts, as the guide states it. */
+    duration?: GuideDuration;
 }
 
 /**
@@ -837,6 +842,16 @@ export interface GuideStructuralView {
     id: string;
     /** The guide's display name. */
     name: string;
+    /** Who issued the guide and owns the decisions in it. */
+    issuer?: string;
+    /**
+     * The date the guide was issued or last reviewed, as YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    issued?: string;
+    /** Whom to ask about this guide. Shown only: nothing is ever sent to it. */
+    contact?: string;
     /** The guide's description. Empty when the guide declares none. */
     description: string;
     /**

@@ -2336,6 +2336,47 @@ export interface PartBlockDoc {
     required: RoleRequirementDoc;
 }
 
+/**
+ * Where a scheme records what guidance supplies: the basis a marking rests on,
+ * the person applying it, and how long it lasts. A scheme without it records
+ * none of these, and guidance still shows them.
+ *
+ * Every named concept must exist. `basis.one`, `applied_by` and
+ * `duration.event` take `text_input`; `duration.date` takes `text_input` with
+ * a `calendar-date` encoding. At least one member is present. A scheme layer
+ * that states `provenance` replaces it whole, and a layer that removes a
+ * concept it names must state it again.
+ *
+ * @public
+ */
+export interface SchemeProvenanceDoc {
+    /**
+     * Provenance is recorded only on a marking where this holds, and a rule
+     * contributes its basis and duration only when its own outcome satisfies
+     * it. Absent, always.
+     */
+    when?: WhenDoc;
+    /** The concepts that receive the basis. */
+    basis?: {
+        /** A text concept that holds one basis citation. */
+        one: string;
+        /** The concept that stands for more than one basis. */
+        several?: string;
+    };
+    /**
+     * A text concept that receives the name of the person applying the
+     * guidance, as the host identified them.
+     */
+    applied_by?: string;
+    /** The concepts that receive the duration. */
+    duration?: {
+        /** A text concept with a calendar-date encoding. */
+        date?: string;
+        /** A text concept that holds an event in words. */
+        event?: string;
+    };
+}
+
 /** The body inside the top-level `scheme:` envelope. */
 export interface SchemeBlock {
     /** Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection'). */
@@ -2444,6 +2485,8 @@ export interface SchemeBlock {
     parse?: ParseConfigDoc;
     /** Render configuration. */
     render?: RenderConfigDoc;
+    /** Where this scheme records what guidance supplies. */
+    provenance?: SchemeProvenanceDoc;
     /** View filters. */
     filters?: FilterDoc[];
     /**

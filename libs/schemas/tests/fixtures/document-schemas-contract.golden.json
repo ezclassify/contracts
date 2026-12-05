@@ -800,6 +800,49 @@
     },
     "guide.schema.json": {
         "$defs": {
+            "GuideDurationDoc": {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "years": {
+                                "minimum": 1,
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "years"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "until": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "until"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "event": {
+                                "minLength": 1,
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "event"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            },
             "character_window": {
                 "additionalProperties": false,
                 "properties": {
@@ -1122,6 +1165,9 @@
                     "category": {
                         "type": "string"
                     },
+                    "duration": {
+                        "$ref": "#/$defs/GuideDurationDoc"
+                    },
                     "id": {
                         "maxLength": 256,
                         "minLength": 1,
@@ -1157,6 +1203,9 @@
                         "type": "array"
                     },
                     "rationale": {
+                        "type": "string"
+                    },
+                    "reference": {
                         "type": "string"
                     },
                     "when": {
@@ -1394,8 +1443,21 @@
                         },
                         "type": "array"
                     },
+                    "citation": {
+                        "type": "string"
+                    },
+                    "contact": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
+                        "type": "string"
+                    },
+                    "issued": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                    },
+                    "issuer": {
                         "type": "string"
                     },
                     "layer": {
@@ -3536,6 +3598,9 @@
                     "part": {
                         "$ref": "#/definitions/PartBlockDoc"
                     },
+                    "provenance": {
+                        "$ref": "#/definitions/SchemeProvenanceDoc"
+                    },
                     "render": {
                         "$ref": "#/definitions/RenderConfigDoc"
                     },
@@ -3624,6 +3689,45 @@
                             "$ref": "#/definitions/ConceptDoc"
                         },
                         "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "SchemeProvenanceDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "applied_by": {
+                        "type": "string"
+                    },
+                    "basis": {
+                        "additionalProperties": false,
+                        "properties": {
+                            "one": {
+                                "type": "string"
+                            },
+                            "several": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "one"
+                        ],
+                        "type": "object"
+                    },
+                    "duration": {
+                        "additionalProperties": false,
+                        "properties": {
+                            "date": {
+                                "type": "string"
+                            },
+                            "event": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "when": {
+                        "$ref": "#/definitions/WhenDoc"
                     }
                 },
                 "type": "object"
@@ -4391,9 +4495,6 @@
                     "decision": {
                         "$ref": "#/definitions/GuideFindingDecision"
                     },
-                    "documentDigest": {
-                        "type": "string"
-                    },
                     "findingId": {
                         "type": "string"
                     },
@@ -4406,9 +4507,7 @@
                 },
                 "required": [
                     "findingId",
-                    "documentDigest",
-                    "decision",
-                    "reason"
+                    "decision"
                 ],
                 "type": "object"
             },

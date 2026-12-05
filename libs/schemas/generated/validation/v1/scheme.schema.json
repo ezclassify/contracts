@@ -2033,6 +2033,10 @@
                     "$ref": "#/definitions/PartBlockDoc",
                     "description": "Parts. Absent: this scheme has no parts."
                 },
+                "provenance": {
+                    "$ref": "#/definitions/SchemeProvenanceDoc",
+                    "description": "Where this scheme records what guidance supplies."
+                },
                 "render": {
                     "$ref": "#/definitions/RenderConfigDoc",
                     "description": "Render configuration."
@@ -2117,6 +2121,52 @@
                     "description": "Concepts, each carrying its own `id`.",
                     "items": { "$ref": "#/definitions/ConceptDoc" },
                     "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "SchemeProvenanceDoc": {
+            "additionalProperties": false,
+            "description": "Where a scheme records what guidance supplies: the basis a marking rests on, the person applying it, and how long it lasts. A scheme without it records none of these, and guidance still shows them.\n\nEvery named concept must exist. `basis.one`, `applied_by` and `duration.event` take `text_input`; `duration.date` takes `text_input` with a `calendar-date` encoding. At least one member is present. A scheme layer that states `provenance` replaces it whole, and a layer that removes a concept it names must state it again.",
+            "properties": {
+                "applied_by": {
+                    "description": "A text concept that receives the name of the person applying the guidance, as the host identified them.",
+                    "type": "string"
+                },
+                "basis": {
+                    "additionalProperties": false,
+                    "description": "The concepts that receive the basis.",
+                    "properties": {
+                        "one": {
+                            "description": "A text concept that holds one basis citation.",
+                            "type": "string"
+                        },
+                        "several": {
+                            "description": "The concept that stands for more than one basis.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["one"],
+                    "type": "object"
+                },
+                "duration": {
+                    "additionalProperties": false,
+                    "description": "The concepts that receive the duration.",
+                    "properties": {
+                        "date": {
+                            "description": "A text concept with a calendar-date encoding.",
+                            "type": "string"
+                        },
+                        "event": {
+                            "description": "A text concept that holds an event in words.",
+                            "type": "string"
+                        }
+                    },
+                    "type": "object"
+                },
+                "when": {
+                    "$ref": "#/definitions/WhenDoc",
+                    "description": "Provenance is recorded only on a marking where this holds, and a rule contributes its basis and duration only when its own outcome satisfies it. Absent, always."
                 }
             },
             "type": "object"
