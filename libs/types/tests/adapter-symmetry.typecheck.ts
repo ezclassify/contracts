@@ -15,6 +15,8 @@ import type {
     CrosswalkTranslationResult,
     DiffResult,
     DocumentAuditReport,
+    DocumentDecisionInput,
+    DocumentDecisionResult,
     EvaluationResult,
     GuideEngineAdapter,
     GuideScanResult,
@@ -275,6 +277,20 @@ expectTypeOf<keyof ContextSchemes>().toEqualTypeOf<'get'>();
 expectTypeOf<GuideScanResult['guideId']>().toEqualTypeOf<string>();
 expectTypeOf(context.audit({ text: 'body' })).toEqualTypeOf<
     MaybePromise<ContextOperationResult<DocumentAuditReport>>
+>();
+const decision: DocumentDecisionInput = {
+    text: 'body',
+    actor: { id: 'user', name: 'A. User' },
+    decision: { findingId: 'sha256:finding', decision: 'accepted' },
+};
+expectTypeOf(context.decide(decision)).toEqualTypeOf<
+    MaybePromise<ContextOperationResult<DocumentDecisionResult>>
+>();
+expectTypeOf(localContext.decide(decision)).toEqualTypeOf<
+    ContextOperationResult<DocumentDecisionResult>
+>();
+expectTypeOf(remoteContext.decide(decision)).toEqualTypeOf<
+    Promise<ContextOperationResult<DocumentDecisionResult>>
 >();
 expectTypeOf(
     context.translate({ crosswalkId: 'x', marking: 'SECRET' }),

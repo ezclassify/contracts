@@ -132,6 +132,77 @@ describe('guideSchema: accept paths', () => {
     });
 });
 
+describe('guideSchema: identity, reference and duration', () => {
+    let validate: ValidateFunction;
+
+    beforeAll(() => {
+        const ajv = new (Ajv2020 as unknown as new (o: { strict: boolean }) => {
+            compile(s: unknown): ValidateFunction;
+        })({ strict: false });
+        validate = ajv.compile(guideSchema);
+    });
+
+    const doc = (
+        guide: Record<string, unknown> = {},
+        rule: Record<string, unknown> = {},
+    ) => ({
+        guide: {
+            id: 'g',
+            version: '1.0.0',
+            name: 'G',
+            target_schemes: [{ id: 'demo' }],
+            rules: [{ id: 'r', name: 'R', outcome: { rendered: 'X' }, ...rule }],
+            ...guide,
+        },
+    });
+
+    it('accepts the guide identity fields and a rule reference', () => {
+        expect(
+            validate(
+                doc(
+                    {
+                        issuer: 'Records Office',
+                        issued: '2026-06-02',
+                        contact: 'help desk',
+                        cited_as: 'Records Guide, dated 20260602',
+                    },
+                    { reference: '4.2' },
+                ),
+            ),
+        ).toBe(true);
+    });
+
+    it('accepts each of the three durations', () => {
+        for (const duration of [
+            { years: 10 },
+            { until: '2036-12-05' },
+            { event: 'completion of the program' },
+        ])
+            expect(validate(doc({}, { duration })), JSON.stringify(duration)).toBe(
+                true,
+            );
+    });
+
+    it('refuses a malformed issued date', () => {
+        expect(validate(doc({ issued: 'June 2' }))).toBe(false);
+    });
+
+    it('refuses a duration with no key, two keys or an unknown key', () => {
+        for (const duration of [
+            {},
+            { years: 10, until: '2036-12-05' },
+            { years: 0 },
+            { years: 1.5 },
+            { event: '' },
+            { forever: true },
+        ])
+            expect(
+                validate(doc({}, { duration })),
+                JSON.stringify(duration),
+            ).toBe(false);
+    });
+});
+
 describe('guideSchema: reject paths', () => {
     let validate: ValidateFunction;
 
@@ -344,6 +415,18 @@ describe('guide-schema exports: sub-schema structure', () => {
         expect(props).toHaveProperty('target_schemes');
     });
 
+    it('guideMetaSchema carries the guide identity fields', () => {
+        const props = guideMetaSchema.properties as Record<string, unknown>;
+        for (const field of ['issuer', 'issued', 'contact', 'cited_as'])
+            expect(props, field).toHaveProperty(field);
+    });
+
+    it('guideRuleSchema exposes reference and duration', () => {
+        const props = guideRuleSchema.properties as Record<string, unknown>;
+        expect(props).toHaveProperty('reference');
+        expect(props).toHaveProperty('duration');
+    });
+
     it('guideRuleSchema exposes id, name, and outcome', () => {
         expect(guideRuleSchema).toHaveProperty('properties');
         const props = guideRuleSchema.properties as Record<string, unknown>;
@@ -368,5 +451,6 @@ describe('guide-schema exports: sub-schema structure', () => {
         expect(defs).toHaveProperty('guide_rule');
         expect(defs).toHaveProperty('guide_category');
         expect(defs).toHaveProperty('scheme_dependency');
+        expect(defs).toHaveProperty('guide_duration');
     });
 });

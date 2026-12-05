@@ -2,8 +2,8 @@
 #
 # Read it aloud: this guide offers two rules a reader can select, and a third
 # that applies on its own whenever both of the first two are selected. The guide
-# has an issuer, an issued date and a contact, and the third rule has a
-# reference and a duration of ten years.
+# has an issuer, an issued date and a contact. Every rule has a reference, and
+# the third rule lasts ten years.
 guide:
   id: acme-quickmark-rules
   version: 1.0.0
@@ -11,7 +11,7 @@ guide:
   issuer: ACME Records Office
   issued: '2026-06-02'
   contact: ACME Records Office help desk
-  citation: ACME Quickmark Rules, ACME Records Office, dated 20260602
+  cited_as: ACME Quickmark Rules, ACME Records Office, 2026-06-02
   description: Rule pack for the ACME quick-mark workflow.
   target_schemes:
     - id: acme-classification-primary

@@ -117,6 +117,30 @@ describe('schemeSchema: accept paths', () => {
         expect(validate(MINIMAL_VALID_SCHEME)).toBe(true);
     });
 
+    it('accepts provenance and refuses one that records nothing', () => {
+        const withProvenance = (provenance: object) => ({
+            scheme: { ...MINIMAL_VALID_SCHEME.scheme, provenance },
+        });
+        expect(
+            validate(
+                withProvenance({
+                    basis: { one: 'SOURCE', several: 'SOURCES' },
+                    applied_by: 'BY',
+                    duration: { date: 'ON', event: 'EVENT' },
+                }),
+            ),
+        ).toBe(true);
+        expect(validate(withProvenance({ duration: { date: 'ON' } }))).toBe(
+            true,
+        );
+        expect(validate(withProvenance({}))).toBe(false);
+        expect(validate(withProvenance({ when: 'A' }))).toBe(false);
+        expect(validate(withProvenance({ duration: {} }))).toBe(false);
+        expect(validate(withProvenance({ basis: { several: 'SOURCES' } }))).toBe(
+            false,
+        );
+    });
+
     it('accepts whole and part blocks and refuses a part block without required', () => {
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
         Object.assign(doc.scheme, {

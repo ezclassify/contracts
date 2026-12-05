@@ -286,7 +286,7 @@
                     "description": "Analyst decision for the nominated occurrence."
                 },
                 "findingId": {
-                    "description": "The nominated occurrence decided on. Its identifier is the content address of the rule and the passage it was found in. It stays the same while that passage reads the same, wherever it moves, and changes when its words change. Markings in the passage do not count. A determination naming a finding the document no longer holds is ignored.",
+                    "description": "The nominated occurrence decided on. Its identifier is the content address of the rule and the passage it was found in. It depends on the rule and the passage's words only, so it stays the same while that passage reads the same, wherever it moves, and a decision carries across revisions of the scheme and the composition. It changes, and the finding is asked about again, when the rule itself or the passage's words change. Markings in the passage do not count. The audit ignores a determination naming a finding the document does not hold; the decision route refuses a decision on one with `unknown-finding`.",
                     "type": "string"
                 },
                 "proposalOrigin": {
@@ -294,7 +294,7 @@
                     "description": "Optional provenance for how the decision proposal was drafted."
                 },
                 "reason": {
-                    "description": "Optional note from the analyst on the decision, at most 1000 characters.",
+                    "description": "Optional note from the analyst on the decision.",
                     "type": "string"
                 }
             },

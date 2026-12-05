@@ -44,6 +44,7 @@ import type {
     GuideContentEvaluation,
     GuideContentExclusion,
     GuideDecisionRecord,
+    GuideDecisionResult,
     GuideDeterminationInput,
     GuideDuration,
     GuideEvaluationUnitInput,
@@ -180,7 +181,7 @@ expectTypeOf<GuideNomination>().toEqualTypeOf<{
     findingId: string;
     origin: 'lexical';
     rule: RuleReference;
-    name: string;
+    ruleName: string;
     reference?: string;
     description?: string;
     rationale?: string;
@@ -434,7 +435,7 @@ expectTypeOf<DocumentDecisionInput>().toEqualTypeOf<{
 }>();
 expectTypeOf<GuideDecisionRecord>().toEqualTypeOf<{
     recordId: string;
-    at: string;
+    decidedAt: string;
     actor: GuideActor;
     findingId: string;
     decision: 'accepted' | 'rejected';
@@ -444,26 +445,29 @@ expectTypeOf<GuideDecisionRecord>().toEqualTypeOf<{
     rule: RuleReference;
     ruleName: string;
     reference?: string;
-    passage: string;
-    passageTruncated?: true;
+    passageText: string;
+    passageTruncated: boolean;
     evidence: ContentEvidenceSpan[];
     documentDate?: string;
     documentDigest: string;
-    result: {
-        rendered: string;
-        assertions: AssertionReference[];
-        surfaces: RenderedSurface[];
-        basis: GuideBasis[];
-    } | null;
+    result: GuideDecisionResult | null;
+}>();
+expectTypeOf<GuideDecisionResult>().toEqualTypeOf<{
+    rendered: string;
+    assertions: AssertionReference[];
+    surfaces: RenderedSurface[];
+    basis: GuideBasis[];
 }>();
 expectTypeOf<DocumentDecisionResult>().toEqualTypeOf<{
     recorded: boolean;
     record: GuideDecisionRecord;
     report: DocumentAuditReport;
 }>();
-expectTypeOf<GuideDuration>().toEqualTypeOf<
-    { years: number } | { until: string } | { event: string }
->();
+expectTypeOf<GuideDuration>().toEqualTypeOf<{
+    years?: number;
+    until?: string;
+    event?: string;
+}>();
 
 const artifact: ArtifactReference = {
     kind: 'guide',

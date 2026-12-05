@@ -152,6 +152,9 @@ export type LayerRemovalDoc =
  * refused at load unless the same layer restates the surface with a default
  * it still declares. A condition the removal leaves undecidable is refused at
  * load with the element named; restate that element in the layer.
+ *
+ * A layer that states `provenance` replaces it whole. Removing a concept
+ * `provenance` names is refused unless the same layer restates `provenance`.
  */
 export interface LayerBlockDoc extends LayerBinding {
     /** Elements inherited from below that this layer takes away. */
@@ -2336,6 +2339,22 @@ export interface PartBlockDoc {
     required: RoleRequirementDoc;
 }
 
+/** The concepts that receive the basis a marking rests on. */
+export interface SchemeProvenanceBasisDoc {
+    /** A text concept that holds one basis citation. */
+    one: string;
+    /** The concept that stands for more than one basis. */
+    several?: string;
+}
+
+/** The concepts that receive how long a marking's guidance lasts. */
+export interface SchemeProvenanceDurationDoc {
+    /** A text concept with a calendar-date encoding. */
+    date?: string;
+    /** A text concept that holds an event in words. */
+    event?: string;
+}
+
 /**
  * Where a scheme records what guidance supplies: the basis a marking rests on,
  * the person applying it, and how long it lasts. A scheme without it records
@@ -2343,9 +2362,9 @@ export interface PartBlockDoc {
  *
  * Every named concept must exist. `basis.one`, `applied_by` and
  * `duration.event` take `text_input`; `duration.date` takes `text_input` with
- * a `calendar-date` encoding. At least one member is present. A scheme layer
- * that states `provenance` replaces it whole, and a layer that removes a
- * concept it names must state it again.
+ * a `calendar-date` encoding. At least one of `basis`, `applied_by` and
+ * `duration` is present, and `duration` names at least one concept. A scheme
+ * layer that states `provenance` replaces it whole.
  *
  * @public
  */
@@ -2357,24 +2376,14 @@ export interface SchemeProvenanceDoc {
      */
     when?: WhenDoc;
     /** The concepts that receive the basis. */
-    basis?: {
-        /** A text concept that holds one basis citation. */
-        one: string;
-        /** The concept that stands for more than one basis. */
-        several?: string;
-    };
+    basis?: SchemeProvenanceBasisDoc;
     /**
      * A text concept that receives the name of the person applying the
      * guidance, as the host identified them.
      */
     applied_by?: string;
     /** The concepts that receive the duration. */
-    duration?: {
-        /** A text concept with a calendar-date encoding. */
-        date?: string;
-        /** A text concept that holds an event in words. */
-        event?: string;
-    };
+    duration?: SchemeProvenanceDurationDoc;
 }
 
 /** The body inside the top-level `scheme:` envelope. */

@@ -1,46 +1,5 @@
 {
     "$defs": {
-        "GuideDurationDoc": {
-            "anyOf": [
-                {
-                    "additionalProperties": false,
-                    "properties": {
-                        "years": {
-                            "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": ["years"],
-                    "type": "object"
-                },
-                {
-                    "additionalProperties": false,
-                    "properties": {
-                        "until": {
-                            "description": "A fixed date, as YYYY-MM-DD.",
-                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                            "type": "string"
-                        }
-                    },
-                    "required": ["until"],
-                    "type": "object"
-                },
-                {
-                    "additionalProperties": false,
-                    "properties": {
-                        "event": {
-                            "description": "An event, in the guide's words.",
-                            "minLength": 1,
-                            "type": "string"
-                        }
-                    },
-                    "required": ["event"],
-                    "type": "object"
-                }
-            ],
-            "description": "How long a rule's outcome lasts, as the guide states it. Exactly one key."
-        },
         "character_window": {
             "additionalProperties": false,
             "description": "Proximity measured in characters.",
@@ -96,6 +55,47 @@
             },
             "required": ["id", "label"],
             "type": "object"
+        },
+        "guide_duration": {
+            "anyOf": [
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "years": {
+                            "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    "required": ["years"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "until": {
+                            "description": "A fixed date, a real calendar date as YYYY-MM-DD.",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["until"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "event": {
+                            "description": "An event, in the guide's words.",
+                            "minLength": 1,
+                            "type": "string"
+                        }
+                    },
+                    "required": ["event"],
+                    "type": "object"
+                }
+            ],
+            "description": "How long a rule's outcome lasts, as the guide states it. Exactly one key."
         },
         "guide_layer": {
             "additionalProperties": false,
@@ -370,7 +370,7 @@
                     "type": "string"
                 },
                 "duration": {
-                    "$ref": "#/$defs/GuideDurationDoc",
+                    "$ref": "#/$defs/guide_duration",
                     "description": "How long the rule's outcome lasts, as the guide states it. A scheme records it where its `provenance` says to."
                 },
                 "id": {
@@ -627,7 +627,7 @@
                     "items": { "$ref": "#/$defs/guide_category" },
                     "type": "array"
                 },
-                "citation": {
+                "cited_as": {
                     "description": "How a marking cites this guide as its basis, in the words its owner prescribes. Absent, the guide's `name`.",
                     "type": "string"
                 },
@@ -645,7 +645,7 @@
                     "type": "string"
                 },
                 "issued": {
-                    "description": "The date the guide was issued or last reviewed, as YYYY-MM-DD.",
+                    "description": "The date the guide was issued or last reviewed, a real calendar date as YYYY-MM-DD.",
                     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
                     "type": "string"
                 },

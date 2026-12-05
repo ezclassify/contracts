@@ -303,36 +303,31 @@ export interface GuideRuleOutcome {
 }
 
 /**
- * How long a rule's outcome lasts, as the guide states it. Exactly one key is
- * present.
+ * How long a rule's outcome lasts, as the guide states it. Exactly one member
+ * is present.
  */
-export type GuideDuration =
-    | {
-          /**
-           * Whole years, counted from the date of the document the rule is
-           * applied to, never from the guide's date.
-           *
-           * @asType integer
-           * @minimum 1
-           */
-          years: number;
-      }
-    | {
-          /**
-           * A fixed date, as YYYY-MM-DD.
-           *
-           * @pattern ^\d{4}-\d{2}-\d{2}$
-           */
-          until: string;
-      }
-    | {
-          /**
-           * An event, in the guide's words.
-           *
-           * @minLength 1
-           */
-          event: string;
-      };
+export interface GuideDuration {
+    /**
+     * Whole years, counted from the date of the document the rule is applied
+     * to, never from the guide's date.
+     *
+     * @asType integer
+     * @minimum 1
+     */
+    years?: number;
+    /**
+     * A fixed date, a real calendar date as YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    until?: string;
+    /**
+     * An event, in the guide's words.
+     *
+     * @minLength 1
+     */
+    event?: string;
+}
 
 /**
  * The tests a guide `when` condition can apply to the rules the user
@@ -473,7 +468,8 @@ export interface Guide {
     /** Who issued the guide and owns the decisions in it. */
     issuer?: string;
     /**
-     * The date the guide was issued or last reviewed, as YYYY-MM-DD.
+     * The date the guide was issued or last reviewed, a real calendar date as
+     * YYYY-MM-DD.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -484,7 +480,7 @@ export interface Guide {
      * How a marking cites this guide as its basis, in the words its owner
      * prescribes. Absent, the guide's `name`.
      */
-    citation?: string;
+    citedAs?: string;
     /** Long description. */
     description: string;
     /**

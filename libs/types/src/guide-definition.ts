@@ -372,7 +372,7 @@ export type GuideDurationDoc =
       }
     | {
           /**
-           * A fixed date, as YYYY-MM-DD.
+           * A fixed date, a real calendar date as YYYY-MM-DD.
            *
            * @pattern ^\d{4}-\d{2}-\d{2}$
            */
@@ -471,7 +471,8 @@ export interface GuideBlock {
     /** Who issued the guide and owns the decisions in it. Shown when a rule may apply. */
     issuer?: string;
     /**
-     * The date the guide was issued or last reviewed, as YYYY-MM-DD.
+     * The date the guide was issued or last reviewed, a real calendar date as
+     * YYYY-MM-DD.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -482,7 +483,7 @@ export interface GuideBlock {
      * How a marking cites this guide as its basis, in the words its owner
      * prescribes. Absent, the guide's `name`.
      */
-    citation?: string;
+    cited_as?: string;
     /**
      * The scheme this document's markings are written in. A guide is not a
      * scheme, so it always names one by reference.

@@ -800,49 +800,6 @@
     },
     "guide.schema.json": {
         "$defs": {
-            "GuideDurationDoc": {
-                "anyOf": [
-                    {
-                        "additionalProperties": false,
-                        "properties": {
-                            "years": {
-                                "minimum": 1,
-                                "type": "integer"
-                            }
-                        },
-                        "required": [
-                            "years"
-                        ],
-                        "type": "object"
-                    },
-                    {
-                        "additionalProperties": false,
-                        "properties": {
-                            "until": {
-                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "until"
-                        ],
-                        "type": "object"
-                    },
-                    {
-                        "additionalProperties": false,
-                        "properties": {
-                            "event": {
-                                "minLength": 1,
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "event"
-                        ],
-                        "type": "object"
-                    }
-                ]
-            },
             "character_window": {
                 "additionalProperties": false,
                 "properties": {
@@ -892,6 +849,49 @@
                     "label"
                 ],
                 "type": "object"
+            },
+            "guide_duration": {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "years": {
+                                "minimum": 1,
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "years"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "until": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "until"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "event": {
+                                "minLength": 1,
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "event"
+                        ],
+                        "type": "object"
+                    }
+                ]
             },
             "guide_layer": {
                 "additionalProperties": false,
@@ -1166,7 +1166,7 @@
                         "type": "string"
                     },
                     "duration": {
-                        "$ref": "#/$defs/GuideDurationDoc"
+                        "$ref": "#/$defs/guide_duration"
                     },
                     "id": {
                         "maxLength": 256,
@@ -1443,7 +1443,7 @@
                         },
                         "type": "array"
                     },
-                    "citation": {
+                    "cited_as": {
                         "type": "string"
                     },
                     "contact": {
@@ -3693,41 +3693,65 @@
                 },
                 "type": "object"
             },
+            "SchemeProvenanceBasisDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "one": {
+                        "type": "string"
+                    },
+                    "several": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "one"
+                ],
+                "type": "object"
+            },
             "SchemeProvenanceDoc": {
                 "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "required": [
+                            "basis"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "applied_by"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "duration"
+                        ]
+                    }
+                ],
                 "properties": {
                     "applied_by": {
                         "type": "string"
                     },
                     "basis": {
-                        "additionalProperties": false,
-                        "properties": {
-                            "one": {
-                                "type": "string"
-                            },
-                            "several": {
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "one"
-                        ],
-                        "type": "object"
+                        "$ref": "#/definitions/SchemeProvenanceBasisDoc"
                     },
                     "duration": {
-                        "additionalProperties": false,
-                        "properties": {
-                            "date": {
-                                "type": "string"
-                            },
-                            "event": {
-                                "type": "string"
-                            }
-                        },
-                        "type": "object"
+                        "$ref": "#/definitions/SchemeProvenanceDurationDoc"
                     },
                     "when": {
                         "$ref": "#/definitions/WhenDoc"
+                    }
+                },
+                "type": "object"
+            },
+            "SchemeProvenanceDurationDoc": {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                    "date": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
                     }
                 },
                 "type": "object"

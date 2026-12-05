@@ -63,7 +63,13 @@ export interface AssessmentLimitation {
     reason: string;
 }
 
-/** Stable INVALID_INPUT detail values emitted by document operations. */
+/**
+ * Stable INVALID_INPUT detail values emitted by document operations.
+ *
+ * `unknown-finding` is answered only by the decision route, with status 400,
+ * when the decision names a finding the document does not hold. The audit
+ * route ignores such a determination instead of refusing it.
+ */
 export type DocumentInputErrorDetail =
     | 'empty-document'
     | 'invalid-unicode'
@@ -127,18 +133,20 @@ export interface ContextOperationResult<T> {
 
 /**
  * The person the host identified as applying guidance. The host takes it from
- * its sign-in; it is never typed into the document.
+ * its sign-in; it is never typed into the document. The runtime does not
+ * verify it: it is the person as the host identified them, and the runtime's
+ * own audit entry for a decision also binds the authenticated caller.
  */
 export interface GuideActor {
     /**
-     * The identifier the host knows the person by, at most 2048 characters.
+     * The identifier the host knows the person by.
      *
      * @minLength 1
      */
     id: string;
     /**
      * The person's name, and position where the host has it, as a marking
-     * writes it, at most 256 characters.
+     * writes it.
      *
      * @minLength 1
      */
@@ -149,15 +157,19 @@ export interface GuideActor {
 export interface GuideFindingDetermination {
     /**
      * The nominated occurrence decided on. Its identifier is the content
-     * address of the rule and the passage it was found in. It stays the same
-     * while that passage reads the same, wherever it moves, and changes when
-     * its words change. Markings in the passage do not count. A determination
-     * naming a finding the document no longer holds is ignored.
+     * address of the rule and the passage it was found in. It depends on the
+     * rule and the passage's words only, so it stays the same while that
+     * passage reads the same, wherever it moves, and a decision carries across
+     * revisions of the scheme and the composition. It changes, and the finding
+     * is asked about again, when the rule itself or the passage's words
+     * change. Markings in the passage do not count. The audit ignores a
+     * determination naming a finding the document does not hold; the decision
+     * route refuses a decision on one with `unknown-finding`.
      */
     findingId: string;
     /** Analyst decision for the nominated occurrence. */
     decision: GuideFindingDecision;
-    /** Optional note from the analyst on the decision, at most 1000 characters. */
+    /** Optional note from the analyst on the decision. */
     reason?: string;
     /** Optional provenance for how the decision proposal was drafted. */
     proposalOrigin?: DecisionProposalOrigin;
@@ -213,9 +225,12 @@ export interface DocumentPassage {
 export interface GuideNomination {
     /**
      * Deterministic identity of this evidence occurrence: the content address
-     * of the rule and the passage it was found in. It stays the same while
-     * that passage reads the same, wherever it moves, and changes when its
-     * words change. Markings in the passage do not count.
+     * of the rule and the passage it was found in. It depends on the rule and
+     * the passage's words only, so it stays the same while that passage reads
+     * the same, wherever it moves, and a decision carries across revisions of
+     * the scheme and the composition. It changes, and the finding is asked
+     * about again, when the rule itself or the passage's words change. Markings
+     * in the passage do not count.
      */
     findingId: string;
     /**
@@ -233,7 +248,7 @@ export interface GuideNomination {
     /** Qualified rule nominated by the evidence. */
     rule: RuleReference;
     /** The rule's name. */
-    name: string;
+    ruleName: string;
     /** The rule's reference in its guide, such as an item number. */
     reference?: string;
     /** The rule's text, as written. */
@@ -398,17 +413,7 @@ export interface GuideContentEvaluation {
     supportCatalog: AssertionSupport[];
     /** Compilation results for the document and authored parts. */
     units: GuideUnitEvaluation[];
-    /**
-     * Guide-dimension limitations, each with scope `guide`. Three describe a
-     * marking's provenance:
-     *
-     * - `duration-not-resolved`: a rule's duration is in years and the request
-     *   gave no `documentDate`, so none was recorded.
-     * - `duration-not-combined`: the decided rules state different events, or a
-     *   date and an event, so no duration was recorded.
-     * - `basis-not-combined`: several bases apply and the scheme names no
-     *   concept for more than one, so none was recorded.
-     */
+    /** Guide-dimension limitations. */
     limitations: AssessmentLimitation[];
 }
 
@@ -439,7 +444,8 @@ export interface GuideSummary {
     /** Who issued the guide and owns the decisions in it. */
     issuer?: string;
     /**
-     * The date the guide was issued or last reviewed, as YYYY-MM-DD.
+     * The date the guide was issued or last reviewed, a real calendar date as
+     * YYYY-MM-DD.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -627,7 +633,14 @@ export interface DocumentAuditReport {
     documentDigest: string;
     /** Guide compilation dimension, or null when no guide applies. */
     guideAssessment: DocumentGuideAssessment | null;
-    /** Document-level assessment limitations. */
+    /**
+     * Document-level assessment limitations. With scope `guide`, a code is one
+     * of:
+     *
+     * - `duration-not-resolved`: a duration in years, and no `documentDate`.
+     * - `duration-not-combined`: differing events, or a date and an event.
+     * - `basis-not-combined`: several bases, and no concept for them.
+     */
     limitations: AssessmentLimitation[];
 }
 
@@ -640,9 +653,9 @@ export interface DocumentAssessmentInput {
     /** Requested response detail profile; defaults to standard. */
     responseProfile?: DocumentResponseProfile;
     /**
-     * The document's date, as YYYY-MM-DD, which a duration in years counts
-     * from. Absent, such a duration is not resolved and the audit reports the
-     * limitation `duration-not-resolved`.
+     * The document's date, a real calendar date as YYYY-MM-DD, which a
+     * duration in years counts from. Absent, such a duration is not resolved
+     * and the audit reports the limitation `duration-not-resolved`.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -663,13 +676,32 @@ export interface DocumentDecisionInput extends DocumentAssessmentInput {
     decision: GuideFindingDetermination;
 }
 
+/** The whole marking a decision led to. */
+export interface GuideDecisionResult {
+    /** The marking, rendered. */
+    rendered: string;
+    /** The facts the marking states. */
+    assertions: AssertionReference[];
+    /** The marking's other surfaces that hold facts. */
+    surfaces: RenderedSurface[];
+    /** Each basis the marking rests on. */
+    basis: GuideBasis[];
+}
+
 /** What a decision on a guide finding was, as the runtime keeps it. */
 export interface GuideDecisionRecord {
-    /** Content identifier of this record without `at`. */
+    /**
+     * Content identifier of this record, which leaves out `decidedAt`, so
+     * confirming the same decision again yields the same identifier.
+     */
     recordId: string;
-    /** The RFC 3339 instant the runtime answered. */
-    at: string;
-    /** The person who decided, as the host identified them. */
+    /** When the runtime answered, as an ISO 8601 timestamp. */
+    decidedAt: string;
+    /**
+     * The person who decided, as the host identified them. The runtime does
+     * not verify it; its own audit entry for the decision also binds the
+     * authenticated caller.
+     */
     actor: GuideActor;
     /** The finding decided on. */
     findingId: string;
@@ -688,15 +720,20 @@ export interface GuideDecisionRecord {
     /** The rule's reference in its guide, such as an item number. */
     reference?: string;
     /**
-     * The passage the finding was found in, at most 8 KiB of UTF-8 cut on a
-     * character boundary.
+     * The passage the finding was found in, cut on a character boundary at
+     * 8 KiB: 8192 bytes of UTF-8.
      */
-    passage: string;
-    /** True when `passage` was cut. */
-    passageTruncated?: true;
+    passageText: string;
+    /** True when `passageText` was cut. */
+    passageTruncated: boolean;
     /** The evidence the rule matched, with the matched text. */
     evidence: ContentEvidenceSpan[];
-    /** The document's date, when the request gave one. */
+    /**
+     * The document's date, when the request gave one: a real calendar date,
+     * as YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
     documentDate?: string;
     /** SHA-256 digest of the exact accepted UTF-8 document bytes. */
     documentDigest: string;
@@ -704,16 +741,7 @@ export interface GuideDecisionRecord {
      * The whole marking the decision led to. Null when nothing was decided
      * into one.
      */
-    result: {
-        /** The marking, rendered. */
-        rendered: string;
-        /** The facts the marking states. */
-        assertions: AssertionReference[];
-        /** The marking's other surfaces that hold facts. */
-        surfaces: RenderedSurface[];
-        /** Each basis the marking rests on. */
-        basis: GuideBasis[];
-    } | null;
+    result: GuideDecisionResult | null;
 }
 
 /** The outcome of recording a decision on a guide finding. */
@@ -723,7 +751,10 @@ export interface DocumentDecisionResult {
      * in-process engine and a runtime with no audit log answer false.
      */
     recorded: boolean;
-    /** The record the runtime made of the decision. */
+    /**
+     * The record, always in full whatever the response profile. When
+     * `recorded` is false it is what the runtime would keep.
+     */
     record: GuideDecisionRecord;
     /** The audit with the decision applied. */
     report: DocumentAuditReport;

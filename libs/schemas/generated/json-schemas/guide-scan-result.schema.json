@@ -33,42 +33,25 @@
             "type": "object"
         },
         "GuideDuration": {
-            "anyOf": [
-                {
-                    "properties": {
-                        "years": {
-                            "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
-                            "minimum": 1,
-                            "type": "integer"
-                        }
-                    },
-                    "required": ["years"],
-                    "type": "object"
+            "description": "How long a rule's outcome lasts, as the guide states it. Exactly one member is present.",
+            "properties": {
+                "event": {
+                    "description": "An event, in the guide's words.",
+                    "minLength": 1,
+                    "type": "string"
                 },
-                {
-                    "properties": {
-                        "until": {
-                            "description": "A fixed date, as YYYY-MM-DD.",
-                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-                            "type": "string"
-                        }
-                    },
-                    "required": ["until"],
-                    "type": "object"
+                "until": {
+                    "description": "A fixed date, a real calendar date as YYYY-MM-DD.",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
                 },
-                {
-                    "properties": {
-                        "event": {
-                            "description": "An event, in the guide's words.",
-                            "minLength": 1,
-                            "type": "string"
-                        }
-                    },
-                    "required": ["event"],
-                    "type": "object"
+                "years": {
+                    "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
+                    "minimum": 1,
+                    "type": "integer"
                 }
-            ],
-            "description": "How long a rule's outcome lasts, as the guide states it. Exactly one key is present."
+            },
+            "type": "object"
         },
         "GuideMatchSpec": {
             "description": "A named pattern matcher specification. Use built-in types like 'ipv4', 'email', 'coordinates', or 'regex' with a custom pattern.",

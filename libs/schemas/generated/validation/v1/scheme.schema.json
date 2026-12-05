@@ -1198,7 +1198,7 @@
         },
         "LayerBlockDoc": {
             "additionalProperties": false,
-            "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise, so layer-ness is never inferred from a combination of fields.\n\nBinding and ordering are the cross-family rules: see `LayerBinding`.\n\n## Three operations, the same for every element kind\n\n- Add: declare an element whose id the stack below does not hold, in the section it normally lives in.\n- Override: declare an element whose id the stack below already holds, complete. It replaces the one below in the same position.\n- Remove: name it in `removes`. It stays gone until a later layer names it in `restores`, which brings back the definition it had below.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA render surface and each of its views are separate elements. A layer that states a surface the stack below holds overrides what belongs to the surface itself, its `default`, which it replaces whole, a view id or a map by role, and treats every view it lists as an element of its own: the view is added, or it overrides the view below with the same `surface/view`, complete, `role`, `format`, `cases` and `also_read_in` together, so a case list is replaced and never extended, and a view restated without a role has none. Views of that surface the layer does not list stay where they were.\n\n## What a removal does to what names it\n\nThe stack behaves as if the removed element never existed, so whatever names it is narrowed, not dropped. A rule loses the removed member of a set (`when`, `target`, `rank`, `exclude`, `from`, a `with` table) and keeps the rest. A condition reads a removed concept as never present and a removed category as empty, and the surrounding `any`, `all` and `none` simplify around that. A concept that loses every category, or every parent, is removed. A rule is dropped only when its trigger can never hold, its target set is empty (an `exclusive` needs two members left), or the category it acts on is gone. Three actions keep a rule whose targets are gone. A `restrict` left with no targets stays and allows nothing in its category. A `require` or `require_any` that can no longer be met is never dropped: the stack takes its trigger away, or the stack is refused. A render format field bound to a removed element goes, along with any group or `joins` entry left with nothing to write. A view whose format is removed goes, as does a case or an `also_read_in` entry whose format is removed, and a surface left with no views goes too. A view takes its forms with it: when it goes, so does each format it names, as its `format`, in a case or in `also_read_in`, that no view left in the stack names. A restated view is not a removal: a format it stops naming that no other view in the stack names is refused at load, as any format no view names is, so the same layer removes that format or names it on a view. A surface that keeps some views but loses a view its default names, removed directly or with its format, is refused at load unless the same layer restates the surface with a default it still declares. A condition the removal leaves undecidable is refused at load with the element named; restate that element in the layer.",
+            "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise, so layer-ness is never inferred from a combination of fields.\n\nBinding and ordering are the cross-family rules: see `LayerBinding`.\n\n## Three operations, the same for every element kind\n\n- Add: declare an element whose id the stack below does not hold, in the section it normally lives in.\n- Override: declare an element whose id the stack below already holds, complete. It replaces the one below in the same position.\n- Remove: name it in `removes`. It stays gone until a later layer names it in `restores`, which brings back the definition it had below.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA render surface and each of its views are separate elements. A layer that states a surface the stack below holds overrides what belongs to the surface itself, its `default`, which it replaces whole, a view id or a map by role, and treats every view it lists as an element of its own: the view is added, or it overrides the view below with the same `surface/view`, complete, `role`, `format`, `cases` and `also_read_in` together, so a case list is replaced and never extended, and a view restated without a role has none. Views of that surface the layer does not list stay where they were.\n\n## What a removal does to what names it\n\nThe stack behaves as if the removed element never existed, so whatever names it is narrowed, not dropped. A rule loses the removed member of a set (`when`, `target`, `rank`, `exclude`, `from`, a `with` table) and keeps the rest. A condition reads a removed concept as never present and a removed category as empty, and the surrounding `any`, `all` and `none` simplify around that. A concept that loses every category, or every parent, is removed. A rule is dropped only when its trigger can never hold, its target set is empty (an `exclusive` needs two members left), or the category it acts on is gone. Three actions keep a rule whose targets are gone. A `restrict` left with no targets stays and allows nothing in its category. A `require` or `require_any` that can no longer be met is never dropped: the stack takes its trigger away, or the stack is refused. A render format field bound to a removed element goes, along with any group or `joins` entry left with nothing to write. A view whose format is removed goes, as does a case or an `also_read_in` entry whose format is removed, and a surface left with no views goes too. A view takes its forms with it: when it goes, so does each format it names, as its `format`, in a case or in `also_read_in`, that no view left in the stack names. A restated view is not a removal: a format it stops naming that no other view in the stack names is refused at load, as any format no view names is, so the same layer removes that format or names it on a view. A surface that keeps some views but loses a view its default names, removed directly or with its format, is refused at load unless the same layer restates the surface with a default it still declares. A condition the removal leaves undecidable is refused at load with the element named; restate that element in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
             "properties": {
                 "base": {
                     "description": "The artifact or layer this one stacks on, as `id@version`.",
@@ -2125,48 +2125,62 @@
             },
             "type": "object"
         },
+        "SchemeProvenanceBasisDoc": {
+            "additionalProperties": false,
+            "description": "The concepts that receive the basis a marking rests on.",
+            "properties": {
+                "one": {
+                    "description": "A text concept that holds one basis citation.",
+                    "type": "string"
+                },
+                "several": {
+                    "description": "The concept that stands for more than one basis.",
+                    "type": "string"
+                }
+            },
+            "required": ["one"],
+            "type": "object"
+        },
         "SchemeProvenanceDoc": {
             "additionalProperties": false,
-            "description": "Where a scheme records what guidance supplies: the basis a marking rests on, the person applying it, and how long it lasts. A scheme without it records none of these, and guidance still shows them.\n\nEvery named concept must exist. `basis.one`, `applied_by` and `duration.event` take `text_input`; `duration.date` takes `text_input` with a `calendar-date` encoding. At least one member is present. A scheme layer that states `provenance` replaces it whole, and a layer that removes a concept it names must state it again.",
+            "anyOf": [
+                { "required": ["basis"] },
+                { "required": ["applied_by"] },
+                { "required": ["duration"] }
+            ],
+            "description": "Where a scheme records what guidance supplies: the basis a marking rests on, the person applying it, and how long it lasts. A scheme without it records none of these, and guidance still shows them.\n\nEvery named concept must exist. `basis.one`, `applied_by` and `duration.event` take `text_input`; `duration.date` takes `text_input` with a `calendar-date` encoding. At least one of `basis`, `applied_by` and `duration` is present, and `duration` names at least one concept. A scheme layer that states `provenance` replaces it whole.",
             "properties": {
                 "applied_by": {
                     "description": "A text concept that receives the name of the person applying the guidance, as the host identified them.",
                     "type": "string"
                 },
                 "basis": {
-                    "additionalProperties": false,
-                    "description": "The concepts that receive the basis.",
-                    "properties": {
-                        "one": {
-                            "description": "A text concept that holds one basis citation.",
-                            "type": "string"
-                        },
-                        "several": {
-                            "description": "The concept that stands for more than one basis.",
-                            "type": "string"
-                        }
-                    },
-                    "required": ["one"],
-                    "type": "object"
+                    "$ref": "#/definitions/SchemeProvenanceBasisDoc",
+                    "description": "The concepts that receive the basis."
                 },
                 "duration": {
-                    "additionalProperties": false,
-                    "description": "The concepts that receive the duration.",
-                    "properties": {
-                        "date": {
-                            "description": "A text concept with a calendar-date encoding.",
-                            "type": "string"
-                        },
-                        "event": {
-                            "description": "A text concept that holds an event in words.",
-                            "type": "string"
-                        }
-                    },
-                    "type": "object"
+                    "$ref": "#/definitions/SchemeProvenanceDurationDoc",
+                    "description": "The concepts that receive the duration."
                 },
                 "when": {
                     "$ref": "#/definitions/WhenDoc",
                     "description": "Provenance is recorded only on a marking where this holds, and a rule contributes its basis and duration only when its own outcome satisfies it. Absent, always."
+                }
+            },
+            "type": "object"
+        },
+        "SchemeProvenanceDurationDoc": {
+            "additionalProperties": false,
+            "description": "The concepts that receive how long a marking's guidance lasts.",
+            "minProperties": 1,
+            "properties": {
+                "date": {
+                    "description": "A text concept with a calendar-date encoding.",
+                    "type": "string"
+                },
+                "event": {
+                    "description": "A text concept that holds an event in words.",
+                    "type": "string"
                 }
             },
             "type": "object"
