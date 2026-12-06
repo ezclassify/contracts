@@ -1141,18 +1141,16 @@
                 },
                 {
                     "operator": "equals",
-                    "path": "result.guideAssessment.determinedRequiredWhole.surfaces[0].scopeId",
-                    "value": "record"
-                },
-                {
-                    "operator": "equals",
-                    "path": "result.guideAssessment.determinedRequiredWhole.surfaces[0].rendered",
-                    "value": "Basis: Reference Records Guide, Reference Records Office, dated 20260602, item 3.7 | By Records Custodian"
-                },
-                {
-                    "operator": "equals",
-                    "path": "result.guideAssessment.determinedRequiredWhole.surfaces[0].valid",
-                    "value": true
+                    "path": "result.guideAssessment.determinedRequiredWhole.surfaces",
+                    "value": [
+                        {
+                            "errors": [],
+                            "label": "Record",
+                            "rendered": "Basis: Reference Records Guide, Reference Records Office, dated 20260602, item 3.7 | By Records Custodian",
+                            "scopeId": "record",
+                            "valid": true
+                        }
+                    ]
                 },
                 {
                     "operator": "equals",
@@ -1171,6 +1169,43 @@
             "requestId": "case-54",
             "required": true,
             "semanticId": "rule-fact-another-format-writes"
+        },
+        {
+            "assertions": [
+                {
+                    "operator": "equals",
+                    "path": "result.guideAssessment.determinedWholeCoverage.covered",
+                    "value": true
+                },
+                {
+                    "operator": "equals",
+                    "path": "result.guideAssessment.unitCoverage[1].scopeId",
+                    "value": "part-1"
+                },
+                {
+                    "operator": "equals",
+                    "path": "result.guideAssessment.unitCoverage[1].determinedCoverage.covered",
+                    "value": false
+                },
+                {
+                    "operator": "equals",
+                    "path": "result.guideAssessment.unitCoverage[1].determinedCoverage.missingLabels",
+                    "value": [
+                        "CTRL-A"
+                    ]
+                },
+                {
+                    "operator": "equals",
+                    "path": "result.guideAssessment.status",
+                    "value": "determined-insufficient"
+                }
+            ],
+            "implementation": "recorded",
+            "number": 55,
+            "operation": "auditDocument",
+            "requestId": "case-55",
+            "required": true,
+            "semanticId": "part-below-the-rule"
         }
     ],
     "fixtureSet": "fixtures/context.json",

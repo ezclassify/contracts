@@ -1111,5 +1111,21 @@
       "fixtureScope": "case-54",
       "expectedOutcome": "a fact a declared format writes is not reported as a limitation"
     }
+  ],
+  "case-55": [
+    {
+      "clauseId": "case-55-clause-01",
+      "expectedAssertionId": "case-55-expected-01",
+      "operation": "auditDocument",
+      "fixtureScope": "case-55",
+      "expectedOutcome": "a part whose marking lacks a fact a rule states in it is not covered, whatever the whole states"
+    },
+    {
+      "clauseId": "case-55-clause-02",
+      "expectedAssertionId": "case-55-expected-02",
+      "operation": "auditDocument",
+      "fixtureScope": "case-55",
+      "expectedOutcome": "a part that is not covered leaves the guidance short though the whole covers its own requirement"
+    }
   ]
 }

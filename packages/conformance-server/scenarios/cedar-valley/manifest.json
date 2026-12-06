@@ -27,9 +27,9 @@
         "engineVersion": "1.0.0-dev.30"
     },
     "spec": {
-        "digest": "sha256:798b6773f93816a411872dc70ef98ef969131c5c2f2be0da8ca6482be67b3c4b",
+        "digest": "sha256:f869a68c4b4f2aea8638f98e082672b94a6bfa19a7fe9e36141236c2711abd7a",
         "infoVersion": "1.0.0-dev.30",
         "package": "@ezclassify/openapi",
-        "validationJsonDigest": "sha256:9985b8cb1cdfedc7140b28c05abbfdf4c7bf4ae008886e6e0cfc3fd8668ddd77"
+        "validationJsonDigest": "sha256:fe848e31e73af2bf15af2fc25ae156a8b6f901b38e62def573ee78b20f0f970d"
     }
 }
