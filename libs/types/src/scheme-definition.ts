@@ -982,19 +982,22 @@ export interface RollupStepActionDoc {
      *
      * A contributor is one input's facts in the pipeline's categories; an
      * input that holds none is skipped, and inputs with the same facts count
-     * once. Contributors are compared by rank first, category by category in
+     * once, where one day written in two forms its concept accepts is the
+     * same end. Contributors are compared by rank first, category by category in
      * the pipeline's `categories` order, as a `max` rollup ranks; a
      * contributor that holds nothing in a category ranks there as the
      * category's lowest concept. Among contributors equal in rank, the one
-     * whose end is latest wins. A contributor's end is the day the first of
-     * `ends` it holds names, read in any form that concept's encoding
-     * accepts. The winner supplies all of its facts in the pipeline's
-     * categories. A winner with no end that outranks the rest wins.
+     * whose end is latest wins. A contributor's end is the day its facts of
+     * the `ends` concepts name, read in any form each concept's encoding
+     * accepts; a concept not listed in `ends` gives no end. The winner
+     * supplies all of its facts in the pipeline's categories. A winner with
+     * no end that outranks the rest wins.
      *
      * Nothing is chosen, and every contributor's facts stay for the scheme's
      * own checks to judge, when:
      *
-     * - a contributor holds an end concept whose value names no day;
+     * - a contributor holds an end concept whose value names no day, or its
+     *   ends name different days;
      * - contributors equal in rank share the latest end, or one of them has
      *   no end;
      * - the winner has an end and a contributor it outranks ends later, or
@@ -1010,9 +1013,10 @@ export interface RollupStepActionDoc {
 /** How a `latest` rollup step tells which contributor ends last. */
 export interface RollupLatestDoc {
     /**
-     * Concepts whose value is the day a contributor ends, in the order they
-     * are looked for. Each takes `text_input` with a `calendar-date`
-     * encoding and belongs to one of the pipeline's categories.
+     * Concepts whose value is the day a contributor ends. Each takes
+     * `text_input` with a `calendar-date` encoding and belongs to one of the
+     * pipeline's categories. A contributor's facts of these concepts must
+     * all name one day for it to have an end.
      *
      * @minItems 1
      */

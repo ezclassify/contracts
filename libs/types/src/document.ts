@@ -723,8 +723,9 @@ export interface DocumentAuditReport {
      *   or the scheme's provenance names no concept for that kind of
      *   duration.
      * - `duration-not-combined`: a rule that applies states no duration and
-     *   its outcome states no end, or its outcome states an end other than its
-     *   duration.
+     *   its outcome states no end, its outcome states an end other than its
+     *   duration, or it states a duration and its own outcome does not meet
+     *   the scheme's provenance `when` though the marking does.
      * - `basis-not-combined`: rules of more than one guide, and no concept for
      *   several.
      * - `fact-not-written`: the guidance or the record states a fact in a

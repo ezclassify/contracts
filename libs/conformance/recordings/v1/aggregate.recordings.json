@@ -2,6 +2,59 @@
   "engineVersion": "1.0.0-dev.30",
   "openapiVersion": "1.0.0-dev.30",
   "responses": {
+    "170ad1137731cea5a5d1c8a51d2de2070ad2c6153bb00f0086f96518ee2691db": {
+      "argsSummary": "[[[{\"categoryId\":\"kind\",\"conceptId\":\"HOLD\",\"confidence\":\"certain\",\"source\":\"u...",
+      "method": "aggregateAssertions",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "kind",
+            "conceptId": "HOLD",
+            "confidence": "certain",
+            "source": "user"
+          },
+          {
+            "categoryId": "until",
+            "conceptId": "NO_END",
+            "confidence": "certain",
+            "source": "user"
+          },
+          {
+            "categoryId": "code",
+            "conceptId": "C1",
+            "confidence": "certain",
+            "source": "user"
+          },
+          {
+            "categoryId": "code",
+            "conceptId": "C2",
+            "confidence": "certain",
+            "source": "user"
+          }
+        ],
+        "errors": [
+          {
+            "affectedConcepts": [
+              "C1",
+              "C2"
+            ],
+            "categoryId": "code",
+            "constraintId": "_single-category:code",
+            "message": "Code allows one value; C1 and C2 were given."
+          },
+          {
+            "constraintId": "_invalid_render",
+            "message": "`default` could not write `C1` (unframable): `code`: this field was given 2 values (`C1`, `C2`) and declares no separator, so nothing says where one ends and the next begins."
+          }
+        ],
+        "notices": [],
+        "proposedFixes": [],
+        "rendered": "[unrepresentable:unframable]",
+        "valid": false,
+        "warnings": []
+      }
+    },
     "289f78f62bc0d1e6eb9de994858555358e9f4542cb024b6b0879a55e1ede1e69": {
       "argsSummary": "[[[{\"categoryId\":\"kind\",\"conceptId\":\"HOLD\",\"confidence\":\"certain\",\"source\":\"u...",
       "method": "aggregateAssertions",
@@ -139,6 +192,74 @@
         "warnings": []
       }
     },
+    "69312d0fe0bfa902dde4799c98c034d5bf10604430293a2d8735154678a4b7f1": {
+      "argsSummary": "[[[{\"categoryId\":\"kind\",\"conceptId\":\"HOLD\",\"confidence\":\"certain\",\"source\":\"u...",
+      "method": "aggregateAssertions",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "kind",
+            "conceptId": "HOLD",
+            "confidence": "certain",
+            "source": "user"
+          },
+          {
+            "categoryId": "until",
+            "conceptId": "UNTIL",
+            "confidence": "certain",
+            "source": "user",
+            "value": "2050-12-31"
+          },
+          {
+            "categoryId": "code",
+            "conceptId": "C1",
+            "confidence": "certain",
+            "source": "user"
+          },
+          {
+            "categoryId": "tag",
+            "conceptId": "T1",
+            "confidence": "certain",
+            "source": "user"
+          },
+          {
+            "categoryId": "tag",
+            "conceptId": "T2",
+            "confidence": "certain",
+            "source": "user"
+          }
+        ],
+        "errors": [],
+        "notices": [],
+        "proposedFixes": [],
+        "rendered": "HOLD/UNTIL 2050-12-31/C1/T1,T2",
+        "valid": true,
+        "warnings": []
+      }
+    },
+    "73888a5914c1b79039a2bdd9bd177a0e035848f48880c1c185ac80e6a64a4042": {
+      "argsSummary": "[[[{\"categoryId\":\"kind\",\"conceptId\":\"ON\",\"confidence\":\"certain\",\"source\":\"use...",
+      "method": "aggregateAssertions",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "kind",
+            "conceptId": "ON",
+            "confidence": "certain",
+            "source": "user",
+            "value": "20511205"
+          }
+        ],
+        "errors": [],
+        "notices": [],
+        "proposedFixes": [],
+        "rendered": "ON 2051-12-05",
+        "valid": true,
+        "warnings": []
+      }
+    },
     "7cb8fb6cc2357bcf14c3bf8d089b26f58c0000dbdaea9b0687ce061df1c2fdf4": {
       "argsSummary": "[[\"LOW\",\"MED\"]]",
       "method": "aggregate",
@@ -227,6 +348,55 @@
           {
             "constraintId": "_invalid_render",
             "message": "`default` could not write `C1` (unframable): `code`: this field was given 2 values (`C1`, `C2`) and declares no separator, so nothing says where one ends and the next begins."
+          }
+        ],
+        "notices": [],
+        "proposedFixes": [],
+        "rendered": "[unrepresentable:unframable]",
+        "valid": false,
+        "warnings": []
+      }
+    },
+    "bf9cd16e8a9c165399913a559c164b38eaf953f176924b928b4dcac9594ec003": {
+      "argsSummary": "[[[{\"categoryId\":\"kind\",\"conceptId\":\"ON\",\"confidence\":\"certain\",\"source\":\"use...",
+      "method": "aggregateAssertions",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "kind",
+            "conceptId": "ON",
+            "confidence": "certain",
+            "source": "user",
+            "value": "2036-12-05"
+          },
+          {
+            "categoryId": "kind",
+            "conceptId": "ON",
+            "confidence": "certain",
+            "source": "user",
+            "value": "2051-12-05"
+          },
+          {
+            "categoryId": "until",
+            "conceptId": "UNTIL",
+            "confidence": "certain",
+            "source": "user",
+            "value": "2060-01-01"
+          }
+        ],
+        "errors": [
+          {
+            "affectedConcepts": [
+              "ON"
+            ],
+            "categoryId": "kind",
+            "constraintId": "_single-category:kind",
+            "message": "Kind allows one value; ON \"2036-12-05\" and ON \"2051-12-05\" were given."
+          },
+          {
+            "constraintId": "_invalid_render",
+            "message": "`default` could not write `ON` (unframable): `kind`: this field was given 2 values (`ON`, `ON`) and declares no separator, so nothing says where one ends and the next begins."
           }
         ],
         "notices": [],
