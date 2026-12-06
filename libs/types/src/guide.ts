@@ -561,7 +561,8 @@ export interface EvaluationResult {
     activeComputedRules: GuideRule[];
     /**
      * The marking each contributing rule's outcome resolves to. Overridden
-     * rules contribute none.
+     * rules contribute none. In the detail of a guide compiled result, each is
+     * written as the marking's own text, as `aggregatedMarking` is there.
      */
     effectiveMarkings: string[];
     /**
