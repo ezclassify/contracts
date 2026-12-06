@@ -361,13 +361,14 @@ export interface GuideCompiledResult {
     /**
      * The marking's own text: the facts its own output writes. For a scheme
      * that declares `render.surfaces`, the own output is the default scope's
-     * surface in the view a whole takes there, which writes the facts of that
-     * scope its formats bind. For a scheme that declares one format for every
-     * marking, it is that format, which writes every category it binds,
-     * whatever the category's scope. Facts another declared surface writes are
-     * in `surfaces`; a fact a rule states that no declared output writes is
-     * reported as the limitation `fact-not-written`. Empty when the own output
-     * writes none of the marking's facts.
+     * surface in the view the marking's role takes there, which writes the
+     * facts of that scope its formats bind. For a scheme that declares one
+     * format for every marking, it is that format, which writes every category
+     * it binds, whatever the category's scope. A view's case writes only where
+     * it holds for the marking's facts. Facts another declared output writes
+     * are in `surfaces`; a fact the guidance or the record states that no
+     * declared output writes is reported as the limitation `fact-not-written`.
+     * Empty when the own output writes none of the marking's facts.
      */
     rendered: string;
     /**
@@ -381,12 +382,13 @@ export interface GuideCompiledResult {
     /** Non-fatal scheme-processing warnings. */
     warnings: Warning[];
     /**
-     * Each other scope with a surface in `render.surfaces` whose output writes
-     * a fact of the marking, such as a record of authority, written in its
-     * default view and judged as that surface, in scheme order. A category
-     * default the scheme fills there counts, as the scheme's own rendering
-     * writes it. Always empty for a scheme that declares one format for every
-     * marking.
+     * Each other scope whose output writes a fact of the marking, such as a
+     * record of authority, written and judged as that scope, in scheme order.
+     * For a scheme that declares `render.surfaces`, a scope's output is its
+     * surface in its default view. For a scheme that declares one format for
+     * every marking, it is the first other format whose surfaces name the
+     * scope and leave out the default scope. A category default the scheme
+     * fills there counts, as the scheme's own rendering writes it.
      */
     surfaces: RenderedSurface[];
     /**
@@ -480,9 +482,11 @@ export type GuideCompilationStatus =
  * Coverage of one unit against determined and projected requirements. Each
  * report compares the authored marking with the facts the compiled marking's
  * own output writes, as `GuideCompiledResult.rendered` describes, and its
- * `rendered` is that compiled marking's own text. With no authored marking,
- * every such fact is missing, and the unit is covered only when there are
- * none.
+ * `rendered` is that compiled marking's own text. A category default the
+ * scheme fills is no part of what the compiled marking requires. With no
+ * authored marking, every other such fact is missing, and the unit is covered
+ * only when there are none. Either way `missingLabels` are spelled as the
+ * output writes them.
  */
 export interface GuideScopeCoverage {
     /** Unit scope identifier. */
@@ -705,9 +709,10 @@ export interface DocumentAuditReport {
      * - `duration-not-combined`: differing events, a date and an event, or
      *   contributing rules that do not all state a duration.
      * - `basis-not-combined`: several bases, and no concept for them.
-     * - `fact-not-written`: the guidance states a fact in a category that no
-     *   output the scheme declares writes, so no text shows it. The reason
-     *   names the category.
+     * - `fact-not-written`: the guidance or the record states a fact in a
+     *   category that no output the scheme declares writes, so no text shows
+     *   it. A fact the scheme infers, repairs or fills by default is not
+     *   reported. The reason names the category.
      */
     limitations: AssessmentLimitation[];
 }
