@@ -295,7 +295,12 @@ export interface GuideNomination {
     evidence: ContentEvidenceSpan[];
     /** Assertions the rule would propose if accepted. */
     proposedAssertions: AssertionReference[];
-    /** What the rule's outcome reads as in the scheme, for display. */
+    /**
+     * What the rule's outcome reads as in the scheme, for display. A rule that
+     * states a marking shows it as stated. Facts the rule names are written as
+     * the marking's own text: on the default surface alone for a scheme that
+     * declares more than one render surface.
+     */
     proposedRendered: string;
 }
 
@@ -354,20 +359,29 @@ export interface GuideCompiledResult {
      * result's are.
      */
     assertions: Assertion[];
-    /** Scheme-rendered marking for the compiled assertions. */
+    /**
+     * The marking's own text: the facts on the scheme's default scope, written
+     * on its default surface alone. Facts on any other scope are in `surfaces`.
+     * For a scheme that declares fewer than two render surfaces it is the whole
+     * marking. Empty when no fact is on the default scope.
+     */
     rendered: string;
     /**
-     * Whether the compiled marking stands once settled, as
-     * `ValidateResult.valid` defines it.
+     * Whether the marking stands on the surface `rendered` is written on, as
+     * `ValidateResult.valid` defines it. Each entry of `surfaces` carries its
+     * own.
      */
     valid: boolean;
-    /** Validation errors from scheme processing. */
+    /** What the scheme's rules find wrong with the surface `rendered` is written on. */
     errors: ValidationError[];
     /** Non-fatal scheme-processing warnings. */
     warnings: Warning[];
     /**
-     * The marking's other surfaces that hold facts, such as a record of
-     * authority, in scheme order. Empty when the scheme records none.
+     * Each other scope of the scheme that holds a fact of the marking, such as
+     * a record of authority, written in its default view and judged as that
+     * surface, in scheme order. Empty when no other scope holds a fact, and
+     * for a scheme that declares fewer than two render surfaces and records
+     * none.
      */
     surfaces: RenderedSurface[];
     /**
@@ -712,11 +726,11 @@ export interface DocumentDecisionInput extends DocumentAssessmentInput {
 
 /** The whole marking a decision led to. */
 export interface GuideDecisionResult {
-    /** The marking, rendered. */
+    /** The marking's own text, as `GuideCompiledResult.rendered` defines it. */
     rendered: string;
     /** The facts the marking states. */
     assertions: AssertionReference[];
-    /** The marking's other surfaces that hold facts. */
+    /** The marking's other surfaces that hold facts, as `GuideCompiledResult.surfaces` defines them. */
     surfaces: RenderedSurface[];
     /** Each basis the marking rests on. */
     basis: GuideBasis[];
