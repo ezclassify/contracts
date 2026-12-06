@@ -3354,6 +3354,22 @@
                 },
                 "type": "object"
             },
+            "RollupLatestDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "ends": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "ends"
+                ],
+                "type": "object"
+            },
             "RollupPipelineDoc": {
                 "additionalProperties": false,
                 "properties": {
@@ -3465,6 +3481,9 @@
                                 "type": "array"
                             }
                         ]
+                    },
+                    "latest": {
+                        "$ref": "#/definitions/RollupLatestDoc"
                     },
                     "move": {
                         "additionalProperties": false,
@@ -3696,6 +3715,9 @@
             "SchemeProvenanceBasisDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "list": {
+                        "type": "string"
+                    },
                     "one": {
                         "type": "string"
                     },

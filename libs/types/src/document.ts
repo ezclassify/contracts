@@ -325,10 +325,17 @@ export interface RenderedSurface {
     rendered: string;
     /**
      * Whether the surface stands once settled, as `ValidateResult.valid`
-     * defines it.
+     * defines it. A surface that writes a category the scheme's
+     * `provenance.duration` records into is not valid while a duration
+     * limitation of the audit stands.
      */
     valid: boolean;
-    /** What the scheme's rules find wrong with the surface. */
+    /**
+     * What the scheme's rules find wrong with the surface, and, for each
+     * duration limitation that stands against a category it writes, an error
+     * with `constraintId` `_provenance.duration-not-recorded` whose message is
+     * the limitation's reason.
+     */
     errors: ValidationError[];
 }
 
@@ -336,7 +343,10 @@ export interface RenderedSurface {
 export interface GuideBasis {
     /**
      * The basis as a marking cites it: the guide's citation, then its word
-     * for a rule and the rule's reference when the rule has one.
+     * for a rule and the rule's reference when the rule has one. The
+     * marking's own basis cites each guide once: the guide's citation, then
+     * its word for several rules and the reference of each rule of that guide
+     * it rests on, in the guide's order.
      */
     citation: string;
     /** The rule the basis came from. */
@@ -392,8 +402,11 @@ export interface GuideCompiledResult {
      */
     surfaces: RenderedSurface[];
     /**
-     * Each basis the marking rests on. More than one is the list a scheme's
-     * `several` wording points to. Empty when the scheme records none.
+     * Each rule the marking rests on, one entry for each citation. Rules of
+     * one guide are recorded with the scheme's `basis.one`, citing the guide
+     * once; rules of more than one guide with its `several` wording, and each
+     * entry here is a value of its `basis.list` where the scheme declares one.
+     * Empty when the scheme records none.
      */
     basis: GuideBasis[];
     /** Direct rules contributing to the result. */
@@ -709,11 +722,23 @@ export interface DocumentAuditReport {
      * Document-level assessment limitations. With scope `guide`, a code is one
      * of:
      *
-     * - `duration-not-resolved`: a duration in years and no `documentDate`, or
-     *   an end date that cannot be represented.
-     * - `duration-not-combined`: differing events, a date and an event, or
-     *   contributing rules that do not all state a duration.
-     * - `basis-not-combined`: several bases, and no concept for them.
+     * - `duration-not-resolved`: a rule states a duration in years and there is
+     *   no `documentDate`, or counting it passes the last year a date can
+     *   name.
+     * - `duration-not-combined`: a rule that applies states no duration and
+     *   its outcome states no end, or its outcome states an end other than its
+     *   duration.
+     * - `basis-not-combined`: rules of more than one guide, and no concept for
+     *   several.
+     *
+     * Each rule's duration is a fact of its own outcome, and the scheme's
+     * rollup combines the outcomes. Where ends cannot be told apart, such as
+     * two different events, a date and an event, or two contributors of equal
+     * rank with the same end, the rollup keeps every one and the scheme's own
+     * one-value checks make the surface that writes them not valid. A
+     * duration limitation makes the surface that writes the duration not
+     * valid too, so no surface that stands carries an end that could not be
+     * worked out.
      * - `fact-not-written`: the guidance or the record states a fact in a
      *   category that no output the scheme declares writes, so no text shows
      *   it. A fact the scheme infers, repairs or fills by default is not

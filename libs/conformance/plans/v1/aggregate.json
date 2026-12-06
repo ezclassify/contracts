@@ -71,6 +71,183 @@
             "fixture": "ref-scheme-1",
             "method": "aggregate",
             "name": "aggregate-three-markings-with-controls"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2036-12-05"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2051-12-05"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "assertions": [
+                    {
+                        "categoryId": "kind",
+                        "conceptId": "ON",
+                        "value": "2051-12-05"
+                    }
+                ],
+                "rendered": "ON 2051-12-05",
+                "valid": true
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-later-plain-end-wins"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2036-12-05"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "rendered": "HOLD/UNTIL 2050-12-31/C1",
+                "valid": true
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-higher-rank-wins-with-its-own-facts"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2051-12-05"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "valid": false
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-lower-rank-ending-later-keeps-every-fact"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C2",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "valid": false
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-equal-rank-same-end-different-facts-keeps-every-fact"
         }
     ],
     "slice": "engine"

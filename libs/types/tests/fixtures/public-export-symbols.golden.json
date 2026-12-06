@@ -320,6 +320,7 @@
     "RoleTermDoc",
     "Rollup",
     "RollupIntersectDoc",
+    "RollupLatestDoc",
     "RollupPipelineDoc",
     "RollupPipelineStepDoc",
     "RollupStepActionDoc",

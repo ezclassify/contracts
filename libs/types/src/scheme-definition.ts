@@ -976,6 +976,39 @@ export interface RollupStepActionDoc {
          */
         keep_intersection?: boolean;
     };
+    /**
+     * Decide every category of the pipeline from one contributing marking,
+     * so facts that belong together stay together.
+     *
+     * A contributor is one input's facts in the pipeline's categories; an
+     * input that holds none is skipped, and inputs with the same facts count
+     * once. Contributors are compared by rank first, category by category in
+     * the pipeline's `categories` order, as a `max` rollup ranks; among those
+     * equal in rank, the one whose end is latest wins. A contributor's end is
+     * the date in the first of `ends` it holds. The winner supplies all of its
+     * facts in the pipeline's categories.
+     *
+     * Nothing is chosen, and every contributor's facts stay for the scheme's
+     * one-value checks to judge, when contributors equal in rank hold
+     * different facts and share the latest end or one of them has none, or
+     * when the winner has an end and a contributor it outranks ends later. A
+     * winner with no end that outranks the rest wins.
+     *
+     * Every category of the pipeline uses `rollup: pipeline`.
+     */
+    latest?: RollupLatestDoc;
+}
+
+/** How a `latest` rollup step tells which contributor ends last. */
+export interface RollupLatestDoc {
+    /**
+     * Concepts whose value is the day a contributor ends, in the order they
+     * are looked for. Each takes `text_input` with a `calendar-date`
+     * encoding and belongs to one of the pipeline's categories.
+     *
+     * @minItems 1
+     */
+    ends: string[];
 }
 
 /** A rollup-pipeline step: a condition and what happens when it holds. */
@@ -2339,12 +2372,26 @@ export interface PartBlockDoc {
     required: RoleRequirementDoc;
 }
 
-/** The concepts that receive the basis a marking rests on. */
+/**
+ * The concepts that receive the basis a marking rests on. The basis counts
+ * guides: rules of one guide are cited once, with the reference of each rule,
+ * and rules of more than one guide are the basis for `several`.
+ */
 export interface SchemeProvenanceBasisDoc {
-    /** A text concept that holds one basis citation. */
+    /**
+     * A text concept that holds the citation of the one guide a marking rests
+     * on, with the reference of each of its rules that applies.
+     */
     one: string;
-    /** The concept that stands for more than one basis. */
+    /** The concept that stands for a basis in more than one guide. */
     several?: string;
+    /**
+     * A text concept, in a category that holds several values, that receives
+     * the citation of each rule the marking rests on when `several` applies,
+     * one value for each, in a stable order. An output must write its
+     * category for the list to be shown.
+     */
+    list?: string;
 }
 
 /** The concepts that receive how long a marking's guidance lasts. */
@@ -2373,6 +2420,14 @@ export interface SchemeProvenanceDoc {
      * Provenance is recorded only on a marking where this holds, and a rule
      * contributes its basis and duration only when its own outcome satisfies
      * it. Absent, always.
+     *
+     * A rule's duration is a fact of its own outcome, which the scheme's
+     * rollup then combines with the other rules' outcomes, so a pipeline with
+     * a `latest` step compares an end a rule states with one worked out from
+     * another rule's duration. A rule that states no end, an outcome that
+     * states an end other than its rule's duration, and a duration in years
+     * with no document date are limitations, and an output that writes a
+     * duration category is not valid while one stands.
      */
     when?: WhenDoc;
     /** The concepts that receive the basis. */

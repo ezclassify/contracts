@@ -378,9 +378,14 @@ describe('semantic fixtures', () => {
     describe('fixture variants', () => {
         type Fixtures = {
             schemeFixture: string;
-            guideFixture: string | null;
+            guideFixture: string | string[] | null;
             accessFixture: string | null;
         };
+        /** The guide fixtures a context binds, in order. */
+        const guidesOf = (fixtures: Fixtures): string[] =>
+            fixtures.guideFixture === null
+                ? []
+                : [fixtures.guideFixture].flat();
         const context = readJson(
             'semantic/v1/fixtures',
             'context.json',
@@ -449,10 +454,8 @@ describe('semantic fixtures', () => {
                 expect(idOf(fixtures.schemeFixture, 'scheme'), variant).toMatch(
                     /^ref-/,
                 );
-                if (fixtures.guideFixture)
-                    expect(idOf(fixtures.guideFixture, 'guide')).toMatch(
-                        /^ref-/,
-                    );
+                for (const guide of guidesOf(fixtures))
+                    expect(idOf(guide, 'guide')).toMatch(/^ref-/);
                 if (fixtures.accessFixture)
                     expect(idOf(fixtures.accessFixture, 'access')).toMatch(
                         /^ref-/,
@@ -471,9 +474,9 @@ describe('semantic fixtures', () => {
                 expect(output, caseId).toBeDefined();
                 const expected = [
                     `scheme:${idOf(fixtures.schemeFixture, 'scheme')}`,
-                    ...(fixtures.guideFixture
-                        ? [`guide:${idOf(fixtures.guideFixture, 'guide')}`]
-                        : []),
+                    ...guidesOf(fixtures).map(
+                        (guide) => `guide:${idOf(guide, 'guide')}`,
+                    ),
                     ...(fixtures.accessFixture
                         ? [`access:${idOf(fixtures.accessFixture, 'access')}`]
                         : []),
