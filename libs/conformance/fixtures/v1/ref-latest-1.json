@@ -40,7 +40,8 @@
           "text_input": {
             "encoding": {
               "accepts": [
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
+                "YYYYMMDD"
               ],
               "canonical": "YYYY-MM-DD",
               "type": "calendar-date"
@@ -55,10 +56,23 @@
           "categories": [
             "kind"
           ],
+          "id": "OPEN",
+          "name": "Open",
+          "parents": [],
+          "position": 1,
+          "rank": 0,
+          "views": {
+            "default": "OPEN"
+          }
+        },
+        {
+          "categories": [
+            "kind"
+          ],
           "id": "HOLD",
           "name": "Hold",
           "parents": [],
-          "position": 1,
+          "position": 2,
           "rank": 1,
           "views": {
             "default": "HOLD"
@@ -76,7 +90,8 @@
           "text_input": {
             "encoding": {
               "accepts": [
-                "YYYY-MM-DD"
+                "YYYY-MM-DD",
+                "YYYYMMDD"
               ],
               "canonical": "YYYY-MM-DD",
               "type": "calendar-date"
@@ -114,7 +129,7 @@
       ]
     },
     "default_scope": "line",
-    "description": "Conformance test scheme for the latest rollup step. A kind (a plain end on a date, or a hold ranked above it), the hold's own end and the hold's code are decided together by one pipeline: the higher rank wins, and among equal ranks the latest end. Tests: the later of two plain ends wins, a higher rank wins over a lower one that ends no later, a lower rank that ends later than the winner keeps every fact and is not valid, and equal ranks with the same end and different facts keep every fact and are not valid.",
+    "description": "Conformance test scheme for the latest rollup step. A kind (a plain end on a date, an open kind with no end, or a hold ranked above both), the hold's own end and the hold's code are decided together by one pipeline. Ends are read in either date form the concepts accept. Tests: the later of two plain ends wins, in either form and in either order; a higher rank wins over a lower one that ends no later, and wins with no end of its own; of equal ranks the later end wins with its own code; holding no end date ranks as the category's lowest concept; and every contributor's facts are kept, for the scheme's own checks to judge, when a lower rank ends later than the winner, when a lower rank has no end to compare, or when equal ranks share an end or one has none.",
     "id": "ref-latest-1",
     "name": "Reference Latest 1",
     "parse": {
@@ -152,7 +167,7 @@
           "until",
           "code"
         ],
-        "explanation": "The kind with the latest end wins, with its own end and code.",
+        "explanation": "The higher-ranked kind wins, and of equal kinds the one that ends latest, with its own end and code.",
         "id": "ends",
         "steps": [
           {

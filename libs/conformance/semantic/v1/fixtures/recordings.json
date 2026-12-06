@@ -19630,18 +19630,6 @@
               ],
               "basis": [
                 {
-                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
-                  "rule": {
-                    "artifact": {
-                      "id": "ref-guide-2",
-                      "kind": "guide",
-                      "version": "1.0.0"
-                    },
-                    "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
-                    "ruleId": "rule-open"
-                  }
-                },
-                {
                   "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                   "rule": {
                     "artifact": {
@@ -19651,6 +19639,18 @@
                     },
                     "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                     "ruleId": "rule-term"
+                  }
+                },
+                {
+                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
+                  "rule": {
+                    "artifact": {
+                      "id": "ref-guide-2",
+                      "kind": "guide",
+                      "version": "1.0.0"
+                    },
+                    "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
+                    "ruleId": "rule-open"
                   }
                 }
               ],
@@ -20173,18 +20173,6 @@
                     ],
                     "basis": [
                       {
-                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
-                        "rule": {
-                          "artifact": {
-                            "id": "ref-guide-2",
-                            "kind": "guide",
-                            "version": "1.0.0"
-                          },
-                          "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
-                          "ruleId": "rule-open"
-                        }
-                      },
-                      {
                         "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                         "rule": {
                           "artifact": {
@@ -20194,6 +20182,18 @@
                           },
                           "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                           "ruleId": "rule-term"
+                        }
+                      },
+                      {
+                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
+                        "rule": {
+                          "artifact": {
+                            "id": "ref-guide-2",
+                            "kind": "guide",
+                            "version": "1.0.0"
+                          },
+                          "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
+                          "ruleId": "rule-open"
                         }
                       }
                     ],
@@ -20432,18 +20432,6 @@
                     ],
                     "basis": [
                       {
-                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
-                        "rule": {
-                          "artifact": {
-                            "id": "ref-guide-2",
-                            "kind": "guide",
-                            "version": "1.0.0"
-                          },
-                          "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
-                          "ruleId": "rule-open"
-                        }
-                      },
-                      {
                         "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                         "rule": {
                           "artifact": {
@@ -20453,6 +20441,18 @@
                           },
                           "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                           "ruleId": "rule-term"
+                        }
+                      },
+                      {
+                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
+                        "rule": {
+                          "artifact": {
+                            "id": "ref-guide-2",
+                            "kind": "guide",
+                            "version": "1.0.0"
+                          },
+                          "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
+                          "ruleId": "rule-open"
                         }
                       }
                     ],
@@ -20710,18 +20710,6 @@
               ],
               "basis": [
                 {
-                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
-                  "rule": {
-                    "artifact": {
-                      "id": "ref-guide-2",
-                      "kind": "guide",
-                      "version": "1.0.0"
-                    },
-                    "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
-                    "ruleId": "rule-open"
-                  }
-                },
-                {
                   "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                   "rule": {
                     "artifact": {
@@ -20731,6 +20719,18 @@
                     },
                     "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                     "ruleId": "rule-term"
+                  }
+                },
+                {
+                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.4",
+                  "rule": {
+                    "artifact": {
+                      "id": "ref-guide-2",
+                      "kind": "guide",
+                      "version": "1.0.0"
+                    },
+                    "ruleDigest": "sha256:ff2bfa24250e3475832af44ebcee3ccd58bdaa4eaa66b0159a0fa30d300df97f",
+                    "ruleId": "rule-open"
                   }
                 }
               ],
@@ -27696,18 +27696,6 @@
               ],
               "basis": [
                 {
-                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
-                  "rule": {
-                    "artifact": {
-                      "id": "ref-guide-2",
-                      "kind": "guide",
-                      "version": "1.0.0"
-                    },
-                    "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
-                    "ruleId": "rule-ledger"
-                  }
-                },
-                {
                   "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                   "rule": {
                     "artifact": {
@@ -27717,6 +27705,18 @@
                     },
                     "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                     "ruleId": "rule-term"
+                  }
+                },
+                {
+                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
+                  "rule": {
+                    "artifact": {
+                      "id": "ref-guide-2",
+                      "kind": "guide",
+                      "version": "1.0.0"
+                    },
+                    "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
+                    "ruleId": "rule-ledger"
                   }
                 }
               ],
@@ -28268,18 +28268,6 @@
                     ],
                     "basis": [
                       {
-                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
-                        "rule": {
-                          "artifact": {
-                            "id": "ref-guide-2",
-                            "kind": "guide",
-                            "version": "1.0.0"
-                          },
-                          "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
-                          "ruleId": "rule-ledger"
-                        }
-                      },
-                      {
                         "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                         "rule": {
                           "artifact": {
@@ -28289,6 +28277,18 @@
                           },
                           "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                           "ruleId": "rule-term"
+                        }
+                      },
+                      {
+                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
+                        "rule": {
+                          "artifact": {
+                            "id": "ref-guide-2",
+                            "kind": "guide",
+                            "version": "1.0.0"
+                          },
+                          "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
+                          "ruleId": "rule-ledger"
                         }
                       }
                     ],
@@ -28551,18 +28551,6 @@
                     ],
                     "basis": [
                       {
-                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
-                        "rule": {
-                          "artifact": {
-                            "id": "ref-guide-2",
-                            "kind": "guide",
-                            "version": "1.0.0"
-                          },
-                          "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
-                          "ruleId": "rule-ledger"
-                        }
-                      },
-                      {
                         "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                         "rule": {
                           "artifact": {
@@ -28572,6 +28560,18 @@
                           },
                           "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                           "ruleId": "rule-term"
+                        }
+                      },
+                      {
+                        "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
+                        "rule": {
+                          "artifact": {
+                            "id": "ref-guide-2",
+                            "kind": "guide",
+                            "version": "1.0.0"
+                          },
+                          "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
+                          "ruleId": "rule-ledger"
                         }
                       }
                     ],
@@ -28853,18 +28853,6 @@
               ],
               "basis": [
                 {
-                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
-                  "rule": {
-                    "artifact": {
-                      "id": "ref-guide-2",
-                      "kind": "guide",
-                      "version": "1.0.0"
-                    },
-                    "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
-                    "ruleId": "rule-ledger"
-                  }
-                },
-                {
                   "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.1",
                   "rule": {
                     "artifact": {
@@ -28874,6 +28862,18 @@
                     },
                     "ruleDigest": "sha256:c3b982971008fd4bed050ddeca4b80f32814c5951eb3656e62c14b961106689c",
                     "ruleId": "rule-term"
+                  }
+                },
+                {
+                  "citation": "Reference Records Guide, Reference Records Office, dated 20260602, item 3.8",
+                  "rule": {
+                    "artifact": {
+                      "id": "ref-guide-2",
+                      "kind": "guide",
+                      "version": "1.0.0"
+                    },
+                    "ruleDigest": "sha256:a493a5fa5d0a301f3121c9014dc4e04b8a277df9c3f78b41a04f604fa740f9e1",
+                    "ruleId": "rule-ledger"
                   }
                 }
               ],

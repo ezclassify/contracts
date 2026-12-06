@@ -2958,24 +2958,24 @@ components:
             Document-level assessment limitations. With scope `guide`, a code is one of:
 
 
-            - `duration-not-resolved`: a rule states a duration in years and there is   no `documentDate`, or counting
-            it passes the last year a date can   name.
+            - `duration-not-resolved`: a rule states a duration in years and there is   no `documentDate`, counting it
+            passes the last year a date can name,   or the scheme's provenance names no concept for that kind of  
+            duration.
 
             - `duration-not-combined`: a rule that applies states no duration and   its outcome states no end, or its
             outcome states an end other than its   duration.
 
             - `basis-not-combined`: rules of more than one guide, and no concept for   several.
 
-
-            Each rule's duration is a fact of its own outcome, and the scheme's rollup combines the outcomes. Where ends
-            cannot be told apart, such as two different events, a date and an event, or two contributors of equal rank
-            with the same end, the rollup keeps every one and the scheme's own one-value checks make the surface that
-            writes them not valid. A duration limitation makes the surface that writes the duration not valid too, so no
-            surface that stands carries an end that could not be worked out.
-
             - `fact-not-written`: the guidance or the record states a fact in a   category that no output the scheme
             declares writes, so no text shows   it. A fact the scheme infers, repairs or fills by default is not  
             reported. The reason names the category.
+
+
+            Each rule's duration is a fact of its own outcome, and the scheme's rollup combines the outcomes. Where the
+            rollup cannot tell ends apart it keeps every one, and the scheme's own checks judge the surface that writes
+            them. A duration limitation makes the surface that writes the duration not valid, so no valid surface
+            carries an end that could not be worked out.
       required:
         - markingRequirements
         - whole
@@ -3788,9 +3788,8 @@ components:
         citation:
           type: string
           description: >-
-            The basis as a marking cites it: the guide's citation, then its word for a rule and the rule's reference
-            when the rule has one. The marking's own basis cites each guide once: the guide's citation, then its word
-            for several rules and the reference of each rule of that guide it rests on, in the guide's order.
+            The rule as a marking cites it: the guide's citation, then its word for a rule and the rule's reference when
+            the rule has one.
         rule:
           $ref: "#/components/schemas/RuleReference"
           description: The rule the basis came from.
@@ -3894,10 +3893,9 @@ components:
           items:
             $ref: "#/components/schemas/GuideBasis"
           description: >-
-            Each rule the marking rests on, one entry for each citation. Rules of one guide are recorded with the
-            scheme's `basis.one`, citing the guide once; rules of more than one guide with its `several` wording, and
-            each entry here is a value of its `basis.list` where the scheme declares one. Empty when the scheme records
-            none.
+            Each accepted rule the marking rests on, one entry for each rule, ordered by guide id and version and then
+            by the rule's place in its guide. Empty when the scheme records no basis. What the marking itself records is
+            the scheme's: see `SchemeProvenanceBasisDoc`.
         directRules:
           type: array
           items:

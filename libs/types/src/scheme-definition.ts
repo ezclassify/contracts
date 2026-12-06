@@ -983,18 +983,26 @@ export interface RollupStepActionDoc {
      * A contributor is one input's facts in the pipeline's categories; an
      * input that holds none is skipped, and inputs with the same facts count
      * once. Contributors are compared by rank first, category by category in
-     * the pipeline's `categories` order, as a `max` rollup ranks; among those
-     * equal in rank, the one whose end is latest wins. A contributor's end is
-     * the date in the first of `ends` it holds. The winner supplies all of its
-     * facts in the pipeline's categories.
+     * the pipeline's `categories` order, as a `max` rollup ranks; a
+     * contributor that holds nothing in a category ranks there as the
+     * category's lowest concept. Among contributors equal in rank, the one
+     * whose end is latest wins. A contributor's end is the day the first of
+     * `ends` it holds names, read in any form that concept's encoding
+     * accepts. The winner supplies all of its facts in the pipeline's
+     * categories. A winner with no end that outranks the rest wins.
      *
      * Nothing is chosen, and every contributor's facts stay for the scheme's
-     * one-value checks to judge, when contributors equal in rank hold
-     * different facts and share the latest end or one of them has none, or
-     * when the winner has an end and a contributor it outranks ends later. A
-     * winner with no end that outranks the rest wins.
+     * own checks to judge, when:
      *
-     * Every category of the pipeline uses `rollup: pipeline`.
+     * - a contributor holds an end concept whose value names no day;
+     * - contributors equal in rank share the latest end, or one of them has
+     *   no end;
+     * - the winner has an end and a contributor it outranks ends later, or
+     *   holds no end to compare.
+     *
+     * Where the scheme lets a category hold several values, facts kept this
+     * way may still make a valid marking. Every category of the pipeline uses
+     * `rollup: pipeline`, and each ranks all of its concepts or none of them.
      */
     latest?: RollupLatestDoc;
 }
@@ -2374,8 +2382,10 @@ export interface PartBlockDoc {
 
 /**
  * The concepts that receive the basis a marking rests on. The basis counts
- * guides: rules of one guide are cited once, with the reference of each rule,
- * and rules of more than one guide are the basis for `several`.
+ * guides, and cites a guide once: its citation, then its word for several
+ * rules and the reference of each rule of that guide the marking rests on, in
+ * the guide's order. Rules of more than one guide are the basis for
+ * `several`. Guides are taken in order of their id and version.
  */
 export interface SchemeProvenanceBasisDoc {
     /**
@@ -2387,9 +2397,9 @@ export interface SchemeProvenanceBasisDoc {
     several?: string;
     /**
      * A text concept, in a category that holds several values, that receives
-     * the citation of each rule the marking rests on when `several` applies,
-     * one value for each, in a stable order. An output must write its
-     * category for the list to be shown.
+     * one value for each guide the marking rests on when `several` applies:
+     * the guide cited once with its rules, as `one` cites it. An output must
+     * write its category for the list to be shown.
      */
     list?: string;
 }
@@ -2425,9 +2435,10 @@ export interface SchemeProvenanceDoc {
      * rollup then combines with the other rules' outcomes, so a pipeline with
      * a `latest` step compares an end a rule states with one worked out from
      * another rule's duration. A rule that states no end, an outcome that
-     * states an end other than its rule's duration, and a duration in years
-     * with no document date are limitations, and an output that writes a
-     * duration category is not valid while one stands.
+     * states an end other than its rule's duration, a duration in years with
+     * no document date, and a duration of a kind `duration` names no concept
+     * for are limitations, and an output that writes a duration category is
+     * not valid while one stands.
      */
     when?: WhenDoc;
     /** The concepts that receive the basis. */

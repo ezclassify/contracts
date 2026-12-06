@@ -248,6 +248,331 @@
             "fixture": "ref-latest-1",
             "method": "aggregateAssertions",
             "name": "aggregate-latest-equal-rank-same-end-different-facts-keeps-every-fact"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2051-12-05"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2036-12-05"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "rendered": "ON 2051-12-05",
+                "valid": true
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-later-plain-end-wins-in-either-order"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "20361205"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "20511205"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "valid": true
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-reads-an-end-in-every-form-its-concept-accepts"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2036-12-05"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "rendered": "HOLD/UNTIL 2050-12-31/C1",
+                "valid": true
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-higher-rank-wins-in-either-order"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2099-01-01"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C2",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "rendered": "HOLD/C2",
+                "valid": true
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-higher-rank-with-no-end-wins"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2040-01-01"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C2",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "rendered": "HOLD/UNTIL 2050-12-31/C1",
+                "valid": true
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-equal-rank-later-end-wins-with-its-own-code"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "20501231"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "ON",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "20511205"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "valid": false
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-lower-rank-ending-later-in-another-form-keeps-every-fact"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "OPEN",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "valid": false
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-lower-rank-with-no-end-keeps-every-fact"
+        },
+        {
+            "args": [
+                [
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "until",
+                            "conceptId": "UNTIL",
+                            "confidence": "certain",
+                            "source": "user",
+                            "value": "2050-12-31"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C1",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    [
+                        {
+                            "categoryId": "kind",
+                            "conceptId": "HOLD",
+                            "confidence": "certain",
+                            "source": "user"
+                        },
+                        {
+                            "categoryId": "code",
+                            "conceptId": "C2",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ]
+                ]
+            ],
+            "expect": {
+                "valid": false
+            },
+            "fixture": "ref-latest-1",
+            "method": "aggregateAssertions",
+            "name": "aggregate-latest-holding-no-end-date-ranks-alike-and-keeps-every-fact"
         }
     ],
     "slice": "engine"
