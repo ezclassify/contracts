@@ -484,9 +484,11 @@ export type GuideCompilationStatus =
  * own output writes, as `GuideCompiledResult.rendered` describes, and its
  * `rendered` is that compiled marking's own text. A category default the
  * scheme fills is no part of what the compiled marking requires. With no
- * authored marking, every other such fact is missing, and the unit is covered
- * only when there are none. Either way `missingLabels` are spelled as the
- * output writes them.
+ * authored marking, every other such fact is missing, whether or not the
+ * compiled marking stands on its own, and the unit is covered only when there
+ * are none. Either way `missingLabels` are spelled as the output writes them,
+ * and each fact in `missing` carries the source the compiled marking gives it:
+ * `guide` for what the guidance states.
  */
 export interface GuideScopeCoverage {
     /** Unit scope identifier. */
@@ -518,7 +520,10 @@ export interface GuideSummary extends ArtifactReference {
 
 /** Guide dimension of a document audit. */
 export interface DocumentGuideAssessment {
-    /** Conservative status of the determined compilation. */
+    /**
+     * Conservative status of the determined compilation:
+     * `determined-insufficient` when any unit, whole or part, is not covered.
+     */
     status: GuideCompilationStatus;
     /** Every guide the audit searched, in the order the Context holds them. */
     guides: GuideSummary[];

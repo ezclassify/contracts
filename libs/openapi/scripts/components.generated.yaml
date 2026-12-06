@@ -3010,7 +3010,9 @@ components:
       properties:
         status:
           $ref: "#/components/schemas/GuideCompilationStatus"
-          description: Conservative status of the determined compilation.
+          description: >-
+            Conservative status of the determined compilation: `determined-insufficient` when any unit, whole or part,
+            is not covered.
         guides:
           type: array
           items:
@@ -4560,8 +4562,10 @@ components:
         Coverage of one unit against determined and projected requirements. Each report compares the authored marking
         with the facts the compiled marking's own output writes, as `GuideCompiledResult.rendered` describes, and its
         `rendered` is that compiled marking's own text. A category default the scheme fills is no part of what the
-        compiled marking requires. With no authored marking, every other such fact is missing, and the unit is covered
-        only when there are none. Either way `missingLabels` are spelled as the output writes them.
+        compiled marking requires. With no authored marking, every other such fact is missing, whether or not the
+        compiled marking stands on its own, and the unit is covered only when there are none. Either way `missingLabels`
+        are spelled as the output writes them, and each fact in `missing` carries the source the compiled marking gives
+        it: `guide` for what the guidance states.
     GuideSummary:
       type: object
       properties:
