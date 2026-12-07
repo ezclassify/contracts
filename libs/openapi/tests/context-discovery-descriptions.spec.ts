@@ -41,13 +41,13 @@ describe('Context discovery descriptions', () => {
             /the versions its Context token or API key admits/,
         );
         expect(description).not.toMatch(/one version it resolves to/);
-        // A standalone runtime: no token, installation is the grant, less
-        // what the license does not cover.
+        // A standalone runtime: no token, installation is the grant, so it
+        // lists every installed version.
         expect(description).toMatch(
             /standalone runtime takes no Context token/,
         );
         expect(description).toMatch(
-            /every installed version it can serve, leaving out one whose content the license does not cover/,
+            /installation is the grant, and it lists every installed version\./,
         );
         expect(description).toMatch(
             /404 when the id is not installed or authorization is denied/,
@@ -79,7 +79,9 @@ describe('Context discovery descriptions', () => {
         expect(list?.description).toMatch(
             /every installed context it can serve now/,
         );
-        expect(list?.description).toMatch(/license does not cover/);
+        expect(list?.description).toMatch(
+            /leaving out one whose latest version does not resolve\./,
+        );
         // The 404 belongs to the managed path only.
         expect(list?.description).toMatch(
             /On a managed deployment, returns 404 when authorization is denied/,

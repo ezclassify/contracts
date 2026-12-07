@@ -287,7 +287,7 @@
     "ProcessingContext": "export interface ProcessingContext { role?: ProcessingRole; partOf?: { rendered: string; assertions?: Assertion[]; }; }",
     "ProcessingRole": "export type ProcessingRole = 'whole' | 'part';",
     "RankSpecDoc": "export type RankSpecDoc = 'top' | 'bottom' | number | { above: string; };",
-    "ReadinessWarning": "export type ReadinessWarning = 'audit-degraded' | 'application-allowance-exceeded' | 'generation-refused' | 'desired-state-stale';",
+    "ReadinessWarning": "export type ReadinessWarning = 'audit-degraded' | 'application-allowance-exceeded' | 'generation-refused' | 'desired-state-stale' | 'content-refused';",
     "RecognitionCorrection": "export interface RecognitionCorrection { start: number; end: number; original: string; replacement: string; reason: RecognitionCorrectionReason; }",
     "RecognitionCorrectionReason": "export type RecognitionCorrectionReason = 'case' | 'alias' | 'order' | 'separator';",
     "RecognitionLimit": "export type RecognitionLimit = 'input-length' | 'transitions' | 'lookups' | 'live-states' | 'sweep';",
