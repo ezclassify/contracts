@@ -324,17 +324,18 @@ export interface RenderedSurface {
     /** The surface rendered in its default view. */
     rendered: string;
     /**
-     * Whether the surface stands once settled, as `ValidateResult.valid`
-     * defines it. A surface that writes a category the scheme's
-     * `provenance.duration` records into is not valid while a duration
-     * limitation of the audit stands.
+     * Whether the surface stands once settled: no entry of `errors` is an
+     * error, as `ValidateResult.valid` defines it. A surface that writes a
+     * category the scheme's `provenance.duration` records into is not valid
+     * while a duration limitation of the audit stands.
      */
     valid: boolean;
     /**
-     * What the scheme's rules find wrong with the surface, and, for each
-     * duration limitation that stands against a category it writes, an error
-     * with `constraintId` `_provenance.duration-not-recorded` whose message is
-     * the limitation's reason.
+     * The errors about what the surface writes, chosen as
+     * `GuideCompiledResult.errors` describes, and, for each duration
+     * limitation that stands against a category it writes, an error with
+     * `constraintId` `_provenance.duration-not-recorded` whose message is the
+     * limitation's reason.
      */
     errors: ValidationError[];
 }
@@ -379,12 +380,21 @@ export interface GuideCompiledResult {
      */
     rendered: string;
     /**
-     * Whether the marking stands on the surface `rendered` is written on, as
-     * `ValidateResult.valid` defines it. Each entry of `surfaces` carries its
-     * own.
+     * Whether the marking's own text stands: no entry of `errors` is an
+     * error, as `ValidateResult.valid` defines it. Each entry of `surfaces`
+     * carries its own, so a host can write an output that stands while
+     * another does not. `detail.process` judges every fact and keeps every
+     * error.
      */
     valid: boolean;
-    /** What the scheme's rules find wrong with the surface `rendered` is written on. */
+    /**
+     * The errors about what the marking's own output writes: an error whose
+     * category is one it writes, that names a concept of such a category, or
+     * that breaks a scheme rule whose condition or action names such a
+     * category, and an error that names no category and no concept. An error
+     * that no entry of `surfaces` reports is reported here too, so every
+     * error of the judgment stands against some output.
+     */
     errors: ValidationError[];
     /** Non-fatal scheme-processing warnings. */
     warnings: Warning[];
