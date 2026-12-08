@@ -301,6 +301,20 @@ export interface GuideNomination {
      * a marking's own text is, as `GuideCompiledResult.rendered` describes.
      */
     proposedRendered: string;
+    /**
+     * The scope id of the unit its answer writes to: the part or unmarked span
+     * that holds all of its evidence, else `document`. A nomination whose
+     * evidence spans more than one unit belongs to `document`.
+     */
+    scopeId: string;
+    /**
+     * Whether the authored marking of its unit already holds what its rule
+     * requires. It is true only when the unit has a marking read in full that
+     * covers the rule's outcome on its own, no computed rule's condition names
+     * the rule, and the rule states no duration while the scheme records
+     * durations. When in doubt it is false and the author is asked.
+     */
+    covered: boolean;
 }
 
 /** Full guide and scheme breakdown retained by the full response profile. */
@@ -323,6 +337,8 @@ export interface RenderedSurface {
     label: string;
     /** The surface rendered in its default view. */
     rendered: string;
+    /** The facts this surface writes, in print order. */
+    assertions: Assertion[];
     /**
      * Whether the surface stands once settled: no entry of `errors` is an
      * error, as `ValidateResult.valid` defines it. A surface that writes a
@@ -349,6 +365,11 @@ export interface GuideBasis {
     citation: string;
     /** The rule the basis came from. */
     rule: RuleReference;
+    /**
+     * The scope ids of the entries of `surfaces` that write the fact recording
+     * this basis. Empty when no surface states it.
+     */
+    statedOn: string[];
 }
 
 /** A computed rule a compilation activated, and the rules that activated it. */
@@ -452,14 +473,57 @@ export interface GuideContentExclusion {
     offsetEncoding: 'utf-8-bytes';
 }
 
+/** What writing the accepted guidance does to one marking. */
+export type ProposalStatus = 'unchanged' | 'raised' | 'needs-review' | 'not-combined';
+
+/** The authored marking of one unit raised to cover what the accepted guidance requires. */
+export interface ProposedMarking {
+    /**
+     * What writing the guidance does to the marking:
+     *
+     * - `unchanged`: the authored marking already covers the minimum, so there
+     *   is nothing to write.
+     * - `raised`: `rendered` is the authored marking, or none for an unmarked
+     *   span, rolled up with the minimum. It stands and covers the minimum, and
+     *   it is the only status a host writes.
+     * - `needs-review`: the rollup was computed but does not stand, does not
+     *   cover the minimum, or leaves out something the author wrote.
+     *   `rendered` and `errors` say why. A host does not write it.
+     * - `not-combined`: the authored marking could not be read in full, so
+     *   nothing was combined. `rendered` is empty and the minimum is
+     *   `determined.rendered`. A host does not write it.
+     */
+    status: ProposalStatus;
+    /**
+     * The marking to write, in the role the unit has, part or whole. Empty
+     * unless the status is `raised` or `needs-review`.
+     */
+    rendered: string;
+    /** The errors that stand against it. Empty when the status is `raised` or `unchanged`. */
+    errors: ValidationError[];
+}
+
+/**
+ * The proposal for the whole marking. It also carries every other surface
+ * written from the proposed facts and the guidance's record, so a surface such
+ * as a record of authority is judged beside the marking it is written with.
+ */
+export interface ProposedWholeMarking extends ProposedMarking {
+    /** Each other surface of the proposed whole, as `GuideCompiledResult.surfaces` defines them. */
+    surfaces: RenderedSurface[];
+}
+
 /** Determined and projected compilation for one document unit. */
 export interface GuideUnitEvaluation extends GuideEvaluationUnitInput {
-    /** Nomination IDs whose evidence belongs to this unit. */
-    findingIds: string[];
     /** Compilation over accepted findings and manual selections. */
     determined: GuideCompiledResult | null;
     /** Advisory compilation additionally assuming unresolved nominations. */
     projected: GuideCompiledResult | null;
+    /**
+     * The unit's authored marking raised to cover `determined`. Null when
+     * `determined` is null.
+     */
+    proposed: ProposedMarking | null;
 }
 
 /** Complete evidence and compilation result for document guide evaluation. */
@@ -475,7 +539,12 @@ export interface GuideContentEvaluation {
     determinations: GuideFindingDetermination[];
     /** Validated qualified manual selections. */
     manualSelections: ManualGuideSelection[];
-    /** Nomination IDs awaiting analyst decision. */
+    /**
+     * Nomination IDs the author still has to answer: those with no decision
+     * whose unit's marking does not already cover them. A covered nomination
+     * without a decision is in none of the accepted, rejected and unresolved
+     * lists.
+     */
     unresolvedFindingIds: string[];
     /** Accepted nomination IDs. */
     acceptedFindingIds: string[];
@@ -548,7 +617,10 @@ export interface DocumentGuideAssessment {
     guides: GuideSummary[];
     /** Number of lexical nominations. @asType integer */
     nominationCount: number;
-    /** Number of unresolved nominations. @asType integer */
+    /**
+     * Number of nominations the author still has to answer, as
+     * `GuideContentEvaluation.unresolvedFindingIds` defines them. @asType integer
+     */
     unresolvedCount: number;
     /** Number of accepted nominations. @asType integer */
     acceptedCount: number;
@@ -575,6 +647,12 @@ export interface DocumentGuideAssessment {
      * `determinedWholeCoverage` is.
      */
     projectedWholeCoverage: CoverageReport | null;
+    /**
+     * The authored whole raised to cover `determinedRequiredWhole` and every
+     * part as proposed. Null when nothing is determined, and for a scheme that
+     * declares no whole.
+     */
+    proposedWhole: ProposedWholeMarking | null;
 }
 
 /**
@@ -630,8 +708,16 @@ export interface MarkingValidation {
     rendered: string;
 }
 
-/** A document range not governed by an authored marking. */
+/**
+ * A document range not governed by an authored marking: the text one part
+ * marking would govern, so a host writes one mark per span.
+ */
 export interface DocumentUnmarkedSpan {
+    /**
+     * `unmarked-` followed by the span's one-based position among the unmarked
+     * spans. Guide results for the span carry the same id.
+     */
+    scopeId: string;
     /** Zero-based inclusive offset in the accepted document. @asType integer */
     start: DocumentByteOffset;
     /** Zero-based exclusive offset in the accepted document. @asType integer */

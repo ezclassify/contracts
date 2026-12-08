@@ -58,6 +58,9 @@ import type {
     ManualGuideSelection,
     ManualGuideSelectionInput,
     MarkingValidation,
+    ProposalStatus,
+    ProposedMarking,
+    ProposedWholeMarking,
     RecognitionResult,
     RenderedSurface,
     RuleReference,
@@ -193,17 +196,35 @@ expectTypeOf<GuideNomination>().toEqualTypeOf<{
     evidence: ContentEvidenceSpan[];
     proposedAssertions: AssertionReference[];
     proposedRendered: string;
+    scopeId: string;
+    covered: boolean;
 }>();
 expectTypeOf<RenderedSurface>().toEqualTypeOf<{
     scopeId: string;
     label: string;
     rendered: string;
+    assertions: Assertion[];
     valid: boolean;
     errors: ValidationError[];
 }>();
 expectTypeOf<GuideBasis>().toEqualTypeOf<{
     citation: string;
     rule: RuleReference;
+    statedOn: string[];
+}>();
+expectTypeOf<ProposalStatus>().toEqualTypeOf<
+    'unchanged' | 'raised' | 'needs-review' | 'not-combined'
+>();
+expectTypeOf<ProposedMarking>().toEqualTypeOf<{
+    status: ProposalStatus;
+    rendered: string;
+    errors: ValidationError[];
+}>();
+expectTypeOf<ProposedWholeMarking>().toEqualTypeOf<{
+    status: ProposalStatus;
+    rendered: string;
+    errors: ValidationError[];
+    surfaces: RenderedSurface[];
 }>();
 expectTypeOf<GuideComputedRule>().toEqualTypeOf<{
     rule: RuleReference;
@@ -250,9 +271,9 @@ expectTypeOf<GuideUnitEvaluation>().toEqualTypeOf<{
     start: number;
     end: number;
     offsetEncoding: 'utf-8-bytes';
-    findingIds: string[];
     determined: GuideCompiledResult | null;
     projected: GuideCompiledResult | null;
+    proposed: ProposedMarking | null;
 }>();
 expectTypeOf<GuideContentEvaluation>().toEqualTypeOf<{
     documentDigest: string;
@@ -303,6 +324,7 @@ expectTypeOf<DocumentGuideAssessment>().toEqualTypeOf<{
     projectedRequiredWhole: GuideCompiledResult | null;
     determinedWholeCoverage: CoverageReport | null;
     projectedWholeCoverage: CoverageReport | null;
+    proposedWhole: ProposedWholeMarking | null;
 }>();
 
 expectTypeOf<AccessOperandSource>().toEqualTypeOf<
@@ -386,6 +408,7 @@ expectTypeOf<MarkingValidation>().toEqualTypeOf<{
     rendered: string;
 }>();
 expectTypeOf<DocumentUnmarkedSpan>().toEqualTypeOf<{
+    scopeId: string;
     start: number;
     end: number;
     offsetEncoding: 'utf-8-bytes';
