@@ -24,6 +24,7 @@ import type {
     DocumentAssessmentInput,
     DocumentAuditReport,
     DocumentDecisionInput,
+    DocumentHeldScope,
     DocumentDecisionResult,
     DocumentPassage,
     DocumentGuideAssessment,
@@ -122,6 +123,7 @@ expectTypeOf<DocumentInputErrorDetail>().toEqualTypeOf<
     | 'invalid-document-date'
     | 'invalid-actor'
     | 'invalid-reason'
+    | 'unknown-held-scope'
 >();
 expectTypeOf<DocumentResponseProfile>().toEqualTypeOf<
     'summary' | 'standard' | 'full'
@@ -453,9 +455,14 @@ expectTypeOf<DocumentAuditReport>().toEqualTypeOf<{
     guideAssessment: DocumentGuideAssessment | null;
     limitations: AssessmentLimitation[];
 }>();
+expectTypeOf<DocumentHeldScope>().toEqualTypeOf<{
+    scopeId: string;
+    text: string;
+}>();
 expectTypeOf<DocumentAssessmentInput>().toEqualTypeOf<{
     text: string;
     guideDeterminations?: GuideDeterminationInput;
+    held?: DocumentHeldScope[];
     responseProfile?: DocumentResponseProfile;
     documentDate?: string;
     actor?: GuideActor;
@@ -463,6 +470,7 @@ expectTypeOf<DocumentAssessmentInput>().toEqualTypeOf<{
 expectTypeOf<DocumentDecisionInput>().toEqualTypeOf<{
     text: string;
     guideDeterminations?: GuideDeterminationInput;
+    held?: DocumentHeldScope[];
     responseProfile?: DocumentResponseProfile;
     documentDate?: string;
     actor: GuideActor;

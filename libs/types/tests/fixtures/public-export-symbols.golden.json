@@ -138,6 +138,7 @@
     "DocumentDecisionInput",
     "DocumentDecisionResult",
     "DocumentGuideAssessment",
+    "DocumentHeldScope",
     "DocumentInputErrorDetail",
     "DocumentMarkingRequirements",
     "DocumentOverallVerdict",

@@ -35,6 +35,7 @@ import type {
     EmbeddedMarkingStyle,
     EvaluationResult,
     ExplanationTrace,
+    DocumentHeldScope,
     GuideDeterminationInput,
     GuideRuleSelection,
     GuideScanResult,
@@ -330,6 +331,16 @@ export interface CtxDocumentAuditRequestBody {
     text: string;
     /** Optional analyst decisions applied to nominations for this document. */
     guideDeterminations?: GuideDeterminationInput;
+    /**
+     * Scopes the host holds outside `text`, such as a banner field or a record
+     * of authority kept as fields. The runtime reads each held scope exactly
+     * as it would in the text and includes it in the audit, so an edit for it
+     * has a null `target` and `replaces` equal to this entry's `text`. A scope
+     * id the scheme and the accepted guidance do not write, or one named
+     * twice, is refused with 400 `INVALID_INPUT` and the detail
+     * `unknown-held-scope`.
+     */
+    held?: DocumentHeldScope[];
     /** Detail projection applied after the complete audit is evaluated. */
     responseProfile?: DocumentResponseProfile;
     /**

@@ -74,6 +74,8 @@ export interface AssessmentLimitation {
  *   trimming, or that contains a control character or a line break.
  * - `invalid-reason`: a determination's `reason` contains a control character
  *   other than a line break or a tab.
+ * - `unknown-held-scope`: a `held` entry names a scope the scheme and the
+ *   accepted guidance do not write, or names the same scope twice.
  */
 export type DocumentInputErrorDetail =
     | 'empty-document'
@@ -85,7 +87,8 @@ export type DocumentInputErrorDetail =
     | 'unknown-finding'
     | 'invalid-document-date'
     | 'invalid-actor'
-    | 'invalid-reason';
+    | 'invalid-reason'
+    | 'unknown-held-scope';
 
 /**
  * Controls how much evidence detail a document operation returns.
@@ -502,15 +505,17 @@ export interface GuideEdit {
      * marked part, an insert point for unmarked text, one range for each
      * occurrence of the whole, or an authored record block. `start` equal to
      * `end` inserts. Null when the scope is not in the submitted text, because
-     * the host holds it elsewhere, such as a field of its own; the host then
-     * writes `text` to that place and `replaces` is empty.
+     * the host holds it outside the text, as a `held` entry or a field the
+     * host did not submit; the host then writes `text` to that place.
      */
     target: DocumentByteRange | null;
     /**
-     * What the submitted text holds at `target`, empty for an insert or a null
-     * target. A host applies the edit only while the document still holds this
-     * text there; when it does not, the assessment is stale and nothing is
-     * written until the host asks again.
+     * What the host holds for this scope now. With a `target`, the submitted
+     * text at that range, empty for an insert. With a null `target`, the text
+     * of the `held` entry for this scope, and empty when the host submitted
+     * nothing for it. A host applies the edit only while it still holds this
+     * text for the scope; when it does not, the assessment is stale and
+     * nothing is written until the host asks again.
      */
     replaces: string;
     /**
@@ -883,12 +888,30 @@ export interface DocumentAuditReport {
     limitations: AssessmentLimitation[];
 }
 
+/** A scope the host holds outside the submitted text, such as a field of its own. */
+export interface DocumentHeldScope {
+    /** Which scope it is: the document scope for the whole, or a surface's scope id. */
+    scopeId: string;
+    /** What it holds now, empty when it holds nothing. */
+    text: string;
+}
+
 /** Input shared by local and remote document audit operations. */
 export interface DocumentAssessmentInput {
     /** Exact plain-text document to assess. */
     text: string;
     /** Explicit analyst decisions for this document. */
     guideDeterminations?: GuideDeterminationInput;
+    /**
+     * Scopes the host holds outside `text`, such as a banner field or a record
+     * of authority kept as fields. The runtime reads each held scope exactly
+     * as it would in the text and includes it in the audit, so an edit for it
+     * has a null `target` and `replaces` equal to this entry's `text`. A scope
+     * id the scheme and the accepted guidance do not write, or one named
+     * twice, is refused with 400 `INVALID_INPUT` and the detail
+     * `unknown-held-scope`.
+     */
+    held?: DocumentHeldScope[];
     /** Requested response detail profile; defaults to standard. */
     responseProfile?: DocumentResponseProfile;
     /**

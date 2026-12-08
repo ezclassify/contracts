@@ -2325,6 +2325,16 @@ components:
         guideDeterminations:
           $ref: "#/components/schemas/GuideDeterminationInput"
           description: Optional analyst decisions applied to nominations for this document.
+        held:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentHeldScope"
+          description: >-
+            Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The
+            runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for
+            it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted
+            guidance do not write, or one named twice, is refused with 400 `INVALID_INPUT` and the detail
+            `unknown-held-scope`.
         responseProfile:
           $ref: "#/components/schemas/DocumentResponseProfile"
           description: Detail projection applied after the complete audit is evaluated.
@@ -2354,6 +2364,16 @@ components:
         guideDeterminations:
           $ref: "#/components/schemas/GuideDeterminationInput"
           description: Optional analyst decisions applied to nominations for this document.
+        held:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentHeldScope"
+          description: >-
+            Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The
+            runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for
+            it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted
+            guidance do not write, or one named twice, is refused with 400 `INVALID_INPUT` and the detail
+            `unknown-held-scope`.
         responseProfile:
           $ref: "#/components/schemas/DocumentResponseProfile"
           description: Detail projection applied after the complete audit is evaluated.
@@ -3108,6 +3128,20 @@ components:
         - projectedWholeCoverage
         - writes
       description: Guide dimension of a document audit.
+    DocumentHeldScope:
+      type: object
+      properties:
+        scopeId:
+          type: string
+          description: "Which scope it is: the document scope for the whole, or a surface's scope id."
+        text:
+          type: string
+          description: What it holds now, empty when it holds nothing.
+      required:
+        - scopeId
+        - text
+      additionalProperties: false
+      description: A scope the host holds outside the submitted text, such as a field of its own.
     DocumentInputErrorDetail:
       type: string
       enum:
@@ -3121,6 +3155,7 @@ components:
         - invalid-document-date
         - invalid-actor
         - invalid-reason
+        - unknown-held-scope
       description: >-
         Stable INVALID_INPUT detail values emitted by document operations.
 
@@ -3134,6 +3169,9 @@ components:
         character or a line break.
 
         - `invalid-reason`: a determination's `reason` contains a control character   other than a line break or a tab.
+
+        - `unknown-held-scope`: a `held` entry names a scope the scheme and the   accepted guidance do not write, or
+        names the same scope twice.
     DocumentMarkingRequirements:
       type: object
       properties:
@@ -4219,14 +4257,15 @@ components:
           description: >-
             The byte range of the submitted text this edit replaces: the mark for a marked part, an insert point for
             unmarked text, one range for each occurrence of the whole, or an authored record block. `start` equal to
-            `end` inserts. Null when the scope is not in the submitted text, because the host holds it elsewhere, such
-            as a field of its own; the host then writes `text` to that place and `replaces` is empty.
+            `end` inserts. Null when the scope is not in the submitted text, because the host holds it outside the text,
+            as a `held` entry or a field the host did not submit; the host then writes `text` to that place.
         replaces:
           type: string
           description: >-
-            What the submitted text holds at `target`, empty for an insert or a null target. A host applies the edit
-            only while the document still holds this text there; when it does not, the assessment is stale and nothing
-            is written until the host asks again.
+            What the host holds for this scope now. With a `target`, the submitted text at that range, empty for an
+            insert. With a null `target`, the text of the `held` entry for this scope, and empty when the host submitted
+            nothing for it. A host applies the edit only while it still holds this text for the scope; when it does not,
+            the assessment is stale and nothing is written until the host asks again.
         text:
           type: string
           description: >-
