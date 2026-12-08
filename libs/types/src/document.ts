@@ -302,7 +302,7 @@ export interface GuideNomination {
      */
     proposedRendered: string;
     /**
-     * The scope id of the unit its answer writes to: the part or unmarked span
+     * The scope id of the unit the finding is about: the part or unmarked span
      * that holds all of its evidence, else `document`. A nomination whose
      * evidence spans more than one unit belongs to `document`.
      */
