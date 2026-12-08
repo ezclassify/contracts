@@ -332,13 +332,16 @@ export interface CtxDocumentAuditRequestBody {
     /** Optional analyst decisions applied to nominations for this document. */
     guideDeterminations?: GuideDeterminationInput;
     /**
-     * Scopes the host holds outside `text`, such as a banner field or a record
-     * of authority kept as fields. The runtime reads each held scope exactly
-     * as it would in the text and includes it in the audit, so an edit for it
-     * has a null `target` and `replaces` equal to this entry's `text`. A scope
-     * id the scheme and the accepted guidance do not write is refused with 400
-     * `INVALID_INPUT` and the detail `unknown-held-scope`; one named twice, with
-     * the detail `duplicate-held-scope`.
+     * Scopes the host holds outside `text`. `held` carries only the whole
+     * (the document scope) and the record surfaces the scheme declares, such
+     * as a banner field or a record of authority kept as fields. The runtime
+     * reads each held scope exactly as it would in the text and includes it in
+     * the audit, so an edit for it has a null `target` and `replaces` equal to
+     * this entry's `text`. A scope the submitted text also carries must not be
+     * held. A scope id the scheme and the accepted guidance do not write is
+     * refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`;
+     * giving a scope both ways, or naming one twice, with the detail
+     * `duplicate-held-scope`.
      */
     held?: DocumentHeldScope[];
     /** Detail projection applied after the complete audit is evaluated. */

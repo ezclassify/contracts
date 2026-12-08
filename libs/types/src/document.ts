@@ -76,7 +76,8 @@ export interface AssessmentLimitation {
  *   other than a line break or a tab.
  * - `unknown-held-scope`: a `held` entry names a scope the scheme and the
  *   accepted guidance do not write.
- * - `duplicate-held-scope`: `held` names the same scope twice.
+ * - `duplicate-held-scope`: `held` names the same scope twice, or names a
+ *   scope the submitted text also carries.
  */
 export type DocumentInputErrorDetail =
     | 'empty-document'
@@ -538,6 +539,9 @@ export interface GuideEdit {
  * A scope the accepted guidance could not be written to safely, and why. A
  * scope the set must write that is neither in the submitted text nor held is
  * refused, because the document has no place for it.
+ * When writing a scope would drop or narrow what the author wrote there because
+ * of another thing the author wrote, and not because of accepted guidance, the
+ * scope is refused and its reason names both statements.
  */
 export interface GuideWriteRefusal {
     /** The scope id of the unit or surface that could not be written safely. */
@@ -915,14 +919,16 @@ export interface DocumentAssessmentInput {
     /** Explicit analyst decisions for this document. */
     guideDeterminations?: GuideDeterminationInput;
     /**
-     * Scopes the host holds outside `text`, such as a banner field or a record
-     * of authority kept as fields. The runtime reads each held scope exactly
-     * as it would in the text and includes it in the audit, so an edit for it
-     * has a null `target` and `replaces` equal to this entry's `text`. A scope
-     * id the scheme and the accepted guidance do not write is refused with 400
-     * `INVALID_INPUT` and the detail `unknown-held-scope`; one named twice, with
-     * the detail `duplicate-held-scope`. A held scope and the same scope in the text must
-     * agree, as two wholes in the text must; when they do, both are written.
+     * Scopes the host holds outside `text`. `held` carries only the whole
+     * (the document scope) and the record surfaces the scheme declares, such
+     * as a banner field or a record of authority kept as fields. The runtime
+     * reads each held scope exactly as it would in the text and includes it in
+     * the audit, so an edit for it has a null `target` and `replaces` equal to
+     * this entry's `text`. A scope the submitted text also carries must not be
+     * held. A scope id the scheme and the accepted guidance do not write is
+     * refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`;
+     * giving a scope both ways, or naming one twice, with the detail
+     * `duplicate-held-scope`.
      */
     held?: DocumentHeldScope[];
     /** Requested response detail profile; defaults to standard. */
