@@ -6447,8 +6447,9 @@ components:
         - determined-sufficient
         - determined-insufficient
       description: >-
-        Closed status of the analyst-determined guide compilation dimension. `determined-sufficient` means nothing is
-        left to write. A required fact that no output writes is named by the `fact-not-written` limitation.
+        Closed status of the analyst-determined guide compilation dimension. `determined-sufficient` means only that
+        what was accepted is written; a missing, empty or short whole is reported by the audit's own verdict and flags.
+        Nothing is left to write. A required fact that no output writes is named by the `fact-not-written` limitation.
     GuideCompiledDetail:
       type: object
       properties:
@@ -7502,10 +7503,22 @@ components:
       description: >-
         What a host writes to make the document state what the accepted guidance requires. The set is checked as a whole
         on the document the edits produce: every part mark reads in full and is valid beside the whole that will stand,
-        the whole covers every part that will stand whether authored or written, every scope holds the accepted
+        the whole holds what the accepted guidance asks of it, as described below, every scope holds the accepted
         guidance's minimum, the record surfaces the guidance requires are present and valid, and nothing the author
         wrote is lost. The only loss allowed is a list in a category that rolls up by intersection, narrowed to a
         non-empty subset by accepted guidance.
+
+
+        What the accepted guidance asks of the document's whole is what guidance matched on the document itself
+        requires, by severity, and that the whole covers, under the scheme's rollup, every part the guidance writes as
+        it will stand together with the parts the author wrote; it never asks the whole to be brought into line with
+        parts it does not change. A more severe ranked value stands in for a less severe one only where the category
+        holds a single value or rolls up by max or min; in a list both stay.
+
+
+        When the wholes the document carries do not all read to the same facts, the runtime never brings them into line:
+        if the accepted guidance needs the whole written, the document scope is refused naming each whole; otherwise
+        nothing is written to the whole, and the audit reports the procedural flag `whole-markings-inconsistent`.
 
 
         A scope the set must write that is neither in the submitted text nor held makes the set not writable, because
