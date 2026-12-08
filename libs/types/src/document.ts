@@ -478,6 +478,17 @@ export interface GuideContentExclusion {
 }
 
 /**
+ * A range of the submitted text in UTF-8 byte offsets. `start` equal to `end`
+ * is an insert point.
+ */
+export interface DocumentByteRange {
+    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
+    start: DocumentByteOffset;
+    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
+    end: DocumentByteOffset;
+}
+
+/**
  * One replacement a host makes in the submitted text so the document states
  * what the accepted guidance requires. An edit touches only its own scope: two
  * marks on one line are two scopes, and the edit for one never rewrites the
@@ -494,7 +505,7 @@ export interface GuideEdit {
      * the host holds it elsewhere, such as a field of its own; the host then
      * writes `text` to that place and `replaces` is empty.
      */
-    target: { start: DocumentByteOffset; end: DocumentByteOffset } | null;
+    target: DocumentByteRange | null;
     /**
      * What the submitted text holds at `target`, empty for an insert or a null
      * target. A host applies the edit only while the document still holds this

@@ -47,6 +47,7 @@ import type {
     GuideDecisionResult,
     GuideDeterminationInput,
     GuideDuration,
+    DocumentByteRange,
     GuideEdit,
     GuideEvaluationUnitInput,
     GuideFactReference,
@@ -212,9 +213,13 @@ expectTypeOf<GuideBasis>().toEqualTypeOf<{
     rule: RuleReference;
     statedOn: string[];
 }>();
+expectTypeOf<DocumentByteRange>().toEqualTypeOf<{
+    start: number;
+    end: number;
+}>();
 expectTypeOf<GuideEdit>().toEqualTypeOf<{
     scopeId: string;
-    target: { start: number; end: number } | null;
+    target: DocumentByteRange | null;
     replaces: string;
     text: string;
 }>();

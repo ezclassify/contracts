@@ -5525,6 +5525,19 @@ components:
         - guideAssessment
         - limitations
       description: Authored structural and analyst-determined guide audit of one document.
+    DocumentByteRange:
+      type: object
+      properties:
+        start:
+          type: integer
+          description: Zero-based inclusive UTF-8 byte offset.
+        end:
+          type: integer
+          description: Zero-based exclusive UTF-8 byte offset.
+      required:
+        - start
+        - end
+      description: A range of the submitted text in UTF-8 byte offsets. `start` equal to `end` is an insert point.
     DocumentDecisionResult:
       type: object
       properties:
@@ -6734,17 +6747,7 @@ components:
           description: The scope id of the unit or surface this edit writes.
         target:
           anyOf:
-            - type: object
-              properties:
-                start:
-                  type: integer
-                  description: Zero-based UTF-8 byte offset carried as a JSON integer.
-                end:
-                  type: integer
-                  description: Zero-based UTF-8 byte offset carried as a JSON integer.
-              required:
-                - start
-                - end
+            - $ref: "#/components/schemas/DocumentByteRange"
             - type: "null"
           description: >-
             The byte range of the submitted text this edit replaces: the mark for a marked part, an insert point for

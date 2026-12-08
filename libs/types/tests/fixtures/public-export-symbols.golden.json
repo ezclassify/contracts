@@ -134,6 +134,7 @@
     "DiffResult",
     "DocumentAssessmentInput",
     "DocumentAuditReport",
+    "DocumentByteRange",
     "DocumentDecisionInput",
     "DocumentDecisionResult",
     "DocumentGuideAssessment",
