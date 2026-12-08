@@ -481,13 +481,19 @@ export interface ProposedMarking {
     /**
      * What writing the guidance does to the marking:
      *
-     * - `unchanged`: the authored marking already covers the minimum, so there
-     *   is nothing to write.
+     * - `unchanged`: the authored marking already meets the minimum. It reads
+     *   in full without errors, holds every fact the minimum requires, states
+     *   no more than the minimum allows in a category that rolls up by
+     *   `intersection` or a `pipeline`, and, for the whole, covers every part.
+     *   There is nothing to write.
      * - `raised`: `rendered` is the authored marking, or none for an unmarked
      *   span, with what the accepted guidance requires added to it. The text
-     *   reads in full and is valid in its role, holds every fact the guidance
-     *   requires, and keeps every fact the author wrote. For the whole, it also
-     *   covers every part as it will stand. It is the only status a host
+     *   reads back in full and is valid in its role, holds every fact the
+     *   guidance requires, and keeps every fact the author wrote. Where the
+     *   guidance narrows a list the author shares with it, in a category that
+     *   rolls up by `intersection`, the narrowed list is kept. For the whole,
+     *   it also covers every part as it will stand, and a part reads the same
+     *   beside the whole it will stand beside. It is the only status a host
      *   writes, and it needs no further check.
      * - `needs-review`: the result does not stand, does not hold what it must,
      *   or leaves out something the author wrote. `rendered` and `errors` say
