@@ -484,14 +484,20 @@ export interface ProposedMarking {
      * - `unchanged`: the authored marking already covers the minimum, so there
      *   is nothing to write.
      * - `raised`: `rendered` is the authored marking, or none for an unmarked
-     *   span, rolled up with the minimum. It stands and covers the minimum, and
-     *   it is the only status a host writes.
-     * - `needs-review`: the rollup was computed but does not stand, does not
-     *   cover the minimum, or leaves out something the author wrote.
-     *   `rendered` and `errors` say why. A host does not write it.
+     *   span, with what the accepted guidance requires added to it. The text
+     *   reads in full and is valid in its role, holds every fact the guidance
+     *   requires, and keeps every fact the author wrote. For the whole, it also
+     *   covers every part as it will stand. It is the only status a host
+     *   writes, and it needs no further check.
+     * - `needs-review`: the result does not stand, does not hold what it must,
+     *   or leaves out something the author wrote. `rendered` and `errors` say
+     *   why. A host does not write it.
      * - `not-combined`: the authored marking could not be read in full, so
      *   nothing was combined. `rendered` is empty and the minimum is
-     *   `determined.rendered`. A host does not write it.
+     *   `determined.rendered`. For the whole, it also holds when the wholes
+     *   the document carries disagree or one was not read in full, and when
+     *   the document carries no whole and a part mark was not read in full. A
+     *   host does not write it.
      */
     status: ProposalStatus;
     /**
@@ -511,7 +517,12 @@ export interface ProposedMarking {
  * as a record of authority is judged beside the marking it is written with.
  */
 export interface ProposedWholeMarking extends ProposedMarking {
-    /** Each other surface of the proposed whole, as `GuideCompiledResult.surfaces` defines them. */
+    /**
+     * Each other surface of the proposed whole, as `GuideCompiledResult.surfaces`
+     * defines them. A surface for a scope the document already carries keeps
+     * every fact written there; one that would not is not valid, and its errors
+     * say it differs from what is written.
+     */
     surfaces: RenderedSurface[];
 }
 
