@@ -74,10 +74,6 @@ export interface AssessmentLimitation {
  *   trimming, or that contains a control character or a line break.
  * - `invalid-reason`: a determination's `reason` contains a control character
  *   other than a line break or a tab.
- * - `unknown-held-scope`: a `held` entry names a scope the scheme and the
- *   accepted guidance do not write.
- * - `duplicate-held-scope`: `held` names the same scope twice, or names a
- *   scope the submitted text also carries.
  */
 export type DocumentInputErrorDetail =
     | 'empty-document'
@@ -89,9 +85,7 @@ export type DocumentInputErrorDetail =
     | 'unknown-finding'
     | 'invalid-document-date'
     | 'invalid-actor'
-    | 'invalid-reason'
-    | 'unknown-held-scope'
-    | 'duplicate-held-scope';
+    | 'invalid-reason';
 
 /**
  * Controls how much evidence detail a document operation returns.
@@ -314,15 +308,9 @@ export interface GuideNomination {
      */
     scopeId: string;
     /**
-     * Whether the authored marking of its unit already meets what its rule
-     * requires, decided by the marking alone: it reads in full without errors
-     * and its own text states the rule's outcome, value for value and, in a
-     * category that rolls up by intersection or a pipeline, no more than it;
-     * its whole meets the rule the same way; and no computed rule depends on
-     * the rule. With no decision, accepting a covered finding would write no
-     * marking anywhere in the document: its write set holds edits for record
-     * surfaces only, which add the rule's basis and duration to the record. A
-     * finding whose acceptance would change any marking is not covered.
+     * Whether the authored marking of the finding's unit already meets what its
+     * rule calls for there. A covered finding is not a question; accepting it
+     * cites the rule.
      */
     covered: boolean;
 }
@@ -347,8 +335,6 @@ export interface RenderedSurface {
     label: string;
     /** The surface rendered in its default view. */
     rendered: string;
-    /** The facts this surface writes, in print order. */
-    assertions: Assertion[];
     /**
      * Whether the surface stands once settled: no entry of `errors` is an
      * error, as `ValidateResult.valid` defines it. A surface that writes a
@@ -375,11 +361,6 @@ export interface GuideBasis {
     citation: string;
     /** The rule the basis came from. */
     rule: RuleReference;
-    /**
-     * The scope ids of the entries of `surfaces` that write the fact recording
-     * this basis. Empty when no surface states it.
-     */
-    statedOn: string[];
 }
 
 /** A computed rule a compilation activated, and the rules that activated it. */
@@ -483,123 +464,21 @@ export interface GuideContentExclusion {
     offsetEncoding: 'utf-8-bytes';
 }
 
-/**
- * A range of the submitted text in UTF-8 byte offsets. `start` equal to `end`
- * is an insert point.
- */
-export interface DocumentByteRange {
-    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
-    end: DocumentByteOffset;
-}
-
-/**
- * One replacement a host makes in the submitted text so the document states
- * what the accepted guidance requires. An edit touches only its own scope: two
- * marks on one line are two scopes, and the edit for one never rewrites the
- * other.
- */
-export interface GuideEdit {
-    /** The scope id of the unit or surface this edit writes. */
-    scopeId: string;
-    /**
-     * The byte range of the submitted text this edit replaces: the mark for a
-     * marked part, an insert point for unmarked text, one range for each
-     * occurrence of the whole, or an authored record block. `start` equal to
-     * `end` inserts. Null only for a scope the host submitted in `held`; the host
-     * then writes `text` to the place it holds that scope.
-     */
-    target: DocumentByteRange | null;
-    /**
-     * What the host holds for this scope now. With a `target`, the submitted
-     * text at that range, empty for an insert. With a null `target`, the text
-     * of the `held` entry for this scope, which may be empty. A host applies
-     * the edit only while it still holds this text for the scope; when it does
-     * not, the assessment is stale and nothing is written until the host asks
-     * again.
-     */
-    replaces: string;
-    /**
-     * The complete replacement, exactly as it is to stand: the scope written as
-     * the scheme writes it in its role, including whatever the scheme's layout
-     * puts around a part mark. A host writes it as it is and never adds,
-     * removes or rearranges anything in it.
-     */
-    text: string;
-    /**
-     * The facts `text` states, as the runtime read it back. A host that holds
-     * the scope as fields of its own fills them from these and never reads
-     * them out of `text`.
-     */
-    assertions: Assertion[];
-}
-
-/**
- * A scope the accepted guidance could not be written to safely, and why. A
- * scope the set must write that is neither in the submitted text nor held is
- * refused, because the document has no place for it.
- * When writing a scope would drop or narrow what the author wrote there because
- * of another thing the author wrote, and not because of accepted guidance, the
- * scope is refused and its reason names both statements.
- */
-export interface GuideWriteRefusal {
-    /** The scope id of the unit or surface that could not be written safely. */
-    scopeId: string;
-    /** Why the scope could not be written. */
-    errors: ValidationError[];
-}
-
-/**
- * What a host writes to make the document state what the accepted guidance
- * requires. The set is checked as a whole on the document the edits produce:
- * every part mark reads in full and is valid beside the whole that will stand,
- * the whole holds what the accepted guidance asks of it, as described below,
- * every scope holds the accepted guidance's minimum, the record surfaces the
- * guidance requires are present and valid, and nothing the author wrote is
- * lost. The only loss allowed is a list in a category that rolls up by
- * intersection, narrowed to a non-empty subset by accepted guidance.
- *
- * What the accepted guidance asks of the document's whole is what guidance
- * matched on the document itself requires, by severity, and that the whole
- * covers, under the scheme's rollup, every part the guidance writes as it will
- * stand together with the parts the author wrote; it never asks the whole to
- * be brought into line with parts it does not change. A more severe ranked
- * value stands in for a less severe one only where the category holds a single
- * value or rolls up by max or min; in a list both stay.
- *
- * When the wholes the document carries do not all read to the same facts, the
- * runtime never brings them into line: if the accepted guidance needs the
- * whole written, the document scope is refused naming each whole; otherwise
- * nothing is written to the whole, and the audit reports the procedural flag
- * `whole-markings-inconsistent`.
- *
- * A scope the set must write that is neither in the submitted text nor held
- * makes the set not writable, because the document has no place for it.
- *
- * The set never lowers a marking. An accepted finding that cannot write a
- * lower marking leaves what the author wrote in place, and a host that
- * withdraws what it wrote restores its own text, never the author's.
- */
-export interface GuideWriteSet {
-    /**
-     * Whether every edit is safe to apply together. True: apply every edit.
-     * False: apply none, because one scope could not be written safely, and
-     * show `refused`.
-     */
-    writable: boolean;
-    /** The edits to apply. Empty when nothing needs writing, and always empty when not writable. */
-    edits: GuideEdit[];
-    /** The scopes that could not be written, with the reason for each. Empty when writable. */
-    refused: GuideWriteRefusal[];
-}
-
 /** Determined and projected compilation for one document unit. */
 export interface GuideUnitEvaluation extends GuideEvaluationUnitInput {
     /** Compilation over accepted findings and manual selections. */
     determined: GuideCompiledResult | null;
     /** Advisory compilation additionally assuming unresolved nominations. */
     projected: GuideCompiledResult | null;
+    /**
+     * The unit's authored marking raised to hold what the accepted guidance
+     * calls for there, as a marking in the unit's role: a suggestion the host
+     * may put in that unit's marking field. Null when no finding is accepted
+     * for the unit, when the authored marking already meets what is called for,
+     * for the document unit, and when no valid marking keeps everything the
+     * author wrote and holds what is called for.
+     */
+    suggested: string | null;
 }
 
 /** Complete evidence and compilation result for document guide evaluation. */
@@ -636,10 +515,9 @@ export interface GuideContentEvaluation {
 
 /**
  * Closed status of the analyst-determined guide compilation dimension.
- * `determined-sufficient` means only that what was accepted is written; a
- * missing, empty or short whole is reported by the audit's own verdict and
- * flags. Nothing is left to write. A required fact that
- * no output writes is named by the `fact-not-written` limitation.
+ * `determined-sufficient` means every accepted finding's unit meets what is
+ * called for and the whole meets what the guidance calls for on the document,
+ * as the audit's coverage reports state.
  */
 export type GuideCompilationStatus =
     | 'not-evaluated'
@@ -729,11 +607,6 @@ export interface DocumentGuideAssessment {
      * `determinedWholeCoverage` is.
      */
     projectedWholeCoverage: CoverageReport | null;
-    /**
-     * What a host writes to make the document state what the accepted guidance
-     * requires. Null when no finding is accepted.
-     */
-    writes: GuideWriteSet | null;
 }
 
 /**
@@ -791,7 +664,7 @@ export interface MarkingValidation {
 
 /**
  * A document range not governed by an authored marking: the text one part
- * marking would govern, so a host writes one mark per span.
+ * marking would govern.
  */
 export interface DocumentUnmarkedSpan {
     /**
@@ -920,33 +793,12 @@ export interface DocumentAuditReport {
     limitations: AssessmentLimitation[];
 }
 
-/** A scope the host holds outside the submitted text, such as a field of its own. */
-export interface DocumentHeldScope {
-    /** Which scope it is: the document scope for the whole, or a surface's scope id. */
-    scopeId: string;
-    /** What it holds now, empty when it holds nothing. */
-    text: string;
-}
-
 /** Input shared by local and remote document audit operations. */
 export interface DocumentAssessmentInput {
     /** Exact plain-text document to assess. */
     text: string;
     /** Explicit analyst decisions for this document. */
     guideDeterminations?: GuideDeterminationInput;
-    /**
-     * Scopes the host holds outside `text`. `held` carries only the whole
-     * (the document scope) and the record surfaces the scheme declares, such
-     * as a banner field or a record of authority kept as fields. The runtime
-     * reads each held scope exactly as it would in the text and includes it in
-     * the audit, so an edit for it has a null `target` and `replaces` equal to
-     * this entry's `text`. A scope the submitted text also carries must not be
-     * held. A scope id the scheme and the accepted guidance do not write is
-     * refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`;
-     * giving a scope both ways, or naming one twice, with the detail
-     * `duplicate-held-scope`.
-     */
-    held?: DocumentHeldScope[];
     /** Requested response detail profile; defaults to standard. */
     responseProfile?: DocumentResponseProfile;
     /**

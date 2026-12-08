@@ -24,7 +24,6 @@ import type {
     DocumentAssessmentInput,
     DocumentAuditReport,
     DocumentDecisionInput,
-    DocumentHeldScope,
     DocumentDecisionResult,
     DocumentPassage,
     DocumentGuideAssessment,
@@ -48,8 +47,6 @@ import type {
     GuideDecisionResult,
     GuideDeterminationInput,
     GuideDuration,
-    DocumentByteRange,
-    GuideEdit,
     GuideEvaluationUnitInput,
     GuideFactReference,
     GuideFindingDetermination,
@@ -58,8 +55,6 @@ import type {
     GuideScopeCoverage,
     GuideSummary,
     GuideUnitEvaluation,
-    GuideWriteRefusal,
-    GuideWriteSet,
     ManualGuideSelection,
     ManualGuideSelectionInput,
     MarkingValidation,
@@ -123,8 +118,6 @@ expectTypeOf<DocumentInputErrorDetail>().toEqualTypeOf<
     | 'invalid-document-date'
     | 'invalid-actor'
     | 'invalid-reason'
-    | 'unknown-held-scope'
-    | 'duplicate-held-scope'
 >();
 expectTypeOf<DocumentResponseProfile>().toEqualTypeOf<
     'summary' | 'standard' | 'full'
@@ -207,34 +200,12 @@ expectTypeOf<RenderedSurface>().toEqualTypeOf<{
     scopeId: string;
     label: string;
     rendered: string;
-    assertions: Assertion[];
     valid: boolean;
     errors: ValidationError[];
 }>();
 expectTypeOf<GuideBasis>().toEqualTypeOf<{
     citation: string;
     rule: RuleReference;
-    statedOn: string[];
-}>();
-expectTypeOf<DocumentByteRange>().toEqualTypeOf<{
-    start: number;
-    end: number;
-}>();
-expectTypeOf<GuideEdit>().toEqualTypeOf<{
-    scopeId: string;
-    target: DocumentByteRange | null;
-    replaces: string;
-    text: string;
-    assertions: Assertion[];
-}>();
-expectTypeOf<GuideWriteRefusal>().toEqualTypeOf<{
-    scopeId: string;
-    errors: ValidationError[];
-}>();
-expectTypeOf<GuideWriteSet>().toEqualTypeOf<{
-    writable: boolean;
-    edits: GuideEdit[];
-    refused: GuideWriteRefusal[];
 }>();
 expectTypeOf<GuideComputedRule>().toEqualTypeOf<{
     rule: RuleReference;
@@ -283,6 +254,7 @@ expectTypeOf<GuideUnitEvaluation>().toEqualTypeOf<{
     offsetEncoding: 'utf-8-bytes';
     determined: GuideCompiledResult | null;
     projected: GuideCompiledResult | null;
+    suggested: string | null;
 }>();
 expectTypeOf<GuideContentEvaluation>().toEqualTypeOf<{
     documentDigest: string;
@@ -333,7 +305,6 @@ expectTypeOf<DocumentGuideAssessment>().toEqualTypeOf<{
     projectedRequiredWhole: GuideCompiledResult | null;
     determinedWholeCoverage: CoverageReport | null;
     projectedWholeCoverage: CoverageReport | null;
-    writes: GuideWriteSet | null;
 }>();
 
 expectTypeOf<AccessOperandSource>().toEqualTypeOf<
@@ -456,14 +427,9 @@ expectTypeOf<DocumentAuditReport>().toEqualTypeOf<{
     guideAssessment: DocumentGuideAssessment | null;
     limitations: AssessmentLimitation[];
 }>();
-expectTypeOf<DocumentHeldScope>().toEqualTypeOf<{
-    scopeId: string;
-    text: string;
-}>();
 expectTypeOf<DocumentAssessmentInput>().toEqualTypeOf<{
     text: string;
     guideDeterminations?: GuideDeterminationInput;
-    held?: DocumentHeldScope[];
     responseProfile?: DocumentResponseProfile;
     documentDate?: string;
     actor?: GuideActor;
@@ -471,7 +437,6 @@ expectTypeOf<DocumentAssessmentInput>().toEqualTypeOf<{
 expectTypeOf<DocumentDecisionInput>().toEqualTypeOf<{
     text: string;
     guideDeterminations?: GuideDeterminationInput;
-    held?: DocumentHeldScope[];
     responseProfile?: DocumentResponseProfile;
     documentDate?: string;
     actor: GuideActor;

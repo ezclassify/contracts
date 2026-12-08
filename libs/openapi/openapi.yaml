@@ -4858,18 +4858,6 @@ components:
         guideDeterminations:
           $ref: "#/components/schemas/GuideDeterminationInput"
           description: Optional analyst decisions applied to nominations for this document.
-        held:
-          type: array
-          items:
-            $ref: "#/components/schemas/DocumentHeldScope"
-          description: >-
-            Scopes the host holds outside `text`. `held` carries only the whole (the document scope) and the record
-            surfaces the scheme declares, such as a banner field or a record of authority kept as fields. The runtime
-            reads each held scope exactly as it would in the text and includes it in the audit, so an edit for it has a
-            null `target` and `replaces` equal to this entry's `text`. A scope the submitted text also carries must not
-            be held. A scope id the scheme and the accepted guidance do not write is refused with 400 `INVALID_INPUT`
-            and the detail `unknown-held-scope`; giving a scope both ways, or naming one twice, with the detail
-            `duplicate-held-scope`.
         responseProfile:
           $ref: "#/components/schemas/DocumentResponseProfile"
           description: Detail projection applied after the complete audit is evaluated.
@@ -4899,18 +4887,6 @@ components:
         guideDeterminations:
           $ref: "#/components/schemas/GuideDeterminationInput"
           description: Optional analyst decisions applied to nominations for this document.
-        held:
-          type: array
-          items:
-            $ref: "#/components/schemas/DocumentHeldScope"
-          description: >-
-            Scopes the host holds outside `text`. `held` carries only the whole (the document scope) and the record
-            surfaces the scheme declares, such as a banner field or a record of authority kept as fields. The runtime
-            reads each held scope exactly as it would in the text and includes it in the audit, so an edit for it has a
-            null `target` and `replaces` equal to this entry's `text`. A scope the submitted text also carries must not
-            be held. A scope id the scheme and the accepted guidance do not write is refused with 400 `INVALID_INPUT`
-            and the detail `unknown-held-scope`; giving a scope both ways, or naming one twice, with the detail
-            `duplicate-held-scope`.
         responseProfile:
           $ref: "#/components/schemas/DocumentResponseProfile"
           description: Detail projection applied after the complete audit is evaluated.
@@ -5549,19 +5525,6 @@ components:
         - guideAssessment
         - limitations
       description: Authored structural and analyst-determined guide audit of one document.
-    DocumentByteRange:
-      type: object
-      properties:
-        start:
-          type: integer
-          description: Zero-based inclusive UTF-8 byte offset.
-        end:
-          type: integer
-          description: Zero-based exclusive UTF-8 byte offset.
-      required:
-        - start
-        - end
-      description: A range of the submitted text in UTF-8 byte offsets. `start` equal to `end` is an insert point.
     DocumentDecisionResult:
       type: object
       properties:
@@ -5643,13 +5606,6 @@ components:
             - $ref: "#/components/schemas/CheckCoverageResult"
             - type: "null"
           description: Authored whole coverage of the projected requirement, compared as `determinedWholeCoverage` is.
-        writes:
-          anyOf:
-            - $ref: "#/components/schemas/GuideWriteSet"
-            - type: "null"
-          description: >-
-            What a host writes to make the document state what the accepted guidance requires. Null when no finding is
-            accepted.
       required:
         - status
         - guides
@@ -5663,22 +5619,7 @@ components:
         - projectedRequiredWhole
         - determinedWholeCoverage
         - projectedWholeCoverage
-        - writes
       description: Guide dimension of a document audit.
-    DocumentHeldScope:
-      type: object
-      properties:
-        scopeId:
-          type: string
-          description: "Which scope it is: the document scope for the whole, or a surface's scope id."
-        text:
-          type: string
-          description: What it holds now, empty when it holds nothing.
-      required:
-        - scopeId
-        - text
-      additionalProperties: false
-      description: A scope the host holds outside the submitted text, such as a field of its own.
     DocumentInputErrorDetail:
       type: string
       enum:
@@ -5692,8 +5633,6 @@ components:
         - invalid-document-date
         - invalid-actor
         - invalid-reason
-        - unknown-held-scope
-        - duplicate-held-scope
       description: >-
         Stable INVALID_INPUT detail values emitted by document operations.
 
@@ -5707,10 +5646,6 @@ components:
         character or a line break.
 
         - `invalid-reason`: a determination's `reason` contains a control character   other than a line break or a tab.
-
-        - `unknown-held-scope`: a `held` entry names a scope the scheme and the   accepted guidance do not write.
-
-        - `duplicate-held-scope`: `held` names the same scope twice, or names a   scope the submitted text also carries.
     DocumentMarkingRequirements:
       type: object
       properties:
@@ -5892,9 +5827,7 @@ components:
         - start
         - end
         - offsetEncoding
-      description: >-
-        A document range not governed by an authored marking: the text one part marking would govern, so a host writes
-        one mark per span.
+      description: "A document range not governed by an authored marking: the text one part marking would govern."
     DocumentWholeOccurrence:
       type: object
       properties:
@@ -6402,17 +6335,9 @@ components:
         rule:
           $ref: "#/components/schemas/RuleReference"
           description: The rule the basis came from.
-        statedOn:
-          type: array
-          items:
-            type: string
-          description: >-
-            The scope ids of the entries of `surfaces` that write the fact recording this basis. Empty when no surface
-            states it.
       required:
         - citation
         - rule
-        - statedOn
       description: One basis a marking rests on, and the rule that supplied it.
     GuideBreakdownEntry:
       type: object
@@ -6447,9 +6372,9 @@ components:
         - determined-sufficient
         - determined-insufficient
       description: >-
-        Closed status of the analyst-determined guide compilation dimension. `determined-sufficient` means only that
-        what was accepted is written; a missing, empty or short whole is reported by the audit's own verdict and flags.
-        Nothing is left to write. A required fact that no output writes is named by the `fact-not-written` limitation.
+        Closed status of the analyst-determined guide compilation dimension. `determined-sufficient` means every
+        accepted finding's unit meets what is called for and the whole meets what the guidance calls for on the
+        document, as the audit's coverage reports state.
     GuideCompiledDetail:
       type: object
       properties:
@@ -6786,51 +6711,6 @@ components:
       description: How long a rule's outcome lasts, as the guide states it. Exactly one member is present.
       minProperties: 1
       maxProperties: 1
-    GuideEdit:
-      type: object
-      properties:
-        scopeId:
-          type: string
-          description: The scope id of the unit or surface this edit writes.
-        target:
-          anyOf:
-            - $ref: "#/components/schemas/DocumentByteRange"
-            - type: "null"
-          description: >-
-            The byte range of the submitted text this edit replaces: the mark for a marked part, an insert point for
-            unmarked text, one range for each occurrence of the whole, or an authored record block. `start` equal to
-            `end` inserts. Null only for a scope the host submitted in `held`; the host then writes `text` to the place
-            it holds that scope.
-        replaces:
-          type: string
-          description: >-
-            What the host holds for this scope now. With a `target`, the submitted text at that range, empty for an
-            insert. With a null `target`, the text of the `held` entry for this scope, which may be empty. A host
-            applies the edit only while it still holds this text for the scope; when it does not, the assessment is
-            stale and nothing is written until the host asks again.
-        text:
-          type: string
-          description: >-
-            The complete replacement, exactly as it is to stand: the scope written as the scheme writes it in its role,
-            including whatever the scheme's layout puts around a part mark. A host writes it as it is and never adds,
-            removes or rearranges anything in it.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: >-
-            The facts `text` states, as the runtime read it back. A host that holds the scope as fields of its own fills
-            them from these and never reads them out of `text`.
-      required:
-        - scopeId
-        - target
-        - replaces
-        - text
-        - assertions
-      description: >-
-        One replacement a host makes in the submitted text so the document states what the accepted guidance requires.
-        An edit touches only its own scope: two marks on one line are two scopes, and the edit for one never rewrites
-        the other.
     GuideFactKind:
       type: string
       enum:
@@ -6986,12 +6866,8 @@ components:
         covered:
           type: boolean
           description: >-
-            Whether the authored marking of its unit already meets what its rule requires, decided by the marking alone:
-            it reads in full without errors and its own text states the rule's outcome, value for value and, in a
-            category that rolls up by intersection or a pipeline, no more than it; its whole meets the rule the same
-            way; and no computed rule depends on the rule. With no decision, accepting a covered finding would write no
-            marking anywhere in the document: its write set holds edits for record surfaces only, which add the rule's
-            basis and duration to the record. A finding whose acceptance would change any marking is not covered.
+            Whether the authored marking of the finding's unit already meets what its rule calls for there. A covered
+            finding is not a question; accepting it cites the rule.
       required:
         - findingId
         - origin
@@ -7326,6 +7202,15 @@ components:
             - $ref: "#/components/schemas/GuideCompiledResult"
             - type: "null"
           description: Advisory compilation additionally assuming unresolved nominations.
+        suggested:
+          type:
+            - string
+            - "null"
+          description: >-
+            The unit's authored marking raised to hold what the accepted guidance calls for there, as a marking in the
+            unit's role: a suggestion the host may put in that unit's marking field. Null when no finding is accepted
+            for the unit, when the authored marking already meets what is called for, for the document unit, and when no
+            valid marking keeps everything the author wrote and holds what is called for.
       required:
         - determined
         - end
@@ -7333,6 +7218,7 @@ components:
         - projected
         - scopeId
         - start
+        - suggested
       description: Determined and projected compilation for one document unit.
     GuideViewResponse:
       type: object
@@ -7459,74 +7345,6 @@ components:
       required:
         - operator
       description: A guide condition that tests the user's selection with an operator.
-    GuideWriteRefusal:
-      type: object
-      properties:
-        scopeId:
-          type: string
-          description: The scope id of the unit or surface that could not be written safely.
-        errors:
-          type: array
-          items:
-            $ref: "#/components/schemas/ValidationError"
-          description: Why the scope could not be written.
-      required:
-        - scopeId
-        - errors
-      description: >-
-        A scope the accepted guidance could not be written to safely, and why. A scope the set must write that is
-        neither in the submitted text nor held is refused, because the document has no place for it. When writing a
-        scope would drop or narrow what the author wrote there because of another thing the author wrote, and not
-        because of accepted guidance, the scope is refused and its reason names both statements.
-    GuideWriteSet:
-      type: object
-      properties:
-        writable:
-          type: boolean
-          description: >-
-            Whether every edit is safe to apply together. True: apply every edit. False: apply none, because one scope
-            could not be written safely, and show `refused`.
-        edits:
-          type: array
-          items:
-            $ref: "#/components/schemas/GuideEdit"
-          description: The edits to apply. Empty when nothing needs writing, and always empty when not writable.
-        refused:
-          type: array
-          items:
-            $ref: "#/components/schemas/GuideWriteRefusal"
-          description: The scopes that could not be written, with the reason for each. Empty when writable.
-      required:
-        - writable
-        - edits
-        - refused
-      description: >-
-        What a host writes to make the document state what the accepted guidance requires. The set is checked as a whole
-        on the document the edits produce: every part mark reads in full and is valid beside the whole that will stand,
-        the whole holds what the accepted guidance asks of it, as described below, every scope holds the accepted
-        guidance's minimum, the record surfaces the guidance requires are present and valid, and nothing the author
-        wrote is lost. The only loss allowed is a list in a category that rolls up by intersection, narrowed to a
-        non-empty subset by accepted guidance.
-
-
-        What the accepted guidance asks of the document's whole is what guidance matched on the document itself
-        requires, by severity, and that the whole covers, under the scheme's rollup, every part the guidance writes as
-        it will stand together with the parts the author wrote; it never asks the whole to be brought into line with
-        parts it does not change. A more severe ranked value stands in for a less severe one only where the category
-        holds a single value or rolls up by max or min; in a list both stay.
-
-
-        When the wholes the document carries do not all read to the same facts, the runtime never brings them into line:
-        if the accepted guidance needs the whole written, the document scope is refused naming each whole; otherwise
-        nothing is written to the whole, and the audit reports the procedural flag `whole-markings-inconsistent`.
-
-
-        A scope the set must write that is neither in the submitted text nor held makes the set not writable, because
-        the document has no place for it.
-
-
-        The set never lowers a marking. An accepted finding that cannot write a lower marking leaves what the author
-        wrote in place, and a host that withdraws what it wrote restores its own text, never the author's.
     HealthResponse:
       type: object
       properties:
@@ -8703,11 +8521,6 @@ components:
         rendered:
           type: string
           description: The surface rendered in its default view.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: The facts this surface writes, in print order.
         valid:
           type: boolean
           description: >-
@@ -8726,7 +8539,6 @@ components:
         - scopeId
         - label
         - rendered
-        - assertions
         - valid
         - errors
       description: One surface of a marking other than its default, with the facts it holds.
