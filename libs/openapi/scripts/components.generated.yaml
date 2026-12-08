@@ -5599,7 +5599,8 @@ components:
           type: string
           description: >-
             The marking to write, in the role the unit has, part or whole. Empty unless the status is `raised` or
-            `needs-review`.
+            `needs-review`. For a part it is the marking's own text, without the wrapper the scheme writes around a part
+            mark in running text, as `determined.rendered` is.
         errors:
           type: array
           items:
@@ -5633,7 +5634,8 @@ components:
           type: string
           description: >-
             The marking to write, in the role the unit has, part or whole. Empty unless the status is `raised` or
-            `needs-review`.
+            `needs-review`. For a part it is the marking's own text, without the wrapper the scheme writes around a part
+            mark in running text, as `determined.rendered` is.
         errors:
           type: array
           items:

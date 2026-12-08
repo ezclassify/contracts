@@ -496,7 +496,9 @@ export interface ProposedMarking {
     status: ProposalStatus;
     /**
      * The marking to write, in the role the unit has, part or whole. Empty
-     * unless the status is `raised` or `needs-review`.
+     * unless the status is `raised` or `needs-review`. For a part it is the
+     * marking's own text, without the wrapper the scheme writes around a part
+     * mark in running text, as `determined.rendered` is.
      */
     rendered: string;
     /** The errors that stand against it. Empty when the status is `raised` or `unchanged`. */
