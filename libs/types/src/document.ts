@@ -504,18 +504,17 @@ export interface GuideEdit {
      * The byte range of the submitted text this edit replaces: the mark for a
      * marked part, an insert point for unmarked text, one range for each
      * occurrence of the whole, or an authored record block. `start` equal to
-     * `end` inserts. Null when the scope is not in the submitted text, because
-     * the host holds it outside the text, as a `held` entry or a field the
-     * host did not submit; the host then writes `text` to that place.
+     * `end` inserts. Null only for a scope the host submitted in `held`; the host
+     * then writes `text` to the place it holds that scope.
      */
     target: DocumentByteRange | null;
     /**
      * What the host holds for this scope now. With a `target`, the submitted
      * text at that range, empty for an insert. With a null `target`, the text
-     * of the `held` entry for this scope, and empty when the host submitted
-     * nothing for it. A host applies the edit only while it still holds this
-     * text for the scope; when it does not, the assessment is stale and
-     * nothing is written until the host asks again.
+     * of the `held` entry for this scope, which may be empty. A host applies
+     * the edit only while it still holds this text for the scope; when it does
+     * not, the assessment is stale and nothing is written until the host asks
+     * again.
      */
     replaces: string;
     /**
@@ -533,7 +532,11 @@ export interface GuideEdit {
     assertions: Assertion[];
 }
 
-/** A scope the accepted guidance could not be written to safely, and why. */
+/**
+ * A scope the accepted guidance could not be written to safely, and why. A
+ * scope the set must write that is neither in the submitted text nor held is
+ * refused, because the document has no place for it.
+ */
 export interface GuideWriteRefusal {
     /** The scope id of the unit or surface that could not be written safely. */
     scopeId: string;
@@ -550,6 +553,9 @@ export interface GuideWriteRefusal {
  * guidance requires are present and valid, and nothing the author wrote is
  * lost. The only loss allowed is a list in a category that rolls up by
  * intersection, narrowed to a non-empty subset by accepted guidance.
+ *
+ * A scope the set must write that is neither in the submitted text nor held
+ * makes the set not writable, because the document has no place for it.
  *
  * The set never lowers a marking. An accepted finding that cannot write a
  * lower marking leaves what the author wrote in place, and a host that
@@ -608,7 +614,11 @@ export interface GuideContentEvaluation {
     limitations: AssessmentLimitation[];
 }
 
-/** Closed status of the analyst-determined guide compilation dimension. */
+/**
+ * Closed status of the analyst-determined guide compilation dimension.
+ * `determined-sufficient` means nothing is left to write. A required fact that
+ * no output writes is named by the `fact-not-written` limitation.
+ */
 export type GuideCompilationStatus =
     | 'not-evaluated'
     | 'no-findings'
@@ -909,7 +919,8 @@ export interface DocumentAssessmentInput {
      * has a null `target` and `replaces` equal to this entry's `text`. A scope
      * id the scheme and the accepted guidance do not write, or one named
      * twice, is refused with 400 `INVALID_INPUT` and the detail
-     * `unknown-held-scope`.
+     * `unknown-held-scope`. A held scope and the same scope in the text must
+     * agree, as two wholes in the text must; when they do, both are written.
      */
     held?: DocumentHeldScope[];
     /** Requested response detail profile; defaults to standard. */

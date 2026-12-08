@@ -6440,7 +6440,9 @@ components:
         - pending-determination
         - determined-sufficient
         - determined-insufficient
-      description: Closed status of the analyst-determined guide compilation dimension.
+      description: >-
+        Closed status of the analyst-determined guide compilation dimension. `determined-sufficient` means nothing is
+        left to write. A required fact that no output writes is named by the `fact-not-written` limitation.
     GuideCompiledDetail:
       type: object
       properties:
@@ -6790,15 +6792,15 @@ components:
           description: >-
             The byte range of the submitted text this edit replaces: the mark for a marked part, an insert point for
             unmarked text, one range for each occurrence of the whole, or an authored record block. `start` equal to
-            `end` inserts. Null when the scope is not in the submitted text, because the host holds it outside the text,
-            as a `held` entry or a field the host did not submit; the host then writes `text` to that place.
+            `end` inserts. Null only for a scope the host submitted in `held`; the host then writes `text` to the place
+            it holds that scope.
         replaces:
           type: string
           description: >-
             What the host holds for this scope now. With a `target`, the submitted text at that range, empty for an
-            insert. With a null `target`, the text of the `held` entry for this scope, and empty when the host submitted
-            nothing for it. A host applies the edit only while it still holds this text for the scope; when it does not,
-            the assessment is stale and nothing is written until the host asks again.
+            insert. With a null `target`, the text of the `held` entry for this scope, which may be empty. A host
+            applies the edit only while it still holds this text for the scope; when it does not, the assessment is
+            stale and nothing is written until the host asks again.
         text:
           type: string
           description: >-
@@ -7464,7 +7466,9 @@ components:
       required:
         - scopeId
         - errors
-      description: A scope the accepted guidance could not be written to safely, and why.
+      description: >-
+        A scope the accepted guidance could not be written to safely, and why. A scope the set must write that is
+        neither in the submitted text nor held is refused, because the document has no place for it.
     GuideWriteSet:
       type: object
       properties:
@@ -7494,6 +7498,10 @@ components:
         guidance's minimum, the record surfaces the guidance requires are present and valid, and nothing the author
         wrote is lost. The only loss allowed is a list in a category that rolls up by intersection, narrowed to a
         non-empty subset by accepted guidance.
+
+
+        A scope the set must write that is neither in the submitted text nor held makes the set not writable, because
+        the document has no place for it.
 
 
         The set never lowers a marking. An accepted finding that cannot write a lower marking leaves what the author

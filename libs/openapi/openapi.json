@@ -7644,7 +7644,7 @@
           "determined-sufficient",
           "determined-insufficient"
         ],
-        "description": "Closed status of the analyst-determined guide compilation dimension."
+        "description": "Closed status of the analyst-determined guide compilation dimension. `determined-sufficient` means nothing is left to write. A required fact that no output writes is named by the `fact-not-written` limitation."
       },
       "GuideCompiledDetail": {
         "type": "object",
@@ -8065,11 +8065,11 @@
                 "type": "null"
               }
             ],
-            "description": "The byte range of the submitted text this edit replaces: the mark for a marked part, an insert point for unmarked text, one range for each occurrence of the whole, or an authored record block. `start` equal to `end` inserts. Null when the scope is not in the submitted text, because the host holds it outside the text, as a `held` entry or a field the host did not submit; the host then writes `text` to that place."
+            "description": "The byte range of the submitted text this edit replaces: the mark for a marked part, an insert point for unmarked text, one range for each occurrence of the whole, or an authored record block. `start` equal to `end` inserts. Null only for a scope the host submitted in `held`; the host then writes `text` to the place it holds that scope."
           },
           "replaces": {
             "type": "string",
-            "description": "What the host holds for this scope now. With a `target`, the submitted text at that range, empty for an insert. With a null `target`, the text of the `held` entry for this scope, and empty when the host submitted nothing for it. A host applies the edit only while it still holds this text for the scope; when it does not, the assessment is stale and nothing is written until the host asks again."
+            "description": "What the host holds for this scope now. With a `target`, the submitted text at that range, empty for an insert. With a null `target`, the text of the `held` entry for this scope, which may be empty. A host applies the edit only while it still holds this text for the scope; when it does not, the assessment is stale and nothing is written until the host asks again."
           },
           "text": {
             "type": "string",
@@ -8836,7 +8836,7 @@
           "scopeId",
           "errors"
         ],
-        "description": "A scope the accepted guidance could not be written to safely, and why."
+        "description": "A scope the accepted guidance could not be written to safely, and why. A scope the set must write that is neither in the submitted text nor held is refused, because the document has no place for it."
       },
       "GuideWriteSet": {
         "type": "object",
@@ -8865,7 +8865,7 @@
           "edits",
           "refused"
         ],
-        "description": "What a host writes to make the document state what the accepted guidance requires. The set is checked as a whole on the document the edits produce: every part mark reads in full and is valid beside the whole that will stand, the whole covers every part that will stand whether authored or written, every scope holds the accepted guidance's minimum, the record surfaces the guidance requires are present and valid, and nothing the author wrote is lost. The only loss allowed is a list in a category that rolls up by intersection, narrowed to a non-empty subset by accepted guidance.\n\nThe set never lowers a marking. An accepted finding that cannot write a lower marking leaves what the author wrote in place, and a host that withdraws what it wrote restores its own text, never the author's."
+        "description": "What a host writes to make the document state what the accepted guidance requires. The set is checked as a whole on the document the edits produce: every part mark reads in full and is valid beside the whole that will stand, the whole covers every part that will stand whether authored or written, every scope holds the accepted guidance's minimum, the record surfaces the guidance requires are present and valid, and nothing the author wrote is lost. The only loss allowed is a list in a category that rolls up by intersection, narrowed to a non-empty subset by accepted guidance.\n\nA scope the set must write that is neither in the submitted text nor held makes the set not writable, because the document has no place for it.\n\nThe set never lowers a marking. An accepted finding that cannot write a lower marking leaves what the author wrote in place, and a host that withdraws what it wrote restores its own text, never the author's."
       },
       "HealthResponse": {
         "type": "object",
