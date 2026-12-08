@@ -4233,11 +4233,19 @@ components:
             The complete replacement, exactly as it is to stand: the scope written as the scheme writes it in its role,
             including whatever the scheme's layout puts around a part mark. A host writes it as it is and never adds,
             removes or rearranges anything in it.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: >-
+            The facts `text` states, as the runtime read it back. A host that holds the scope as fields of its own fills
+            them from these and never reads them out of `text`.
       required:
         - scopeId
         - target
         - replaces
         - text
+        - assertions
       description: >-
         One replacement a host makes in the submitted text so the document states what the accepted guidance requires.
         An edit touches only its own scope: two marks on one line are two scopes, and the edit for one never rewrites

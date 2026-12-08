@@ -222,6 +222,7 @@ expectTypeOf<GuideEdit>().toEqualTypeOf<{
     target: DocumentByteRange | null;
     replaces: string;
     text: string;
+    assertions: Assertion[];
 }>();
 expectTypeOf<GuideWriteRefusal>().toEqualTypeOf<{
     scopeId: string;

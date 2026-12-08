@@ -520,6 +520,12 @@ export interface GuideEdit {
      * removes or rearranges anything in it.
      */
     text: string;
+    /**
+     * The facts `text` states, as the runtime read it back. A host that holds
+     * the scope as fields of its own fills them from these and never reads
+     * them out of `text`.
+     */
+    assertions: Assertion[];
 }
 
 /** A scope the accepted guidance could not be written to safely, and why. */

@@ -194,7 +194,7 @@
     "GuideDeterminationInput": "export interface GuideDeterminationInput { findings: GuideFindingDetermination[]; manualSelections: ManualGuideSelectionInput[]; }",
     "GuideDuration": "export interface GuideDuration { years?: number; until?: string; event?: string; }",
     "GuideDurationDoc": "export type GuideDurationDoc = { years: number; } | { until: string; } | { event: string; };",
-    "GuideEdit": "export interface GuideEdit { scopeId: string; target: DocumentByteRange | null; replaces: string; text: string; }",
+    "GuideEdit": "export interface GuideEdit { scopeId: string; target: DocumentByteRange | null; replaces: string; text: string; assertions: Assertion[]; }",
     "GuideEngineAdapter": "export interface GuideEngineAdapter { scan(text: string, guideId?: string, options?: { signal?: AbortSignal; }): MaybePromise<GuideScanResult[]>; evaluate(guideId: string, selectedRuleIds: string[]): MaybePromise<EvaluationResult>; evaluateMany(selections: GuideRuleSelection[]): MaybePromise<EvaluationResult>; listGuideMeta(): GuideMetaView[]; getGuideMeta(guideId?: string): GuideMetaView | undefined; buildGuideViews(): MaybePromise<GuideStructuralView[]>; }",
     "GuideEvaluationUnitInput": "export interface GuideEvaluationUnitInput { scopeId: string; start: DocumentByteOffset; end: DocumentByteOffset; offsetEncoding: 'utf-8-bytes'; }",
     "GuideFactKind": "export type GuideFactKind = 'accepted-finding' | 'manual-selection' | 'projected-finding';",
