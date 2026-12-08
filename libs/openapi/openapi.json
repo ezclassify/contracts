@@ -7608,7 +7608,7 @@
           },
           "valid": {
             "type": "boolean",
-            "description": "Whether the marking's own text stands: no entry of `errors` is an error, as `ValidateResult.valid` defines it. Each entry of `surfaces` carries its own, so a host can write an output that stands while another does not. `detail.process` judges every fact and keeps every error."
+            "description": "Whether the marking's own text stands: no entry of `errors` is an error, as `ValidateResult.valid` defines it. Each entry of `surfaces` carries its own, so a host can tell an output that stands from one that does not. `detail.process` judges every fact and keeps every error."
           },
           "errors": {
             "type": "array",
@@ -8533,13 +8533,6 @@
               }
             ],
             "description": "Advisory compilation additionally assuming unresolved nominations."
-          },
-          "suggested": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "The unit's authored marking raised to hold what the accepted guidance calls for there, as a marking in the unit's role: a suggestion the host may put in that unit's marking field. Null when no finding is accepted for the unit, when the authored marking already meets what is called for, for the document unit, and when no valid marking keeps everything the author wrote and holds what is called for."
           }
         },
         "required": [
@@ -8548,8 +8541,7 @@
           "offsetEncoding",
           "projected",
           "scopeId",
-          "start",
-          "suggested"
+          "start"
         ],
         "description": "Determined and projected compilation for one document unit."
       },

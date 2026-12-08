@@ -254,7 +254,6 @@ expectTypeOf<GuideUnitEvaluation>().toEqualTypeOf<{
     offsetEncoding: 'utf-8-bytes';
     determined: GuideCompiledResult | null;
     projected: GuideCompiledResult | null;
-    suggested: string | null;
 }>();
 expectTypeOf<GuideContentEvaluation>().toEqualTypeOf<{
     documentDigest: string;

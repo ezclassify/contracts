@@ -394,8 +394,8 @@ export interface GuideCompiledResult {
     /**
      * Whether the marking's own text stands: no entry of `errors` is an
      * error, as `ValidateResult.valid` defines it. Each entry of `surfaces`
-     * carries its own, so a host can write an output that stands while
-     * another does not. `detail.process` judges every fact and keeps every
+     * carries its own, so a host can tell an output that stands from
+     * one that does not. `detail.process` judges every fact and keeps every
      * error.
      */
     valid: boolean;
@@ -470,15 +470,6 @@ export interface GuideUnitEvaluation extends GuideEvaluationUnitInput {
     determined: GuideCompiledResult | null;
     /** Advisory compilation additionally assuming unresolved nominations. */
     projected: GuideCompiledResult | null;
-    /**
-     * The unit's authored marking raised to hold what the accepted guidance
-     * calls for there, as a marking in the unit's role: a suggestion the host
-     * may put in that unit's marking field. Null when no finding is accepted
-     * for the unit, when the authored marking already meets what is called for,
-     * for the document unit, and when no valid marking keeps everything the
-     * author wrote and holds what is called for.
-     */
-    suggested: string | null;
 }
 
 /** Complete evidence and compilation result for document guide evaluation. */

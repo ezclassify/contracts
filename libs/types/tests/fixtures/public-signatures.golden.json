@@ -225,7 +225,7 @@
     "GuideSearchResult": "export interface GuideSearchResult { rule: GuideRule; guideId?: string; matchedKeywords: string[]; score: number; }",
     "GuideStructuralView": "export interface GuideStructuralView { id: string; name: string; description: string; marking?: string; categories: Array<{ id: string; label: string; items: GuideRuleView[]; }>; uncategorized: GuideRuleView[]; vocabulary?: Vocabulary; }",
     "GuideSummary": "export interface GuideSummary extends ArtifactReference { name: string; issuer?: string; issued?: string; contact?: string; vocabulary?: Vocabulary; }",
-    "GuideUnitEvaluation": "export interface GuideUnitEvaluation extends GuideEvaluationUnitInput { determined: GuideCompiledResult | null; projected: GuideCompiledResult | null; suggested: string | null; }",
+    "GuideUnitEvaluation": "export interface GuideUnitEvaluation extends GuideEvaluationUnitInput { determined: GuideCompiledResult | null; projected: GuideCompiledResult | null; }",
     "GuideView": "export interface GuideView { id: string; name: string; version: string; description?: string; schemeId: string; }",
     "GuideWhen": "export interface GuideWhen { any?: GuideWhenNode[]; all?: GuideWhenNode[]; none?: GuideWhenNode[]; }",
     "GuideWhenDoc": "export interface GuideWhenDoc { any?: GuideWhenNodeDoc[]; all?: GuideWhenNodeDoc[]; none?: GuideWhenNodeDoc[]; }",
