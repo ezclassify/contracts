@@ -312,9 +312,11 @@ export interface GuideNomination {
      * requires, decided by the marking alone: it reads in full without errors
      * and its own text states the rule's outcome, value for value and, in a
      * category that rolls up by intersection or a pipeline, no more than it;
-     * and no computed rule depends on the rule. A covered finding asks nothing
-     * of the author. Accepting it cites the rule, which adds its basis and
-     * duration to the record and leaves the marking as it is.
+     * its whole meets the rule the same way; and no computed rule depends on
+     * the rule. With no decision, accepting a covered finding would write no
+     * marking anywhere in the document: its write set holds edits for record
+     * surfaces only, which add the rule's basis and duration to the record. A
+     * finding whose acceptance would change any marking is not covered.
      */
     covered: boolean;
 }
@@ -475,65 +477,73 @@ export interface GuideContentExclusion {
     offsetEncoding: 'utf-8-bytes';
 }
 
-/** What writing the accepted guidance does to one marking. */
-export type ProposalStatus = 'unchanged' | 'raised' | 'needs-review' | 'not-combined';
+/**
+ * One replacement a host makes in the submitted text so the document states
+ * what the accepted guidance requires. An edit touches only its own scope: two
+ * marks on one line are two scopes, and the edit for one never rewrites the
+ * other.
+ */
+export interface GuideEdit {
+    /** The scope id of the unit or surface this edit writes. */
+    scopeId: string;
+    /**
+     * The byte range of the submitted text this edit replaces: the mark for a
+     * marked part, an insert point for unmarked text, one range for each
+     * occurrence of the whole, or an authored record block. `start` equal to
+     * `end` inserts. Null when the scope is not in the submitted text, because
+     * the host holds it elsewhere, such as a field of its own; the host then
+     * writes `text` to that place and `replaces` is empty.
+     */
+    target: { start: DocumentByteOffset; end: DocumentByteOffset } | null;
+    /**
+     * What the submitted text holds at `target`, empty for an insert or a null
+     * target. A host applies the edit only while the document still holds this
+     * text there; when it does not, the assessment is stale and nothing is
+     * written until the host asks again.
+     */
+    replaces: string;
+    /**
+     * The complete replacement, exactly as it is to stand: the scope written as
+     * the scheme writes it in its role, including whatever the scheme's layout
+     * puts around a part mark. A host writes it as it is and never adds,
+     * removes or rearranges anything in it.
+     */
+    text: string;
+}
 
-/** The authored marking of one unit raised to cover what the accepted guidance requires. */
-export interface ProposedMarking {
-    /**
-     * What writing the guidance does to the marking:
-     *
-     * - `unchanged`: the authored marking already meets the minimum. It reads
-     *   in full without errors, holds every fact the minimum requires, states
-     *   no more than the minimum allows in a category that rolls up by
-     *   `intersection` or a `pipeline`, and, for the whole, covers every part.
-     *   There is nothing to write.
-     * - `raised`: `rendered` is the authored marking, or none for an unmarked
-     *   span, with what the accepted guidance requires added to it. The text
-     *   reads back in full and is valid in its role, holds every fact the
-     *   guidance requires, and keeps every fact the author wrote. Where the
-     *   guidance narrows a list the author shares with it, in a category that
-     *   rolls up by `intersection`, the narrowed list is kept. For the whole,
-     *   it also covers every part as it will stand, and a part reads the same
-     *   beside the whole it will stand beside. It is the only status a host
-     *   writes, and it needs no further check.
-     * - `needs-review`: the result does not stand, does not hold what it must,
-     *   or leaves out something the author wrote. `rendered` and `errors` say
-     *   why. A host does not write it.
-     * - `not-combined`: the authored marking could not be read in full, so
-     *   nothing was combined. `rendered` is empty and the minimum is
-     *   `determined.rendered`. For the whole, it also holds when the wholes
-     *   the document carries disagree or one was not read in full, and when
-     *   the document carries no whole and a part mark was not read in full. A
-     *   host does not write it.
-     */
-    status: ProposalStatus;
-    /**
-     * The marking to write, in the role the unit has, part or whole. Empty
-     * unless the status is `raised` or `needs-review`. For a part it is the
-     * marking's own text, without the wrapper the scheme writes around a part
-     * mark in running text, as `determined.rendered` is.
-     */
-    rendered: string;
-    /** The errors that stand against it. Empty when the status is `raised` or `unchanged`. */
+/** A scope the accepted guidance could not be written to safely, and why. */
+export interface GuideWriteRefusal {
+    /** The scope id of the unit or surface that could not be written safely. */
+    scopeId: string;
+    /** Why the scope could not be written. */
     errors: ValidationError[];
 }
 
 /**
- * The proposal for the whole marking. It also carries every other surface
- * written from the proposed facts and the guidance's record, so a surface such
- * as a record of authority is judged beside the marking it is written with.
+ * What a host writes to make the document state what the accepted guidance
+ * requires. The set is checked as a whole on the document the edits produce:
+ * every part mark reads in full and is valid beside the whole that will stand,
+ * the whole covers every part that will stand whether authored or written,
+ * every scope holds the accepted guidance's minimum, the record surfaces the
+ * guidance requires are present and valid, and nothing the author wrote is
+ * lost. The only loss allowed is a list in a category that rolls up by
+ * intersection, narrowed to a non-empty subset by accepted guidance.
+ *
+ * The set never lowers a marking. An accepted finding that cannot write a
+ * lower marking leaves what the author wrote in place, and a host that
+ * withdraws what it wrote restores its own text, never the author's.
  */
-export interface ProposedWholeMarking extends ProposedMarking {
+export interface GuideWriteSet {
     /**
-     * Each other surface to write beside the whole marking that will stand, as
-     * `GuideCompiledResult.surfaces` holds them: beside the raised marking
-     * when `raised`, beside the authored marking when `unchanged`, and none
-     * when `needs-review` or `not-combined`. A surface for a scope the document
-     * already carries keeps every fact written there; one that would not is not
-     * valid, and its errors say it differs from what is written.
+     * Whether every edit is safe to apply together. True: apply every edit.
+     * False: apply none, because one scope could not be written safely, and
+     * show `refused`.
      */
-    surfaces: RenderedSurface[];
+    writable: boolean;
+    /** The edits to apply. Empty when nothing needs writing, and always empty when not writable. */
+    edits: GuideEdit[];
+    /** The scopes that could not be written, with the reason for each. Empty when writable. */
+    refused: GuideWriteRefusal[];
 }
 
 /** Determined and projected compilation for one document unit. */
@@ -542,11 +552,6 @@ export interface GuideUnitEvaluation extends GuideEvaluationUnitInput {
     determined: GuideCompiledResult | null;
     /** Advisory compilation additionally assuming unresolved nominations. */
     projected: GuideCompiledResult | null;
-    /**
-     * The unit's authored marking raised to cover `determined`. Null when
-     * `determined` is null.
-     */
-    proposed: ProposedMarking | null;
 }
 
 /** Complete evidence and compilation result for document guide evaluation. */
@@ -671,11 +676,10 @@ export interface DocumentGuideAssessment {
      */
     projectedWholeCoverage: CoverageReport | null;
     /**
-     * The authored whole raised to cover `determinedRequiredWhole` and every
-     * part as proposed. Null when nothing is determined, and for a scheme that
-     * declares no whole.
+     * What a host writes to make the document state what the accepted guidance
+     * requires. Null when no finding is accepted.
      */
-    proposedWhole: ProposedWholeMarking | null;
+    writes: GuideWriteSet | null;
 }
 
 /**

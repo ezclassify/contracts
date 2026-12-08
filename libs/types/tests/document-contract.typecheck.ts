@@ -47,6 +47,7 @@ import type {
     GuideDecisionResult,
     GuideDeterminationInput,
     GuideDuration,
+    GuideEdit,
     GuideEvaluationUnitInput,
     GuideFactReference,
     GuideFindingDetermination,
@@ -55,12 +56,11 @@ import type {
     GuideScopeCoverage,
     GuideSummary,
     GuideUnitEvaluation,
+    GuideWriteRefusal,
+    GuideWriteSet,
     ManualGuideSelection,
     ManualGuideSelectionInput,
     MarkingValidation,
-    ProposalStatus,
-    ProposedMarking,
-    ProposedWholeMarking,
     RecognitionResult,
     RenderedSurface,
     RuleReference,
@@ -212,19 +212,20 @@ expectTypeOf<GuideBasis>().toEqualTypeOf<{
     rule: RuleReference;
     statedOn: string[];
 }>();
-expectTypeOf<ProposalStatus>().toEqualTypeOf<
-    'unchanged' | 'raised' | 'needs-review' | 'not-combined'
->();
-expectTypeOf<ProposedMarking>().toEqualTypeOf<{
-    status: ProposalStatus;
-    rendered: string;
+expectTypeOf<GuideEdit>().toEqualTypeOf<{
+    scopeId: string;
+    target: { start: number; end: number } | null;
+    replaces: string;
+    text: string;
+}>();
+expectTypeOf<GuideWriteRefusal>().toEqualTypeOf<{
+    scopeId: string;
     errors: ValidationError[];
 }>();
-expectTypeOf<ProposedWholeMarking>().toEqualTypeOf<{
-    status: ProposalStatus;
-    rendered: string;
-    errors: ValidationError[];
-    surfaces: RenderedSurface[];
+expectTypeOf<GuideWriteSet>().toEqualTypeOf<{
+    writable: boolean;
+    edits: GuideEdit[];
+    refused: GuideWriteRefusal[];
 }>();
 expectTypeOf<GuideComputedRule>().toEqualTypeOf<{
     rule: RuleReference;
@@ -273,7 +274,6 @@ expectTypeOf<GuideUnitEvaluation>().toEqualTypeOf<{
     offsetEncoding: 'utf-8-bytes';
     determined: GuideCompiledResult | null;
     projected: GuideCompiledResult | null;
-    proposed: ProposedMarking | null;
 }>();
 expectTypeOf<GuideContentEvaluation>().toEqualTypeOf<{
     documentDigest: string;
@@ -324,7 +324,7 @@ expectTypeOf<DocumentGuideAssessment>().toEqualTypeOf<{
     projectedRequiredWhole: GuideCompiledResult | null;
     determinedWholeCoverage: CoverageReport | null;
     projectedWholeCoverage: CoverageReport | null;
-    proposedWhole: ProposedWholeMarking | null;
+    writes: GuideWriteSet | null;
 }>();
 
 expectTypeOf<AccessOperandSource>().toEqualTypeOf<
