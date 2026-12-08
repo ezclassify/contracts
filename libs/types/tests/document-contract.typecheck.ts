@@ -124,6 +124,7 @@ expectTypeOf<DocumentInputErrorDetail>().toEqualTypeOf<
     | 'invalid-actor'
     | 'invalid-reason'
     | 'unknown-held-scope'
+    | 'duplicate-held-scope'
 >();
 expectTypeOf<DocumentResponseProfile>().toEqualTypeOf<
     'summary' | 'standard' | 'full'

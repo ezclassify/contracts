@@ -6047,7 +6047,7 @@
             "items": {
               "$ref": "#/components/schemas/DocumentHeldScope"
             },
-            "description": "Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted guidance do not write, or one named twice, is refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`."
+            "description": "Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted guidance do not write is refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`; one named twice, with the detail `duplicate-held-scope`."
           },
           "responseProfile": {
             "$ref": "#/components/schemas/DocumentResponseProfile",
@@ -6085,7 +6085,7 @@
             "items": {
               "$ref": "#/components/schemas/DocumentHeldScope"
             },
-            "description": "Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted guidance do not write, or one named twice, is refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`."
+            "description": "Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted guidance do not write is refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`; one named twice, with the detail `duplicate-held-scope`."
           },
           "responseProfile": {
             "$ref": "#/components/schemas/DocumentResponseProfile",
@@ -6915,9 +6915,10 @@
           "invalid-document-date",
           "invalid-actor",
           "invalid-reason",
-          "unknown-held-scope"
+          "unknown-held-scope",
+          "duplicate-held-scope"
         ],
-        "description": "Stable INVALID_INPUT detail values emitted by document operations.\n\n- `unknown-finding`: answered only by the decision route, with status 400,   when the decision names a finding the document does not hold. The audit   route ignores such a determination instead of refusing it.\n- `invalid-document-date`: the `documentDate` is not a real calendar date.\n- `invalid-actor`: the `actor` has an `id` or `name` that is empty after   trimming, or that contains a control character or a line break.\n- `invalid-reason`: a determination's `reason` contains a control character   other than a line break or a tab.\n- `unknown-held-scope`: a `held` entry names a scope the scheme and the   accepted guidance do not write, or names the same scope twice."
+        "description": "Stable INVALID_INPUT detail values emitted by document operations.\n\n- `unknown-finding`: answered only by the decision route, with status 400,   when the decision names a finding the document does not hold. The audit   route ignores such a determination instead of refusing it.\n- `invalid-document-date`: the `documentDate` is not a real calendar date.\n- `invalid-actor`: the `actor` has an `id` or `name` that is empty after   trimming, or that contains a control character or a line break.\n- `invalid-reason`: a determination's `reason` contains a control character   other than a line break or a tab.\n- `unknown-held-scope`: a `held` entry names a scope the scheme and the   accepted guidance do not write.\n- `duplicate-held-scope`: `held` names the same scope twice."
       },
       "DocumentMarkingRequirements": {
         "type": "object",

@@ -2333,8 +2333,8 @@ components:
             Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The
             runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for
             it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted
-            guidance do not write, or one named twice, is refused with 400 `INVALID_INPUT` and the detail
-            `unknown-held-scope`.
+            guidance do not write is refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`; one named
+            twice, with the detail `duplicate-held-scope`.
         responseProfile:
           $ref: "#/components/schemas/DocumentResponseProfile"
           description: Detail projection applied after the complete audit is evaluated.
@@ -2372,8 +2372,8 @@ components:
             Scopes the host holds outside `text`, such as a banner field or a record of authority kept as fields. The
             runtime reads each held scope exactly as it would in the text and includes it in the audit, so an edit for
             it has a null `target` and `replaces` equal to this entry's `text`. A scope id the scheme and the accepted
-            guidance do not write, or one named twice, is refused with 400 `INVALID_INPUT` and the detail
-            `unknown-held-scope`.
+            guidance do not write is refused with 400 `INVALID_INPUT` and the detail `unknown-held-scope`; one named
+            twice, with the detail `duplicate-held-scope`.
         responseProfile:
           $ref: "#/components/schemas/DocumentResponseProfile"
           description: Detail projection applied after the complete audit is evaluated.
@@ -3156,6 +3156,7 @@ components:
         - invalid-actor
         - invalid-reason
         - unknown-held-scope
+        - duplicate-held-scope
       description: >-
         Stable INVALID_INPUT detail values emitted by document operations.
 
@@ -3170,8 +3171,9 @@ components:
 
         - `invalid-reason`: a determination's `reason` contains a control character   other than a line break or a tab.
 
-        - `unknown-held-scope`: a `held` entry names a scope the scheme and the   accepted guidance do not write, or
-        names the same scope twice.
+        - `unknown-held-scope`: a `held` entry names a scope the scheme and the   accepted guidance do not write.
+
+        - `duplicate-held-scope`: `held` names the same scope twice.
     DocumentMarkingRequirements:
       type: object
       properties:

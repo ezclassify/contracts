@@ -75,7 +75,8 @@ export interface AssessmentLimitation {
  * - `invalid-reason`: a determination's `reason` contains a control character
  *   other than a line break or a tab.
  * - `unknown-held-scope`: a `held` entry names a scope the scheme and the
- *   accepted guidance do not write, or names the same scope twice.
+ *   accepted guidance do not write.
+ * - `duplicate-held-scope`: `held` names the same scope twice.
  */
 export type DocumentInputErrorDetail =
     | 'empty-document'
@@ -88,7 +89,8 @@ export type DocumentInputErrorDetail =
     | 'invalid-document-date'
     | 'invalid-actor'
     | 'invalid-reason'
-    | 'unknown-held-scope';
+    | 'unknown-held-scope'
+    | 'duplicate-held-scope';
 
 /**
  * Controls how much evidence detail a document operation returns.
@@ -917,9 +919,9 @@ export interface DocumentAssessmentInput {
      * of authority kept as fields. The runtime reads each held scope exactly
      * as it would in the text and includes it in the audit, so an edit for it
      * has a null `target` and `replaces` equal to this entry's `text`. A scope
-     * id the scheme and the accepted guidance do not write, or one named
-     * twice, is refused with 400 `INVALID_INPUT` and the detail
-     * `unknown-held-scope`. A held scope and the same scope in the text must
+     * id the scheme and the accepted guidance do not write is refused with 400
+     * `INVALID_INPUT` and the detail `unknown-held-scope`; one named twice, with
+     * the detail `duplicate-held-scope`. A held scope and the same scope in the text must
      * agree, as two wholes in the text must; when they do, both are written.
      */
     held?: DocumentHeldScope[];

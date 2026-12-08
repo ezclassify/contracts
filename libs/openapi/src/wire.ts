@@ -336,9 +336,9 @@ export interface CtxDocumentAuditRequestBody {
      * of authority kept as fields. The runtime reads each held scope exactly
      * as it would in the text and includes it in the audit, so an edit for it
      * has a null `target` and `replaces` equal to this entry's `text`. A scope
-     * id the scheme and the accepted guidance do not write, or one named
-     * twice, is refused with 400 `INVALID_INPUT` and the detail
-     * `unknown-held-scope`.
+     * id the scheme and the accepted guidance do not write is refused with 400
+     * `INVALID_INPUT` and the detail `unknown-held-scope`; one named twice, with
+     * the detail `duplicate-held-scope`.
      */
     held?: DocumentHeldScope[];
     /** Detail projection applied after the complete audit is evaluated. */
