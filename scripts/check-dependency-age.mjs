@@ -37,9 +37,10 @@
  * the interval containing the replaced version, at or below the candidate, with
  * the candidate outside every range and `versions` list of every entry for this
  * package. An interval that is open or closed by `last_affected` or `limit`, a
- * GIT range, an unparseable event, a range with no `introduced` or a fix that
- * closes a different interval gives no evidence and leaves the package refused.
- * OSV must also hold no active advisory for the candidate. A malformed or
+ * SEMVER or ECOSYSTEM range with an unparseable event or no `introduced`, or a
+ * fix that closes a different interval gives no evidence and leaves the package
+ * refused. Ranges of other types, such as GIT, are skipped as no evidence. OSV
+ * must also hold no active advisory for the candidate. A malformed or
  * incomplete answer (wrong envelope, a bad continuation token, too many pages,
  * an unreachable source) is refused with "could not confirm a security fix".
  * The admission line names each advisory and the fixed version that covers the
@@ -52,8 +53,8 @@
  * used. When the checkout lacks it, `git fetch --no-tags --depth=1 origin
  * <sha>` brings it, and it is compared as its own tip because a shallow clone
  * cannot compute a merge base. The moving tip of the base branch is never used.
- * A given base ref keeps the merge base and falls back to the ref's tip when
- * history cannot produce one.
+ * A given base ref is read through its merge base with HEAD; when history
+ * cannot produce one there is no base.
  *
  * Usage:
  *
@@ -612,18 +613,13 @@ function discoverBaseCommit(directory) {
 
 /**
  * The commit whose lockfile is the base: for a given ref, the merge base with
- * HEAD, or the ref's own tip when a shallow history has no merge base; with no
- * ref, whatever `discoverBaseCommit` finds, compared as its tip. Null when
- * there is none.
+ * HEAD; with no ref, whatever `discoverBaseCommit` finds, compared as its tip.
+ * Null when there is none.
  */
 function resolveBaseCommit(directory, baseRef) {
     try {
         if (!baseRef) return discoverBaseCommit(directory);
-        try {
-            return git(directory, 'merge-base', 'HEAD', baseRef).trim();
-        } catch {
-            return git(directory, 'rev-parse', `${baseRef}^{commit}`).trim();
-        }
+        return git(directory, 'merge-base', 'HEAD', baseRef).trim();
     } catch {
         return null;
     }

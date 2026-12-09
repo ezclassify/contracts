@@ -780,6 +780,55 @@ describe('dependency quarantine', () => {
             refusedWithoutFix(badRef);
         });
 
+        it('refuses when the given base ref shares no history with HEAD', async () => {
+            const name = 'orphan-pkg';
+            advisories[`npm:${name}@1.0.0`] = [
+                osv('GHSA-orph-0001-aaaa', name, upTo('1.0.1')),
+            ];
+            advisories[`npm:${name}@1.0.1`] = CLEAN;
+            publishTimes[name] = {
+                '1.0.0': isoDaysAgo(90),
+                '1.0.1': isoDaysAgo(1),
+            };
+            const file = repositoryWith(
+                lockfileText(fromRegistry(name, '1.0.1', 'sha512-bb')),
+                lockfileText(fromRegistry(name, '1.0.1', 'sha512-bb')),
+            );
+            const dir = path.dirname(file);
+            const git = (...args: string[]) =>
+                execFileSync(
+                    'git',
+                    [
+                        '-c',
+                        'user.name=t',
+                        '-c',
+                        'user.email=t@example.test',
+                        '-C',
+                        dir,
+                        ...args,
+                    ],
+                    { stdio: 'ignore' },
+                );
+            // An unrelated branch whose tip locks the predecessor: with no
+            // merge base it names no base, so its tip is not compared.
+            const head = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], {
+                encoding: 'utf8',
+            }).trim();
+            git('checkout', '-q', '--orphan', 'unrelated');
+            writeFileSync(
+                file,
+                lockfileText(fromRegistry(name, '1.0.0', 'sha512-aa')),
+            );
+            git('add', '-A');
+            git('commit', '-q', '-m', 'unrelated');
+            git('checkout', '-q', '-f', head);
+            const result = await run(file, {
+                EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: 'unrelated',
+            });
+            refusedWithoutFix(result);
+            expect(result.output).toContain('base lockfile could not be read');
+        });
+
         it('refuses a candidate that records no integrity', async () => {
             advisories['npm:noint-pkg@1.0.0'] = [
                 osv('GHSA-noin-0001-aaaa', 'noint-pkg', upTo('1.0.1')),
