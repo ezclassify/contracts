@@ -22,7 +22,9 @@ const publishTimes: Record<string, Record<string, string>> = {};
  * OSV stand-in: `name@version` to the advisory records it answers with. A name
  * starting `down-` answers 500; one starting `garbled-` answers a wrong shape.
  */
-const advisories: Record<string, Array<Record<string, string>>> = {};
+const advisories: Record<string, Array<Record<string, unknown>>> = {};
+/** OSV record endpoint stand-in: advisory id to its full record. */
+const records: Record<string, unknown> = {};
 let server: Server;
 let registry: string;
 
@@ -32,6 +34,17 @@ function isoDaysAgo(days: number): string {
 
 beforeAll(async () => {
     server = createServer((request, response) => {
+        if (request.method === 'GET' && request.url?.startsWith('/v1/vulns/')) {
+            const record =
+                records[
+                    decodeURIComponent(request.url.slice('/v1/vulns/'.length))
+                ];
+            response.writeHead(record ? 200 : 404, {
+                'content-type': 'application/json',
+            });
+            response.end(JSON.stringify(record ?? {}));
+            return;
+        }
         if (request.method === 'POST' && request.url === '/v1/query') {
             let text = '';
             request.on('data', (chunk) => (text += String(chunk)));
@@ -45,18 +58,30 @@ beforeAll(async () => {
                     return;
                 }
                 response.writeHead(200, { 'content-type': 'application/json' });
-                if (pkg.name.startsWith('garbled-')) {
-                    response.end('{"vulns":"none"}');
-                    return;
+                const answer = (body: unknown) =>
+                    response.end(JSON.stringify(body));
+                if (pkg.name.startsWith('garbled-'))
+                    return answer({ vulns: 'none' });
+                if (pkg.name.startsWith('array-')) return answer([]);
+                if (pkg.name.startsWith('badvulns-'))
+                    return answer({ vulns: [1] });
+                if (pkg.name.startsWith('badtoken-')) {
+                    return answer({ vulns: [], next_page_token: 5 });
                 }
-                response.end(
-                    JSON.stringify({
-                        vulns:
-                            advisories[
-                                `${pkg.ecosystem}:${pkg.name}@${version}`
-                            ] ?? [],
-                    }),
-                );
+                if (pkg.name.startsWith('emptytoken-')) {
+                    return answer({ vulns: [], next_page_token: '' });
+                }
+                if (pkg.name.startsWith('endless-')) {
+                    return answer({ vulns: [], next_page_token: 'more' });
+                }
+                const found =
+                    advisories[`${pkg.ecosystem}:${pkg.name}@${version}`] ?? [];
+                // An id-only answer must be completed from the record endpoint.
+                answer({
+                    vulns: pkg.name.startsWith('idonly-')
+                        ? found.map(({ id }) => ({ id }))
+                        : found,
+                });
             });
             return;
         }
@@ -126,7 +151,11 @@ function lockfileText(packages: Record<string, unknown>): string {
  * holds `head`, as lockfile text. Returns the head lockfile's path; the base
  * ref for the gate is `HEAD~1`.
  */
-function repositoryWith(base: string, head: string): string {
+function repositoryWith(
+    base: string,
+    head: string,
+    otherLock?: { base: string; head: string },
+): string {
     const dir = mkdtempSync(
         path.join(tmpdir(), 'contracts-dependency-age-git-'),
     );
@@ -145,8 +174,14 @@ function repositoryWith(base: string, head: string): string {
             { stdio: 'ignore' },
         );
     git('init', '-q');
-    for (const text of [base, head]) {
+    for (const [index, text] of [base, head].entries()) {
         writeFileSync(path.join(dir, 'package-lock.json'), text);
+        if (otherLock !== undefined) {
+            writeFileSync(
+                path.join(dir, 'other-lock.json'),
+                index === 0 ? otherLock.base : otherLock.head,
+            );
+        }
         git('add', '-A');
         git('commit', '-q', '--allow-empty', '-m', 'lock');
     }
@@ -278,6 +313,36 @@ describe('dependency quarantine', () => {
         expect(result.output).toContain('fresh-lib@9.9.9');
     });
     describe('packages inside the window that need no wait', () => {
+        type Osv = Record<string, unknown>;
+        const CLEAN: Osv[] = [];
+        /** An OSV record: `name` is affected over the range `events`. */
+        const osv = (
+            id: string,
+            name: string,
+            events: Array<Record<string, string>>,
+            {
+                ecosystem = 'npm',
+                type = 'SEMVER',
+                affected = {},
+                extra = {},
+            }: {
+                ecosystem?: string;
+                type?: string;
+                affected?: Osv;
+                extra?: Osv;
+            } = {},
+        ): Osv => ({
+            id,
+            affected: [
+                {
+                    package: { name, ecosystem },
+                    ranges: [{ type, events }],
+                    ...affected,
+                },
+            ],
+            ...extra,
+        });
+        const upTo = (fixed: string) => [{ introduced: '0' }, { fixed }];
         const fixEnv = { EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: 'HEAD~1' };
 
         /**
@@ -288,10 +353,11 @@ describe('dependency quarantine', () => {
             name: string,
             base: Record<string, unknown>,
             head: Record<string, unknown>,
+            candidate = '1.0.1',
         ) {
             publishTimes[name] = {
                 '1.0.0': isoDaysAgo(90),
-                '1.0.1': isoDaysAgo(1),
+                [candidate]: isoDaysAgo(1),
             };
             return run(
                 repositoryWith(lockfileText(base), lockfileText(head)),
@@ -299,105 +365,432 @@ describe('dependency quarantine', () => {
             );
         }
 
-        it('admits a young version that clears an advisory on the version it replaces', async () => {
-            advisories['npm:fix-pkg@1.0.0'] = [
-                { id: 'GHSA-aaaa-bbbb-cccc' },
-                { id: 'GHSA-dddd-eeee-ffff' },
-            ];
-            const result = await runFix(
-                'fix-pkg',
-                fromRegistry('fix-pkg', '1.0.0'),
-                fromRegistry('fix-pkg', '1.0.1'),
+        /**
+         * `name` locked at 1.0.0 on the base and at the candidate on the head,
+         * with `found` advisories on 1.0.0.
+         */
+        function fixScenario(
+            name: string,
+            found: Osv[],
+            candidateAdvisories: Osv[] = CLEAN,
+            candidate = '1.0.1',
+        ) {
+            advisories[`npm:${name}@1.0.0`] = found;
+            advisories[`npm:${name}@${candidate}`] = candidateAdvisories;
+            for (const record of found)
+                records[record['id'] as string] = record;
+            return runFix(
+                name,
+                fromRegistry(name, '1.0.0', 'sha512-aa'),
+                fromRegistry(name, candidate, 'sha512-bb'),
+                candidate,
             );
+        }
+
+        /** The advisory is served id-only and its detailed record is `detail`. */
+        function detailScenario(name: string, id: string, detail: unknown) {
+            records[id] = detail;
+            advisories[`npm:${name}@1.0.0`] = [{ id }];
+            advisories[`npm:${name}@1.0.1`] = CLEAN;
+            return runFix(
+                name,
+                fromRegistry(name, '1.0.0', 'sha512-aa'),
+                fromRegistry(name, '1.0.1', 'sha512-bb'),
+            );
+        }
+
+        const refusedWithoutFix = (result: {
+            status: number;
+            output: string;
+        }) => {
+            expect(result.status, result.output).toBe(1);
+            expect(result.output).not.toContain('security fix:');
+            expect(result.output).toContain('published');
+        };
+
+        const couldNotConfirm = (
+            name: string,
+            result: { status: number; output: string },
+        ) => {
+            expect(result.status, `${name}: ${result.output}`).toBe(1);
+            expect(result.output).toContain(`${name}@1.0.1 was published`);
+            expect(result.output).toContain(
+                'the advisory source could not confirm a security fix',
+            );
+        };
+
+        it('admits a young version that advisory fix metadata puts outside the affected range', async () => {
+            const result = await fixScenario('fix-pkg', [
+                osv('GHSA-aaaa-bbbb-cccc', 'fix-pkg', [
+                    { introduced: '1.0.0' },
+                    { fixed: '1.0.1' },
+                ]),
+                osv('GHSA-dddd-eeee-ffff', 'fix-pkg', [
+                    ...upTo('1.0.0-rc.1'),
+                    { introduced: '1.0.0-rc.2' },
+                    { fixed: '1.0.1' },
+                ]),
+            ]);
             expect(result.status, result.output).toBe(0);
             expect(result.output).toContain(
-                'security fix: fix-pkg@1.0.1 replaces 1.0.0 and clears GHSA-aaaa-bbbb-cccc, GHSA-dddd-eeee-ffff.',
+                'security fix: fix-pkg@1.0.1 replaces 1.0.0; GHSA-aaaa-bbbb-cccc fixed in 1.0.1, GHSA-dddd-eeee-ffff fixed in 1.0.1.',
             );
             expect(result.output).toContain('Admitted 1 security fix(es)');
         });
 
-        it('refuses a young version when the version it replaces has no advisory', async () => {
-            const result = await runFix(
-                'clean-pkg',
-                fromRegistry('clean-pkg', '1.0.0'),
-                fromRegistry('clean-pkg', '1.0.1'),
-            );
-            expect(result.status, result.output).toBe(1);
-            expect(result.output).toContain('clean-pkg@1.0.1');
+        it('completes an id-only advisory answer from the record endpoint', async () => {
+            const result = await fixScenario('idonly-pkg', [
+                osv('GHSA-idon-0001-aaaa', 'idonly-pkg', upTo('1.0.1')),
+            ]);
+            expect(result.status, result.output).toBe(0);
         });
 
-        it('refuses a young version that still has an advisory of its own', async () => {
-            advisories['npm:still-pkg@1.0.0'] = [{ id: 'GHSA-1111-2222-3333' }];
-            advisories['npm:still-pkg@1.0.1'] = [{ id: 'GHSA-1111-2222-3333' }];
-            const result = await runFix(
-                'still-pkg',
-                fromRegistry('still-pkg', '1.0.0'),
-                fromRegistry('still-pkg', '1.0.1'),
+        it('refuses a young version when the version it replaces has no advisory', async () => {
+            refusedWithoutFix(await fixScenario('clean-pkg', CLEAN));
+        });
+
+        it('refuses when the advisory has no fixed event', async () => {
+            refusedWithoutFix(
+                await fixScenario('nofix-pkg', [
+                    osv('GHSA-nofx-0001-aaaa', 'nofix-pkg', [
+                        { introduced: '0' },
+                    ]),
+                ]),
             );
-            expect(result.status, result.output).toBe(1);
-            expect(result.output).not.toContain('security fix:');
+        });
+
+        it('refuses when the fixed version is above the candidate', async () => {
+            refusedWithoutFix(
+                await fixScenario('late-pkg', [
+                    osv('GHSA-late-0001-aaaa', 'late-pkg', upTo('1.0.2')),
+                ]),
+            );
+        });
+
+        it('refuses when the candidate falls in a later affected interval', async () => {
+            refusedWithoutFix(
+                await fixScenario('again-pkg', [
+                    osv('GHSA-agai-0001-aaaa', 'again-pkg', [
+                        { introduced: '0' },
+                        { fixed: '1.0.0-rc.9' },
+                        { introduced: '1.0.1' },
+                        { fixed: '1.0.5' },
+                    ]),
+                ]),
+            );
+        });
+
+        it('refuses when the advisory names another package or ecosystem', async () => {
+            refusedWithoutFix(
+                await fixScenario('other-pkg', [
+                    osv('GHSA-othr-0001-aaaa', 'someone-else', upTo('1.0.1')),
+                ]),
+            );
+            refusedWithoutFix(
+                await fixScenario('eco-pkg', [
+                    osv('GHSA-ecoo-0001-aaaa', 'eco-pkg', upTo('1.0.1'), {
+                        ecosystem: 'crates.io',
+                    }),
+                ]),
+            );
+        });
+
+        it('refuses when the replaced version is not in the affected range', async () => {
+            refusedWithoutFix(
+                await fixScenario('outside-pkg', [
+                    osv('GHSA-outs-0001-aaaa', 'outside-pkg', [
+                        { introduced: '1.0.5' },
+                        { fixed: '1.0.9' },
+                    ]),
+                ]),
+            );
+        });
+
+        it('refuses a last_affected, limit, GIT or versions-only entry as fix evidence', async () => {
+            refusedWithoutFix(
+                await fixScenario('last-pkg', [
+                    osv('GHSA-last-0001-aaaa', 'last-pkg', [
+                        { introduced: '0' },
+                        { last_affected: '1.0.0' },
+                    ]),
+                ]),
+            );
+            refusedWithoutFix(
+                await fixScenario('limit-pkg', [
+                    osv('GHSA-limt-0001-aaaa', 'limit-pkg', [
+                        { introduced: '0' },
+                        { fixed: '1.0.1' },
+                        { limit: '1.0.9' },
+                    ]),
+                ]),
+            );
+            refusedWithoutFix(
+                await fixScenario('git-pkg', [
+                    osv('GHSA-gitt-0001-aaaa', 'git-pkg', upTo('abcdef'), {
+                        type: 'GIT',
+                        affected: { versions: ['1.0.0'] },
+                    }),
+                ]),
+            );
+            refusedWithoutFix(
+                await fixScenario('list-pkg', [
+                    {
+                        id: 'GHSA-list-0001-aaaa',
+                        affected: [
+                            {
+                                package: { name: 'list-pkg', ecosystem: 'npm' },
+                                versions: ['1.0.0'],
+                            },
+                        ],
+                    },
+                ]),
+            );
+        });
+
+        it('refuses when one of two advisories lacks fix evidence', async () => {
+            refusedWithoutFix(
+                await fixScenario('half-pkg', [
+                    osv('GHSA-half-0001-aaaa', 'half-pkg', upTo('1.0.1')),
+                    osv('GHSA-half-0002-aaaa', 'half-pkg', [
+                        { introduced: '0' },
+                    ]),
+                ]),
+            );
+        });
+
+        it('refuses when the candidate still has an advisory of its own', async () => {
+            refusedWithoutFix(
+                await fixScenario(
+                    'still-pkg',
+                    [osv('GHSA-stil-0001-aaaa', 'still-pkg', upTo('1.0.1'))],
+                    [
+                        osv('GHSA-stil-0002-aaaa', 'still-pkg', [
+                            { introduced: '1.0.1' },
+                        ]),
+                    ],
+                ),
+            );
+        });
+
+        it('ignores a withdrawn advisory, alone or beside a real one', async () => {
+            const withdrawn = { withdrawn: '2026-11-01T00:00:00Z' };
+            refusedWithoutFix(
+                await fixScenario('withdrawn-pkg', [
+                    osv('GHSA-wdrn-0001-aaaa', 'withdrawn-pkg', upTo('1.0.1'), {
+                        extra: withdrawn,
+                    }),
+                ]),
+            );
+            const result = await fixScenario('mixed-pkg', [
+                osv('GHSA-mixd-0001-aaaa', 'mixed-pkg', [{ introduced: '0' }], {
+                    extra: withdrawn,
+                }),
+                osv('GHSA-mixd-0002-aaaa', 'mixed-pkg', upTo('1.0.1')),
+            ]);
+            expect(result.status, result.output).toBe(0);
+            expect(result.output).not.toContain('GHSA-mixd-0001-aaaa');
+        });
+
+        it('fails and names the package on a malformed, partial or unreachable answer', async () => {
+            for (const name of [
+                'down-pkg',
+                'garbled-pkg',
+                'array-pkg',
+                'badvulns-pkg',
+                'badtoken-pkg',
+                'emptytoken-pkg',
+                'endless-pkg',
+            ]) {
+                couldNotConfirm(
+                    name,
+                    await fixScenario(name, [
+                        osv('GHSA-mlfm-0001-aaaa', name, upTo('1.0.1')),
+                    ]),
+                );
+            }
+        });
+
+        it('takes the replaced version only from the same lockfile', async () => {
+            const name = 'split-pkg';
+            advisories[`npm:${name}@1.0.0`] = [
+                osv('GHSA-splt-0001-aaaa', name, upTo('1.0.1')),
+            ];
+            advisories[`npm:${name}@1.0.1`] = CLEAN;
+            publishTimes[name] = {
+                '1.0.0': isoDaysAgo(90),
+                '1.0.1': isoDaysAgo(1),
+            };
+            const old = lockfileText(fromRegistry(name, '1.0.0', 'sha512-aa'));
+            const next = lockfileText(fromRegistry(name, '1.0.1', 'sha512-bb'));
+            const empty = lockfileText({});
+            // Another lockfile in the repository held the old version; this one did not.
+            const result = await run(
+                repositoryWith(empty, next, { base: old, head: empty }),
+                fixEnv,
+            );
+            refusedWithoutFix(result);
+        });
+
+        it('credits only the fix that closes the interval containing the replaced version', async () => {
+            const twoIntervals = (last: Array<Record<string, string>>) => [
+                { introduced: '0' },
+                { fixed: '0.5.0' },
+                { introduced: '0.9.0' },
+                ...last,
+            ];
+            const admitted = await fixScenario('twice-pkg', [
+                osv(
+                    'GHSA-twic-0001-aaaa',
+                    'twice-pkg',
+                    twoIntervals([{ fixed: '1.0.1' }]),
+                ),
+            ]);
+            expect(admitted.status, admitted.output).toBe(0);
+            expect(admitted.output).toContain(
+                'GHSA-twic-0001-aaaa fixed in 1.0.1',
+            );
+            // The earlier interval's fix is at or below the candidate but closes another transition.
+            refusedWithoutFix(
+                await fixScenario('open-pkg', [
+                    osv('GHSA-open-0001-aaaa', 'open-pkg', twoIntervals([])),
+                ]),
+            );
+            refusedWithoutFix(
+                await fixScenario('later-pkg', [
+                    osv(
+                        'GHSA-ltr2-0001-aaaa',
+                        'later-pkg',
+                        twoIntervals([{ fixed: '1.5.0' }]),
+                    ),
+                ]),
+            );
+        });
+
+        it('refuses when the candidate sits in another entry of the advisory for this package', async () => {
+            const record = osv(
+                'GHSA-entr-0001-aaaa',
+                'entry-pkg',
+                upTo('1.0.1'),
+            );
+            (record['affected'] as Osv[]).push({
+                package: { name: 'entry-pkg', ecosystem: 'npm' },
+                ranges: [
+                    {
+                        type: 'SEMVER',
+                        events: [{ introduced: '1.0.1' }, { fixed: '1.0.9' }],
+                    },
+                ],
+            });
+            refusedWithoutFix(await fixScenario('entry-pkg', [record]));
+        });
+
+        it('refuses an entry for this package that cannot be evaluated', async () => {
+            refusedWithoutFix(
+                await fixScenario('badver-pkg', [
+                    osv('GHSA-badv-0001-aaaa', 'badver-pkg', [
+                        { introduced: '0' },
+                        { fixed: 'not-semver' },
+                    ]),
+                ]),
+            );
+            const record = osv(
+                'GHSA-uneval-0001',
+                'unevaluable-pkg',
+                upTo('1.0.1'),
+            );
+            (record['affected'] as Osv[]).push({
+                package: { name: 'unevaluable-pkg', ecosystem: 'npm' },
+                ranges: [
+                    {
+                        type: 'SEMVER',
+                        events: [
+                            { introduced: '2.0.0' },
+                            { last_affected: '2.1.0' },
+                        ],
+                    },
+                ],
+            });
+            refusedWithoutFix(await fixScenario('unevaluable-pkg', [record]));
+        });
+
+        it('validates a detailed advisory record as strictly as a query record', async () => {
+            const good = (name: string) =>
+                osv('GHSA-dtl0-0001-aaaa', name, upTo('1.0.1'));
+            const admitted = await detailScenario(
+                'idonly-ok-pkg',
+                'GHSA-dtl0-0001-aaaa',
+                good('idonly-ok-pkg'),
+            );
+            expect(admitted.status, admitted.output).toBe(0);
+            // Withdrawn in the detail: not credited, and with nothing else there is no fix.
+            refusedWithoutFix(
+                await detailScenario('idonly-gone-pkg', 'GHSA-dtl0-0002-aaaa', {
+                    ...osv(
+                        'GHSA-dtl0-0002-aaaa',
+                        'idonly-gone-pkg',
+                        upTo('1.0.1'),
+                    ),
+                    withdrawn: '2026-11-01T00:00:00Z',
+                }),
+            );
+            for (const [name, id, detail] of [
+                ['idonly-id-pkg', 'GHSA-dtl0-0003-aaaa', good('idonly-id-pkg')],
+                [
+                    'idonly-bare-pkg',
+                    'GHSA-dtl0-0004-aaaa',
+                    { id: 'GHSA-dtl0-0004-aaaa' },
+                ],
+                [
+                    'idonly-shape-pkg',
+                    'GHSA-dtl0-0005-aaaa',
+                    { id: 'GHSA-dtl0-0005-aaaa', affected: 'all' },
+                ],
+            ] as Array<[string, string, unknown]>) {
+                couldNotConfirm(name, await detailScenario(name, id, detail));
+            }
         });
 
         it('refuses a young package that is new on the head', async () => {
-            advisories['npm:new-pkg@1.0.0'] = [{ id: 'GHSA-4444-5555-6666' }];
-            const result = await runFix(
-                'new-pkg',
-                {},
-                fromRegistry('new-pkg', '1.0.1'),
+            advisories['npm:new-pkg@1.0.0'] = [
+                osv('GHSA-newp-0001-aaaa', 'new-pkg', upTo('1.0.1')),
+            ];
+            refusedWithoutFix(
+                await runFix(
+                    'new-pkg',
+                    {},
+                    fromRegistry('new-pkg', '1.0.1', 'sha512-bb'),
+                ),
             );
-            expect(result.status, result.output).toBe(1);
-            expect(result.output).not.toContain('security fix:');
         });
 
         it('refuses without a readable base lockfile', async () => {
-            advisories['npm:unbased-pkg@1.0.0'] = [
-                { id: 'GHSA-7777-8888-9999' },
-            ];
             publishTimes['unbased-pkg'] = { '1.0.1': isoDaysAgo(1) };
             const noBaseRef = await run(
-                lockfile(fromRegistry('unbased-pkg', '1.0.1')),
+                lockfile(fromRegistry('unbased-pkg', '1.0.1', 'sha512-bb')),
             );
-            expect(noBaseRef.status, noBaseRef.output).toBe(1);
+            refusedWithoutFix(noBaseRef);
+            expect(noBaseRef.output).toContain(
+                'base lockfile could not be read',
+            );
             // A base ref that names nothing in the repository reads as unreadable.
             const badRef = await run(
-                lockfile(fromRegistry('unbased-pkg', '1.0.1')),
+                lockfile(fromRegistry('unbased-pkg', '1.0.1', 'sha512-bb')),
                 { EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: 'no-such-ref' },
             );
-            expect(badRef.status, badRef.output).toBe(1);
-            expect(`${noBaseRef.output}${badRef.output}`).not.toContain(
-                'security fix:',
-            );
+            refusedWithoutFix(badRef);
         });
 
-        it('ignores a withdrawn advisory on the version it replaces', async () => {
-            advisories['npm:withdrawn-pkg@1.0.0'] = [
-                {
-                    id: 'GHSA-aaaa-0000-bbbb',
-                    withdrawn: '2026-11-01T00:00:00Z',
-                },
+        it('refuses a candidate that records no integrity', async () => {
+            advisories['npm:noint-pkg@1.0.0'] = [
+                osv('GHSA-noin-0001-aaaa', 'noint-pkg', upTo('1.0.1')),
             ];
-            const result = await runFix(
-                'withdrawn-pkg',
-                fromRegistry('withdrawn-pkg', '1.0.0'),
-                fromRegistry('withdrawn-pkg', '1.0.1'),
+            refusedWithoutFix(
+                await runFix(
+                    'noint-pkg',
+                    fromRegistry('noint-pkg', '1.0.0', 'sha512-aa'),
+                    fromRegistry('noint-pkg', '1.0.1'),
+                ),
             );
-            expect(result.status, result.output).toBe(1);
-            expect(result.output).not.toContain('security fix:');
-        });
-
-        it('fails and names the package when the advisory source is down or malformed', async () => {
-            for (const name of ['down-pkg', 'garbled-pkg']) {
-                const result = await runFix(
-                    name,
-                    fromRegistry(name, '1.0.0'),
-                    fromRegistry(name, '1.0.1'),
-                );
-                expect(result.status, result.output).toBe(1);
-                expect(result.output).toContain(`${name}@1.0.1 was published`);
-                expect(result.output).toContain(
-                    'the advisory source could not confirm a security fix',
-                );
-            }
         });
 
         it('admits a young version the base lockfile already holds unchanged', async () => {
@@ -411,15 +804,70 @@ describe('dependency quarantine', () => {
         });
 
         it('refuses a young version whose integrity differs from the one the base holds', async () => {
-            const result = await runFix(
-                'swapped-pkg',
-                fromRegistry('swapped-pkg', '1.0.1', 'sha512-one'),
-                fromRegistry('swapped-pkg', '1.0.1', 'sha512-two'),
+            refusedWithoutFix(
+                await runFix(
+                    'swapped-pkg',
+                    fromRegistry('swapped-pkg', '1.0.1', 'sha512-one'),
+                    fromRegistry('swapped-pkg', '1.0.1', 'sha512-two'),
+                ),
+            );
+        });
+
+        it('judges two artifacts of one name and version on their own identities', async () => {
+            publishTimes['twin-pkg'] = { '1.0.1': isoDaysAgo(1) };
+            const copy = (integrity: string) => ({
+                version: '1.0.1',
+                resolved: `${registry}/twin-pkg/-/twin-pkg-1.0.1.tgz`,
+                integrity,
+            });
+            const result = await run(
+                repositoryWith(
+                    lockfileText({
+                        'node_modules/twin-pkg': copy('sha512-same'),
+                    }),
+                    lockfileText({
+                        'node_modules/twin-pkg': copy('sha512-other'),
+                        'node_modules/host/node_modules/twin-pkg':
+                            copy('sha512-same'),
+                    }),
+                ),
+                fixEnv,
             );
             expect(result.status, result.output).toBe(1);
-            expect(result.output).toContain('swapped-pkg@1.0.1');
+            expect(
+                result.output.match(/twin-pkg@1\.0\.1 published/g),
+            ).toHaveLength(1);
         });
-        describe('base discovery from the CI environment', () => {
+
+        it('refuses a candidate served from another registry origin than the base', async () => {
+            advisories['npm:moved-pkg@1.0.0'] = [
+                osv('GHSA-movd-0001-aaaa', 'moved-pkg', upTo('1.0.1')),
+            ];
+            advisories['npm:moved-pkg@1.0.1'] = CLEAN;
+            publishTimes['moved-pkg'] = {
+                '1.0.0': isoDaysAgo(90),
+                '1.0.1': isoDaysAgo(1),
+            };
+            const elsewhere = registry.replace('127.0.0.1', 'localhost');
+            const result = await run(
+                repositoryWith(
+                    lockfileText(
+                        fromRegistry('moved-pkg', '1.0.0', 'sha512-aa'),
+                    ),
+                    lockfileText({
+                        'node_modules/moved-pkg': {
+                            version: '1.0.1',
+                            resolved: `${elsewhere}/moved-pkg/-/moved-pkg-1.0.1.tgz`,
+                            integrity: 'sha512-bb',
+                        },
+                    }),
+                ),
+                fixEnv,
+            );
+            refusedWithoutFix(result);
+        });
+
+        describe('base discovery from the CI event file', () => {
             const git = (dir: string, ...args: string[]) =>
                 execFileSync(
                     'git',
@@ -438,8 +886,7 @@ describe('dependency quarantine', () => {
             /**
              * A shallow clone, as actions/checkout leaves one, whose origin has
              * since gained a base commit (`main`) the clone does not hold. The
-             * clone's own head commit locks `head`. Returns the clone's
-             * lockfile path and the base commit's sha.
+             * clone's own head commit locks `head`.
              */
             function shallowClone(base: string, head: string) {
                 const origin = mkdtempSync(
@@ -464,19 +911,20 @@ describe('dependency quarantine', () => {
                 git(clone, 'add', '-A');
                 git(clone, 'commit', '-q', '-m', 'head');
                 return {
+                    origin,
                     file: path.join(clone, 'package-lock.json'),
                     baseSha: git(origin, 'rev-parse', 'HEAD'),
                 };
             }
 
-            const eventFile = (before: string) => {
+            const eventFile = (event: unknown) => {
                 const file = path.join(
                     mkdtempSync(
                         path.join(tmpdir(), 'contracts-dependency-age-event-'),
                     ),
                     'event.json',
                 );
-                writeFileSync(file, JSON.stringify({ before }));
+                writeFileSync(file, JSON.stringify(event));
                 return file;
             };
 
@@ -485,18 +933,23 @@ describe('dependency quarantine', () => {
                     '1.0.0': isoDaysAgo(90),
                     '1.0.1': isoDaysAgo(1),
                 };
-                advisories[`npm:${name}@1.0.0`] = [
-                    { id: 'GHSA-ci00-ci00-ci00' },
-                ];
+                const found = [osv('GHSA-ci00-ci00-ci00', name, upTo('1.0.1'))];
+                advisories[`npm:${name}@1.0.0`] = found;
+                advisories[`npm:${name}@1.0.1`] = CLEAN;
+                records['GHSA-ci00-ci00-ci00'] = found[0];
                 return shallowClone(
-                    lockfileText(fromRegistry(name, '1.0.0')),
-                    lockfileText(fromRegistry(name, '1.0.1')),
+                    lockfileText(fromRegistry(name, '1.0.0', 'sha512-aa')),
+                    lockfileText(fromRegistry(name, '1.0.1', 'sha512-bb')),
                 );
             }
 
-            it('fetches the pull request target branch named by GITHUB_BASE_REF', async () => {
-                const { file } = fixture('pr-pkg');
-                const result = await run(file, { GITHUB_BASE_REF: 'main' });
+            it('fetches the pull request base commit named in the event file', async () => {
+                const { file, baseSha } = fixture('pr-pkg');
+                const result = await run(file, {
+                    GITHUB_EVENT_PATH: eventFile({
+                        pull_request: { base: { sha: baseSha } },
+                    }),
+                });
                 expect(result.status, result.output).toBe(0);
                 expect(result.output).toContain('security fix: pr-pkg@1.0.1');
             });
@@ -504,35 +957,73 @@ describe('dependency quarantine', () => {
             it('fetches the commit the push event file names as before', async () => {
                 const { file, baseSha } = fixture('push-pkg');
                 const result = await run(file, {
-                    GITHUB_EVENT_PATH: eventFile(baseSha),
+                    GITHUB_EVENT_PATH: eventFile({ before: baseSha }),
                 });
                 expect(result.status, result.output).toBe(0);
                 expect(result.output).toContain('security fix: push-pkg@1.0.1');
             });
 
-            it('ignores an all-zero before and says the base could not be read', async () => {
-                const { file } = fixture('zero-pkg');
+            it('compares the event commit even after the base branch has advanced', async () => {
+                const { origin, file, baseSha } = fixture('moving-pkg');
+                // The base branch moves on to hold the very lockfile the head
+                // proposes. Its tip would make the candidate "already locked".
+                writeFileSync(
+                    path.join(origin, 'package-lock.json'),
+                    lockfileText(
+                        fromRegistry('moving-pkg', '1.0.1', 'sha512-bb'),
+                    ),
+                );
+                git(origin, 'add', '-A');
+                git(origin, 'commit', '-q', '-m', 'advance');
                 const result = await run(file, {
-                    GITHUB_EVENT_PATH: eventFile('0'.repeat(40)),
+                    GITHUB_BASE_REF: 'main',
+                    GITHUB_EVENT_PATH: eventFile({
+                        pull_request: { base: { sha: baseSha } },
+                    }),
                 });
-                expect(result.status, result.output).toBe(1);
-                expect(result.output).toContain('zero-pkg@1.0.1');
+                expect(result.status, result.output).toBe(0);
+                expect(result.output).toContain(
+                    'security fix: moving-pkg@1.0.1',
+                );
+                expect(result.output).toContain(
+                    'Admitted 1 security fix(es) and 0 package(s)',
+                );
+            });
+
+            it('does not use GITHUB_BASE_REF without an event commit', async () => {
+                const { file } = fixture('ref-pkg');
+                const result = await run(file, { GITHUB_BASE_REF: 'main' });
+                refusedWithoutFix(result);
                 expect(result.output).toContain(
                     'base lockfile could not be read',
                 );
             });
 
-            it('refuses when the base cannot be fetched', async () => {
+            it('ignores an all-zero or malformed before and says the base could not be read', async () => {
+                const { file } = fixture('zero-pkg');
+                for (const before of ['0'.repeat(40), 'not-a-sha']) {
+                    const result = await run(file, {
+                        GITHUB_EVENT_PATH: eventFile({ before }),
+                    });
+                    refusedWithoutFix(result);
+                    expect(result.output).toContain('zero-pkg@1.0.1');
+                    expect(result.output).toContain(
+                        'base lockfile could not be read',
+                    );
+                }
+            });
+
+            it('refuses when the event commit cannot be fetched', async () => {
                 const { file } = fixture('nofetch-pkg');
                 const result = await run(file, {
-                    GITHUB_BASE_REF: 'no-such-branch',
+                    GITHUB_EVENT_PATH: eventFile({
+                        pull_request: { base: { sha: 'a'.repeat(40) } },
+                    }),
                 });
-                expect(result.status, result.output).toBe(1);
-                expect(result.output).toContain('nofetch-pkg@1.0.1');
+                refusedWithoutFix(result);
                 expect(result.output).toContain(
                     'base lockfile could not be read',
                 );
-                expect(result.output).not.toContain('security fix:');
             });
         });
     });
