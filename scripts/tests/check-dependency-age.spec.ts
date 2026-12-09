@@ -56,6 +56,8 @@ beforeAll(async () => {
                     package: { name: string; ecosystem: string };
                 };
                 advisoryQueries.push(`${pkg.name}@${version}`);
+                // Accepts the request and never answers.
+                if (pkg.name.startsWith('stalled-')) return;
                 if (pkg.name.startsWith('down-')) {
                     response.writeHead(500).end('{}');
                     return;
@@ -106,6 +108,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+    server.closeAllConnections();
     await new Promise<void>((done, fail) =>
         server.close((error) => (error ? fail(error) : done())),
     );
@@ -212,6 +215,7 @@ function run(
                     EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API: registry,
                     EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: '',
                     BASE_SHA: '',
+                    EZCLASSIFY_DEPENDENCY_AGE_BASE_LOCKFILE: '',
                     GITHUB_BASE_REF: '',
                     GITHUB_EVENT_PATH: '',
                     ...env,
@@ -1082,6 +1086,64 @@ describe('dependency quarantine', () => {
                     }),
                 ]),
             );
+        });
+
+        it('judges a fix against a base lockfile on disk, which admits nothing by holding it', async () => {
+            const name = 'file-pkg';
+            advisories[`npm:${name}@1.0.0`] = [
+                osv('GHSA-file-0001-aaaa', name, upTo('1.0.1')),
+            ];
+            advisories[`npm:${name}@1.0.1`] = CLEAN;
+            publishTimes[name] = {
+                '1.0.0': isoDaysAgo(90),
+                '1.0.1': isoDaysAgo(1),
+            };
+            const base = lockfile(fromRegistry(name, '1.0.0', 'sha512-aa'));
+            const head = lockfile(fromRegistry(name, '1.0.1', 'sha512-bb'));
+            const fixed = await run(head, {
+                EZCLASSIFY_DEPENDENCY_AGE_BASE_LOCKFILE: base,
+            });
+            expect(fixed.status, fixed.output).toBe(0);
+            expect(fixed.output).toContain(
+                'security fix: file-pkg@1.0.1 replaces 1.0.0; GHSA-file-0001-aaaa fixed in 1.0.1.',
+            );
+
+            publishTimes['file-held-pkg'] = { '1.0.1': isoDaysAgo(1) };
+            const held = lockfile(
+                fromRegistry('file-held-pkg', '1.0.1', 'sha512-held'),
+            );
+            const unchanged = await run(held, {
+                EZCLASSIFY_DEPENDENCY_AGE_BASE_LOCKFILE: held,
+            });
+            refusedWithoutFix(unchanged);
+            expect(unchanged.output).toContain('file-held-pkg@1.0.1');
+
+            const missing = await run(held, {
+                EZCLASSIFY_DEPENDENCY_AGE_BASE_LOCKFILE: `${held}.absent`,
+            });
+            refusedWithoutFix(missing);
+            expect(missing.output).toContain('could not be read');
+        });
+
+        it('stops at the overall time bound when the advisory source stalls', async () => {
+            const name = 'stalled-pkg';
+            publishTimes[name] = {
+                '1.0.0': isoDaysAgo(90),
+                '1.0.1': isoDaysAgo(1),
+            };
+            const result = await run(
+                repositoryWith(
+                    lockfileText(fromRegistry(name, '1.0.0', 'sha512-aa')),
+                    lockfileText(fromRegistry(name, '1.0.1', 'sha512-bb')),
+                ),
+                {
+                    ...fixEnv,
+                    EZCLASSIFY_DEPENDENCY_AGE_OVERALL_TIMEOUT_MS: '1000',
+                },
+            );
+            expect(result.status, result.output).toBe(1);
+            expect(result.output).toContain('stalled-pkg@1.0.1 was published');
+            expect(result.output).toContain('the run passed its time bound');
         });
 
         describe('base discovery from the CI event file', () => {
