@@ -20,7 +20,7 @@
  * window that the base lockfile already holds, with the same version and the
  * same integrity, is not entering in this change and is admitted without a
  * query; it was judged when it entered. Without a readable base this admits
- * nothing.
+ * nothing, and the gate says so in one line.
  *
  * A package inside the window is otherwise admitted when it is a security fix
  * for the version it replaces. The replaced version is the one the same
@@ -31,6 +31,16 @@
  * base lockfile, a missing base ref or an advisory source that cannot answer
  * leaves the package refused. OSV is asked only about packages that are inside
  * the window.
+ *
+ * With no base ref given, the gate finds its base from the GitHub Actions
+ * environment. A pull request run fetches the tip of the branch
+ * `GITHUB_BASE_REF` names; a push run takes `before` from the event file at
+ * `GITHUB_EVENT_PATH` (an all-zero sha, a new branch, names no base) and
+ * fetches that commit when the checkout lacks it. Each fetch is `git fetch
+ * --no-tags --depth=1 origin` for that one ref or commit. A shallow clone
+ * cannot compute a merge base, so a discovered base is compared as its own tip.
+ * A given base ref keeps the merge base and falls back to the ref's tip when
+ * history cannot produce one.
  *
  * Usage:
  *
@@ -309,22 +319,82 @@ async function fetchAdvisoryIds(advisoryApi, name, version) {
 }
 
 /**
- * Versions of each package the lockfile locks at the merge base of HEAD and
- * `baseRef`, as `name -> Map(version -> integrity)`, or null when the base
- * lockfile cannot be read.
+ * One git command in `directory`, with the request timeout; throws when git
+ * fails.
+ */
+function git(directory, ...args) {
+    return execFileSync('git', ['-C', directory, ...args], {
+        encoding: 'utf8',
+        timeout: REQUEST_TIMEOUT_MS,
+        maxBuffer: 256 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore'],
+    });
+}
+
+/**
+ * The commit this run is compared against when no base was given, found from
+ * the GitHub Actions environment, or null. A pull request run names its target
+ * branch in `GITHUB_BASE_REF`; a push run carries the previous tip as `before`
+ * in the event file, which is all zeros for a new branch. The default shallow
+ * checkout holds neither commit, so it is fetched alone, at depth 1.
+ */
+function discoverBaseCommit(directory) {
+    try {
+        const branch = process.env['GITHUB_BASE_REF'];
+        if (branch) {
+            git(directory, 'fetch', '--no-tags', '--depth=1', 'origin', branch);
+            return git(directory, 'rev-parse', 'FETCH_HEAD^{commit}').trim();
+        }
+        const eventPath = process.env['GITHUB_EVENT_PATH'];
+        if (!eventPath) return null;
+        const before = JSON.parse(readFileSync(eventPath, 'utf8'))?.before;
+        if (typeof before !== 'string' || !/^[0-9a-f]{40,64}$/.test(before))
+            return null;
+        if (/^0+$/.test(before)) return null;
+        try {
+            git(directory, 'cat-file', '-e', `${before}^{commit}`);
+        } catch {
+            git(directory, 'fetch', '--no-tags', '--depth=1', 'origin', before);
+        }
+        return before;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * The commit whose lockfile is the base: for a given ref, the merge base with
+ * HEAD, or the ref's own tip when a shallow history has no merge base; with no
+ * ref, whatever `discoverBaseCommit` finds, compared as its tip because a
+ * shallow clone cannot compute a merge base. Null when there is none.
+ */
+function resolveBaseCommit(directory, baseRef) {
+    try {
+        if (!baseRef) return discoverBaseCommit(directory);
+        try {
+            return git(directory, 'merge-base', 'HEAD', baseRef).trim();
+        } catch {
+            return git(directory, 'rev-parse', `${baseRef}^{commit}`).trim();
+        }
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Versions of each package the lockfile locks on the base, as `name ->
+ * Map(version -> integrity)`, or null when the base lockfile cannot be read.
  */
 function readBaseVersions(lockfilePath, baseRef, defaultRegistry) {
-    if (!baseRef) return null;
     try {
-        const git = (...args) =>
-            execFileSync('git', ['-C', dirname(lockfilePath), ...args], {
-                encoding: 'utf8',
-                timeout: REQUEST_TIMEOUT_MS,
-                maxBuffer: 256 * 1024 * 1024,
-                stdio: ['ignore', 'pipe', 'ignore'],
-            });
-        const base = git('merge-base', 'HEAD', baseRef).trim();
-        const text = git('show', `${base}:./${basename(lockfilePath)}`);
+        const directory = dirname(lockfilePath);
+        const commit = resolveBaseCommit(directory, baseRef);
+        if (!commit) return null;
+        const text = git(
+            directory,
+            'show',
+            `${commit}:./${basename(lockfilePath)}`,
+        );
         const versions = new Map();
         for (const entry of collectRegistryPackages(
             JSON.parse(text),
@@ -459,6 +529,11 @@ async function main() {
             baseRef,
             defaultRegistry,
         );
+        if (base === null) {
+            console.error(
+                'Dependency quarantine: the base lockfile could not be read, so no security fix or unchanged version is admitted.',
+            );
+        }
         const current = new Map();
         for (const entry of packages) {
             if (!current.has(entry.name)) current.set(entry.name, new Set());

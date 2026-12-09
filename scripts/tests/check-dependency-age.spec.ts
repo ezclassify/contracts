@@ -174,6 +174,8 @@ function run(
                     EZCLASSIFY_DEPENDENCY_AGE_ADVISORY_API: registry,
                     EZCLASSIFY_DEPENDENCY_AGE_BASE_REF: '',
                     BASE_SHA: '',
+                    GITHUB_BASE_REF: '',
+                    GITHUB_EVENT_PATH: '',
                     ...env,
                 },
                 encoding: 'utf8',
@@ -333,7 +335,7 @@ describe('dependency quarantine', () => {
                 fromRegistry('still-pkg', '1.0.1'),
             );
             expect(result.status, result.output).toBe(1);
-            expect(result.output).not.toContain('security fix');
+            expect(result.output).not.toContain('security fix:');
         });
 
         it('refuses a young package that is new on the head', async () => {
@@ -344,7 +346,7 @@ describe('dependency quarantine', () => {
                 fromRegistry('new-pkg', '1.0.1'),
             );
             expect(result.status, result.output).toBe(1);
-            expect(result.output).not.toContain('security fix');
+            expect(result.output).not.toContain('security fix:');
         });
 
         it('refuses without a readable base lockfile', async () => {
@@ -363,7 +365,7 @@ describe('dependency quarantine', () => {
             );
             expect(badRef.status, badRef.output).toBe(1);
             expect(`${noBaseRef.output}${badRef.output}`).not.toContain(
-                'security fix',
+                'security fix:',
             );
         });
 
@@ -380,7 +382,7 @@ describe('dependency quarantine', () => {
                 fromRegistry('withdrawn-pkg', '1.0.1'),
             );
             expect(result.status, result.output).toBe(1);
-            expect(result.output).not.toContain('security fix');
+            expect(result.output).not.toContain('security fix:');
         });
 
         it('fails and names the package when the advisory source is down or malformed', async () => {
@@ -416,6 +418,122 @@ describe('dependency quarantine', () => {
             );
             expect(result.status, result.output).toBe(1);
             expect(result.output).toContain('swapped-pkg@1.0.1');
+        });
+        describe('base discovery from the CI environment', () => {
+            const git = (dir: string, ...args: string[]) =>
+                execFileSync(
+                    'git',
+                    [
+                        '-c',
+                        'user.name=t',
+                        '-c',
+                        'user.email=t@example.test',
+                        '-C',
+                        dir,
+                        ...args,
+                    ],
+                    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+                ).trim();
+
+            /**
+             * A shallow clone, as actions/checkout leaves one, whose origin has
+             * since gained a base commit (`main`) the clone does not hold. The
+             * clone's own head commit locks `head`. Returns the clone's
+             * lockfile path and the base commit's sha.
+             */
+            function shallowClone(base: string, head: string) {
+                const origin = mkdtempSync(
+                    path.join(tmpdir(), 'contracts-dependency-age-origin-'),
+                );
+                git(origin, 'init', '-q', '-b', 'main');
+                git(origin, 'commit', '-q', '--allow-empty', '-m', 'initial');
+                const clone = mkdtempSync(
+                    path.join(tmpdir(), 'contracts-dependency-age-clone-'),
+                );
+                execFileSync('git', [
+                    'clone',
+                    '-q',
+                    '--depth=1',
+                    `file://${origin}`,
+                    clone,
+                ]);
+                writeFileSync(path.join(origin, 'package-lock.json'), base);
+                git(origin, 'add', '-A');
+                git(origin, 'commit', '-q', '-m', 'base');
+                writeFileSync(path.join(clone, 'package-lock.json'), head);
+                git(clone, 'add', '-A');
+                git(clone, 'commit', '-q', '-m', 'head');
+                return {
+                    file: path.join(clone, 'package-lock.json'),
+                    baseSha: git(origin, 'rev-parse', 'HEAD'),
+                };
+            }
+
+            const eventFile = (before: string) => {
+                const file = path.join(
+                    mkdtempSync(
+                        path.join(tmpdir(), 'contracts-dependency-age-event-'),
+                    ),
+                    'event.json',
+                );
+                writeFileSync(file, JSON.stringify({ before }));
+                return file;
+            };
+
+            function fixture(name: string) {
+                publishTimes[name] = {
+                    '1.0.0': isoDaysAgo(90),
+                    '1.0.1': isoDaysAgo(1),
+                };
+                advisories[`npm:${name}@1.0.0`] = [
+                    { id: 'GHSA-ci00-ci00-ci00' },
+                ];
+                return shallowClone(
+                    lockfileText(fromRegistry(name, '1.0.0')),
+                    lockfileText(fromRegistry(name, '1.0.1')),
+                );
+            }
+
+            it('fetches the pull request target branch named by GITHUB_BASE_REF', async () => {
+                const { file } = fixture('pr-pkg');
+                const result = await run(file, { GITHUB_BASE_REF: 'main' });
+                expect(result.status, result.output).toBe(0);
+                expect(result.output).toContain('security fix: pr-pkg@1.0.1');
+            });
+
+            it('fetches the commit the push event file names as before', async () => {
+                const { file, baseSha } = fixture('push-pkg');
+                const result = await run(file, {
+                    GITHUB_EVENT_PATH: eventFile(baseSha),
+                });
+                expect(result.status, result.output).toBe(0);
+                expect(result.output).toContain('security fix: push-pkg@1.0.1');
+            });
+
+            it('ignores an all-zero before and says the base could not be read', async () => {
+                const { file } = fixture('zero-pkg');
+                const result = await run(file, {
+                    GITHUB_EVENT_PATH: eventFile('0'.repeat(40)),
+                });
+                expect(result.status, result.output).toBe(1);
+                expect(result.output).toContain('zero-pkg@1.0.1');
+                expect(result.output).toContain(
+                    'base lockfile could not be read',
+                );
+            });
+
+            it('refuses when the base cannot be fetched', async () => {
+                const { file } = fixture('nofetch-pkg');
+                const result = await run(file, {
+                    GITHUB_BASE_REF: 'no-such-branch',
+                });
+                expect(result.status, result.output).toBe(1);
+                expect(result.output).toContain('nofetch-pkg@1.0.1');
+                expect(result.output).toContain(
+                    'base lockfile could not be read',
+                );
+                expect(result.output).not.toContain('security fix:');
+            });
         });
     });
 });
