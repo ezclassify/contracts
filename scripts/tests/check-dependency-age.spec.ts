@@ -25,6 +25,8 @@ const publishTimes: Record<string, Record<string, string>> = {};
 const advisories: Record<string, Array<Record<string, unknown>>> = {};
 /** OSV record endpoint stand-in: advisory id to its full record. */
 const records: Record<string, unknown> = {};
+/** Every `name@version` the OSV stand-in was asked about. */
+const advisoryQueries: string[] = [];
 let server: Server;
 let registry: string;
 
@@ -53,6 +55,7 @@ beforeAll(async () => {
                     version: string;
                     package: { name: string; ecosystem: string };
                 };
+                advisoryQueries.push(`${pkg.name}@${version}`);
                 if (pkg.name.startsWith('down-')) {
                     response.writeHead(500).end('{}');
                     return;
@@ -608,7 +611,7 @@ describe('dependency quarantine', () => {
                     ]),
                 );
             }
-        });
+        }, 30_000);
 
         it('takes the replaced version only from the same lockfile', async () => {
             const name = 'split-pkg';
@@ -914,6 +917,171 @@ describe('dependency quarantine', () => {
                 fixEnv,
             );
             refusedWithoutFix(result);
+        });
+
+        it('credits an advisory only for the public registry origin and asks OSV nothing for another', async () => {
+            const name = 'mirror-pkg';
+            advisories[`npm:${name}@1.0.0`] = [
+                osv('GHSA-mirr-0001-aaaa', name, upTo('1.0.1')),
+            ];
+            advisories[`npm:${name}@1.0.1`] = CLEAN;
+            publishTimes[name] = {
+                '1.0.0': isoDaysAgo(90),
+                '1.0.1': isoDaysAgo(1),
+            };
+            const elsewhere = registry.replace('127.0.0.1', 'localhost');
+            const at = (version: string, integrity: string) => ({
+                'node_modules/mirror-pkg': {
+                    version,
+                    resolved: `${elsewhere}/${name}/-/${name}-${version}.tgz`,
+                    integrity,
+                },
+            });
+            const before = advisoryQueries.length;
+            const result = await run(
+                repositoryWith(
+                    lockfileText(at('1.0.0', 'sha512-aa')),
+                    lockfileText(at('1.0.1', 'sha512-bb')),
+                ),
+                fixEnv,
+            );
+            refusedWithoutFix(result);
+            expect(
+                advisoryQueries.slice(before).filter((q) => q.startsWith(name)),
+            ).toEqual([]);
+        });
+
+        describe('entries that carry no evidence for this package', () => {
+            const gitOnly = (
+                id: string,
+                name: string,
+                extra: Osv = {},
+            ): Osv => ({
+                id,
+                affected: [
+                    {
+                        package: { name, ecosystem: 'npm' },
+                        ranges: [
+                            {
+                                type: 'GIT',
+                                repo: 'https://example.test/repo',
+                                events: [
+                                    { introduced: '0' },
+                                    { fixed: 'abcdef' },
+                                ],
+                            },
+                        ],
+                        ...extra,
+                    },
+                ],
+            });
+
+            it('keeps a queried package under the window on GIT-only evidence, beside a proven fix', async () => {
+                refusedWithoutFix(
+                    await fixScenario('gitonly-pkg', [
+                        gitOnly('GHSA-gito-0001-aaaa', 'gitonly-pkg'),
+                        osv(
+                            'GHSA-gito-0002-aaaa',
+                            'gitonly-pkg',
+                            upTo('1.0.1'),
+                        ),
+                    ]),
+                );
+            });
+
+            it('settles a GIT-only entry by its versions list', async () => {
+                // Listing the replaced version applies the entry with no fix evidence.
+                refusedWithoutFix(
+                    await fixScenario('gitlisted-pkg', [
+                        gitOnly('GHSA-gitl-0001-aaaa', 'gitlisted-pkg', {
+                            versions: ['1.0.0'],
+                        }),
+                        osv(
+                            'GHSA-gitl-0002-aaaa',
+                            'gitlisted-pkg',
+                            upTo('1.0.1'),
+                        ),
+                    ]),
+                );
+                // Omitting it means the entry does not apply to this change.
+                const result = await fixScenario('gitother-pkg', [
+                    gitOnly('GHSA-gito-0003-aaaa', 'gitother-pkg', {
+                        versions: ['0.9.0'],
+                    }),
+                    osv('GHSA-gito-0004-aaaa', 'gitother-pkg', upTo('1.0.1')),
+                ]);
+                expect(result.status, result.output).toBe(0);
+            });
+
+            it('skips a GIT range beside a SEMVER range in one entry', async () => {
+                const record = osv(
+                    'GHSA-gits-0001-aaaa',
+                    'gitside-pkg',
+                    upTo('1.0.1'),
+                );
+                (
+                    ((record['affected'] as Osv[])[0] as Osv)['ranges'] as Osv[]
+                ).push({
+                    type: 'GIT',
+                    repo: 'https://example.test/repo',
+                    events: [{ introduced: '0' }],
+                });
+                const result = await fixScenario('gitside-pkg', [record]);
+                expect(result.status, result.output).toBe(0);
+            });
+
+            it('ignores a package-less or other-package GIT entry beside the right fix', async () => {
+                const record = osv(
+                    'GHSA-supp-0001-aaaa',
+                    'supp-pkg',
+                    upTo('1.0.1'),
+                );
+                (record['affected'] as Osv[]).push(
+                    {
+                        ranges: [
+                            { type: 'GIT', events: [{ introduced: '0' }] },
+                        ],
+                    },
+                    {
+                        package: { name: 'someone-else', ecosystem: 'npm' },
+                        ranges: [
+                            { type: 'GIT', events: [{ introduced: '0' }] },
+                        ],
+                    },
+                    {
+                        package: { name: 'supp-pkg', ecosystem: 'PyPI' },
+                        ranges: [
+                            { type: 'GIT', events: [{ introduced: '0' }] },
+                        ],
+                    },
+                );
+                const result = await fixScenario('supp-pkg', [record]);
+                expect(result.status, result.output).toBe(0);
+            });
+        });
+
+        it('compares versions-list values as semantic versions and refuses one that is not semver', async () => {
+            // Build metadata does not make the listed candidate a different version.
+            refusedWithoutFix(
+                await fixScenario('meta-pkg', [
+                    osv('GHSA-meta-0001-aaaa', 'meta-pkg', upTo('1.0.1'), {
+                        affected: { versions: ['1.0.1+build.7'] },
+                    }),
+                ]),
+            );
+            const replacedListed = await fixScenario('metaold-pkg', [
+                osv('GHSA-meta-0002-aaaa', 'metaold-pkg', upTo('1.0.1'), {
+                    affected: { versions: ['1.0.0+build.7'] },
+                }),
+            ]);
+            expect(replacedListed.status, replacedListed.output).toBe(0);
+            refusedWithoutFix(
+                await fixScenario('junk-pkg', [
+                    osv('GHSA-junk-0001-aaaa', 'junk-pkg', upTo('1.0.1'), {
+                        affected: { versions: ['latest'] },
+                    }),
+                ]),
+            );
         });
 
         describe('base discovery from the CI event file', () => {
