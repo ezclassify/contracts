@@ -589,13 +589,19 @@ export interface DocumentGuideAssessment {
     projectedRequiredWhole: GuideCompiledResult | null;
     /**
      * Authored whole coverage of the determined requirement, compared on the
-     * facts its own output writes, as `GuideScopeCoverage` describes. Null when
-     * there is no determined requirement.
+     * facts its own output writes, as `GuideScopeCoverage` describes. The whole
+     * is covered only when every occurrence of it meets the requirement. Null in
+     * two cases: there is no determined requirement, or there is one and an
+     * authored whole cannot be read, so it cannot be compared with the compiled
+     * marking. A client tells them apart by `determinedRequiredWhole`, which is
+     * null in the first case, and by `status`, which is `not-evaluated` in the
+     * second.
      */
     determinedWholeCoverage: CoverageReport | null;
     /**
      * Authored whole coverage of the projected requirement, compared as
-     * `determinedWholeCoverage` is.
+     * `determinedWholeCoverage` is. Null in the same two cases, judged against
+     * `projectedRequiredWhole`.
      */
     projectedWholeCoverage: CoverageReport | null;
 }
