@@ -23,10 +23,16 @@
  * control plane may be unreachable, or newer generations may be withheld on the
  * way to the runtime. It keeps serving the generation it holds.
  *
+ * `content-refused`: at start the runtime refused one or more content files, or
+ * a Context names a document that did not load, so that Context is not served.
+ * Every other Context is served. The audit log and the start log name each
+ * refused file and the reason.
+ *
  * @public
  */
 export type ReadinessWarning =
     | 'audit-degraded'
     | 'application-allowance-exceeded'
     | 'generation-refused'
-    | 'desired-state-stale';
+    | 'desired-state-stale'
+    | 'content-refused';

@@ -303,6 +303,36 @@ export interface GuideRuleOutcome {
 }
 
 /**
+ * How long a rule's outcome lasts, as the guide states it. Exactly one member
+ * is present.
+ *
+ * @minProperties 1
+ * @maxProperties 1
+ */
+export interface GuideDuration {
+    /**
+     * Whole years, counted from the date of the document the rule is applied
+     * to, never from the guide's date.
+     *
+     * @asType integer
+     * @minimum 1
+     */
+    years?: number;
+    /**
+     * A fixed date, a real calendar date as YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    until?: string;
+    /**
+     * An event, in the guide's words.
+     *
+     * @minLength 1
+     */
+    event?: string;
+}
+
+/**
  * The tests a guide `when` condition can apply to the rules the user
  * selected. `has_concept` and `not_has_concept` name a rule by id in `value`;
  * the `count_*` tests (greater than, greater than or equal, equal, less than,
@@ -370,6 +400,11 @@ export type GuideWhenNode = GuideWhenHas | GuideWhenTest | GuideWhen;
 export interface GuideRule {
     /** Unique identifier within the guide. */
     id: string;
+    /**
+     * The rule's own reference in its guide, such as an item number. Shown
+     * with the guide's name when the rule may apply.
+     */
+    reference?: string;
     /** Human-readable display name. */
     name: string;
     /** Description of the data element this rule covers. */
@@ -397,6 +432,8 @@ export interface GuideRule {
     outcome: GuideRuleOutcome;
     /** Explanation of why this outcome applies. */
     rationale?: string;
+    /** How long the rule's outcome lasts, as the guide states it. */
+    duration?: GuideDuration;
     /**
      * When present, the rule is computed: it activates when this block holds
      * over the rules the user selected, and it is not offered as a checkbox.
@@ -431,6 +468,22 @@ export interface Guide {
     version: string;
     /** Display name. */
     name: string;
+    /** Who issued the guide and owns the decisions in it. */
+    issuer?: string;
+    /**
+     * The date the guide was issued or last reviewed, a real calendar date as
+     * YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    issued?: string;
+    /** Whom to ask about this guide. Shown only: nothing is ever sent to it. */
+    contact?: string;
+    /**
+     * How a marking cites this guide as its basis, in the words its owner
+     * prescribes. Absent, the guide's `name`.
+     */
+    citedAs?: string;
     /** Long description. */
     description: string;
     /**
@@ -508,7 +561,8 @@ export interface EvaluationResult {
     activeComputedRules: GuideRule[];
     /**
      * The marking each contributing rule's outcome resolves to. Overridden
-     * rules contribute none.
+     * rules contribute none. In the detail of a guide compiled result, each is
+     * written as the marking's own text, as `aggregatedMarking` is there.
      */
     effectiveMarkings: string[];
     /**

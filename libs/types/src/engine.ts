@@ -30,6 +30,8 @@ import type {
     ContextOperationResult,
     DocumentAssessmentInput,
     DocumentAuditReport,
+    DocumentDecisionInput,
+    DocumentDecisionResult,
     GuideContentEvaluation,
     GuideContentExclusion,
     GuideDeterminationInput,
@@ -2836,6 +2838,19 @@ export interface ContextAdapter {
         input: DocumentAssessmentInput,
     ): MaybePromise<ContextOperationResult<DocumentAuditReport>>;
     /**
+     * Record one decision on a guide finding and answer with the audit that
+     * decision leads to.
+     *
+     * A runtime with an audit log writes the decision there and answers
+     * `recorded: true`. An in-process engine keeps no log and answers
+     * `recorded: false`. The call is never cached.
+     *
+     * @param input - The document, the person deciding, and the decision.
+     */
+    decide(
+        input: DocumentDecisionInput,
+    ): MaybePromise<ContextOperationResult<DocumentDecisionResult>>;
+    /**
      * Evaluate a trusted target through the resolved composition. The distinct
      * name keeps this envelope-returning operation separate from the bare
      * decision {@link AccessEngineAdapter.check} returns.
@@ -2881,6 +2896,9 @@ export interface LocalContextAdapter extends ContextAdapter {
     audit(
         input: DocumentAssessmentInput,
     ): ContextOperationResult<DocumentAuditReport>;
+    decide(
+        input: DocumentDecisionInput,
+    ): ContextOperationResult<DocumentDecisionResult>;
     checkContextAccess(
         target: string | Assertion[],
         userAttributes: Record<string, unknown>,
@@ -3309,6 +3327,9 @@ export interface RemoteContextAdapter extends ContextAdapter {
     audit(
         input: DocumentAssessmentInput,
     ): Promise<ContextOperationResult<DocumentAuditReport>>;
+    decide(
+        input: DocumentDecisionInput,
+    ): Promise<ContextOperationResult<DocumentDecisionResult>>;
     checkContextAccess(
         target: string | Assertion[],
         userAttributes: Record<string, unknown>,

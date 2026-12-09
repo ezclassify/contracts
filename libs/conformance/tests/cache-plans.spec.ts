@@ -195,6 +195,20 @@ describe('cache conformance plans', () => {
         expect(valid).toBe(true);
     });
 
+    it('name a context whose describe exchange the corpus records, so a client can connect', () => {
+        const described = new Set(
+            corpus.cases
+                .filter((entry) => entry.operationId === 'ctxDescribe')
+                .map((entry) => entry.request.path.split('/')[3]),
+        );
+        const named = new Set(
+            document.plans.map((plan) => plan.client.context ?? 'ez-full'),
+        );
+        for (const context of named) {
+            expect(described.has(context), context).toBe(true);
+        }
+    });
+
     it('name each plan and operation once', () => {
         const planIds = document.plans.map((plan) => plan.id);
         expect(new Set(planIds).size).toBe(planIds.length);

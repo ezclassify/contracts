@@ -1,16 +1,23 @@
 # A guide with a computed rule.
 #
 # Read it aloud: this guide offers two rules a reader can select, and a third
-# that applies on its own whenever both of the first two are selected.
+# that applies on its own whenever both of the first two are selected. The guide
+# has an issuer, an issued date and a contact. Every rule has a reference, and
+# the third rule lasts ten years.
 guide:
   id: acme-quickmark-rules
   version: 1.0.0
   name: ACME Quickmark Rules
+  issuer: ACME Records Office
+  issued: '2026-06-02'
+  contact: ACME Records Office help desk
+  cited_as: ACME Quickmark Rules, ACME Records Office, 2026-06-02
   description: Rule pack for the ACME quick-mark workflow.
   target_schemes:
     - id: acme-classification-primary
   rules:
     - id: handles-pii
+      reference: '1.1'
       name: Document handles personally identifiable information
       keywords: [pii, ssn, dob]
       match:
@@ -21,12 +28,16 @@ guide:
       outcome:
         rendered: INTERNAL
     - id: handles-source-code
+      reference: '1.2'
       name: Document contains source code
       keywords: [source-code, git]
       outcome:
         rendered: INTERNAL
     - id: pii-in-code
+      reference: '1.3'
       name: Personal data embedded in source code
+      duration:
+        years: 10
       when:
         all:
           - has: handles-pii

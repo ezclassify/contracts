@@ -355,6 +355,39 @@ export interface GuideCategoryDoc {
 }
 
 /**
+ * How long a rule's outcome lasts, as the guide states it. Exactly one key.
+ *
+ * @public
+ */
+export type GuideDurationDoc =
+    | {
+          /**
+           * Whole years, counted from the date of the document the rule is
+           * applied to, never from the guide's date.
+           *
+           * @asType integer
+           * @minimum 1
+           */
+          years: number;
+      }
+    | {
+          /**
+           * A fixed date, a real calendar date as YYYY-MM-DD.
+           *
+           * @pattern ^\d{4}-\d{2}-\d{2}$
+           */
+          until: string;
+      }
+    | {
+          /**
+           * An event, in the guide's words.
+           *
+           * @minLength 1
+           */
+          event: string;
+      };
+
+/**
  * A guide rule as a guide document authors it. A rule an engine answers with
  * is a `GuideRule`, which carries the same facts in the wire shape and no
  * marking.
@@ -376,6 +409,11 @@ export interface GuideRuleDoc {
      * @pattern ^\S(?:[\s\S]*\S)?$
      */
     id: string;
+    /**
+     * The rule's own reference in its guide, such as an item number. Shown
+     * with the guide's name when the rule may apply.
+     */
+    reference?: string;
     /** Human-readable display name. */
     name: string;
     /**
@@ -399,6 +437,11 @@ export interface GuideRuleDoc {
     outcome: GuideRuleOutcomeDoc;
     /** Explanation of why this outcome applies. */
     rationale?: string;
+    /**
+     * How long the rule's outcome lasts, as the guide states it. A scheme
+     * records it where its `provenance` says to.
+     */
+    duration?: GuideDurationDoc;
     /**
      * When present, the rule is computed: it activates when this block holds
      * over the selectable rules the user selected.
@@ -425,6 +468,22 @@ export interface GuideBlock {
     version: string;
     /** Human-readable guide name. */
     name: string;
+    /** Who issued the guide and owns the decisions in it. Shown when a rule may apply. */
+    issuer?: string;
+    /**
+     * The date the guide was issued or last reviewed, a real calendar date as
+     * YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    issued?: string;
+    /** Whom to ask about this guide. Shown only: nothing is ever sent to it. */
+    contact?: string;
+    /**
+     * How a marking cites this guide as its basis, in the words its owner
+     * prescribes. Absent, the guide's `name`.
+     */
+    cited_as?: string;
     /**
      * The scheme this document's markings are written in. A guide is not a
      * scheme, so it always names one by reference.

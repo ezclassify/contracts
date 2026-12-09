@@ -246,7 +246,7 @@
             "type": "string"
         },
         "DocumentResponseProfile": {
-            "description": "Controls how much evidence detail a document operation returns.",
+            "description": "Controls how much evidence detail a document operation returns.\n\n- `summary`: statuses and counts, without the guide evaluation.\n- `standard`: the default. Each nomination carries its passage and the   passage's text, which is all a caller needs to show a match to a person.\n- `full`: also the matched text of every evidence span, the text of every   authored part, and the complete guide and scheme breakdowns.",
             "enum": ["summary", "standard", "full"],
             "type": "string"
         },
@@ -285,12 +285,8 @@
                     "$ref": "#/definitions/GuideFindingDecision",
                     "description": "Analyst decision for the nominated occurrence."
                 },
-                "documentDigest": {
-                    "description": "Digest of the exact document revision reviewed.",
-                    "type": "string"
-                },
                 "findingId": {
-                    "description": "Stable identifier of the exact nominated occurrence.",
+                    "description": "The nominated occurrence decided on. Its identifier is the content address of the rule and the passage it was found in. It depends on the rule and the passage's words only, so it stays the same while that passage reads the same, wherever it moves, and a decision carries across revisions of the scheme and the composition. Identical passages of one rule are told apart by their order in the document. It changes, and the finding is asked about again, when the rule itself or the passage's words change. Markings in the passage do not count. The audit ignores a determination naming a finding the document does not hold; the decision route refuses a decision on one with `unknown-finding`.",
                     "type": "string"
                 },
                 "proposalOrigin": {
@@ -298,11 +294,11 @@
                     "description": "Optional provenance for how the decision proposal was drafted."
                 },
                 "reason": {
-                    "description": "Analyst-supplied reason for the decision.",
+                    "description": "Optional note from the analyst on the decision. It may run to several lines. The runtime refuses a reason that contains a control character other than a line break or a tab, with 400 `INVALID_INPUT` and the detail `invalid-reason`. It sets no limit on its length beyond the deployment's request body limit.",
                     "type": "string"
                 }
             },
-            "required": ["findingId", "documentDigest", "decision", "reason"],
+            "required": ["findingId", "decision"],
             "type": "object"
         },
         "ManualGuideSelectionInput": {

@@ -7,7 +7,8 @@ import schema from '../generated/validation/v1/guide.schema.json';
  * Root shape: `{ guide: { id, version, name, target_schemes: [...], rules:
  * [...] } }`. Required guide fields: `id`, `version`, `name`,
  * `target_schemes` (at least one entry), and `rules`.
- * `description` is optional.
+ * `description` is optional, and so are the guide's identity fields `issuer`,
+ * `issued`, `contact` and `cited_as`.
  *
  * Used by the guide loader to validate a guide YAML/JSON file before parsing.
  * Works in both Node and browser contexts: imported as a static JSON asset.
@@ -20,6 +21,10 @@ const guideMetadataKeys = new Set([
     'id',
     'version',
     'name',
+    'issuer',
+    'issued',
+    'contact',
+    'cited_as',
     'marking_scheme',
     'marking',
     'description',
@@ -38,7 +43,8 @@ const guideProperties = reader.properties(guideBlock, 'guide');
  * category bodies belong to the complete guide schema.
  *
  * Required identity and target-scheme fields retain their canonical validators,
- * as do optional marking, description, vocabulary, and layer fields.
+ * as do the optional issuer, issued, contact, cited_as, marking, description,
+ * vocabulary, and layer fields.
  */
 export const guideMetaSchema = {
     ...guideBlock,
@@ -60,8 +66,8 @@ export const guideMetaSchema = {
  * Sub-schema for a single guide rule, resolved from `$defs.guide_rule`.
  *
  * Required fields: `id`, `name`, `outcome` (at least one of `rendered` or
- * `concepts`). Optional: `marking`, `keywords`, `match[]`, `category`, `when`,
- * `overrides[]`. Used by guide-rule validators and Studio when editing or
+ * `concepts`). Optional: `reference`, `marking`, `description`, `keywords`,
+ * `match[]`, `category`, `rationale`, `duration`, `when`, `overrides[]`. Used by guide-rule validators and Studio when editing or
  * type-checking individual guide rules.
  */
 export const guideRuleSchema = {

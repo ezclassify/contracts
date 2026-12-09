@@ -30,8 +30,11 @@ npm test
 
 The lockfile is not committed, so `npm run deps:relock` creates one from an
 empty dependency tree and `npm ci` installs exactly that. It resolves only
-versions published at least seven days ago, then fails if any package in the
-lockfile is younger than that or resolves from a machine-local registry.
+versions published at least seven days ago, except that a package with a known
+advisory moves to a newer version when the age gate admits it as the fix for
+that advisory (`scripts/select-security-fixes.mjs`). It then fails if any other
+package in the lockfile is younger than that or resolves from a machine-local
+registry.
 
 [`libs/schemas/generated/`](libs/schemas/generated/) is generated from the types by `npm run bundle` and is
 committed on purpose, so language generators downstream can consume it and drift
@@ -52,7 +55,7 @@ shows up as a diff in review.
 | `npm run notices`                 | Regenerates each package's `THIRD-PARTY-NOTICES.md` from its production dependency tree. `npm run check:notices` checks them without writing.                                                                                                                                    |
 | `npm run validate -- <path>`      | Runs the schema-only validator on a document or a directory.                                                                                                                                                                                                                     |
 | `npm run format:check`            | Prettier, as CI runs it. `npm run format` rewrites.                                                                                                                                                                                                                              |
-| `npm run deps:relock`             | Deletes `node_modules` and the lockfile, resolves a new lockfile from versions published at least seven days ago, then runs the two checks below.                                                                                                                                |
+| `npm run deps:relock`             | Deletes `node_modules` and the lockfile, resolves a new lockfile from versions published at least seven days ago, moves a package with a known advisory to the newer version the age gate admits as its fix, then runs the two checks below.                                     |
 | `npm run check:lockfile-portable` | Fails if the lockfile resolves anything from a machine-local registry.                                                                                                                                                                                                           |
 | `npm run check:dependency-age`    | Fails if any registry package in the lockfile was published less than seven days ago. Contracts packages are workspace links and are not checked.                                                                                                                                |
 

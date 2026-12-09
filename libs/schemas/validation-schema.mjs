@@ -8,6 +8,7 @@ const GUIDE_NAMES = {
     CharacterWindowDoc: 'character_window',
     ConceptRefDoc: 'concept_ref',
     GuideCategoryDoc: 'guide_category',
+    GuideDurationDoc: 'guide_duration',
     GuideLayer: 'guide_layer',
     GuideLayerRemoval: 'guide_layer_removal',
     GuideMatchAllDoc: 'guide_match_all',
@@ -208,6 +209,12 @@ function accessView(schema) {
  * intersection names exactly one of `category` and `categories`.
  */
 function schemeView(schema) {
+    schema.definitions.SchemeProvenanceDoc.anyOf = [
+        { required: ['basis'] },
+        { required: ['applied_by'] },
+        { required: ['duration'] },
+    ];
+    schema.definitions.SchemeProvenanceDurationDoc.minProperties = 1;
     schema.definitions.RollupIntersectDoc.oneOf = [
         { required: ['category'] },
         { required: ['categories'] },

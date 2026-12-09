@@ -152,6 +152,9 @@ export type LayerRemovalDoc =
  * refused at load unless the same layer restates the surface with a default
  * it still declares. A condition the removal leaves undecidable is refused at
  * load with the element named; restate that element in the layer.
+ *
+ * A layer that states `provenance` replaces it whole. Removing a concept
+ * `provenance` names is refused unless the same layer restates `provenance`.
  */
 export interface LayerBlockDoc extends LayerBinding {
     /** Elements inherited from below that this layer takes away. */
@@ -973,6 +976,51 @@ export interface RollupStepActionDoc {
          */
         keep_intersection?: boolean;
     };
+    /**
+     * Decide every category of the pipeline from one contributing marking,
+     * so facts that belong together stay together.
+     *
+     * A contributor is one input's facts in the pipeline's categories; an
+     * input that holds none is skipped, and inputs with the same facts count
+     * once, where one day written in two forms its concept accepts is the
+     * same end. Contributors are compared by rank first, category by category in
+     * the pipeline's `categories` order, as a `max` rollup ranks; a
+     * contributor that holds nothing in a category ranks there as the
+     * category's lowest concept. Among contributors equal in rank, the one
+     * whose end is latest wins. A contributor's end is the day its facts of
+     * the `ends` concepts name, read in any form each concept's encoding
+     * accepts; a concept not listed in `ends` gives no end. The winner
+     * supplies all of its facts in the pipeline's categories. A winner with
+     * no end that outranks the rest wins.
+     *
+     * Nothing is chosen, and every contributor's facts stay for the scheme's
+     * own checks to judge, when:
+     *
+     * - a contributor holds an end concept whose value names no day, or its
+     *   ends name different days;
+     * - contributors equal in rank share the latest end, or one of them has
+     *   no end;
+     * - the winner has an end and a contributor it outranks ends later, or
+     *   holds no end to compare.
+     *
+     * Where the scheme lets a category hold several values, facts kept this
+     * way may still make a valid marking. Every category of the pipeline uses
+     * `rollup: pipeline`, and each ranks all of its concepts or none of them.
+     */
+    latest?: RollupLatestDoc;
+}
+
+/** How a `latest` rollup step tells which contributor ends last. */
+export interface RollupLatestDoc {
+    /**
+     * Concepts whose value is the day a contributor ends. Each takes
+     * `text_input` with a `calendar-date` encoding and belongs to one of the
+     * pipeline's categories. A contributor's facts of these concepts must
+     * all name one day for it to have an end.
+     *
+     * @minItems 1
+     */
+    ends: string[];
 }
 
 /** A rollup-pipeline step: a condition and what happens when it holds. */
@@ -2336,6 +2384,78 @@ export interface PartBlockDoc {
     required: RoleRequirementDoc;
 }
 
+/**
+ * The concepts that receive the basis a marking rests on. The basis counts
+ * guides, and cites a guide once: its citation, then its word for several
+ * rules and the reference of each rule of that guide the marking rests on, in
+ * the guide's order. Rules of more than one guide are the basis for
+ * `several`. Guides are taken in order of their id and version.
+ */
+export interface SchemeProvenanceBasisDoc {
+    /**
+     * A text concept that holds the citation of the one guide a marking rests
+     * on, with the reference of each of its rules that applies.
+     */
+    one: string;
+    /** The concept that stands for a basis in more than one guide. */
+    several?: string;
+    /**
+     * A text concept, in a category that holds several values, that receives
+     * one value for each guide the marking rests on when `several` applies:
+     * the guide cited once with its rules, as `one` cites it. An output must
+     * write its category for the list to be shown.
+     */
+    list?: string;
+}
+
+/** The concepts that receive how long a marking's guidance lasts. */
+export interface SchemeProvenanceDurationDoc {
+    /** A text concept with a calendar-date encoding. */
+    date?: string;
+    /** A text concept that holds an event in words. */
+    event?: string;
+}
+
+/**
+ * Where a scheme records what guidance supplies: the basis a marking rests on,
+ * the person applying it, and how long it lasts. A scheme without it records
+ * none of these, and guidance still shows them.
+ *
+ * Every named concept must exist. `basis.one`, `applied_by` and
+ * `duration.event` take `text_input`; `duration.date` takes `text_input` with
+ * a `calendar-date` encoding. At least one of `basis`, `applied_by` and
+ * `duration` is present, and `duration` names at least one concept. A scheme
+ * layer that states `provenance` replaces it whole.
+ *
+ * @public
+ */
+export interface SchemeProvenanceDoc {
+    /**
+     * Provenance is recorded only on a marking where this holds, and a rule
+     * contributes its basis and duration only when its own outcome satisfies
+     * it. Absent, always.
+     *
+     * A rule's duration is a fact of its own outcome, which the scheme's
+     * rollup then combines with the other rules' outcomes, so a pipeline with
+     * a `latest` step compares an end a rule states with one worked out from
+     * another rule's duration. A rule that states no end, an outcome that
+     * states an end other than its rule's duration, a duration in years with
+     * no document date, and a duration of a kind `duration` names no concept
+     * for are limitations, and an output that writes a duration category is
+     * not valid while one stands.
+     */
+    when?: WhenDoc;
+    /** The concepts that receive the basis. */
+    basis?: SchemeProvenanceBasisDoc;
+    /**
+     * A text concept that receives the name of the person applying the
+     * guidance, as the host identified them.
+     */
+    applied_by?: string;
+    /** The concepts that receive the duration. */
+    duration?: SchemeProvenanceDurationDoc;
+}
+
 /** The body inside the top-level `scheme:` envelope. */
 export interface SchemeBlock {
     /** Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection'). */
@@ -2444,6 +2564,8 @@ export interface SchemeBlock {
     parse?: ParseConfigDoc;
     /** Render configuration. */
     render?: RenderConfigDoc;
+    /** Where this scheme records what guidance supplies. */
+    provenance?: SchemeProvenanceDoc;
     /** View filters. */
     filters?: FilterDoc[];
     /**

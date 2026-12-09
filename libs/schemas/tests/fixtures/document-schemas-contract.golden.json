@@ -850,6 +850,49 @@
                 ],
                 "type": "object"
             },
+            "guide_duration": {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "years": {
+                                "minimum": 1,
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "years"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "until": {
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "until"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "event": {
+                                "minLength": 1,
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "event"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            },
             "guide_layer": {
                 "additionalProperties": false,
                 "properties": {
@@ -1122,6 +1165,9 @@
                     "category": {
                         "type": "string"
                     },
+                    "duration": {
+                        "$ref": "#/$defs/guide_duration"
+                    },
                     "id": {
                         "maxLength": 256,
                         "minLength": 1,
@@ -1157,6 +1203,9 @@
                         "type": "array"
                     },
                     "rationale": {
+                        "type": "string"
+                    },
+                    "reference": {
                         "type": "string"
                     },
                     "when": {
@@ -1394,8 +1443,21 @@
                         },
                         "type": "array"
                     },
+                    "cited_as": {
+                        "type": "string"
+                    },
+                    "contact": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
+                        "type": "string"
+                    },
+                    "issued": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                    },
+                    "issuer": {
                         "type": "string"
                     },
                     "layer": {
@@ -3292,6 +3354,22 @@
                 },
                 "type": "object"
             },
+            "RollupLatestDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "ends": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "ends"
+                ],
+                "type": "object"
+            },
             "RollupPipelineDoc": {
                 "additionalProperties": false,
                 "properties": {
@@ -3403,6 +3481,9 @@
                                 "type": "array"
                             }
                         ]
+                    },
+                    "latest": {
+                        "$ref": "#/definitions/RollupLatestDoc"
                     },
                     "move": {
                         "additionalProperties": false,
@@ -3536,6 +3617,9 @@
                     "part": {
                         "$ref": "#/definitions/PartBlockDoc"
                     },
+                    "provenance": {
+                        "$ref": "#/definitions/SchemeProvenanceDoc"
+                    },
                     "render": {
                         "$ref": "#/definitions/RenderConfigDoc"
                     },
@@ -3624,6 +3708,72 @@
                             "$ref": "#/definitions/ConceptDoc"
                         },
                         "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "SchemeProvenanceBasisDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "list": {
+                        "type": "string"
+                    },
+                    "one": {
+                        "type": "string"
+                    },
+                    "several": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "one"
+                ],
+                "type": "object"
+            },
+            "SchemeProvenanceDoc": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "required": [
+                            "basis"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "applied_by"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "duration"
+                        ]
+                    }
+                ],
+                "properties": {
+                    "applied_by": {
+                        "type": "string"
+                    },
+                    "basis": {
+                        "$ref": "#/definitions/SchemeProvenanceBasisDoc"
+                    },
+                    "duration": {
+                        "$ref": "#/definitions/SchemeProvenanceDurationDoc"
+                    },
+                    "when": {
+                        "$ref": "#/definitions/WhenDoc"
+                    }
+                },
+                "type": "object"
+            },
+            "SchemeProvenanceDurationDoc": {
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                    "date": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -4391,9 +4541,6 @@
                     "decision": {
                         "$ref": "#/definitions/GuideFindingDecision"
                     },
-                    "documentDigest": {
-                        "type": "string"
-                    },
                     "findingId": {
                         "type": "string"
                     },
@@ -4406,9 +4553,7 @@
                 },
                 "required": [
                     "findingId",
-                    "documentDigest",
-                    "decision",
-                    "reason"
+                    "decision"
                 ],
                 "type": "object"
             },

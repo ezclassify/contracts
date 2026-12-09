@@ -23,6 +23,9 @@ import type {
     DecisionProposalOrigin,
     DocumentAssessmentInput,
     DocumentAuditReport,
+    DocumentDecisionInput,
+    DocumentDecisionResult,
+    DocumentPassage,
     DocumentGuideAssessment,
     DocumentInputErrorDetail,
     DocumentResponseCounts,
@@ -31,24 +34,32 @@ import type {
     DocumentUnmarkedSpan,
     EvaluationResult,
     Fix,
+    GuideActor,
+    GuideBasis,
     GuideBreakdownEntry,
     GuideCompilationStatus,
     GuideCompiledDetail,
     GuideCompiledResult,
+    GuideComputedRule,
     GuideContentEvaluation,
     GuideContentExclusion,
+    GuideDecisionRecord,
+    GuideDecisionResult,
     GuideDeterminationInput,
+    GuideDuration,
     GuideEvaluationUnitInput,
     GuideFactReference,
     GuideFindingDetermination,
     GuideNomination,
     GuideRuleOutcome,
     GuideScopeCoverage,
+    GuideSummary,
     GuideUnitEvaluation,
     ManualGuideSelection,
     ManualGuideSelectionInput,
     MarkingValidation,
     RecognitionResult,
+    RenderedSurface,
     RuleReference,
     ValidateResult,
     ValidationError,
@@ -102,8 +113,11 @@ expectTypeOf<DocumentInputErrorDetail>().toEqualTypeOf<
     | 'conflicting-guide-determination'
     | 'conflicting-manual-selection'
     | 'manual-selection-duplicates-finding'
-    | 'stale-guide-determination'
     | 'stale-manual-selection'
+    | 'unknown-finding'
+    | 'invalid-document-date'
+    | 'invalid-actor'
+    | 'invalid-reason'
 >();
 expectTypeOf<DocumentResponseProfile>().toEqualTypeOf<
     'summary' | 'standard' | 'full'
@@ -136,10 +150,16 @@ expectTypeOf<DecisionProposalOrigin>().toEqualTypeOf<
 >();
 expectTypeOf<GuideFindingDetermination>().toEqualTypeOf<{
     findingId: string;
-    documentDigest: string;
     decision: 'accepted' | 'rejected';
-    reason: string;
+    reason?: string;
     proposalOrigin?: DecisionProposalOrigin;
+}>();
+expectTypeOf<GuideActor>().toEqualTypeOf<{ id: string; name: string }>();
+expectTypeOf<DocumentPassage>().toEqualTypeOf<{
+    start: number;
+    end: number;
+    offsetEncoding: 'utf-8-bytes';
+    text?: string;
 }>();
 expectTypeOf<ManualGuideSelectionInput>().toEqualTypeOf<{
     documentDigest: string;
@@ -162,12 +182,34 @@ expectTypeOf<GuideDeterminationInput>().toEqualTypeOf<{
 }>();
 expectTypeOf<GuideNomination>().toEqualTypeOf<{
     findingId: string;
-    documentDigest: string;
     origin: 'lexical';
     rule: RuleReference;
+    ruleName: string;
+    reference?: string;
+    description?: string;
+    rationale?: string;
+    duration?: GuideDuration;
+    passage: DocumentPassage;
     evidence: ContentEvidenceSpan[];
     proposedAssertions: AssertionReference[];
-    rationale?: string;
+    proposedRendered: string;
+    scopeId: string;
+    covered: boolean;
+}>();
+expectTypeOf<RenderedSurface>().toEqualTypeOf<{
+    scopeId: string;
+    label: string;
+    rendered: string;
+    valid: boolean;
+    errors: ValidationError[];
+}>();
+expectTypeOf<GuideBasis>().toEqualTypeOf<{
+    citation: string;
+    rule: RuleReference;
+}>();
+expectTypeOf<GuideComputedRule>().toEqualTypeOf<{
+    rule: RuleReference;
+    activatedBy: RuleReference[];
 }>();
 expectTypeOf<GuideCompiledDetail>().toEqualTypeOf<{
     evaluation: EvaluationResult;
@@ -186,8 +228,10 @@ expectTypeOf<GuideCompiledResult>().toEqualTypeOf<{
     valid: boolean;
     errors: ValidationError[];
     warnings: Warning[];
+    surfaces: RenderedSurface[];
+    basis: GuideBasis[];
     directRules: RuleReference[];
-    computedRules: RuleReference[];
+    computedRules: GuideComputedRule[];
     overriddenRules: RuleReference[];
     supportIds: string[];
     detail?: GuideCompiledDetail;
@@ -208,7 +252,6 @@ expectTypeOf<GuideUnitEvaluation>().toEqualTypeOf<{
     start: number;
     end: number;
     offsetEncoding: 'utf-8-bytes';
-    findingIds: string[];
     determined: GuideCompiledResult | null;
     projected: GuideCompiledResult | null;
 }>();
@@ -236,8 +279,20 @@ expectTypeOf<GuideScopeCoverage>().toEqualTypeOf<{
     determinedCoverage: CoverageReport | null;
     projectedCoverage: CoverageReport | null;
 }>();
+expectTypeOf<GuideSummary>().toEqualTypeOf<{
+    kind: ArtifactReference['kind'];
+    id: string;
+    version: string;
+    digest?: string;
+    name: string;
+    issuer?: string;
+    issued?: string;
+    contact?: string;
+    vocabulary?: Vocabulary;
+}>();
 expectTypeOf<DocumentGuideAssessment>().toEqualTypeOf<{
     status: GuideCompilationStatus;
+    guides: GuideSummary[];
     nominationCount: number;
     unresolvedCount: number;
     acceptedCount: number;
@@ -332,6 +387,7 @@ expectTypeOf<MarkingValidation>().toEqualTypeOf<{
     rendered: string;
 }>();
 expectTypeOf<DocumentUnmarkedSpan>().toEqualTypeOf<{
+    scopeId: string;
     start: number;
     end: number;
     offsetEncoding: 'utf-8-bytes';
@@ -374,6 +430,51 @@ expectTypeOf<DocumentAssessmentInput>().toEqualTypeOf<{
     text: string;
     guideDeterminations?: GuideDeterminationInput;
     responseProfile?: DocumentResponseProfile;
+    documentDate?: string;
+    actor?: GuideActor;
+}>();
+expectTypeOf<DocumentDecisionInput>().toEqualTypeOf<{
+    text: string;
+    guideDeterminations?: GuideDeterminationInput;
+    responseProfile?: DocumentResponseProfile;
+    documentDate?: string;
+    actor: GuideActor;
+    determination: GuideFindingDetermination;
+}>();
+expectTypeOf<GuideDecisionRecord>().toEqualTypeOf<{
+    decisionDigest: string;
+    decidedAt: string;
+    actor: GuideActor;
+    findingId: string;
+    decision: 'accepted' | 'rejected';
+    reason?: string;
+    proposalOrigin?: DecisionProposalOrigin;
+    guide: GuideSummary;
+    rule: RuleReference;
+    ruleName: string;
+    reference?: string;
+    passageText: string;
+    passageTruncated: boolean;
+    evidence: ContentEvidenceSpan[];
+    documentDate?: string;
+    documentDigest: string;
+    result: GuideDecisionResult | null;
+}>();
+expectTypeOf<GuideDecisionResult>().toEqualTypeOf<{
+    rendered: string;
+    assertions: AssertionReference[];
+    surfaces: RenderedSurface[];
+    basis: GuideBasis[];
+}>();
+expectTypeOf<DocumentDecisionResult>().toEqualTypeOf<{
+    recorded: boolean;
+    record: GuideDecisionRecord;
+    report: DocumentAuditReport;
+}>();
+expectTypeOf<GuideDuration>().toEqualTypeOf<{
+    years?: number;
+    until?: string;
+    event?: string;
 }>();
 
 const artifact: ArtifactReference = {

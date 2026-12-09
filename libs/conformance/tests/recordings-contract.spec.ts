@@ -76,6 +76,7 @@ const RESULT_SCHEMA: Record<string, string | null> = {
 const ENVELOPE: Record<string, string | null> = {
     auditDocument: 'ContextDocumentAuditResult',
     documentAccessRequirements: 'ContextAccessRequirementsResult',
+    documentDecision: 'ContextDocumentDecisionResult',
     // The CLI case records the CLI's own JSON, which is not a wire envelope.
     cliDocument: null,
 };

@@ -30,6 +30,8 @@ import type {
     CrosswalkTranslationResult,
     DiffResult,
     DocumentResponseProfile,
+    GuideActor,
+    GuideFindingDetermination,
     EmbeddedMarkingStyle,
     EvaluationResult,
     ExplanationTrace,
@@ -56,6 +58,7 @@ import type {
 
 export type {
     ContextDocumentAuditResult,
+    ContextDocumentDecisionResult,
 } from '@ezclassify/types';
 
 /** Response body for Context rendering. */
@@ -329,6 +332,37 @@ export interface CtxDocumentAuditRequestBody {
     guideDeterminations?: GuideDeterminationInput;
     /** Detail projection applied after the complete audit is evaluated. */
     responseProfile?: DocumentResponseProfile;
+    /**
+     * The document's date, a real calendar date as YYYY-MM-DD, which a
+     * duration in years counts from. Absent, such a duration is not
+     * resolved. A date that is not a real calendar date is refused with 400
+     * `INVALID_INPUT` and the detail `invalid-document-date`.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    documentDate?: string;
+    /**
+     * The person applying guidance. Absent, no marking names them. An actor
+     * with an `id` or `name` that is empty after trimming, or that contains a
+     * control character or a line break, is refused with 400 `INVALID_INPUT`
+     * and the detail `invalid-actor`.
+     */
+    actor?: GuideActor;
+}
+
+/**
+ * POST /v1/ctx/{ctxId}/{version?}/document/decision. The audit's members, with
+ * the person deciding required, and the determination to record.
+ */
+export interface CtxDocumentDecisionRequestBody
+    extends CtxDocumentAuditRequestBody {
+    /**
+     * The person deciding, as the host identified them. The runtime does not
+     * verify it.
+     */
+    actor: GuideActor;
+    /** The determination. It replaces any determination on the same finding. */
+    determination: GuideFindingDetermination;
 }
 
 

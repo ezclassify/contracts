@@ -9,7 +9,7 @@ import type {
     Vocabulary,
     Warning,
 } from './scheme';
-import type { EvaluationResult } from './guide';
+import type { EvaluationResult, GuideDuration } from './guide';
 import type {
     ArtifactReference,
     AssertionReference,
@@ -63,17 +63,39 @@ export interface AssessmentLimitation {
     reason: string;
 }
 
-/** Stable INVALID_INPUT detail values emitted by document operations. */
+/**
+ * Stable INVALID_INPUT detail values emitted by document operations.
+ *
+ * - `unknown-finding`: answered only by the decision route, with status 400,
+ *   when the decision names a finding the document does not hold. The audit
+ *   route ignores such a determination instead of refusing it.
+ * - `invalid-document-date`: the `documentDate` is not a real calendar date.
+ * - `invalid-actor`: the `actor` has an `id` or `name` that is empty after
+ *   trimming, or that contains a control character or a line break.
+ * - `invalid-reason`: a determination's `reason` contains a control character
+ *   other than a line break or a tab.
+ */
 export type DocumentInputErrorDetail =
     | 'empty-document'
     | 'invalid-unicode'
     | 'conflicting-guide-determination'
     | 'conflicting-manual-selection'
     | 'manual-selection-duplicates-finding'
-    | 'stale-guide-determination'
-    | 'stale-manual-selection';
+    | 'stale-manual-selection'
+    | 'unknown-finding'
+    | 'invalid-document-date'
+    | 'invalid-actor'
+    | 'invalid-reason';
 
-/** Controls how much evidence detail a document operation returns. */
+/**
+ * Controls how much evidence detail a document operation returns.
+ *
+ * - `summary`: statuses and counts, without the guide evaluation.
+ * - `standard`: the default. Each nomination carries its passage and the
+ *   passage's text, which is all a caller needs to show a match to a person.
+ * - `full`: also the matched text of every evidence span, the text of every
+ *   authored part, and the complete guide and scheme breakdowns.
+ */
 export type DocumentResponseProfile = 'summary' | 'standard' | 'full';
 
 /** Counts the full, unprojected semantic result of a document operation. */
@@ -125,16 +147,58 @@ export interface ContextOperationResult<T> {
     responseProjection?: DocumentResponseProjection;
 }
 
+/**
+ * The person the host identified as applying guidance. The host takes it from
+ * its sign-in; it is never typed into the document. The runtime does not
+ * verify it: it is the person as the host identified them, and the runtime's
+ * own audit entry for a decision also binds the authenticated caller.
+ *
+ * The runtime refuses an actor whose `id` or `name` is empty after trimming,
+ * or contains a control character or a line break, with 400 `INVALID_INPUT`
+ * and the detail `invalid-actor`. It sets no limit on their length beyond the
+ * deployment's request body limit.
+ */
+export interface GuideActor {
+    /**
+     * The identifier the host knows the person by.
+     *
+     * @minLength 1
+     */
+    id: string;
+    /**
+     * The person's name, and position where the host has it, as a marking
+     * writes it.
+     *
+     * @minLength 1
+     */
+    name: string;
+}
+
 /** Records an explicit analyst decision about one lexical nomination. */
 export interface GuideFindingDetermination {
-    /** Stable identifier of the exact nominated occurrence. */
+    /**
+     * The nominated occurrence decided on. Its identifier is the content
+     * address of the rule and the passage it was found in. It depends on the
+     * rule and the passage's words only, so it stays the same while that
+     * passage reads the same, wherever it moves, and a decision carries across
+     * revisions of the scheme and the composition. Identical passages of one
+     * rule are told apart by their order in the document. It changes, and the
+     * finding is asked about again, when the rule itself or the passage's
+     * words change. Markings in the passage do not count. The audit ignores a
+     * determination naming a finding the document does not hold; the decision
+     * route refuses a decision on one with `unknown-finding`.
+     */
     findingId: string;
-    /** Digest of the exact document revision reviewed. */
-    documentDigest: string;
     /** Analyst decision for the nominated occurrence. */
     decision: GuideFindingDecision;
-    /** Analyst-supplied reason for the decision. */
-    reason: string;
+    /**
+     * Optional note from the analyst on the decision. It may run to several
+     * lines. The runtime refuses a reason that contains a control character
+     * other than a line break or a tab, with 400 `INVALID_INPUT` and the detail
+     * `invalid-reason`. It sets no limit on its length beyond the deployment's
+     * request body limit.
+     */
+    reason?: string;
     /** Optional provenance for how the decision proposal was drafted. */
     proposalOrigin?: DecisionProposalOrigin;
 }
@@ -173,12 +237,34 @@ export interface GuideDeterminationInput {
     manualSelections: ManualGuideSelectionInput[];
 }
 
+/**
+ * The passage a finding was found in: one or more whole paragraphs holding
+ * the evidence. Findings of one rule whose passages overlap are one finding.
+ */
+export interface DocumentPassage {
+    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
+    start: DocumentByteOffset;
+    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
+    end: DocumentByteOffset;
+    /** Frozen byte-offset encoding. */
+    offsetEncoding: 'utf-8-bytes';
+    /** The passage's text, present in the standard and full response profiles. */
+    text?: string;
+}
+
 /** Evidence-preserving lexical nomination requiring analyst review. */
 export interface GuideNomination {
-    /** Deterministic identity of this evidence occurrence. */
+    /**
+     * Deterministic identity of this finding: the content address of the rule
+     * and the passage it was found in. It depends on the rule and the
+     * passage's words only, so it stays the same while that passage reads the
+     * same, wherever it moves, and a decision carries across revisions of the
+     * scheme and the composition. Identical passages of one rule are told
+     * apart by their order in the document. It changes, and the finding is
+     * asked about again, when the rule itself or the passage's words change.
+     * Markings in the passage do not count.
+     */
     findingId: string;
-    /** Digest of the exact scanned document bytes. */
-    documentDigest: string;
     /**
      * Nomination source; lexical evidence is never authoritative itself.
      *
@@ -193,12 +279,40 @@ export interface GuideNomination {
     origin: 'lexical';
     /** Qualified rule nominated by the evidence. */
     rule: RuleReference;
+    /** The rule's name. */
+    ruleName: string;
+    /** The rule's reference in its guide, such as an item number. */
+    reference?: string;
+    /** The rule's text, as written. */
+    description?: string;
+    /** The rule's remarks, as written. */
+    rationale?: string;
+    /** How long the rule's outcome lasts, as the guide states it. */
+    duration?: GuideDuration;
+    /** The passage the evidence was found in: what the author is asked about. */
+    passage: DocumentPassage;
     /** Evidence occurrences supporting the nomination. */
     evidence: ContentEvidenceSpan[];
     /** Assertions the rule would propose if accepted. */
     proposedAssertions: AssertionReference[];
-    /** Rule-authored explanation for the nomination. */
-    rationale?: string;
+    /**
+     * What the rule's outcome reads as in the scheme, for display. A rule that
+     * states a marking shows it as stated. Facts the rule names are written as
+     * a marking's own text is, as `GuideCompiledResult.rendered` describes.
+     */
+    proposedRendered: string;
+    /**
+     * The scope id of the unit the finding is about: the part or unmarked span
+     * that holds all of its evidence, else `document`. A nomination whose
+     * evidence spans more than one unit belongs to `document`.
+     */
+    scopeId: string;
+    /**
+     * Whether the authored marking of the finding's unit already meets what its
+     * rule calls for there. A covered finding is not a question; accepting it
+     * cites the rule.
+     */
+    covered: boolean;
 }
 
 /** Full guide and scheme breakdown retained by the full response profile. */
@@ -213,6 +327,50 @@ export interface GuideCompiledDetail {
     process: ValidateResult;
 }
 
+/** One surface of a marking other than its default, with the facts it holds. */
+export interface RenderedSurface {
+    /** The scope id of the surface. */
+    scopeId: string;
+    /** The surface's display label. */
+    label: string;
+    /** The surface rendered in its default view. */
+    rendered: string;
+    /**
+     * Whether the surface stands once settled: no entry of `errors` is an
+     * error, as `ValidateResult.valid` defines it. A surface that writes a
+     * category the scheme's `provenance.duration` records into is not valid
+     * while a duration limitation of the audit stands.
+     */
+    valid: boolean;
+    /**
+     * The errors about what the surface writes, chosen as
+     * `GuideCompiledResult.errors` describes, and, for each duration
+     * limitation that stands against a category it writes, an error with
+     * `constraintId` `_provenance.duration-not-recorded` whose message is the
+     * limitation's reason.
+     */
+    errors: ValidationError[];
+}
+
+/** One basis a marking rests on, and the rule that supplied it. */
+export interface GuideBasis {
+    /**
+     * The rule as a marking cites it: the guide's citation, then its word for
+     * a rule and the rule's reference when the rule has one.
+     */
+    citation: string;
+    /** The rule the basis came from. */
+    rule: RuleReference;
+}
+
+/** A computed rule a compilation activated, and the rules that activated it. */
+export interface GuideComputedRule {
+    /** The computed rule. */
+    rule: RuleReference;
+    /** The decided rules whose conditions activated it. */
+    activatedBy: RuleReference[];
+}
+
 /** Deterministic guide compilation for one authority basis and unit. */
 export interface GuideCompiledResult {
     /**
@@ -220,21 +378,62 @@ export interface GuideCompiledResult {
      * result's are.
      */
     assertions: Assertion[];
-    /** Scheme-rendered marking for the compiled assertions. */
+    /**
+     * The marking's own text: the facts its own output writes. For a scheme
+     * that declares `render.surfaces`, the own output is the default scope's
+     * surface in the view the marking's role takes there, which writes the
+     * facts of that scope its formats bind. For a scheme that declares one
+     * format for every marking, it is that format, which writes every category
+     * it binds, whatever the category's scope. A view's case writes only where
+     * it holds for the marking's facts. Facts another declared output writes
+     * are in `surfaces`; a fact the guidance or the record states that no
+     * declared output writes is reported as the limitation `fact-not-written`.
+     * Empty when the own output writes none of the marking's facts.
+     */
     rendered: string;
     /**
-     * Whether the compiled marking stands once settled, as
-     * `ValidateResult.valid` defines it.
+     * Whether the marking's own text stands: no entry of `errors` is an
+     * error, as `ValidateResult.valid` defines it. Each entry of `surfaces`
+     * carries its own, so a host can tell an output that stands from
+     * one that does not. `detail.process` judges every fact and keeps every
+     * error.
      */
     valid: boolean;
-    /** Validation errors from scheme processing. */
+    /**
+     * The errors about what the marking's own output writes: an error whose
+     * category is one it writes, that names a concept of such a category, or
+     * that breaks a scheme rule whose condition or action names such a
+     * category, and an error that names no category and no concept. An error
+     * that no entry of `surfaces` reports is reported here too, so every
+     * error of the judgment stands against some output.
+     */
     errors: ValidationError[];
     /** Non-fatal scheme-processing warnings. */
     warnings: Warning[];
+    /**
+     * Each other scope whose output writes a fact of the marking, such as a
+     * record of authority, written and judged as that scope, in scheme order.
+     * For a scheme that declares `render.surfaces`, a scope's output is its
+     * surface in its default view. For a scheme that declares one format for
+     * every marking, it is the first other format whose surfaces name the
+     * scope and leave out the default scope. A category default the scheme
+     * fills there counts, as the scheme's own rendering writes it.
+     */
+    surfaces: RenderedSurface[];
+    /**
+     * Each accepted rule the marking rests on, one entry for each rule,
+     * ordered by guide id and version and then by the rule's place in its
+     * guide. Empty when the scheme records no basis. What the marking itself
+     * records is the scheme's: see `SchemeProvenanceBasisDoc`.
+     */
+    basis: GuideBasis[];
     /** Direct rules contributing to the result. */
     directRules: RuleReference[];
-    /** Computed rules contributing to the result. */
-    computedRules: RuleReference[];
+    /**
+     * The computed rules the decided rules activated, and which ones
+     * activated each.
+     */
+    computedRules: GuideComputedRule[];
     /** Rules replaced by active overrides. */
     overriddenRules: RuleReference[];
     /** References into the evaluation support catalog. */
@@ -267,8 +466,6 @@ export interface GuideContentExclusion {
 
 /** Determined and projected compilation for one document unit. */
 export interface GuideUnitEvaluation extends GuideEvaluationUnitInput {
-    /** Nomination IDs whose evidence belongs to this unit. */
-    findingIds: string[];
     /** Compilation over accepted findings and manual selections. */
     determined: GuideCompiledResult | null;
     /** Advisory compilation additionally assuming unresolved nominations. */
@@ -281,11 +478,19 @@ export interface GuideContentEvaluation {
     documentDigest: string;
     /** Canonically ordered lexical nominations. */
     nominations: GuideNomination[];
-    /** Validated analyst decisions. */
+    /**
+     * The analyst decisions applied. One naming a finding the document no
+     * longer holds is not listed, so a host prunes by comparing.
+     */
     determinations: GuideFindingDetermination[];
     /** Validated qualified manual selections. */
     manualSelections: ManualGuideSelection[];
-    /** Nomination IDs awaiting analyst decision. */
+    /**
+     * Nomination IDs the author still has to answer: those with no decision
+     * whose unit's marking does not already cover them. A covered nomination
+     * without a decision is in none of the accepted, rejected and unresolved
+     * lists.
+     */
     unresolvedFindingIds: string[];
     /** Accepted nomination IDs. */
     acceptedFindingIds: string[];
@@ -299,7 +504,12 @@ export interface GuideContentEvaluation {
     limitations: AssessmentLimitation[];
 }
 
-/** Closed status of the analyst-determined guide compilation dimension. */
+/**
+ * Closed status of the analyst-determined guide compilation dimension.
+ * `determined-sufficient` means every accepted finding's unit meets what is
+ * called for and the whole meets what the guidance calls for on the document,
+ * as the audit's coverage reports state.
+ */
 export type GuideCompilationStatus =
     | 'not-evaluated'
     | 'no-findings'
@@ -307,7 +517,18 @@ export type GuideCompilationStatus =
     | 'determined-sufficient'
     | 'determined-insufficient';
 
-/** Coverage of one unit against determined and projected requirements. */
+/**
+ * Coverage of one unit against determined and projected requirements. Each
+ * report compares the authored marking with the facts the compiled marking's
+ * own output writes, as `GuideCompiledResult.rendered` describes, and its
+ * `rendered` is that compiled marking's own text. A category default the
+ * scheme fills is no part of what the compiled marking requires. With no
+ * authored marking, every other such fact is missing, whether or not the
+ * compiled marking stands on its own, and the unit is covered only when there
+ * are none. Either way `missingLabels` are spelled as the output writes them,
+ * and each fact in `missing` carries the source the compiled marking gives it:
+ * `guide` for what the guidance states.
+ */
 export interface GuideScopeCoverage {
     /** Unit scope identifier. */
     scopeId: string;
@@ -317,13 +538,40 @@ export interface GuideScopeCoverage {
     projectedCoverage: CoverageReport | null;
 }
 
+/** A guide the audit searched, as a person cites it. */
+export interface GuideSummary extends ArtifactReference {
+    /** The guide's name. */
+    name: string;
+    /** Who issued the guide and owns the decisions in it. */
+    issuer?: string;
+    /**
+     * The date the guide was issued or last reviewed, a real calendar date as
+     * YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    issued?: string;
+    /** Whom to ask about the guide. Shown only: nothing is ever sent to it. */
+    contact?: string;
+    /** The guide's display words, such as what it calls a rule. */
+    vocabulary?: Vocabulary;
+}
+
 /** Guide dimension of a document audit. */
 export interface DocumentGuideAssessment {
-    /** Conservative status of the determined compilation. */
+    /**
+     * Conservative status of the determined compilation:
+     * `determined-insufficient` when any unit, whole or part, is not covered.
+     */
     status: GuideCompilationStatus;
+    /** Every guide the audit searched, in the order the Context holds them. */
+    guides: GuideSummary[];
     /** Number of lexical nominations. @asType integer */
     nominationCount: number;
-    /** Number of unresolved nominations. @asType integer */
+    /**
+     * Number of nominations the author still has to answer, as
+     * `GuideContentEvaluation.unresolvedFindingIds` defines them. @asType integer
+     */
     unresolvedCount: number;
     /** Number of accepted nominations. @asType integer */
     acceptedCount: number;
@@ -339,9 +587,22 @@ export interface DocumentGuideAssessment {
     determinedRequiredWhole: GuideCompiledResult | null;
     /** Advisory whole-document requirement including unresolved facts. */
     projectedRequiredWhole: GuideCompiledResult | null;
-    /** Authored whole coverage of the determined requirement. */
+    /**
+     * Authored whole coverage of the determined requirement, compared on the
+     * facts its own output writes, as `GuideScopeCoverage` describes. The whole
+     * is covered only when every occurrence of it meets the requirement. Null in
+     * two cases: there is no determined requirement, or there is one and an
+     * authored whole cannot be read, so it cannot be compared with the compiled
+     * marking. A client tells them apart by `determinedRequiredWhole`, which is
+     * null in the first case, and by `status`, which is `not-evaluated` in the
+     * second.
+     */
     determinedWholeCoverage: CoverageReport | null;
-    /** Authored whole coverage of the projected requirement. */
+    /**
+     * Authored whole coverage of the projected requirement, compared as
+     * `determinedWholeCoverage` is. Null in the same two cases, judged against
+     * `projectedRequiredWhole`.
+     */
     projectedWholeCoverage: CoverageReport | null;
 }
 
@@ -398,8 +659,16 @@ export interface MarkingValidation {
     rendered: string;
 }
 
-/** A document range not governed by an authored marking. */
+/**
+ * A document range not governed by an authored marking: the text one part
+ * marking would govern.
+ */
 export interface DocumentUnmarkedSpan {
+    /**
+     * `unmarked-` followed by the span's one-based position among the unmarked
+     * spans. Guide results for the span carry the same id.
+     */
+    scopeId: string;
     /** Zero-based inclusive offset in the accepted document. @asType integer */
     start: DocumentByteOffset;
     /** Zero-based exclusive offset in the accepted document. @asType integer */
@@ -492,7 +761,32 @@ export interface DocumentAuditReport {
     documentDigest: string;
     /** Guide compilation dimension, or null when no guide applies. */
     guideAssessment: DocumentGuideAssessment | null;
-    /** Document-level assessment limitations. */
+    /**
+     * Document-level assessment limitations. With scope `guide`, a code is one
+     * of:
+     *
+     * - `duration-not-resolved`: a rule states a duration in years and there is
+     *   no `documentDate`, counting it passes the last year a date can name,
+     *   or the scheme's provenance names no concept for that kind of
+     *   duration.
+     * - `duration-not-combined`: a rule that applies states no duration and
+     *   its outcome states no end, its outcome states an end other than its
+     *   duration, or it states a duration and its own outcome does not meet
+     *   the scheme's provenance `when` though the marking does.
+     * - `basis-not-combined`: rules of more than one guide, and no concept for
+     *   several.
+     * - `fact-not-written`: the guidance or the record states a fact in a
+     *   category that no output the scheme declares writes, so no text shows
+     *   it. A fact the scheme infers, repairs or fills by default is not
+     *   reported. The reason names the category.
+     *
+     * Each rule's duration is a fact of its own outcome, and the scheme's
+     * rollup combines the outcomes. Where the rollup cannot tell ends apart
+     * it keeps every one, and the scheme's own checks judge the surface that
+     * writes them. A duration limitation makes the surface that writes the
+     * duration not valid, so no valid surface carries an end that could not
+     * be worked out.
+     */
     limitations: AssessmentLimitation[];
 }
 
@@ -500,12 +794,131 @@ export interface DocumentAuditReport {
 export interface DocumentAssessmentInput {
     /** Exact plain-text document to assess. */
     text: string;
-    /** Explicit analyst decisions for this document revision. */
+    /** Explicit analyst decisions for this document. */
     guideDeterminations?: GuideDeterminationInput;
     /** Requested response detail profile; defaults to standard. */
     responseProfile?: DocumentResponseProfile;
+    /**
+     * The document's date, a real calendar date as YYYY-MM-DD, which a
+     * duration in years counts from. Absent, such a duration is not resolved
+     * and the audit reports the limitation `duration-not-resolved`. A date
+     * that is not a real calendar date is refused with 400 `INVALID_INPUT` and
+     * the detail `invalid-document-date`.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    documentDate?: string;
+    /** The person applying guidance. Absent, no marking names them. */
+    actor?: GuideActor;
+}
+
+/**
+ * Input for recording one decision on a guide finding. It carries what an
+ * audit takes, so the decision is applied to the same document, and names the
+ * person deciding.
+ */
+export interface DocumentDecisionInput extends DocumentAssessmentInput {
+    /** The person deciding, as the host identified them. */
+    actor: GuideActor;
+    /** The determination. It replaces any determination on the same finding. */
+    determination: GuideFindingDetermination;
+}
+
+/** The whole marking a decision led to. */
+export interface GuideDecisionResult {
+    /** The marking's own text, as `GuideCompiledResult.rendered` defines it. */
+    rendered: string;
+    /** The facts the marking states. */
+    assertions: AssertionReference[];
+    /** The marking's other surfaces that hold facts, as `GuideCompiledResult.surfaces` defines them. */
+    surfaces: RenderedSurface[];
+    /** Each basis the marking rests on. */
+    basis: GuideBasis[];
+}
+
+/** What a decision on a guide finding was, as the runtime keeps it. */
+export interface GuideDecisionRecord {
+    /**
+     * Digest of the decision and what it was decided about: `findingId`,
+     * `decision`, `proposalOrigin`, `guide`, `rule`, `ruleName`, `reference`,
+     * `passageText`, `passageTruncated`, `evidence`, `documentDate` and
+     * `documentDigest`. It does not cover the time, the person, the person's
+     * `reason` or the `result`.
+     *
+     * It is not unique per record. The same decision confirmed again, or by
+     * another person, has the same digest. A record is told apart by who
+     * decided and when.
+     */
+    decisionDigest: string;
+    /** When the runtime answered, as an ISO 8601 timestamp. */
+    decidedAt: string;
+    /**
+     * The person who decided, as the host identified them. The runtime does
+     * not verify it; its own audit entry for the decision also binds the
+     * authenticated caller.
+     */
+    actor: GuideActor;
+    /** The finding decided on. */
+    findingId: string;
+    /** The decision. */
+    decision: GuideFindingDecision;
+    /** The analyst's note, when one was given. */
+    reason?: string;
+    /** How the decision proposal was drafted, when the host said. */
+    proposalOrigin?: DecisionProposalOrigin;
+    /** The guide the rule belongs to. */
+    guide: GuideSummary;
+    /** The rule decided on. */
+    rule: RuleReference;
+    /** The rule's name. */
+    ruleName: string;
+    /** The rule's reference in its guide, such as an item number. */
+    reference?: string;
+    /**
+     * The passage the finding was found in, cut on a character boundary at
+     * 8 KiB: 8192 bytes of UTF-8.
+     */
+    passageText: string;
+    /** True when `passageText` was cut. */
+    passageTruncated: boolean;
+    /** The evidence the rule matched, with the matched text. */
+    evidence: ContentEvidenceSpan[];
+    /**
+     * The document's date, when the request gave one: a real calendar date,
+     * as YYYY-MM-DD.
+     *
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+    documentDate?: string;
+    /** SHA-256 digest of the exact accepted UTF-8 document bytes. */
+    documentDigest: string;
+    /**
+     * The whole marking the decision led to. Null when nothing was decided
+     * into one.
+     */
+    result: GuideDecisionResult | null;
+}
+
+/** The outcome of recording a decision on a guide finding. */
+export interface DocumentDecisionResult {
+    /**
+     * True only when the runtime's audit log wrote and synced the record. An
+     * in-process engine and a runtime with no audit log answer false.
+     */
+    recorded: boolean;
+    /**
+     * The record, always in full whatever the response profile. When
+     * `recorded` is false it is what the runtime would keep.
+     */
+    record: GuideDecisionRecord;
+    /** The audit with the decision applied. */
+    report: DocumentAuditReport;
 }
 
 /** Resolved Context envelope returned by document audit operations. */
 export type ContextDocumentAuditResult =
     ContextOperationResult<DocumentAuditReport>;
+
+/** Resolved Context envelope returned by the document decision operation. */
+export type ContextDocumentDecisionResult =
+    ContextOperationResult<DocumentDecisionResult>;

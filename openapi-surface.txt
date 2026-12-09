@@ -18,6 +18,7 @@ POST /v1/ctx/{ctxId}/{version}/access/check ctxAccessCheck
 POST /v1/ctx/{ctxId}/{version}/access/describe-requirements ctxAccessDescribeRequirements
 POST /v1/ctx/{ctxId}/{version}/crosswalk/translate ctxCrosswalkTranslate
 POST /v1/ctx/{ctxId}/{version}/document/audit ctxDocumentAudit
+POST /v1/ctx/{ctxId}/{version}/document/decision ctxDocumentDecision
 POST /v1/ctx/{ctxId}/{version}/guide/evaluate ctxGuideEvaluate
 POST /v1/ctx/{ctxId}/{version}/guide/scan ctxGuideScan
 POST /v1/ctx/{ctxId}/{version}/scheme/aggregate ctxSchemeAggregate

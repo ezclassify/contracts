@@ -120,6 +120,72 @@ describe('loading a corpus', () => {
         );
     });
 
+    it('accepts instants declared as assigned per call that the response holds', () => {
+        const file = writeCorpus('assigned', [
+            refusal,
+            {
+                ...operation,
+                assignedPerCall: ['/at', '/list/0', '/nested/~1key'],
+                response: {
+                    ...operation.response,
+                    body: {
+                        at: '2026-01-01T00:00:00.000Z',
+                        list: ['2026-01-01T00:00:00.000Z'],
+                        nested: { '/key': '2026-01-01T00:00:00.000Z' },
+                    },
+                },
+            },
+        ]);
+        expect(loadCorpus(file).servable.map((entry) => entry.id)).toEqual([
+            'ping.ok',
+        ]);
+    });
+
+    it('refuses a declaration that names anything but an instant the response holds', () => {
+        const body = {
+            at: '2026-01-01T00:00:00.000Z',
+            list: ['2026-01-01T00:00:00.000Z'],
+            nested: { at: '2026-01-01T00:00:00.000Z' },
+            count: 3,
+            word: 'sample',
+        };
+        for (const pointer of [
+            '/missing',
+            '/list/3',
+            'at',
+            '/at/deeper',
+            '/nested',
+            '/list',
+            '/list/length',
+            '/count',
+            '/word',
+            '',
+            '/',
+        ]) {
+            const file = writeCorpus('assigned-not-an-instant', [
+                refusal,
+                {
+                    ...operation,
+                    assignedPerCall: [pointer],
+                    response: { ...operation.response, body },
+                },
+            ]);
+            expect(() => loadCorpus(file), pointer).toThrow(CorpusError);
+            expect(() => loadCorpus(file), pointer).toThrow(
+                /does not name a string member of its response body that holds an instant/,
+            );
+        }
+        for (const declared of [[], 'at', [3]]) {
+            const file = writeCorpus('assigned-malformed', [
+                refusal,
+                { ...operation, assignedPerCall: declared },
+            ]);
+            expect(() => loadCorpus(file)).toThrow(
+                /assignedPerCall, which must list JSON pointers/,
+            );
+        }
+    });
+
     it('refuses a corpus it cannot read', () => {
         expect(() => loadCorpus(path.join(scratch, 'absent.json'))).toThrow(
             CorpusError,
