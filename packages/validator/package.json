@@ -76,6 +76,7 @@
     },
     "dependencies": {
         "@ezclassify/schemas": "^1.0.0-0",
+        "@ezclassify/types": "^1.0.0-0",
         "yaml": "^2.8.3"
     },
     "devDependencies": {
