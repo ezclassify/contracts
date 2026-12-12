@@ -19,6 +19,8 @@
  * is wrong.
  */
 
+import { roleNoun } from '@ezclassify/types';
+
 /** @typedef {'error' | 'warning'} PlanSeverity */
 
 /**
@@ -124,6 +126,20 @@ export const PLAN_DIAGNOSTIC_SEVERITY = Object.freeze({
 /** The roles a marking can have, as the contract's `ProcessingRole` lists them. */
 const ROLES = Object.freeze(['whole', 'part']);
 
+/** Bounds the copy of a single authored noun repeated across diagnostics. */
+function diagnosticRoleNoun(role, term) {
+    const encoder = new TextEncoder();
+    const preview = new Uint8Array(128);
+    for (const form of ['plural', 'singular']) {
+        const noun = term?.[form];
+        if (typeof noun !== 'string') continue;
+        const { read } = encoder.encodeInto(noun, preview);
+        if (read < noun.length) return `${noun.slice(0, read)}…`;
+        if (noun.trim()) return roleNoun({ [role]: { [form]: noun } }, role, 2);
+    }
+    return roleNoun(undefined, role, 2);
+}
+
 /**
  * The role a view states, as `{ is }` with `is` undefined for a view with no
  * role, or `undefined` for a value the schema refuses.
@@ -132,13 +148,6 @@ function stating(role) {
     return role === undefined || ROLES.includes(role)
         ? { is: role }
         : undefined;
-}
-
-/** How a diagnostic names a view by the role it states. */
-function roleKind(role) {
-    return ROLES.includes(role)
-        ? `a view of ${role} markings`
-        : 'a view with no role';
 }
 
 /** The severity of one diagnostic id. Anything unlisted is an error. */
@@ -682,6 +691,10 @@ class PlanBuilder {
     constructor(scheme) {
         this.scheme = scheme;
         this.index = indexDocument(scheme);
+        this.roleNouns = {
+            whole: diagnosticRoleNoun('whole', scheme.whole?.called),
+            part: diagnosticRoleNoun('part', scheme.part?.called),
+        };
         /** @type {PlanDiagnostic[]} */
         this.diagnostics = [];
         /** Node -> the condition under which it writes nothing. */
@@ -695,6 +708,13 @@ class PlanBuilder {
         /** View -> spelling key -> the concepts spelled that way in it. */
         this.spellersByView = new Map();
         this.impossible = (clause) => this.describesNoState(clause);
+    }
+
+    /** How a diagnostic names a view by the role it states. */
+    roleKind(role) {
+        return ROLES.includes(role)
+            ? `a view of ${this.roleNouns[role]}`
+            : 'a view with no role';
     }
 
     /**
@@ -1070,7 +1090,7 @@ class PlanBuilder {
                     } else if (other.role !== role.is) {
                         report(
                             at,
-                            `format \`${formatId}\` is a form of \`${other.address}\`, ${roleKind(other.role)}, and of \`${address}\`, ${roleKind(role.is)}. Text read in a form has one role, so the views that name it on different surfaces state the same role, or none of them does.`,
+                            `format \`${formatId}\` is a form of \`${other.address}\`, ${this.roleKind(other.role)}, and of \`${address}\`, ${this.roleKind(role.is)}. Text read in a form has one role, so the views that name it on different surfaces state the same role, or none of them does.`,
                         );
                     }
                 };
@@ -1221,6 +1241,7 @@ class PlanBuilder {
     checkSurfaceDefault(entry, path, views, roles, layer) {
         const surface = entry?.surface;
         const value = entry?.default;
+        const { whole: wholes, part: parts } = this.roleNouns;
         const report = (at, message) =>
             this.report(PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE, at, message);
         const own = views.map((id) => `\`${id}\``).join(', ');
@@ -1248,7 +1269,7 @@ class PlanBuilder {
                 if (!passesOver(role, value)) continue;
                 report(
                     `${path}/default`,
-                    `surface \`${surface}\` writes every marking in view \`${value}\`, ${roleKind(roles.get(value))}, so it writes a ${role} marking there although it has views of ${role} markings: ${ofRole(role)}. A surface writes a marking in a view of its own role where it has one; name a default per role.`,
+                    `surface \`${surface}\` writes every marking in view \`${value}\`, ${this.roleKind(roles.get(value))}, so it writes ${this.roleNouns[role]} there although it has views of ${this.roleNouns[role]}: ${ofRole(role)}. A surface writes a marking in a view of its own role where it has one; name a default per role.`,
                 );
             }
             return;
@@ -1260,7 +1281,7 @@ class PlanBuilder {
         ) {
             report(
                 `${path}/default`,
-                `surface \`${surface}\` has to name its default as a view id, or as a view per role with \`whole\` and, when a part is written in another view, \`part\`.`,
+                `surface \`${surface}\` has to name its default as a view id, or as a view per role with \`whole\` and, when ${parts} are written in another view, \`part\`.`,
             );
             return;
         }
@@ -1268,26 +1289,26 @@ class PlanBuilder {
             if (ROLES.includes(key)) continue;
             report(
                 `${path}/default/${key}`,
-                `surface \`${surface}\` names a default view for \`${key}\`, which is not a role. A default by role names \`whole\` and, when a part is written in another view, \`part\`.`,
+                `surface \`${surface}\` names a default view for \`${key}\`, which is not a role. A default by role names \`whole\` and, when ${parts} are written in another view, \`part\`.`,
             );
         }
         // One of the surface's views, and one of its role where it has any.
         const holds = (role) => {
             const view = value[role];
             const at = `${path}/default/${role}`;
-            const writes = `writes a ${role} marking in`;
+            const writes = `writes ${this.roleNouns[role]} in`;
             if (!names(view, at, writes)) return false;
             if (!passesOver(role, view)) return true;
             report(
                 at,
-                `surface \`${surface}\` ${writes} view \`${view}\`, ${roleKind(roles.get(view))}, although it has views of ${role} markings: ${ofRole(role)}. A surface writes a marking in a view of its own role where it has one.`,
+                `surface \`${surface}\` ${writes} view \`${view}\`, ${this.roleKind(roles.get(view))}, although it has views of ${this.roleNouns[role]}: ${ofRole(role)}. A surface writes a marking in a view of its own role where it has one.`,
             );
             return false;
         };
         if (value.whole === undefined) {
             report(
                 `${path}/default`,
-                `surface \`${surface}\` names a default by role without \`whole\`. A whole marking, and a marking with no role, are written in that view, and \`part\` falls back to it.`,
+                `surface \`${surface}\` names a default by role without \`whole\`. That view writes ${wholes} and markings with no role, and \`part\` falls back to it.`,
             );
         }
         const whole = value.whole !== undefined && holds('whole');
@@ -1295,7 +1316,7 @@ class PlanBuilder {
             if (whole && passesOver('part', value.whole)) {
                 report(
                     `${path}/default`,
-                    `surface \`${surface}\` names no default for a part, so a part marking falls back to view \`${value.whole}\`, ${roleKind(roles.get(value.whole))}, although it has views of part markings: ${ofRole('part')}. Name \`part\`.`,
+                    `surface \`${surface}\` names no default for ${parts}, so they fall back to view \`${value.whole}\`, ${this.roleKind(roles.get(value.whole))}, although it has views of ${parts}: ${ofRole('part')}. Name \`part\`.`,
                 );
             }
             return;
@@ -1307,17 +1328,17 @@ class PlanBuilder {
         if (part && roles.has(value.part) && roles.get(value.part) !== 'part') {
             const back =
                 roles.get(value.part) === 'whole'
-                    ? 'as a whole'
-                    : 'with no role, as a whole is';
+                    ? `as ${wholes}`
+                    : 'with no role';
             report(
                 `${path}/default/part`,
-                `surface \`${surface}\` writes a part marking in view \`${value.part}\`, ${roleKind(roles.get(value.part))}, and a whole marking in \`${value.whole}\`. A part written in \`${value.part}\` would be read back ${back}, and written again in \`${value.whole}\`; a view a surface keeps for part markings is a view of part markings.`,
+                `surface \`${surface}\` writes ${parts} in view \`${value.part}\`, ${this.roleKind(roles.get(value.part))}, and ${wholes} in \`${value.whole}\`. It would read ${parts} written in \`${value.part}\` ${back} and write them again in \`${value.whole}\`. Choose a \`part\` view that reads ${parts}.`,
             );
         }
         if (whole && roles.get(value.whole) === 'part') {
             report(
                 `${path}/default/whole`,
-                `surface \`${surface}\` writes a whole marking in view \`${value.whole}\`, a view of part markings, and a part marking in \`${value.part}\`. A whole written in \`${value.whole}\` would be read back as a part, and written again in \`${value.part}\`; name a view for wholes that is not a view of part markings.`,
+                `surface \`${surface}\` writes ${wholes} in view \`${value.whole}\`, a view of ${parts}, and ${parts} in \`${value.part}\`. It would read ${wholes} written in \`${value.whole}\` as ${parts} and write them again in \`${value.part}\`. Choose a \`whole\` view that does not read ${parts}.`,
             );
         }
     }

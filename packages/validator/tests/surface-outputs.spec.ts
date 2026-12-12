@@ -209,7 +209,7 @@ describe('a surface default', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default',
                 message:
-                    'surface `sensitivity` has to name its default as a view id, or as a view per role with `whole` and, when a part is written in another view, `part`.',
+                    'surface `sensitivity` has to name its default as a view id, or as a view per role with `whole` and, when parts are written in another view, `part`.',
             },
         ]);
     });
@@ -245,7 +245,7 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default',
                 message:
-                    'surface `sensitivity` names a default by role without `whole`. A whole marking, and a marking with no role, are written in that view, and `part` falls back to it.',
+                    'surface `sensitivity` names a default by role without `whole`. That view writes wholes and markings with no role, and `part` falls back to it.',
             },
         ]);
         const result = validateDocument(document);
@@ -272,7 +272,7 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/segment',
                 message:
-                    'surface `sensitivity` names a default view for `segment`, which is not a role. A default by role names `whole` and, when a part is written in another view, `part`.',
+                    'surface `sensitivity` names a default view for `segment`, which is not a role. A default by role names `whole` and, when parts are written in another view, `part`.',
             },
         ]);
         const result = validateDocument(document);
@@ -302,7 +302,7 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/whole',
                 message:
-                    "surface `sensitivity` writes a whole marking in view `header`, which it does not declare. A default is one of the surface's own views: `short`, `full`, `xml`.",
+                    "surface `sensitivity` writes wholes in view `header`, which it does not declare. A default is one of the surface's own views: `short`, `full`, `xml`.",
             },
         ]);
 
@@ -329,7 +329,7 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/whole',
                 message:
-                    'surface `sensitivity` writes a whole marking in view `short`, a view of part markings, although it has views of whole markings: `full`. A surface writes a marking in a view of its own role where it has one.',
+                    'surface `sensitivity` writes wholes in view `short`, a view of parts, although it has views of wholes: `full`. A surface writes a marking in a view of its own role where it has one.',
             },
         ]);
 
@@ -342,7 +342,7 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/part',
                 message:
-                    'surface `sensitivity` writes a part marking in view `full`, a view of whole markings, although it has views of part markings: `short`. A surface writes a marking in a view of its own role where it has one.',
+                    'surface `sensitivity` writes parts in view `full`, a view of wholes, although it has views of parts: `short`. A surface writes a marking in a view of its own role where it has one.',
             },
         ]);
     });
@@ -356,7 +356,7 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/part',
                 message:
-                    'surface `sensitivity` writes a part marking in view `xml`, a view with no role, although it has views of part markings: `short`. A surface writes a marking in a view of its own role where it has one.',
+                    'surface `sensitivity` writes parts in view `xml`, a view with no role, although it has views of parts: `short`. A surface writes a marking in a view of its own role where it has one.',
             },
         ]);
 
@@ -404,7 +404,7 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/part',
                 message:
-                    'surface `sensitivity` writes a part marking in view `xml`, a view with no role, and a whole marking in `full`. A part written in `xml` would be read back with no role, as a whole is, and written again in `full`; a view a surface keeps for part markings is a view of part markings.',
+                    'surface `sensitivity` writes parts in view `xml`, a view with no role, and wholes in `full`. It would read parts written in `xml` with no role and write them again in `full`. Choose a `part` view that reads parts.',
             },
         ]);
 
@@ -424,13 +424,50 @@ describe('a default per role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/whole',
                 message:
-                    'surface `sensitivity` writes a whole marking in view `full`, a view of part markings, and a part marking in `short`. A whole written in `full` would be read back as a part, and written again in `short`; name a view for wholes that is not a view of part markings.',
+                    'surface `sensitivity` writes wholes in view `full`, a view of parts, and parts in `short`. It would read wholes written in `full` as parts and write them again in `short`. Choose a `whole` view that does not read parts.',
             },
         ]);
 
         // Negative control: wholes in the view with no role.
         defaultOf(document).default.whole = 'xml';
         expect(errors(document)).toEqual([]);
+    });
+
+    it('names marking roles from the scheme in a surface-default diagnostic', () => {
+        const document = example();
+        document.scheme.whole = {
+            called: { singular: 'cover sheet', plural: 'cover sheets' },
+        };
+        document.scheme.part.called = {
+            singular: 'entry',
+            plural: 'entries',
+        };
+        viewOf(document, 'full').role = 'part';
+
+        expect(errors(document)).toEqual([
+            {
+                id: 'plan/unresolved-reference',
+                severity: 'error',
+                path: '/scheme/render/surfaces/0/default/whole',
+                message:
+                    'surface `sensitivity` writes cover sheets in view `full`, a view of entries, and entries in `short`. It would read cover sheets written in `full` as entries and write them again in `short`. Choose a `whole` view that does not read entries.',
+            },
+        ]);
+    });
+
+    it('bounds a repeated role name in diagnostics at a Unicode character boundary', () => {
+        const document = example();
+        const prefix = 'x'.repeat(127);
+        document.scheme.part.called = {
+            singular: 'entry',
+            plural: `${prefix}🧪${'suffix'.repeat(200)}`,
+        };
+        viewOf(document, 'full').role = 'part';
+
+        const [diagnostic] = errors(document);
+        expect(diagnostic.path).toBe('/scheme/render/surfaces/0/default/whole');
+        expect(diagnostic.message).toContain(`${prefix}…`);
+        expect(diagnostic.message).not.toContain('suffix');
     });
 });
 
@@ -446,7 +483,7 @@ describe('a default where the surface has views of a role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default',
                 message:
-                    'surface `sensitivity` writes every marking in view `full`, a view of whole markings, so it writes a part marking there although it has views of part markings: `short`. A surface writes a marking in a view of its own role where it has one; name a default per role.',
+                    'surface `sensitivity` writes every marking in view `full`, a view of wholes, so it writes parts there although it has views of parts: `short`. A surface writes a marking in a view of its own role where it has one; name a default per role.',
             },
         ]);
 
@@ -454,8 +491,8 @@ describe('a default where the surface has views of a role', () => {
         const neither = example();
         surfaceOf(neither).default = 'xml';
         expect(errors(neither).map((entry) => entry.message)).toEqual([
-            'surface `sensitivity` writes every marking in view `xml`, a view with no role, so it writes a whole marking there although it has views of whole markings: `full`. A surface writes a marking in a view of its own role where it has one; name a default per role.',
-            'surface `sensitivity` writes every marking in view `xml`, a view with no role, so it writes a part marking there although it has views of part markings: `short`. A surface writes a marking in a view of its own role where it has one; name a default per role.',
+            'surface `sensitivity` writes every marking in view `xml`, a view with no role, so it writes wholes there although it has views of wholes: `full`. A surface writes a marking in a view of its own role where it has one; name a default per role.',
+            'surface `sensitivity` writes every marking in view `xml`, a view with no role, so it writes parts there although it has views of parts: `short`. A surface writes a marking in a view of its own role where it has one; name a default per role.',
         ]);
 
         // Negative control: a surface whose views have no role at all, as
@@ -476,7 +513,7 @@ describe('a default where the surface has views of a role', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default',
                 message:
-                    'surface `sensitivity` names no default for a part, so a part marking falls back to view `full`, a view of whole markings, although it has views of part markings: `short`. Name `part`.',
+                    'surface `sensitivity` names no default for parts, so they fall back to view `full`, a view of wholes, although it has views of parts: `short`. Name `part`.',
             },
         ]);
 
@@ -1020,7 +1057,7 @@ describe('formats that write more than one surface', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/1/views/1/format',
                 message:
-                    'format `xml_attributes` is a form of `sensitivity/xml`, a view of whole markings, and of `retention/xml`, a view with no role. Text read in a form has one role, so the views that name it on different surfaces state the same role, or none of them does.',
+                    'format `xml_attributes` is a form of `sensitivity/xml`, a view of wholes, and of `retention/xml`, a view with no role. Text read in a form has one role, so the views that name it on different surfaces state the same role, or none of them does.',
             },
         ]);
 
@@ -1342,7 +1379,7 @@ describe('a layer that restates an inherited surface', () => {
                 severity: 'error',
                 path: '/scheme/render/surfaces/0/default/part',
                 message:
-                    'surface `sensitivity` writes a part marking in view `short`, a view of whole markings, and a whole marking in `full`. A part written in `short` would be read back as a whole, and written again in `full`; a view a surface keeps for part markings is a view of part markings.',
+                    'surface `sensitivity` writes parts in view `short`, a view of wholes, and wholes in `full`. It would read parts written in `short` as wholes and write them again in `full`. Choose a `part` view that reads parts.',
             },
         ]);
 
