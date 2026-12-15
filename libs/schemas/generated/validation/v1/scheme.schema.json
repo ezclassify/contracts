@@ -159,7 +159,7 @@
                     "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity."
                 },
                 "required": {
-                    "description": "Whether at least one concept must be present for a valid marking.",
+                    "description": "Require a concept when validating the surface that owns this category. Conditional requirements for the entire whole belong in `whole.required_categories`.",
                     "type": "boolean"
                 },
                 "rollup": {
@@ -2621,7 +2621,7 @@
         },
         "WholeBlockDoc": {
             "additionalProperties": false,
-            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer writes only the fields it changes. Each field it states replaces the stack's; each it leaves out is inherited. A layer's `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal.",
+            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer inherits omitted fields. It appends `required_categories` to the inherited requirements and replaces other fields it states. Its `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal.",
             "properties": {
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",
@@ -2636,8 +2636,35 @@
                 "required": {
                     "$ref": "#/definitions/RoleRequirementDoc",
                     "description": "Whether a document needs a whole marking: `true`, `false` (the default) or `{ when }`, which may test `{ present: part }`. While it holds, a document with no whole is flagged."
+                },
+                "required_categories": {
+                    "description": "Conditions that require categories on a whole across all surfaces. Every matching entry applies, even when the caller selects a single surface. These conditions do not require a document to have a whole.",
+                    "items": {
+                        "$ref": "#/definitions/WholeCategoryRequirementDoc"
+                    },
+                    "minItems": 1,
+                    "type": "array"
                 }
             },
+            "type": "object"
+        },
+        "WholeCategoryRequirementDoc": {
+            "additionalProperties": false,
+            "description": "Categories the whole marking must carry while a condition holds.",
+            "properties": {
+                "categories": {
+                    "description": "Distinct category ids. The whole needs a concept in each one.",
+                    "items": { "minLength": 1, "type": "string" },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                },
+                "when": {
+                    "$ref": "#/definitions/WhenDoc",
+                    "description": "Test the whole's facts and any contributing parts using the condition syntax of `whole.required.when`, including named conditions. A presence test belongs only on a role requirement."
+                }
+            },
+            "required": ["categories", "when"],
             "type": "object"
         }
     },

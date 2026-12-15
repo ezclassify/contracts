@@ -1,4 +1,4 @@
-import type { Vocabulary } from './scheme';
+import type { AggregateExplanation, Vocabulary } from './scheme';
 import type { RuleReference } from './provenance';
 
 /** A span where a pattern matched in the scanned text. */
@@ -547,6 +547,12 @@ export interface AggregatedMarkings {
  * the scheme side.
  */
 export interface EvaluationResult {
+    /**
+     * Decisions that combined the contributing rules' markings, in execution
+     * order within each target scheme. In a compiled result, the decisions
+     * appear on the compiled result itself.
+     */
+    explanations?: AggregateExplanation[];
     /**
      * The id of the guide evaluated. Absent when the result combines several
      * guides.

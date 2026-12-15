@@ -59,6 +59,7 @@ expectTypeOf<keyof ValidateResult>().toEqualTypeOf<
     | 'recognition'
     | 'notices'
     | 'displayColor'
+    | 'explanations'
 >();
 // Its recognition says how far it got, what it read the text as and in which
 // role, and what it could not account for, and carries no correction edit

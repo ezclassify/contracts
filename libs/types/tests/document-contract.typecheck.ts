@@ -9,6 +9,7 @@ import type {
     AccessRuleActivation,
     AccessRuleDescription,
     AccessRuleResult,
+    AggregateExplanation,
     ArtifactReference,
     Assertion,
     AssertionReference,
@@ -223,6 +224,7 @@ expectTypeOf<GuideBreakdownEntry>().toEqualTypeOf<{
     overriddenBy?: RuleReference;
 }>();
 expectTypeOf<GuideCompiledResult>().toEqualTypeOf<{
+    explanations?: AggregateExplanation[];
     assertions: Assertion[];
     rendered: string;
     valid: boolean;
@@ -394,9 +396,20 @@ expectTypeOf<DocumentUnmarkedSpan>().toEqualTypeOf<{
     text?: string;
 }>();
 expectTypeOf<DocumentAuditReport>().toEqualTypeOf<{
-    markingRequirements: { whole: boolean; part: boolean };
+    markingRequirements: {
+        whole: boolean;
+        part: boolean;
+        wholeCategories?: string[];
+    };
     whole: string | null;
     wholes: Array<{
+        surfaces?: Array<{
+            surface: string;
+            marking: string;
+            start: number;
+            end: number;
+            offsetEncoding: 'utf-8-bytes';
+        }>;
         marking: string;
         start: number;
         end: number;

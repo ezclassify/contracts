@@ -184,6 +184,48 @@ describe('schemeSchema: accept paths', () => {
         }
     });
 
+    it('accepts whole category conditions on a scheme and its layers', () => {
+        const when = { named_condition: 'high' };
+        const whole = {
+            required_categories: [
+                { categories: ['level'], when },
+                {
+                    categories: ['level'],
+                    when: { target: 'contributors', quantifier: 'any', all: [when] },
+                },
+            ],
+        };
+        const doc = structuredClone(MINIMAL_VALID_SCHEME);
+        Object.assign(doc.scheme, {
+            named_conditions: { high: { category: 'level', has: 'HIGH' } },
+            whole,
+        });
+        expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
+        expect(validate({ scheme: {
+            id: 'additional', name: 'Additional', version: '1.0.0',
+            type: 'layer', layer: { base: 'test-scheme@1.0.0' }, data: {}, whole,
+        } }), JSON.stringify(validate.errors)).toBe(true);
+    });
+
+    it('requires distinct category ids and a condition without role presence tests', () => {
+        const when = { named_condition: 'high' };
+        for (const required_categories of [
+            [], [{ when }], [{ categories: ['level'] }],
+            [{ categories: [], when }], [{ categories: [''], when }],
+            [{ categories: ['level', 'level'], when }],
+            [{ categories: ['level'], when: { present: 'part' } }],
+            [{ categories: ['level'], when: { all: [{ present: 'whole' }] } }],
+            [{ categories: ['level'], when: true }],
+        ]) {
+            const doc = structuredClone(MINIMAL_VALID_SCHEME);
+            Object.assign(doc.scheme, { whole: { required_categories } });
+            expect(validate(doc), JSON.stringify(required_categories)).toBe(false);
+        }
+        const doc = structuredClone(MINIMAL_VALID_SCHEME);
+        Object.assign(doc.scheme.data.categories[0], { required: { when } });
+        expect(validate(doc)).toBe(false);
+    });
+
     it('accepts conditional category defaults and refuses malformed conditions', () => {
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
         Object.assign(doc.scheme.data.categories[0], { default_concept: { concept: 'LOW', when: { category: 'level', has: 'HIGH' } } });

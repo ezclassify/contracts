@@ -17,7 +17,7 @@ import type {
     MarkingColorRule,
     ProcessingRole,
     ReferenceSurfaceLabel,
-    RoleRequirement,
+    MarkingRequirements,
     Rollup,
     SortType,
     TierComposition,
@@ -567,18 +567,10 @@ export interface SchemePublicView {
      */
     hasParts: boolean;
     /**
-     * When a document audit requires each role's marking, from the scheme's
-     * `whole.required` and `part.required`. `whole` is `false` unless the
-     * scheme says otherwise. `part` is absent when the scheme has no parts.
-     * The engine's own view always carries it; a view built from the REST
-     * scheme summary does not.
+     * Role and whole-category requirements of the composed scheme.
+     * Present on the engine's own view, omitted from the REST scheme summary.
      */
-    markingRequirements?: {
-        /** When the document needs a whole marking. */
-        whole: RoleRequirement;
-        /** When body text needs part markings. Absent: the scheme has no parts. */
-        part?: RoleRequirement;
-    };
+    markingRequirements?: MarkingRequirements;
 }
 
 /**
@@ -593,7 +585,7 @@ export interface CategoryView {
     id: string;
     /** Resolved human-readable label (always a plain string). */
     label: string;
-    /** Whether at least one concept is required for a valid marking. */
+    /** Whether this category requires a concept on its own validation surface. */
     required?: boolean;
     /** Whether only one concept can be selected in this category. */
     single?: boolean;

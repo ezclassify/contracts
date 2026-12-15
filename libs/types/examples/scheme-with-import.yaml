@@ -7,6 +7,12 @@ scheme:
   id: acme-classification-primary
   version: 1.0.0
   name: ACME Classification Primary
+  named_conditions:
+    internal_use: { category: classification, has: internal }
+  whole:
+    required_categories:
+      - categories: [caveats]
+        when: { named_condition: internal_use }
   data:
     categories:
       - id: classification

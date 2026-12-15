@@ -64,6 +64,28 @@ describe('@ezclassify/openapi publishes the document it is named after', () => {
         expect(schemas.DocumentMarkingRequirements.properties.part.type).toBe(
             'boolean',
         );
+        expect(
+            schemas.DocumentMarkingRequirements.properties.wholeCategories,
+        ).toMatchObject({
+            type: 'array',
+            items: { type: 'string' },
+        });
+        expect(
+            schemas.DocumentWholeOccurrence.properties.surfaces,
+        ).toMatchObject({
+            type: 'array',
+            items: { $ref: '#/components/schemas/DocumentWholeSurface' },
+        });
+        expect(schemas.DocumentWholeOccurrence.required).not.toContain(
+            'surfaces',
+        );
+        expect(schemas.DocumentWholeSurface.required.slice().sort()).toEqual([
+            'end',
+            'marking',
+            'offsetEncoding',
+            'start',
+            'surface',
+        ]);
     });
 
     it('publishes hasParts as a required boolean on the scheme summary', () => {
