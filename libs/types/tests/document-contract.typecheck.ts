@@ -9,6 +9,7 @@ import type {
     AccessRuleActivation,
     AccessRuleDescription,
     AccessRuleResult,
+    AggregateExplanation,
     ArtifactReference,
     Assertion,
     AssertionReference,
@@ -223,6 +224,7 @@ expectTypeOf<GuideBreakdownEntry>().toEqualTypeOf<{
     overriddenBy?: RuleReference;
 }>();
 expectTypeOf<GuideCompiledResult>().toEqualTypeOf<{
+    explanations?: AggregateExplanation[];
     assertions: Assertion[];
     rendered: string;
     valid: boolean;

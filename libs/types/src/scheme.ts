@@ -587,6 +587,11 @@ export interface TraceEntry {
  * reason text.
  */
 export interface ExplanationTrace {
+    /**
+     * How the supplied `parts` combined for comparison with the whole.
+     * Omitted when the engine made no rollup decisions for those parts.
+     */
+    explanations?: AggregateExplanation[];
     /** The marking text the explanation was asked for, as given. */
     input: string;
     /** The id of the scheme the marking was read against. */
@@ -2491,6 +2496,11 @@ export interface Scheme {
  */
 export interface ValidateResult {
     /**
+     * How the supplied `parts` combined for comparison with the whole.
+     * Omitted when the engine made no rollup decisions for those parts.
+     */
+    explanations?: AggregateExplanation[];
+    /**
      * The facts the marking states, as the engine settled them.
      *
      * Listed in print order: the order the rendered marking places each
@@ -3018,6 +3028,40 @@ export interface RenderResult {
 export type RenderResultsByFormat = Record<string, RenderResult>;
 
 /**
+ * One decision in a rollup. Later steps can replace an intermediate result.
+ * Read the final marking from the result that carries these decisions.
+ */
+export interface AggregateExplanation {
+    /** The rollup operator or pipeline action that made the decision. */
+    operation: string;
+    /** Id of the category the decision concerns. */
+    category: string;
+    /** Why the operation produced this outcome for the contributing markings. */
+    reason: string;
+    /** Concept ids selected or affected by the operation. */
+    concepts?: string[];
+    /**
+     * Concept ids common to the contributors before any fallback. An empty
+     * array means they shared no concept in the intersection.
+     */
+    intersection?: string[];
+    /** Category ids considered together by a cross-category operation. */
+    categories?: string[];
+    /** Id of the concept the scheme substituted for the intersection. */
+    fallbackApplied?: string;
+    /** Target scheme id when the evaluation combines results from several schemes. */
+    schemeId?: string;
+    /** Id of the rollup pipeline that made this decision. */
+    pipelineId?: string;
+    /**
+     * One-based position of the step within its pipeline.
+     * @asType integer
+     * @minimum 1
+     */
+    step?: number;
+}
+
+/**
  * Output of SchemeEngine.aggregate(): the combined marking produced from
  * several input markings, always a whole. By design aggregate always produces
  * the proper rollup: fixes are applied, never proposed. Every field it shares
@@ -3028,6 +3072,8 @@ export type RenderResultsByFormat = Record<string, RenderResult>;
  * - `proposedFixes` is always empty (aggregate applies what it can)
  */
 export interface AggregateResult {
+    /** Decisions that produced the combined marking, in execution order. */
+    explanations?: AggregateExplanation[];
     /**
      * The assertions of the combined marking, listed in print order as a
      * validate result's are: the order the rendered marking places each
@@ -3156,6 +3202,8 @@ export interface DiffResult {
  * separate aggregate() round-trip.
  */
 export interface CoverageReport {
+    /** Decisions that produced the children's rollup in `rendered`, in execution order. */
+    explanations?: AggregateExplanation[];
     /**
      * Whether the parent covers the children. True when `missing` and `excess`
      * are both empty and no rollup was refused. False otherwise; `missing`,

@@ -19,7 +19,7 @@ export const decl: RouteDecl<
     path: '/v1/ctx/:ctxId/:version/scheme/aggregate',
     summary: 'Aggregate marking strings in a context',
     description:
-        'Rolls markings up into the one whole marking that covers them, using the context\'s composed scheme rollup rules. With no `context` the inputs are read as wholes, as in an aggregate such as the documents in a folder; `context` names the role the inputs are read in, and `{ role: \'part\', partOf }` reads each as a part of that whole, as in a whole\'s parts rollup. Supply either `inputs` (marking strings) or `assertionSets` (already-parsed assertion arrays for lossless transport of scope-only assertions and capture values): exactly one, not both. The :version segment may be omitted to default to "latest". ' + deploymentBounds,
+        'Rolls markings up into the one whole marking that covers them, using the context\'s composed scheme rollup rules. Read `explanations` for the decisions behind the combined marking, including which concepts survived an intersection and why a fallback applied. With no `context` the inputs are read as wholes, as in an aggregate such as the documents in a folder; `context` names the role the inputs are read in, and `{ role: \'part\', partOf }` reads each as a part of that whole, as in a whole\'s parts rollup. Supply either `inputs` (marking strings) or `assertionSets` (already-parsed assertion arrays for lossless transport of scope-only assertions and capture values): exactly one, not both. The :version segment may be omitted to default to "latest". ' + deploymentBounds,
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [schemeSelector],

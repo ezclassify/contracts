@@ -116,6 +116,7 @@ const READER_FIELDS = [
     'assessment',
     'displayColor',
     'errors',
+    'explanations',
     'inputWasValid',
     'notices',
     'recognition',
@@ -454,8 +455,36 @@ describe('operations that cannot name outputs answer as a reader', () => {
         expect(resultOf('process')).toBe('ProcessResult');
     });
 
-    it('carries the trace on no result but explain', () => {
-        expect(keys('AggregateResult')).not.toContain('explanation');
+    it('explains rollup decisions separately from the single-marking trace', () => {
+        expect(resultOf('aggregate')).toBe('AggregateResult');
+        for (const name of [
+            'AggregateResult',
+            'ValidateResult',
+            'ProcessResult',
+            'ExplanationTrace',
+            'CheckCoverageResult',
+            'GuideCompiledResult',
+            'EvaluationResult',
+        ]) {
+            expect(schema(name).properties?.explanations, name).toMatchObject({
+                type: 'array',
+                items: { $ref: REF + 'AggregateExplanation' },
+            });
+        }
+        expect(reaches('DocumentAuditReport').has('AggregateExplanation')).toBe(
+            true,
+        );
+        const decision = schema('AggregateExplanation');
+        expect(decision.required?.slice().sort()).toEqual([
+            'category',
+            'operation',
+            'reason',
+        ]);
+        expect(decision.properties).toMatchObject({
+            intersection: { type: 'array', items: { type: 'string' } },
+            fallbackApplied: { type: 'string' },
+            step: { type: 'integer', minimum: 1 },
+        });
         expect(reaches('AggregateResult').has('ExplanationTrace')).toBe(false);
     });
 });

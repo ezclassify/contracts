@@ -1,4 +1,5 @@
 import type {
+    AggregateExplanation,
     Assertion,
     Change,
     CoverageReport,
@@ -373,6 +374,8 @@ export interface GuideComputedRule {
 
 /** Deterministic guide compilation for one authority basis and unit. */
 export interface GuideCompiledResult {
+    /** Decisions that combined the contributing rules' markings, in execution order. */
+    explanations?: AggregateExplanation[];
     /**
      * Effective compiled assertions, listed in print order as a validate
      * result's are.
