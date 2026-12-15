@@ -835,7 +835,11 @@ export interface CategoryDoc {
      * shape is its concept's `text_input.encoding`.
      */
     format_hint?: string;
-    /** Whether at least one concept must be present for a valid marking. */
+    /**
+     * Require a concept when validating the surface that owns this category.
+     * Conditional requirements for the entire whole belong in
+     * `whole.required_categories`.
+     */
     required?: boolean;
     /** When true, only one concept can be selected. */
     single?: boolean;
@@ -2287,13 +2291,29 @@ export interface RequiredWhenDoc {
  */
 export type RoleRequirementDoc = boolean | RequiredWhenDoc;
 
+/** Categories the whole marking must carry while a condition holds. */
+export interface WholeCategoryRequirementDoc {
+    /**
+     * Distinct category ids. The whole needs a concept in each one.
+     * @minItems 1
+     * @uniqueItems true
+     */
+    categories: string[];
+    /**
+     * Test the whole's facts and any contributing parts using the condition
+     * syntax of `whole.required.when`, including named conditions. A presence
+     * test belongs only on a role requirement.
+     */
+    when: WhenDoc;
+}
+
 /**
  * What a scheme says about its wholes. Every scheme has wholes: a marking
  * that is not read as a part is a whole. Leaving the block out means a whole
  * is called "whole", is read in no listed format, and is never required.
  *
- * A layer writes only the fields it changes. Each field it states replaces
- * the stack's; each it leaves out is inherited. A layer's `required` may
+ * A layer inherits omitted fields. It appends `required_categories` to the
+ * inherited requirements and replaces other fields it states. Its `required` may
  * stay the same or require more than the stack below it (`false`, then
  * `{ when }`, then `true`), never less.
  * Two conditional requirements are the same only when they are equal.
@@ -2318,6 +2338,13 @@ export interface WholeBlockDoc {
      * document with no whole is flagged.
      */
     required?: RoleRequirementDoc;
+    /**
+     * Conditions that require categories on a whole across all surfaces.
+     * Every matching entry applies, even when the caller selects a single
+     * surface. These conditions do not require a document to have a whole.
+     * @minItems 1
+     */
+    required_categories?: WholeCategoryRequirementDoc[];
 }
 
 /**

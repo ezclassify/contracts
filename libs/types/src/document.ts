@@ -682,8 +682,27 @@ export interface DocumentUnmarkedSpan {
     text?: string;
 }
 
+/** One surface of a whole marking at its original position in the document. */
+export interface DocumentWholeSurface {
+    /** Scheme surface id. */
+    surface: string;
+    /** Text of this surface as written. */
+    marking: string;
+    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
+    start: DocumentByteOffset;
+    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
+    end: DocumentByteOffset;
+    /** Offset encoding of the accepted document. */
+    offsetEncoding: 'utf-8-bytes';
+}
+
 /** One authored document-wide marking occurrence. */
 export interface DocumentWholeOccurrence {
+    /**
+     * Separately located surfaces associated with this occurrence. Each has
+     * its own byte range in the original document. Omitted when empty.
+     */
+    surfaces?: DocumentWholeSurface[];
     /** The whole marking as the document writes it. */
     marking: string;
     /** Zero-based inclusive UTF-8 byte offset. @asType integer */
@@ -728,6 +747,11 @@ export interface DocumentPartAssessment {
  * says so; part is false under a scheme with no parts.
  */
 export interface DocumentMarkingRequirements {
+    /**
+     * Category ids required by the whole conditions that hold for this
+     * document. Omitted when no condition requires a category.
+     */
+    wholeCategories?: string[];
     /** Whether an authored document-wide marking is required. */
     whole: boolean;
     /** Whether authored part markings are required for document text. */
@@ -738,7 +762,7 @@ export interface DocumentMarkingRequirements {
 export interface DocumentAuditReport {
     /** Evaluated canonical marking requirements, independent of discovered evidence. */
     markingRequirements: DocumentMarkingRequirements;
-    /** First authored document-wide marking, or null when absent. */
+    /** First authored whole with its associated surfaces combined, or null when absent. */
     whole: string | null;
     /** Every authored document-wide marking occurrence. */
     wholes: DocumentWholeOccurrence[];

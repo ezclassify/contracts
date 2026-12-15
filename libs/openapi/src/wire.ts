@@ -408,8 +408,9 @@ export interface CtxSchemeProcessRequestBody {
      * Validation surface: names which surface of a marking `input` is, using
      * the scheme's scope ids. Omitted, the input is a whole marking and every
      * required category belonging to the marking as a whole must be covered.
-     * Given a scope id, the input is that surface's fragment and only the
-     * required categories that surface owns are demanded.
+     * A scope id selects which categories marked `required: true` must be
+     * covered. A whole also needs every category required by a matching
+     * `whole.required_categories` condition, regardless of surface.
      */
     surface?: string;
     /**
@@ -545,8 +546,9 @@ export interface CtxSchemeAggregateRequestBody {
      * the rollup is a whole marking and every required category belonging to
      * the marking as a whole must be covered by the combined result: a
      * contributor that omits one is not faulted for it.
-     * Given a scope id, the inputs are fragments of that one surface and only
-     * the required categories that surface owns are demanded of the rollup.
+     * A scope id selects which categories marked `required: true` must be
+     * covered. Matching `whole.required_categories` conditions apply to
+     * the rollup regardless of surface.
      */
     surface?: string;
 }
@@ -625,8 +627,9 @@ export interface CtxSchemeValidateRequestBody {
      * Validation surface: names which surface of a marking the input is, using
      * the scheme's scope ids. Omitted, the input is a whole marking and every
      * required category belonging to the marking as a whole must be covered.
-     * Given a scope id, the input is that surface's fragment and only the
-     * required categories that surface owns are demanded.
+     * A scope id selects which categories marked `required: true` must be
+     * covered. A whole also needs every category required by a matching
+     * `whole.required_categories` condition, regardless of surface.
      */
     surface?: string;
     /**

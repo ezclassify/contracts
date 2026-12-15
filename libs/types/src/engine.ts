@@ -841,15 +841,10 @@ export interface SchemeEngineAdapter {
      * carries no fix paths and no corrections; an author's editor calls
      * {@link process}.
      *
-     * `valid` is always relative to a validation surface, which
-     * `options.surface` names:
-     *
-     * - Omitted, the input is a whole marking. Every required category that
-     *   belongs to the marking as a whole must be covered; a category scoped to
-     *   an alternate surface is not demanded.
-     * - Given a scheme scope id, the input is that surface's fragment. Exactly
-     *   the required categories that surface owns must be covered, and nothing
-     *   else is demanded.
+     * `options.surface` selects which categories marked `required: true`
+     * must be covered. Omit it to check the default surface. A whole also
+     * needs every category required by a matching `whole.required_categories`
+     * condition, regardless of the selected surface.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to validate against.
@@ -1279,9 +1274,9 @@ export interface SchemeEngineAdapter {
      * - Omitted, the whole-marking required set is asked of the combined
      *   result. A contributor that omits a required category is not faulted
      *   for it; the rollup is faulted only when no contributor supplied it.
-     * - Given a scheme scope id, the inputs are fragments of that one surface
-     *   and the rollup is judged as that surface's fragment: exactly the
-     *   required categories the surface owns are demanded.
+     * - Given a scheme scope id, the rollup is judged against that surface's
+     *   required categories. Matching `whole.required_categories` conditions
+     *   apply to the rollup regardless of surface.
      *
      * @param inputs - Marking texts to roll up.
      * @param schemeId - Scheme to aggregate in.

@@ -4228,8 +4228,37 @@
                     },
                     "required": {
                         "$ref": "#/definitions/RoleRequirementDoc"
+                    },
+                    "required_categories": {
+                        "items": {
+                            "$ref": "#/definitions/WholeCategoryRequirementDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
                     }
                 },
+                "type": "object"
+            },
+            "WholeCategoryRequirementDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "categories": {
+                        "items": {
+                            "minLength": 1,
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array",
+                        "uniqueItems": true
+                    },
+                    "when": {
+                        "$ref": "#/definitions/WhenDoc"
+                    }
+                },
+                "required": [
+                    "categories",
+                    "when"
+                ],
                 "type": "object"
             }
         },

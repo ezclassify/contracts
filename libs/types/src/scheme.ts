@@ -1237,17 +1237,8 @@ export interface Category {
      * Whether at least one concept must be selected in this category for a
      * valid marking on the surface that owns the category.
      *
-     * Requiredness is judged against the validation surface the caller names
-     * (the `scope` option on process/validate), not against every call:
-     *
-     * - Validated as a whole marking (no surface named), a category with no
-     *   `scopes` must be covered; a category scoped to an alternate surface is
-     *   not demanded, because a whole marking need not carry another surface's
-     *   block.
-     * - Validated as a named surface, exactly the required categories that
-     *   surface owns must be covered. An authority-block fragment is judged on
-     *   its authority categories and is never faulted for omitting the
-     *   classification line it does not carry.
+     * The caller selects that surface with `surface`. The scheme also checks
+     * `whole.required_categories` on every whole, regardless of surface.
      */
     required: boolean;
     /**
@@ -2023,6 +2014,21 @@ export type RoleRequirement =
           when: When | PresenceTest;
       };
 
+/** The scheme's requirements for document markings, with named conditions resolved. */
+export interface MarkingRequirements {
+    /** When the document needs a whole marking. */
+    whole: RoleRequirement;
+    /** When body text needs part markings. Absent when the scheme has no parts. */
+    part?: RoleRequirement;
+    /** Conditions on the whole across all surfaces, in composition order. Omitted when empty. */
+    wholeCategories?: Array<{
+        /** Category ids the whole must carry when the condition holds. */
+        categories: string[];
+        /** The resolved condition on the whole and its contributors. */
+        when: When;
+    }>;
+}
+
 /** A singular/plural display-word pair. */
 export interface Term {
     /** The word for one, such as `rule`. */
@@ -2462,18 +2468,10 @@ export interface Scheme {
      */
     partScope?: 'paragraph' | 'until-next';
     /**
-     * When a document audit requires each role's marking, from the scheme's
-     * `whole.required` and `part.required`. `whole` is `false` unless the
-     * scheme says otherwise. `part` is absent when the scheme has no parts.
-     * The engine's own view always carries it; a view built from the REST
-     * scheme summary does not.
+     * Role and whole-category requirements of the composed scheme.
+     * Present on the engine's own view, omitted from the REST scheme summary.
      */
-    markingRequirements?: {
-        /** When the document needs a whole marking. */
-        whole: RoleRequirement;
-        /** When body text needs part markings. Absent: the scheme has no parts. */
-        part?: RoleRequirement;
-    };
+    markingRequirements?: MarkingRequirements;
 }
 
 /**
