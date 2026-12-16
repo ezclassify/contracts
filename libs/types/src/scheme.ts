@@ -408,8 +408,9 @@ export interface ValidationError {
      * different concept would point the author away from a word they spelled
      * right.
      *
-     * It is not a fix: nothing here has been proven to make the marking
-     * valid, and the result's fix paths do not depend on it.
+     * A hint alone cannot authorize an edit. Only proposedFixes supplies
+     * verified replacements. A missing separator can produce a verified
+     * correction without a single-concept spelling hint.
      *
      * @minItems 1
      */
@@ -428,18 +429,13 @@ export interface Fix {
     /** What this fix does, in words. */
     message: string;
     /**
-     * The valid marking this fix produces, in the result's output format.
-     *
-     * It is written exactly as the result's own `rendered` is, so the two can
-     * be shown side by side. On an in-process engine with an `afterRender`
-     * plugin, that includes the plugin; the proof reads back the engine's own
-     * writing from before the plugin ran, so the plugin never decides which
-     * fixes are offered.
+     * The complete corrected marking, verified by reading it back.
+     * For a wrapped scan occurrence this replaces the inner text only.
      */
     rendered: string;
     /** Concepts of the author's marking this fix keeps. */
     keeps: FixConceptReference[];
-    /** Concepts this fix adds because an error requires them. */
+    /** Concepts introduced by the correction. */
     adds: FixConceptReference[];
     /**
      * Concepts of the author's marking this fix removes because an error names
@@ -1993,9 +1989,9 @@ export interface EmbeddedMarkingStyle {
     template: string;
     /**
      * "every-paragraph" when the scheme's parts lead every paragraph
-     * (`part.leads`): a host prompts for a part on each new paragraph, and a
-     * document audit reads a wrapper at a paragraph's start as a part mark even
-     * when its marking does not read. Absent, a host never prompts on its own.
+     * (`part.leads`). A host prompts on each new paragraph only when set.
+     * Document audit needs reader evidence before treating an unread
+     * wrapper as an attempted part marking.
      */
     autoInsert?: EmbeddedMarkingStyleAutoInsert;
 }

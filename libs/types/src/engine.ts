@@ -4,6 +4,7 @@ import type {
     ConceptDescription,
     ProcessingContext,
     Assertion,
+    Fix,
     ProcessResult,
     ValidateResult,
     ExplanationTrace,
@@ -166,11 +167,19 @@ export interface ScanResult {
     end: number;
     /**
      * What validate answers for this marking, read where it was found and in
-     * the role `role` names. A scan reads documents; it does not author them,
-     * so it carries no fix paths. A caller that wants to correct one region
-     * processes that region.
+     * the role `role` names. A single value occupying the entire input can be
+     * reported as an invalid whole when it has a verified correction.
+     * A line within a longer document needs independent
+     * evidence of a marking.
      */
     result: ValidateResult;
+    /**
+     * A verified correction to a spelling or a missing separator for this
+     * occurrence, when available.
+     * The original text, validation and offsets still describe the input.
+     * For a wrapped mark, the replacement applies to its inner text.
+     */
+    proposedFixes?: Fix[];
     /**
      * The output this marking is written in when the scan names no output
      * format: `result.rendered` is written in it.
@@ -224,10 +233,10 @@ export interface ScanResult {
 /**
  * A wrapped mark a scan found but could not read.
  *
- * The text matched the scheme's `embeddedMarking` pattern, which is how a part
- * marking is written, but recognition read no marking in it, and it has no
- * entry in `ScanOutcome.results`. Text that looks like a marking and carries
- * none is reported rather than dropped, so a reader can see it and correct it.
+ * The scheme's embedded pattern located this text. The part reader found
+ * evidence of an attempted marking, such as a partial read or a suggested
+ * correction, but the scan could not return a marking in `ScanOutcome.results`.
+ * A wrapper or its position alone supplies no such evidence.
  * `start`/`end` are offsets in UTF-16 code units in the input text, as on
  * `ScanResult`.
  */
@@ -251,6 +260,12 @@ export interface UnreadMark {
      * `embeddedMarking` pattern.
      */
     inner: string;
+    /**
+     * A verified correction to a spelling or a missing separator in the
+     * inner marking, when available.
+     * Preserve the scheme's wrapper. The attempted marking remains unread.
+     */
+    proposedFixes?: Fix[];
     /**
      * Whether the mark stands where a part mark goes: at the start of its
      * paragraph. Both of these hold for a leading mark.
@@ -333,9 +348,8 @@ export interface ScanOutcome {
     /** The markings the scan found, in document order. */
     results: ScanResult[];
     /**
-     * The wrapped marks the scan found but could not read, in document order.
-     * Empty when every wrapped mark it reached was read. Text past where the
-     * scan stopped was never offered to recognition, so none of it is listed.
+     * Failed part marking reads with recognition evidence, in document order.
+     * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
      */
     unread: UnreadMark[];
     /** How far the scan got, and what stopped it. */
