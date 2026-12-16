@@ -3452,9 +3452,9 @@ components:
         autoInsert:
           $ref: "#/components/schemas/EmbeddedMarkingStyleAutoInsert"
           description: >-
-            "every-paragraph" when the scheme's parts lead every paragraph (`part.leads`): a host prompts for a part on
-            each new paragraph, and a document audit reads a wrapper at a paragraph's start as a part mark even when its
-            marking does not read. Absent, a host never prompts on its own.
+            "every-paragraph" when the scheme's parts lead every paragraph (`part.leads`). A host prompts on each new
+            paragraph only when set. Document audit needs reader evidence before treating an unread wrapper as an
+            attempted part marking.
       required:
         - pattern
         - template

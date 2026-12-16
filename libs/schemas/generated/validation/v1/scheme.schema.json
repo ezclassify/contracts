@@ -1511,7 +1511,7 @@
                 },
                 "leads": {
                     "const": "every-paragraph",
-                    "description": "`every-paragraph`: a part leads every paragraph. A host prompts for a part on each new paragraph, and a document audit reads a wrapper at a paragraph's start as a part mark even when its marking does not read. Needs `embedded`, and cannot be stated with `governs: until-next`.",
+                    "description": "`every-paragraph`: a part leads every paragraph. A host prompts for a part on each new paragraph. A document audit needs reader evidence before treating an unread wrapper as an attempted part marking. Needs `embedded`, and cannot be stated with `governs: until-next`.",
                     "type": "string"
                 },
                 "read_in": {
