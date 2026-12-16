@@ -907,9 +907,8 @@ export interface ScanResponseBody {
     /** The markings the scan found, in document order. */
     results: ScanResult[];
     /**
-     * The wrapped marks the scan found but could not read, in document order.
-     * Empty when every wrapped mark it reached was read. Text past where the
-     * scan stopped was never offered to recognition, so none of it is listed.
+     * Failed part marking reads with recognition evidence, in document order.
+     * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
      */
     unread: UnreadMark[];
     /** How far the scan got, and what stopped it. */

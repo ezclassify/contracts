@@ -224,10 +224,10 @@ export interface ScanResult {
 /**
  * A wrapped mark a scan found but could not read.
  *
- * The text matched the scheme's `embeddedMarking` pattern, which is how a part
- * marking is written, but recognition read no marking in it, and it has no
- * entry in `ScanOutcome.results`. Text that looks like a marking and carries
- * none is reported rather than dropped, so a reader can see it and correct it.
+ * The scheme's embedded pattern located this text. The part reader found
+ * evidence of an attempted marking, such as a partial read or a suggested
+ * correction, but the scan could not return a marking in `ScanOutcome.results`.
+ * A wrapper or its position alone supplies no such evidence.
  * `start`/`end` are offsets in UTF-16 code units in the input text, as on
  * `ScanResult`.
  */
@@ -333,9 +333,8 @@ export interface ScanOutcome {
     /** The markings the scan found, in document order. */
     results: ScanResult[];
     /**
-     * The wrapped marks the scan found but could not read, in document order.
-     * Empty when every wrapped mark it reached was read. Text past where the
-     * scan stopped was never offered to recognition, so none of it is listed.
+     * Failed part marking reads with recognition evidence, in document order.
+     * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
      */
     unread: UnreadMark[];
     /** How far the scan got, and what stopped it. */

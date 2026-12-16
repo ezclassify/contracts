@@ -1,7 +1,7 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "definitions": {},
-    "description": "A wrapped mark a scan found but could not read.\n\nThe text matched the scheme's `embeddedMarking` pattern, which is how a part marking is written, but recognition read no marking in it, and it has no entry in `ScanOutcome.results`. Text that looks like a marking and carries none is reported rather than dropped, so a reader can see it and correct it. `start`/`end` are offsets in UTF-16 code units in the input text, as on `ScanResult`.",
+    "description": "A wrapped mark a scan found but could not read.\n\nThe scheme's embedded pattern located this text. The part reader found evidence of an attempted marking, such as a partial read or a suggested correction, but the scan could not return a marking in `ScanOutcome.results`. A wrapper or its position alone supplies no such evidence. `start`/`end` are offsets in UTF-16 code units in the input text, as on `ScanResult`.",
     "properties": {
         "end": {
             "description": "End position in the input text",
