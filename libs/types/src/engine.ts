@@ -167,14 +167,15 @@ export interface ScanResult {
     end: number;
     /**
      * What validate answers for this marking, read where it was found and in
-     * the role `role` names. A single misspelled value occupying the entire
-     * input can be reported as an invalid whole when its spelling has a
-     * verified correction. A line within a longer document needs independent
+     * the role `role` names. A single value occupying the entire input can be
+     * reported as an invalid whole when it has a verified correction.
+     * A line within a longer document needs independent
      * evidence of a marking.
      */
     result: ValidateResult;
     /**
-     * A verified spelling replacement for this occurrence, when available.
+     * A verified correction to a spelling or a missing separator for this
+     * occurrence, when available.
      * The original text, validation and offsets still describe the input.
      * For a wrapped mark, the replacement applies to its inner text.
      */
@@ -260,7 +261,8 @@ export interface UnreadMark {
      */
     inner: string;
     /**
-     * A verified spelling replacement for the inner marking, when available.
+     * A verified correction to a spelling or a missing separator in the
+     * inner marking, when available.
      * Preserve the scheme's wrapper. The attempted marking remains unread.
      */
     proposedFixes?: Fix[];

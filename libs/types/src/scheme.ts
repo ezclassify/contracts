@@ -409,9 +409,8 @@ export interface ValidationError {
      * right.
      *
      * A hint alone cannot authorize an edit. Only proposedFixes supplies
-     * verified replacements. For a partial read, the engine can offer a
-     * single spelling correction when the corrected marking reads back
-     * as valid and preserves every other stated fact.
+     * verified replacements. A missing separator can produce a verified
+     * correction without a single-concept spelling hint.
      *
      * @minItems 1
      */
@@ -430,18 +429,13 @@ export interface Fix {
     /** What this fix does, in words. */
     message: string;
     /**
-     * The valid marking this fix produces, in the result's output format.
-     *
-     * It is written exactly as the result's own `rendered` is, so the two can
-     * be shown side by side. On an in-process engine with an `afterRender`
-     * plugin, that includes the plugin; the proof reads back the engine's own
-     * writing from before the plugin ran, so the plugin never decides which
-     * fixes are offered.
+     * The complete corrected marking, verified by reading it back.
+     * For a wrapped scan occurrence this replaces the inner text only.
      */
     rendered: string;
     /** Concepts of the author's marking this fix keeps. */
     keeps: FixConceptReference[];
-    /** Concepts this fix adds because an error requires them. */
+    /** Concepts introduced by the correction. */
     adds: FixConceptReference[];
     /**
      * Concepts of the author's marking this fix removes because an error names

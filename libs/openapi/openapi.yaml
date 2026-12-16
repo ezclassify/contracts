@@ -6174,12 +6174,8 @@ components:
         rendered:
           type: string
           description: >-
-            The valid marking this fix produces, in the result's output format.
-
-
-            It is written exactly as the result's own `rendered` is, so the two can be shown side by side. On an
-            in-process engine with an `afterRender` plugin, that includes the plugin; the proof reads back the engine's
-            own writing from before the plugin ran, so the plugin never decides which fixes are offered.
+            The complete corrected marking, verified by reading it back. For a wrapped scan occurrence this replaces the
+            inner text only.
         keeps:
           type: array
           items:
@@ -6189,7 +6185,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/FixConceptReference"
-          description: Concepts this fix adds because an error requires them.
+          description: Concepts introduced by the correction.
         removes:
           type: array
           items:
@@ -8918,16 +8914,17 @@ components:
         result:
           $ref: "#/components/schemas/ValidateResult"
           description: >-
-            What validate answers for this marking, read where it was found and in the role `role` names. A single
-            misspelled value occupying the entire input can be reported as an invalid whole when its spelling has a
-            verified correction. A line within a longer document needs independent evidence of a marking.
+            What validate answers for this marking, read where it was found and in the role `role` names. A single value
+            occupying the entire input can be reported as an invalid whole when it has a verified correction. A line
+            within a longer document needs independent evidence of a marking.
         proposedFixes:
           type: array
           items:
             $ref: "#/components/schemas/Fix"
           description: >-
-            A verified spelling replacement for this occurrence, when available. The original text, validation and
-            offsets still describe the input. For a wrapped mark, the replacement applies to its inner text.
+            A verified correction to a spelling or a missing separator for this occurrence, when available. The original
+            text, validation and offsets still describe the input. For a wrapped mark, the replacement applies to its
+            inner text.
         type:
           type: string
           description: >-
@@ -9529,8 +9526,8 @@ components:
           items:
             $ref: "#/components/schemas/Fix"
           description: >-
-            A verified spelling replacement for the inner marking, when available. Preserve the scheme's wrapper. The
-            attempted marking remains unread.
+            A verified correction to a spelling or a missing separator in the inner marking, when available. Preserve
+            the scheme's wrapper. The attempted marking remains unread.
         leading:
           type: boolean
           description: >-
@@ -9842,9 +9839,8 @@ components:
             stands, and naming a different concept would point the author away from a word they spelled right.
 
 
-            A hint alone cannot authorize an edit. Only proposedFixes supplies verified replacements. For a partial
-            read, the engine can offer a single spelling correction when the corrected marking reads back as valid and
-            preserves every other stated fact.
+            A hint alone cannot authorize an edit. Only proposedFixes supplies verified replacements. A missing
+            separator can produce a verified correction without a single-concept spelling hint.
           minItems: 1
       required:
         - constraintId
