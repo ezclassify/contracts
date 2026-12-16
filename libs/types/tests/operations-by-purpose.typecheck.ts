@@ -83,7 +83,9 @@ void validated.explanation;
 expectTypeOf<ProcessResult>().toMatchTypeOf<ValidateResult>();
 expectTypeOf<
     Exclude<keyof ProcessResult, keyof ValidateResult>
->().toEqualTypeOf<'proposedFixes' | 'renders' | 'suggestionsFor'>();
+>().toEqualTypeOf<
+    'proposedFixes' | 'renders' | 'suggestionsFor' | 'conditionResults'
+>();
 expectTypeOf(processed.recognition).toEqualTypeOf<
     RecognitionWithCorrections | undefined
 >();
@@ -161,6 +163,7 @@ base.process('typed', {
     assertions: facts,
     outputs: ['level/short'],
     suggestFor: ['audience'],
+    evaluateConditions: ['internal'],
 });
 expectTypeOf<RemoteContextSchemeEngineAdapter['process']>()
     .parameter(1)
@@ -189,7 +192,7 @@ type Bag<Fn> = Fn extends (
 expectTypeOf<Bag<RemoteContextSchemeEngineAdapter['explain']>>().toEqualTypeOf<
     Exclude<
         Bag<RemoteContextSchemeEngineAdapter['process']>,
-        'outputs' | 'suggestFor'
+        'outputs' | 'suggestFor' | 'evaluateConditions'
     >
 >();
 // @ts-expect-error explain returns a trace, which has no views to name

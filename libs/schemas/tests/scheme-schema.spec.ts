@@ -188,7 +188,7 @@ describe('schemeSchema: accept paths', () => {
         const when = { named_condition: 'high' };
         const whole = {
             required_categories: [
-                { categories: ['level'], when },
+                { categories: ['level'], when, document_only: true },
                 {
                     categories: ['level'],
                     when: { target: 'contributors', quantifier: 'any', all: [when] },

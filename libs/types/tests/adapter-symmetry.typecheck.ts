@@ -111,6 +111,7 @@ expectTypeOf<RemoteSchemeEngineAdapter['process']>().parameter(2).toEqualTypeOf<
           parts?: string[];
           outputs?: string[];
           suggestFor?: string[];
+          evaluateConditions?: string[];
           signal?: AbortSignal;
       }
     | undefined
@@ -125,6 +126,7 @@ expectTypeOf<SchemeEngineAdapter['process']>().parameter(2).toEqualTypeOf<
           parts?: string[];
           outputs?: string[];
           suggestFor?: string[];
+          evaluateConditions?: string[];
           signal?: AbortSignal;
       }
     | undefined
@@ -337,6 +339,7 @@ expectTypeOf<RemoteContextSchemeEngineAdapter['process']>()
               parts?: string[];
               outputs?: string[];
               suggestFor?: string[];
+              evaluateConditions?: string[];
               signal?: AbortSignal;
           }
         | undefined

@@ -437,6 +437,8 @@ export interface CtxSchemeProcessRequestBody {
      * absent from the result. An id the scheme does not declare is refused.
      */
     suggestFor?: string[];
+    /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+    evaluateConditions?: string[];
 }
 
 /**

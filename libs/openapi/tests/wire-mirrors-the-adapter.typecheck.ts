@@ -151,7 +151,10 @@ expectTypeOf<
     >
 >().toEqualTypeOf<Omit<CtxSchemeExplainRequestBody, 'input'>>();
 expectTypeOf<Omit<CtxSchemeExplainRequestBody, 'input'>>().toEqualTypeOf<
-    Omit<CtxSchemeProcessRequestBody, 'input' | 'outputs' | 'suggestFor'>
+    Omit<
+        CtxSchemeProcessRequestBody,
+        'input' | 'outputs' | 'suggestFor' | 'evaluateConditions'
+    >
 >();
 
 // Discovery describes concrete context identity and ordered component provenance.

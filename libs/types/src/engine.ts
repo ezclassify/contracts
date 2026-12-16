@@ -752,6 +752,8 @@ export interface SchemeEngineAdapter {
              * is absent. An id the scheme does not declare is refused.
              */
             suggestFor?: string[];
+            /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+            evaluateConditions?: string[];
             signal?: AbortSignal;
         },
     ): MaybePromise<ProcessResult>;
@@ -819,6 +821,8 @@ export interface SchemeEngineAdapter {
              * is absent. An id the scheme does not declare is refused.
              */
             suggestFor?: string[];
+            /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+            evaluateConditions?: string[];
             signal?: AbortSignal;
         },
     ): MaybePromise<ProcessResult>;
@@ -1707,6 +1711,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * is absent. An id the scheme does not declare is refused.
              */
             suggestFor?: string[];
+            /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+            evaluateConditions?: string[];
             signal?: AbortSignal;
         },
     ): ProcessResult;
@@ -1767,6 +1773,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * is absent. An id the scheme does not declare is refused.
              */
             suggestFor?: string[];
+            /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+            evaluateConditions?: string[];
             signal?: AbortSignal;
         },
     ): ProcessResult;
@@ -2122,6 +2130,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * is absent. An id the scheme does not declare is refused.
              */
             suggestFor?: string[];
+            /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+            evaluateConditions?: string[];
             signal?: AbortSignal;
         },
     ): Promise<ProcessResult>;
@@ -2182,6 +2192,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * is absent. An id the scheme does not declare is refused.
              */
             suggestFor?: string[];
+            /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+            evaluateConditions?: string[];
             signal?: AbortSignal;
         },
     ): Promise<ProcessResult>;
@@ -3016,6 +3028,8 @@ export interface RemoteContextSchemeEngineAdapter
              * is absent. An id the scheme does not declare is refused.
              */
             suggestFor?: string[];
+            /** Named conditions to evaluate on the settled marking, in order. Unknown names are refused. */
+            evaluateConditions?: string[];
             signal?: AbortSignal;
         },
     ): Promise<ProcessResult>;
