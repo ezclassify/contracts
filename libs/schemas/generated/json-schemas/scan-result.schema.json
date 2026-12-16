@@ -216,6 +216,42 @@
             "enum": ["warning", "admonition"],
             "type": "string"
         },
+        "Fix": {
+            "description": "One way to make the marking valid. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back, judges it the way it judges any input, and offers only those that read back valid.",
+            "properties": {
+                "adds": {
+                    "description": "Concepts this fix adds because an error requires them.",
+                    "items": {
+                        "$ref": "#/definitions/FixConceptReference"
+                    },
+                    "type": "array"
+                },
+                "keeps": {
+                    "description": "Concepts of the author's marking this fix keeps.",
+                    "items": {
+                        "$ref": "#/definitions/FixConceptReference"
+                    },
+                    "type": "array"
+                },
+                "message": {
+                    "description": "What this fix does, in words.",
+                    "type": "string"
+                },
+                "removes": {
+                    "description": "Concepts of the author's marking this fix removes because an error names them.",
+                    "items": {
+                        "$ref": "#/definitions/FixConceptReference"
+                    },
+                    "type": "array"
+                },
+                "rendered": {
+                    "description": "The valid marking this fix produces, in the result's output format.\n\nIt is written exactly as the result's own `rendered` is, so the two can be shown side by side. On an in-process engine with an `afterRender` plugin, that includes the plugin; the proof reads back the engine's own writing from before the plugin ran, so the plugin never decides which fixes are offered.",
+                    "type": "string"
+                }
+            },
+            "required": ["message", "rendered", "keeps", "adds", "removes"],
+            "type": "object"
+        },
         "FixAction": {
             "description": "Discrete mutation represented by an engine `Change`.",
             "enum": ["add", "remove", "replace", "reorder"],
@@ -622,9 +658,16 @@
             "description": "The matched marking string (as found in the document)",
             "type": "string"
         },
+        "proposedFixes": {
+            "description": "A verified spelling replacement for this occurrence, when available. The original text, validation and offsets still describe the input. For a wrapped mark, the replacement applies to its inner text.",
+            "items": {
+                "$ref": "#/definitions/Fix"
+            },
+            "type": "array"
+        },
         "result": {
             "$ref": "#/definitions/ValidateResult",
-            "description": "What validate answers for this marking, read where it was found and in the role `role` names. A scan reads documents; it does not author them, so it carries no fix paths. A caller that wants to correct one region processes that region."
+            "description": "What validate answers for this marking, read where it was found and in the role `role` names. A single misspelled value occupying the entire input can be reported as an invalid whole when its spelling has a verified correction. A line within a longer document needs independent evidence of a marking."
         },
         "role": {
             "$ref": "#/definitions/ProcessingRole",

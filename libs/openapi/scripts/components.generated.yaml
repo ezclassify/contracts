@@ -6383,9 +6383,16 @@ components:
         result:
           $ref: "#/components/schemas/ValidateResult"
           description: >-
-            What validate answers for this marking, read where it was found and in the role `role` names. A scan reads
-            documents; it does not author them, so it carries no fix paths. A caller that wants to correct one region
-            processes that region.
+            What validate answers for this marking, read where it was found and in the role `role` names. A single
+            misspelled value occupying the entire input can be reported as an invalid whole when its spelling has a
+            verified correction. A line within a longer document needs independent evidence of a marking.
+        proposedFixes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fix"
+          description: >-
+            A verified spelling replacement for this occurrence, when available. The original text, validation and
+            offsets still describe the input. For a wrapped mark, the replacement applies to its inner text.
         type:
           type: string
           description: >-
@@ -6982,6 +6989,13 @@ components:
         inner:
           type: string
           description: "The text inside the wrapper: the capture group of the scheme's `embeddedMarking` pattern."
+        proposedFixes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fix"
+          description: >-
+            A verified spelling replacement for the inner marking, when available. Preserve the scheme's wrapper. The
+            attempted marking remains unread.
         leading:
           type: boolean
           description: >-

@@ -4,6 +4,7 @@ import type {
     ConceptDescription,
     ProcessingContext,
     Assertion,
+    Fix,
     ProcessResult,
     ValidateResult,
     ExplanationTrace,
@@ -166,11 +167,18 @@ export interface ScanResult {
     end: number;
     /**
      * What validate answers for this marking, read where it was found and in
-     * the role `role` names. A scan reads documents; it does not author them,
-     * so it carries no fix paths. A caller that wants to correct one region
-     * processes that region.
+     * the role `role` names. A single misspelled value occupying the entire
+     * input can be reported as an invalid whole when its spelling has a
+     * verified correction. A line within a longer document needs independent
+     * evidence of a marking.
      */
     result: ValidateResult;
+    /**
+     * A verified spelling replacement for this occurrence, when available.
+     * The original text, validation and offsets still describe the input.
+     * For a wrapped mark, the replacement applies to its inner text.
+     */
+    proposedFixes?: Fix[];
     /**
      * The output this marking is written in when the scan names no output
      * format: `result.rendered` is written in it.
@@ -251,6 +259,11 @@ export interface UnreadMark {
      * `embeddedMarking` pattern.
      */
     inner: string;
+    /**
+     * A verified spelling replacement for the inner marking, when available.
+     * Preserve the scheme's wrapper. The attempted marking remains unread.
+     */
+    proposedFixes?: Fix[];
     /**
      * Whether the mark stands where a part mark goes: at the start of its
      * paragraph. Both of these hold for a leading mark.
