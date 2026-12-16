@@ -9828,8 +9828,9 @@ components:
             stands, and naming a different concept would point the author away from a word they spelled right.
 
 
-            It is not a fix: nothing here has been proven to make the marking valid, and the result's fix paths do not
-            depend on it.
+            A hint alone cannot authorize an edit. Only proposedFixes supplies verified replacements. For a partial
+            read, the engine can offer a single spelling correction when the corrected marking reads back as valid and
+            preserves every other stated fact.
           minItems: 1
       required:
         - constraintId
