@@ -124,7 +124,12 @@ const READER_FIELDS = [
     'valid',
     'warnings',
 ];
-const AUTHOR_EXTRAS = ['proposedFixes', 'renders', 'suggestionsFor'];
+const AUTHOR_EXTRAS = [
+    'conditionResults',
+    'proposedFixes',
+    'renders',
+    'suggestionsFor',
+];
 
 describe('validate is the reader call', () => {
     it('answers with exactly the fields a reader uses', () => {
@@ -253,7 +258,7 @@ describe('process is the author call', () => {
     it('names its outputs and its picker categories in closed lists', () => {
         const body = schema(requestOf('process'));
         expect(body.additionalProperties).toBe(false);
-        for (const field of ['outputs', 'suggestFor']) {
+        for (const field of ['outputs', 'suggestFor', 'evaluateConditions']) {
             expect(body.properties![field]).toMatchObject({
                 type: 'array',
                 items: { type: 'string' },
@@ -295,7 +300,10 @@ describe('explain answers why', () => {
         expect(explain.additionalProperties).toBe(false);
         expect(keys(requestOf('explain'))).toEqual(
             keys(requestOf('process')).filter(
-                (key) => key !== 'outputs' && key !== 'suggestFor',
+                (key) =>
+                    !['outputs', 'suggestFor', 'evaluateConditions'].includes(
+                        key,
+                    ),
             ),
         );
         // Negative control: process's own list is not explain's.

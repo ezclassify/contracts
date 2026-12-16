@@ -4251,6 +4251,9 @@
                         "type": "array",
                         "uniqueItems": true
                     },
+                    "document_only": {
+                        "type": "boolean"
+                    },
                     "when": {
                         "$ref": "#/definitions/WhenDoc"
                     }

@@ -2022,6 +2022,8 @@ export interface MarkingRequirements {
     part?: RoleRequirement;
     /** Conditions on the whole across all surfaces, in composition order. Omitted when empty. */
     wholeCategories?: Array<{
+        /** Whether this requirement applies only when auditing a document. */
+        documentOnly?: boolean;
         /** Category ids the whole must carry when the condition holds. */
         categories: string[];
         /** The resolved condition on the whole and its contributors. */
@@ -2657,6 +2659,8 @@ export interface ValidateResult {
  * what explain answers, from the same request.
  */
 export interface ProcessResult extends ValidateResult {
+    /** Results in evaluateConditions order. Null means the available evidence cannot settle the condition. */
+    conditionResults?: Array<boolean | null>;
     /**
      * What recognition made of the text, with the corrections that turn it
      * into canonical text. Present exactly when there was text to recognize.

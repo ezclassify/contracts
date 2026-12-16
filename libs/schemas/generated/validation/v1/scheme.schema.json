@@ -2659,6 +2659,10 @@
                     "type": "array",
                     "uniqueItems": true
                 },
+                "document_only": {
+                    "description": "Require these fields during a document audit only. Omitted, they apply to every whole.",
+                    "type": "boolean"
+                },
                 "when": {
                     "$ref": "#/definitions/WhenDoc",
                     "description": "Test the whole's facts and any contributing parts using the condition syntax of `whole.required.when`, including named conditions. A presence test belongs only on a role requirement."

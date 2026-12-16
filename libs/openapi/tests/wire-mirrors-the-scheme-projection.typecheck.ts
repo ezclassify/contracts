@@ -124,7 +124,11 @@ expectTypeOf<SchemeScopesResponseBody>().toEqualTypeOf<
 expectTypeOf<SchemePublicView['markingRequirements']>().toEqualTypeOf<
     | {
           whole: boolean | { when: When | { present: 'whole' | 'part' } };
-          wholeCategories?: Array<{ categories: string[]; when: When }>;
+          wholeCategories?: Array<{
+              categories: string[];
+              when: When;
+              documentOnly?: boolean;
+          }>;
           part?: boolean | { when: When | { present: 'whole' | 'part' } };
       }
     | undefined
