@@ -1,3 +1,4 @@
+import type { Documented } from './authoring.js';
 import type {
     MarkingSchemeRefDoc,
     SchemeDependencyDoc,
@@ -12,13 +13,13 @@ import type {
 import type { LayerBinding } from './layer';
 
 /**
- * One element a guide layer takes away, named by kind and id. Exactly one key.
+ * One element a guide layer takes away, named by kind and id. Exactly one target.
  *
  * The same reference-not-a-path reasoning as the scheme family: a rule or a
  * category is addressed by its id, which survives a storage change and
  * validates as a closed set.
  */
-export type GuideLayerRemoval =
+export type GuideLayerRemoval = Documented & (
     | {
           /** The id of the guide rule to remove. */
           rule: string;
@@ -26,7 +27,8 @@ export type GuideLayerRemoval =
     | {
           /** The id of the guide category to remove. */
           category: string;
-      };
+      }
+);
 
 /**
  * The guide family's layer payload. Required when `type: 'layer'`, forbidden
@@ -61,7 +63,7 @@ export interface GuideLayer extends LayerBinding {
  *
  * @public
  */
-export interface TokenWindowDoc {
+export interface TokenWindowDoc extends Documented {
     /**
      * The largest distance allowed between two spans, counted in
      * whitespace-delimited tokens between their nearest edges.
@@ -77,7 +79,7 @@ export interface TokenWindowDoc {
  *
  * @public
  */
-export interface CharacterWindowDoc {
+export interface CharacterWindowDoc extends Documented {
     /**
      * The largest distance allowed between two spans, counted in characters
      * (UTF-16 code units) between their nearest edges. Spans that touch or
@@ -102,7 +104,7 @@ export type MatchWindowDoc = TokenWindowDoc | CharacterWindowDoc;
  *
  * @public
  */
-export interface GuideMatchLeafDoc {
+export interface GuideMatchLeafDoc extends Documented {
     /**
      * Matcher type: a built-in name (ipv4, cidr, ipv6, mac_address, email,
      * hostname, url, coordinates, mgrs, phone, ssn, credit_card, date, uuid)
@@ -134,7 +136,7 @@ export interface GuideMatchLeafDoc {
  *
  * @public
  */
-export interface GuideMatchAnyDoc {
+export interface GuideMatchAnyDoc extends Documented {
     /**
      * The alternatives.
      *
@@ -151,7 +153,7 @@ export interface GuideMatchAnyDoc {
  *
  * @public
  */
-export interface GuideMatchAllDoc {
+export interface GuideMatchAllDoc extends Documented {
     /**
      * The signals that must all match. The first is the anchor.
      *
@@ -170,7 +172,7 @@ export interface GuideMatchAllDoc {
  *
  * @public
  */
-export interface GuideMatchNotDoc {
+export interface GuideMatchNotDoc extends Documented {
     /** The competing cue. */
     not: GuideMatchNodeDoc;
     /** The candidate spans to keep or drop. */
@@ -186,9 +188,9 @@ export interface GuideMatchNotDoc {
  *
  * @public
  */
-export interface GuideMatchNearDoc {
+export interface GuideMatchNearDoc extends Documented {
     /** The pairing to match. */
-    near: {
+    near: Documented & {
         /** The first span of the pair. Kept by default. */
         a: GuideMatchNodeDoc;
         /** The second span of the pair. */
@@ -208,9 +210,9 @@ export interface GuideMatchNearDoc {
  *
  * @public
  */
-export interface GuideMatchContextDoc {
+export interface GuideMatchContextDoc extends Documented {
     /** The candidate and the cue it needs. */
-    context: {
+    context: Documented & {
         /** The spans to keep when the cue is present. */
         candidate: GuideMatchNodeDoc;
         /** The span that must lie near a candidate for it to count. */
@@ -230,9 +232,9 @@ export interface GuideMatchContextDoc {
  *
  * @public
  */
-export interface GuideMatchValidateDoc {
+export interface GuideMatchValidateDoc extends Documented {
     /** The validator to run and which outcome to keep. */
-    validate: {
+    validate: Documented & {
         /** The spans whose matched text the validator checks. */
         candidate: GuideMatchNodeDoc;
         /**
@@ -270,7 +272,7 @@ export type GuideMatchNodeDoc =
  *
  * @public
  */
-export interface GuideWhenHasDoc {
+export interface GuideWhenHasDoc extends Documented {
     /** The id of a selectable rule of this guide. */
     has: string;
 }
@@ -280,7 +282,7 @@ export interface GuideWhenHasDoc {
  *
  * @public
  */
-export interface GuideWhenTestDoc {
+export interface GuideWhenTestDoc extends Documented {
     /** The test to apply. */
     operator: GuideWhenOperator;
     /**
@@ -297,7 +299,7 @@ export interface GuideWhenTestDoc {
  *
  * @public
  */
-export interface GuideWhenDoc {
+export interface GuideWhenDoc extends Documented {
     /** At least one of these holds. */
     any?: GuideWhenNodeDoc[];
     /** Every one of these holds. */
@@ -319,7 +321,7 @@ export type GuideWhenNodeDoc = GuideWhenHasDoc | GuideWhenTestDoc | GuideWhenDoc
  *
  * @public
  */
-export interface ConceptRefDoc {
+export interface ConceptRefDoc extends Documented {
     /** The concept id. It exists in one of the guide's target schemes. */
     id: string;
     /** The category id, required when the concept belongs to several. */
@@ -333,7 +335,7 @@ export interface ConceptRefDoc {
  *
  * @public
  */
-export interface GuideRuleOutcomeDoc {
+export interface GuideRuleOutcomeDoc extends Documented {
     /** A marking, read in the target scheme. */
     rendered?: string;
     /** Concepts asserted directly. */
@@ -345,7 +347,7 @@ export interface GuideRuleOutcomeDoc {
  *
  * @public
  */
-export interface GuideCategoryDoc {
+export interface GuideCategoryDoc extends Documented {
     /** Unique identifier within the guide. */
     id: string;
     /** Display label for the section heading. */
@@ -355,11 +357,12 @@ export interface GuideCategoryDoc {
 }
 
 /**
- * How long a rule's outcome lasts, as the guide states it. Exactly one key.
+ * How long a rule's outcome lasts, as the guide states it. Exactly one of
+ * years, until or event.
  *
  * @public
  */
-export type GuideDurationDoc =
+export type GuideDurationDoc = Documented & (
     | {
           /**
            * Whole years, counted from the date of the document the rule is
@@ -385,7 +388,8 @@ export type GuideDurationDoc =
            * @minLength 1
            */
           event: string;
-      };
+      }
+);
 
 /**
  * A guide rule as a guide document authors it. A rule an engine answers with
@@ -399,7 +403,7 @@ export type GuideDurationDoc =
  *
  * @public
  */
-export interface GuideRuleDoc {
+export interface GuideRuleDoc extends Documented {
     /**
      * Unique identifier within the guide: at most 256 characters, with no white
      * space at either end.
@@ -461,7 +465,7 @@ export interface GuideRuleDoc {
  *
  * @public
  */
-export interface GuideBlock {
+export interface GuideBlock extends Documented {
     /** Unique guide identifier. */
     id: string;
     /** Semantic version of this guide. */

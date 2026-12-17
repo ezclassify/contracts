@@ -1,6 +1,8 @@
 import { expectTypeOf } from 'vitest';
 import type {
     AccessDefinition,
+    ConceptColor,
+    ConceptColorDoc,
     ContextCrosswalkDescriptor,
     CrosswalkDefinition,
     CrosswalkDisposition,
@@ -24,6 +26,7 @@ import type {
  * keys stay exactly as published.
  */
 expectTypeOf<CrosswalkMappingDoc['source']>().toEqualTypeOf<{
+    documentation?: string;
     category: string;
     concept: string;
     value?: string;
@@ -47,6 +50,10 @@ expectTypeOf<CrosswalkDefinition['crosswalk']>().toHaveProperty(
  * guide, access policy or crosswalk names its marking scheme by reference,
  * never as `self`.
  */
+expectTypeOf<ConceptColorDoc>().toHaveProperty('documentation');
+expectTypeOf<ConceptColor>().not.toHaveProperty('documentation');
+expectTypeOf<GuideRule>().not.toHaveProperty('documentation');
+expectTypeOf<CrosswalkMapping>().not.toHaveProperty('documentation');
 expectTypeOf<GuideRule>().not.toHaveProperty('marking');
 expectTypeOf<CrosswalkMapping>().not.toHaveProperty('marking');
 expectTypeOf<GuideRuleDoc['marking']>().toEqualTypeOf<string | undefined>();

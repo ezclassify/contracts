@@ -1,12 +1,13 @@
-# A Context that layers all four families.
-#
-# The eastern division composes what the parent organization shared down and
-# completes each piece with a layer of its own. Every layer sits inside the
-# reference it derives from, because a layer means nothing apart from the one
-# artifact it stacks on.
 context:
   id: acme-eastern-division-marking
   version: 1.0.0
+  documentation: |-
+    A Context that layers all four families.
+
+    The eastern division composes what the parent organization shared down and
+    completes each piece with a layer of its own. Every layer sits inside the
+    reference it derives from, because a layer means nothing apart from the one
+    artifact it stacks on.
   description: Eastern division Context, parent artifacts completed by division layers.
   scheme:
     id: acme-classification-primary

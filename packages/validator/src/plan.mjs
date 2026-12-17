@@ -1286,7 +1286,7 @@ class PlanBuilder {
             return;
         }
         for (const key of Object.keys(value)) {
-            if (ROLES.includes(key)) continue;
+            if (key === 'documentation' || ROLES.includes(key)) continue;
             report(
                 `${path}/default/${key}`,
                 `surface \`${surface}\` names a default view for \`${key}\`, which is not a role. A default by role names \`whole\` and, when ${parts} are written in another view, \`part\`.`,

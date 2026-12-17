@@ -38,7 +38,7 @@ var require_ucs2length = __commonJS({
 // crosswalk.validator.mjs
 var validate = validate20;
 var crosswalk_validator_default = validate20;
-var schema31 = { "$defs": { "CrosswalkAssertionDoc": { "additionalProperties": false, "description": "A concept in a category, as a crosswalk document names it.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "CrosswalkDisposition": { "description": "Decision a reviewed crosswalk makes for one source assertion.", "enum": ["carry", "review", "omit", "forbid"], "type": "string" }, "CrosswalkLayer": { "additionalProperties": false, "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nA crosswalk layer is how an organization covers source assertions its base crosswalk has never seen. Concepts local to that organization arrive through its own scheme layer, and the sold crosswalk above it structurally could not have mapped them; without a layer they translate as `unmapped`, which is safe but leaves a reviewer holding the decision. The layer's own `mappings` and `selections` are the additions and overrides, written as an ordinary crosswalk document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A crosswalk layer may add, override, and remove; later wins on a colliding id. The layer's `source_scheme` and `target_scheme` must name the same pair its base does, since a mapping between one pair of schemes says nothing about another.", "properties": { "base": { "description": "The artifact or layer this one stacks on, as `id@version`.", "type": "string" }, "removes": { "description": "Mappings and selections inherited from below that this layer takes away.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" }, "requires": { "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.", "items": { "type": "string" }, "type": "array" }, "restores": { "description": "Mappings and selections an earlier layer removed that this one brings back, with the decision they carried below. Naming an element in both `removes` and `restores` is a load error.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" } }, "required": ["base"], "type": "object" }, "CrosswalkLayerRemoval": { "anyOf": [{ "additionalProperties": false, "properties": { "mapping": { "description": "The id of the mapping to remove.", "type": "string" } }, "required": ["mapping"], "type": "object" }, { "additionalProperties": false, "properties": { "selection": { "description": "The id of the selection to remove.", "type": "string" } }, "required": ["selection"], "type": "object" }], "description": "One element a crosswalk layer takes away, named by kind and id. Exactly one key.\n\nThe same reference-not-a-path reasoning as the scheme family: a mapping or a selection is addressed by the id it was reviewed under, which survives a storage change and validates as a closed set." }, "CrosswalkMappingDoc": { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which carries the same facts in the wire shape and no marking.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" }, "CrosswalkSelectionCandidateDoc": { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" }, "CrosswalkSelectionConditionDoc": { "additionalProperties": false, "description": "The test that chooses a selection candidate, as a crosswalk document authors it.", "properties": { "all": { "description": "Every one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "any": { "description": "At least one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "none": { "description": "None of these may be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" } }, "type": "object" }, "CrosswalkSelectionDoc": { "additionalProperties": false, "description": "A cross-field decision as a crosswalk document authors it.", "properties": { "candidates": { "description": "Ordered candidates; order breaks ties and places a fallback last.", "items": { "$ref": "#/$defs/CrosswalkSelectionCandidateDoc" }, "type": "array" }, "id": { "description": "Stable selection identifier for audit and review.", "type": "string" }, "strategy": { "$ref": "#/$defs/CrosswalkSelectionStrategy", "description": "Deterministic candidate-selection strategy." } }, "required": ["id", "strategy", "candidates"], "type": "object" }, "CrosswalkSelectionStrategy": { "description": "Strategy for choosing one candidate from a reviewed cross-field decision.", "enum": ["first-match", "most-matches"], "type": "string" }, "CrosswalkTargetDoc": { "additionalProperties": false, "description": "A target a crosswalk document's mapping emits or proposes.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "copy_value": { "description": "Copy the source assertion's captured value onto this target.", "type": "boolean" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "MarkingSchemeRefDoc": { "additionalProperties": false, "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.", "properties": { "id": { "description": "The marking scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The marking scheme's version. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "SchemeDependencyDoc": { "additionalProperties": false, "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.", "properties": { "id": { "description": "The scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The scheme version, or a semver range such as `>=2.0.0`. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" } }, "$id": "https://ezclassify.com/schemas/v1/crosswalk.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": false, "description": "Directional, versioned mapping between two schemes.\n\nA reverse operation requires a separate definition. Directionality is explicit because a safe source-to-target mapping is not necessarily safe in the other direction.", "properties": { "crosswalk": { "additionalProperties": false, "description": "Root `crosswalk:` envelope.", "properties": { "citation": { "description": "Primary citation for the crosswalk artifact.", "type": "string" }, "description": { "description": "Longer description of what this crosswalk translates.", "type": "string" }, "guidance": { "description": "General usage and review guidance for this crosswalk.", "type": "string" }, "id": { "description": "Unique crosswalk identifier.", "type": "string" }, "layer": { "$ref": "#/$defs/CrosswalkLayer", "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise." }, "mappings": { "description": "How each source concept translates into the target scheme.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "marking": { "description": "The whole marking of this crosswalk document, written in the scheme `marking_scheme` names. Every `marking` on one of its mappings is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. The Context's description of the crosswalk reports it unchanged for display.", "type": "string" }, "marking_scheme": { "$ref": "#/$defs/MarkingSchemeRefDoc", "description": "The scheme this document's markings are written in. A crosswalk is not a scheme, so it always names one by reference.\n\nAuthoring data only: no engine resolves the scheme it names." }, "name": { "description": "Human-readable crosswalk name.", "type": "string" }, "selections": { "description": "Optional cross-field decisions whose selected mappings supplement `mappings`.", "items": { "$ref": "#/$defs/CrosswalkSelectionDoc" }, "type": "array" }, "source_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates from." }, "target_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates to." }, "type": { "description": "What kind of document this is. Absent means `'crosswalk'`. `type: 'layer'` requires the `layer` block and `type: 'crosswalk'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.", "enum": ["crosswalk", "layer"], "type": "string" }, "version": { "description": "Semantic version of this crosswalk.", "type": "string" } }, "required": ["id", "version", "name", "source_scheme", "target_scheme", "mappings"], "type": "object" } }, "required": ["crosswalk"], "title": "EzClassify Crosswalk Schema", "type": "object" };
+var schema31 = { "$defs": { "CrosswalkAssertionDoc": { "additionalProperties": false, "description": "A concept in a category, as a crosswalk document names it.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "CrosswalkDisposition": { "description": "Decision a reviewed crosswalk makes for one source assertion.", "enum": ["carry", "review", "omit", "forbid"], "type": "string" }, "CrosswalkLayer": { "additionalProperties": false, "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nA crosswalk layer is how an organization covers source assertions its base crosswalk has never seen. Concepts local to that organization arrive through its own scheme layer, and the sold crosswalk above it structurally could not have mapped them; without a layer they translate as `unmapped`, which is safe but leaves a reviewer holding the decision. The layer's own `mappings` and `selections` are the additions and overrides, written as an ordinary crosswalk document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A crosswalk layer may add, override, and remove; later wins on a colliding id. The layer's `source_scheme` and `target_scheme` must name the same pair its base does, since a mapping between one pair of schemes says nothing about another.", "properties": { "base": { "description": "The artifact or layer this one stacks on, as `id@version`.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "removes": { "description": "Mappings and selections inherited from below that this layer takes away.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" }, "requires": { "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.", "items": { "type": "string" }, "type": "array" }, "restores": { "description": "Mappings and selections an earlier layer removed that this one brings back, with the decision they carried below. Naming an element in both `removes` and `restores` is a load error.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" } }, "required": ["base"], "type": "object" }, "CrosswalkLayerRemoval": { "anyOf": [{ "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "mapping": { "description": "The id of the mapping to remove.", "type": "string" } }, "required": ["mapping"], "type": "object" }, { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "selection": { "description": "The id of the selection to remove.", "type": "string" } }, "required": ["selection"], "type": "object" }], "description": "One element a crosswalk layer takes away, named by kind and id. Exactly one target.\n\nThe same reference-not-a-path reasoning as the scheme family: a mapping or a selection is addressed by the id it was reviewed under, which survives a storage change and validates as a closed set." }, "CrosswalkMappingDoc": { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which carries the same facts in the wire shape and no marking.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" }, "CrosswalkSelectionCandidateDoc": { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" }, "CrosswalkSelectionConditionDoc": { "additionalProperties": false, "description": "The test that chooses a selection candidate, as a crosswalk document authors it.", "properties": { "all": { "description": "Every one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "any": { "description": "At least one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "none": { "description": "None of these may be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" } }, "type": "object" }, "CrosswalkSelectionDoc": { "additionalProperties": false, "description": "A cross-field decision as a crosswalk document authors it.", "properties": { "candidates": { "description": "Ordered candidates; order breaks ties and places a fallback last.", "items": { "$ref": "#/$defs/CrosswalkSelectionCandidateDoc" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Stable selection identifier for audit and review.", "type": "string" }, "strategy": { "$ref": "#/$defs/CrosswalkSelectionStrategy", "description": "Deterministic candidate-selection strategy." } }, "required": ["id", "strategy", "candidates"], "type": "object" }, "CrosswalkSelectionStrategy": { "description": "Strategy for choosing one candidate from a reviewed cross-field decision.", "enum": ["first-match", "most-matches"], "type": "string" }, "CrosswalkTargetDoc": { "additionalProperties": false, "description": "A target a crosswalk document's mapping emits or proposes.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "copy_value": { "description": "Copy the source assertion's captured value onto this target.", "type": "boolean" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "MarkingSchemeRefDoc": { "additionalProperties": false, "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The marking scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The marking scheme's version. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "SchemeDependencyDoc": { "additionalProperties": false, "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The scheme version, or a semver range such as `>=2.0.0`. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" } }, "$id": "https://ezclassify.com/schemas/v1/crosswalk.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": false, "description": "Directional, versioned mapping between two schemes.\n\nA reverse operation requires a separate definition. Directionality is explicit because a safe source-to-target mapping is not necessarily safe in the other direction.", "properties": { "crosswalk": { "additionalProperties": false, "description": "Root `crosswalk:` envelope.", "properties": { "citation": { "description": "Primary citation for the crosswalk artifact.", "type": "string" }, "description": { "description": "Longer description of what this crosswalk translates.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "General usage and review guidance for this crosswalk.", "type": "string" }, "id": { "description": "Unique crosswalk identifier.", "type": "string" }, "layer": { "$ref": "#/$defs/CrosswalkLayer", "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise." }, "mappings": { "description": "How each source concept translates into the target scheme.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "marking": { "description": "The whole marking of this crosswalk document, written in the scheme `marking_scheme` names. Every `marking` on one of its mappings is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. The Context's description of the crosswalk reports it unchanged for display.", "type": "string" }, "marking_scheme": { "$ref": "#/$defs/MarkingSchemeRefDoc", "description": "The scheme this document's markings are written in. A crosswalk is not a scheme, so it always names one by reference.\n\nAuthoring data only: no engine resolves the scheme it names." }, "name": { "description": "Human-readable crosswalk name.", "type": "string" }, "selections": { "description": "Optional cross-field decisions whose selected mappings supplement `mappings`.", "items": { "$ref": "#/$defs/CrosswalkSelectionDoc" }, "type": "array" }, "source_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates from." }, "target_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates to." }, "type": { "description": "What kind of document this is. Absent means `'crosswalk'`. `type: 'layer'` requires the `layer` block and `type: 'crosswalk'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.", "enum": ["crosswalk", "layer"], "type": "string" }, "version": { "description": "Semantic version of this crosswalk.", "type": "string" } }, "required": ["id", "mappings", "name", "source_scheme", "target_scheme", "version"], "type": "object" } }, "required": ["crosswalk"], "title": "EzClassify Crosswalk Schema", "type": "object" };
 var func1 = Object.prototype.hasOwnProperty;
 var func3 = require_ucs2length().default;
 function validate21(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
@@ -62,7 +62,7 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!(key0 === "base" || key0 === "removes" || key0 === "requires" || key0 === "restores")) {
+      if (!(key0 === "base" || key0 === "documentation" || key0 === "removes" || key0 === "requires" || key0 === "restores")) {
         const err1 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err1];
@@ -83,39 +83,39 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err3 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
     if (data.removes !== void 0) {
-      let data1 = data.removes;
-      if (Array.isArray(data1)) {
-        const len0 = data1.length;
+      let data2 = data.removes;
+      if (Array.isArray(data2)) {
+        const len0 = data2.length;
         for (let i0 = 0; i0 < len0; i0++) {
-          let data2 = data1[i0];
-          const _errs8 = errors;
+          let data3 = data2[i0];
+          const _errs10 = errors;
           let valid4 = false;
-          const _errs9 = errors;
-          if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
-            if (data2.mapping === void 0) {
-              const err3 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
+          const _errs11 = errors;
+          if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
+            if (data3.mapping === void 0) {
+              const err4 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
               if (vErrors === null) {
-                vErrors = [err3];
+                vErrors = [err4];
               } else {
-                vErrors.push(err3);
+                vErrors.push(err4);
               }
               errors++;
             }
-            for (const key1 in data2) {
-              if (!(key1 === "mapping")) {
-                const err4 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err4];
-                } else {
-                  vErrors.push(err4);
-                }
-                errors++;
-              }
-            }
-            if (data2.mapping !== void 0) {
-              if (typeof data2.mapping !== "string") {
-                const err5 = { instancePath: instancePath + "/removes/" + i0 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            for (const key1 in data3) {
+              if (!(key1 === "documentation" || key1 === "mapping")) {
+                const err5 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err5];
                 } else {
@@ -124,105 +124,88 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data3.documentation !== void 0) {
+              if (typeof data3.documentation !== "string") {
+                const err6 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err6];
+                } else {
+                  vErrors.push(err6);
+                }
+                errors++;
+              }
+            }
+            if (data3.mapping !== void 0) {
+              if (typeof data3.mapping !== "string") {
+                const err7 = { instancePath: instancePath + "/removes/" + i0 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err7];
+                } else {
+                  vErrors.push(err7);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err6 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err8 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err6];
+              vErrors = [err8];
             } else {
-              vErrors.push(err6);
+              vErrors.push(err8);
             }
             errors++;
           }
-          var _valid0 = _errs9 === errors;
+          var _valid0 = _errs11 === errors;
           valid4 = valid4 || _valid0;
           if (_valid0) {
             var props0 = true;
           }
-          const _errs14 = errors;
-          if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
-            if (data2.selection === void 0) {
-              const err7 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
+          const _errs18 = errors;
+          if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
+            if (data3.selection === void 0) {
+              const err9 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
               if (vErrors === null) {
-                vErrors = [err7];
+                vErrors = [err9];
               } else {
-                vErrors.push(err7);
+                vErrors.push(err9);
               }
               errors++;
             }
-            for (const key2 in data2) {
-              if (!(key2 === "selection")) {
-                const err8 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
+            for (const key2 in data3) {
+              if (!(key2 === "documentation" || key2 === "selection")) {
+                const err10 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
-                  vErrors = [err8];
+                  vErrors = [err10];
                 } else {
-                  vErrors.push(err8);
+                  vErrors.push(err10);
                 }
                 errors++;
               }
             }
-            if (data2.selection !== void 0) {
-              if (typeof data2.selection !== "string") {
-                const err9 = { instancePath: instancePath + "/removes/" + i0 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data3.documentation !== void 0) {
+              if (typeof data3.documentation !== "string") {
+                const err11 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err9];
+                  vErrors = [err11];
                 } else {
-                  vErrors.push(err9);
+                  vErrors.push(err11);
+                }
+                errors++;
+              }
+            }
+            if (data3.selection !== void 0) {
+              if (typeof data3.selection !== "string") {
+                const err12 = { instancePath: instancePath + "/removes/" + i0 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err12];
+                } else {
+                  vErrors.push(err12);
                 }
                 errors++;
               }
             }
           } else {
-            const err10 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-            if (vErrors === null) {
-              vErrors = [err10];
-            } else {
-              vErrors.push(err10);
-            }
-            errors++;
-          }
-          var _valid0 = _errs14 === errors;
-          valid4 = valid4 || _valid0;
-          if (_valid0) {
-            if (props0 !== true) {
-              props0 = true;
-            }
-          }
-          if (!valid4) {
-            const err11 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
-            if (vErrors === null) {
-              vErrors = [err11];
-            } else {
-              vErrors.push(err11);
-            }
-            errors++;
-          } else {
-            errors = _errs8;
-            if (vErrors !== null) {
-              if (_errs8) {
-                vErrors.length = _errs8;
-              } else {
-                vErrors = null;
-              }
-            }
-          }
-        }
-      } else {
-        const err12 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err12];
-        } else {
-          vErrors.push(err12);
-        }
-        errors++;
-      }
-    }
-    if (data.requires !== void 0) {
-      let data5 = data.requires;
-      if (Array.isArray(data5)) {
-        const len1 = data5.length;
-        for (let i1 = 0; i1 < len1; i1++) {
-          if (typeof data5[i1] !== "string") {
-            const err13 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/properties/requires/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            const err13 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
               vErrors = [err13];
             } else {
@@ -230,86 +213,100 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
             }
             errors++;
           }
+          var _valid0 = _errs18 === errors;
+          valid4 = valid4 || _valid0;
+          if (_valid0) {
+            if (props0 !== true) {
+              props0 = true;
+            }
+          }
+          if (!valid4) {
+            const err14 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+            if (vErrors === null) {
+              vErrors = [err14];
+            } else {
+              vErrors.push(err14);
+            }
+            errors++;
+          } else {
+            errors = _errs10;
+            if (vErrors !== null) {
+              if (_errs10) {
+                vErrors.length = _errs10;
+              } else {
+                vErrors = null;
+              }
+            }
+          }
         }
       } else {
-        const err14 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err15 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err14];
+          vErrors = [err15];
         } else {
-          vErrors.push(err14);
+          vErrors.push(err15);
+        }
+        errors++;
+      }
+    }
+    if (data.requires !== void 0) {
+      let data8 = data.requires;
+      if (Array.isArray(data8)) {
+        const len1 = data8.length;
+        for (let i1 = 0; i1 < len1; i1++) {
+          if (typeof data8[i1] !== "string") {
+            const err16 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/properties/requires/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err16];
+            } else {
+              vErrors.push(err16);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err17 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err17];
+        } else {
+          vErrors.push(err17);
         }
         errors++;
       }
     }
     if (data.restores !== void 0) {
-      let data7 = data.restores;
-      if (Array.isArray(data7)) {
-        const len2 = data7.length;
+      let data10 = data.restores;
+      if (Array.isArray(data10)) {
+        const len2 = data10.length;
         for (let i2 = 0; i2 < len2; i2++) {
-          let data8 = data7[i2];
-          const _errs27 = errors;
-          let valid12 = false;
-          const _errs28 = errors;
-          if (data8 && typeof data8 == "object" && !Array.isArray(data8)) {
-            if (data8.mapping === void 0) {
-              const err15 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
-              if (vErrors === null) {
-                vErrors = [err15];
-              } else {
-                vErrors.push(err15);
-              }
-              errors++;
-            }
-            for (const key3 in data8) {
-              if (!(key3 === "mapping")) {
-                const err16 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err16];
-                } else {
-                  vErrors.push(err16);
-                }
-                errors++;
-              }
-            }
-            if (data8.mapping !== void 0) {
-              if (typeof data8.mapping !== "string") {
-                const err17 = { instancePath: instancePath + "/restores/" + i2 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err17];
-                } else {
-                  vErrors.push(err17);
-                }
-                errors++;
-              }
-            }
-          } else {
-            const err18 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-            if (vErrors === null) {
-              vErrors = [err18];
-            } else {
-              vErrors.push(err18);
-            }
-            errors++;
-          }
-          var _valid1 = _errs28 === errors;
-          valid12 = valid12 || _valid1;
-          if (_valid1) {
-            var props1 = true;
-          }
+          let data11 = data10[i2];
           const _errs33 = errors;
-          if (data8 && typeof data8 == "object" && !Array.isArray(data8)) {
-            if (data8.selection === void 0) {
-              const err19 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
+          let valid12 = false;
+          const _errs34 = errors;
+          if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
+            if (data11.mapping === void 0) {
+              const err18 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
               if (vErrors === null) {
-                vErrors = [err19];
+                vErrors = [err18];
               } else {
-                vErrors.push(err19);
+                vErrors.push(err18);
               }
               errors++;
             }
-            for (const key4 in data8) {
-              if (!(key4 === "selection")) {
-                const err20 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
+            for (const key3 in data11) {
+              if (!(key3 === "documentation" || key3 === "mapping")) {
+                const err19 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
+                if (vErrors === null) {
+                  vErrors = [err19];
+                } else {
+                  vErrors.push(err19);
+                }
+                errors++;
+              }
+            }
+            if (data11.documentation !== void 0) {
+              if (typeof data11.documentation !== "string") {
+                const err20 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err20];
                 } else {
@@ -318,9 +315,9 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data8.selection !== void 0) {
-              if (typeof data8.selection !== "string") {
-                const err21 = { instancePath: instancePath + "/restores/" + i2 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data11.mapping !== void 0) {
+              if (typeof data11.mapping !== "string") {
+                const err21 = { instancePath: instancePath + "/restores/" + i2 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err21];
                 } else {
@@ -330,7 +327,7 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
               }
             }
           } else {
-            const err22 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err22 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
               vErrors = [err22];
             } else {
@@ -338,7 +335,65 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
             }
             errors++;
           }
-          var _valid1 = _errs33 === errors;
+          var _valid1 = _errs34 === errors;
+          valid12 = valid12 || _valid1;
+          if (_valid1) {
+            var props1 = true;
+          }
+          const _errs41 = errors;
+          if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
+            if (data11.selection === void 0) {
+              const err23 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
+              if (vErrors === null) {
+                vErrors = [err23];
+              } else {
+                vErrors.push(err23);
+              }
+              errors++;
+            }
+            for (const key4 in data11) {
+              if (!(key4 === "documentation" || key4 === "selection")) {
+                const err24 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
+                if (vErrors === null) {
+                  vErrors = [err24];
+                } else {
+                  vErrors.push(err24);
+                }
+                errors++;
+              }
+            }
+            if (data11.documentation !== void 0) {
+              if (typeof data11.documentation !== "string") {
+                const err25 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err25];
+                } else {
+                  vErrors.push(err25);
+                }
+                errors++;
+              }
+            }
+            if (data11.selection !== void 0) {
+              if (typeof data11.selection !== "string") {
+                const err26 = { instancePath: instancePath + "/restores/" + i2 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err26];
+                } else {
+                  vErrors.push(err26);
+                }
+                errors++;
+              }
+            }
+          } else {
+            const err27 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            if (vErrors === null) {
+              vErrors = [err27];
+            } else {
+              vErrors.push(err27);
+            }
+            errors++;
+          }
+          var _valid1 = _errs41 === errors;
           valid12 = valid12 || _valid1;
           if (_valid1) {
             if (props1 !== true) {
@@ -346,18 +401,18 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
             }
           }
           if (!valid12) {
-            const err23 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+            const err28 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
             if (vErrors === null) {
-              vErrors = [err23];
+              vErrors = [err28];
             } else {
-              vErrors.push(err23);
+              vErrors.push(err28);
             }
             errors++;
           } else {
-            errors = _errs27;
+            errors = _errs33;
             if (vErrors !== null) {
-              if (_errs27) {
-                vErrors.length = _errs27;
+              if (_errs33) {
+                vErrors.length = _errs33;
               } else {
                 vErrors = null;
               }
@@ -365,21 +420,21 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
           }
         }
       } else {
-        const err24 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err29 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err24];
+          vErrors = [err29];
         } else {
-          vErrors.push(err24);
+          vErrors.push(err29);
         }
         errors++;
       }
     }
   } else {
-    const err25 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err30 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err25];
+      vErrors = [err30];
     } else {
-      vErrors.push(err25);
+      vErrors.push(err30);
     }
     errors++;
   }
@@ -387,7 +442,7 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate21.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema35 = { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which carries the same facts in the wire shape and no marking.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" };
+var schema35 = { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which carries the same facts in the wire shape and no marking.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" };
 var schema36 = { "description": "Decision a reviewed crosswalk makes for one source assertion.", "enum": ["carry", "review", "omit", "forbid"], "type": "string" };
 function validate23(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
@@ -490,9 +545,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.guidance !== void 0) {
-      if (typeof data.guidance !== "string") {
-        const err9 = { instancePath: instancePath + "/guidance", schemaPath: "#/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err9 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err9];
         } else {
@@ -501,9 +556,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.id !== void 0) {
-      if (typeof data.id !== "string") {
-        const err10 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.guidance !== void 0) {
+      if (typeof data.guidance !== "string") {
+        const err10 = { instancePath: instancePath + "/guidance", schemaPath: "#/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err10];
         } else {
@@ -512,9 +567,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.marking !== void 0) {
-      if (typeof data.marking !== "string") {
-        const err11 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.id !== void 0) {
+      if (typeof data.id !== "string") {
+        const err11 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err11];
         } else {
@@ -523,9 +578,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.reason !== void 0) {
-      if (typeof data.reason !== "string") {
-        const err12 = { instancePath: instancePath + "/reason", schemaPath: "#/properties/reason/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.marking !== void 0) {
+      if (typeof data.marking !== "string") {
+        const err12 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err12];
         } else {
@@ -534,20 +589,22 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.source !== void 0) {
-      let data7 = data.source;
-      if (data7 && typeof data7 == "object" && !Array.isArray(data7)) {
-        if (data7.category === void 0) {
-          const err13 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
-          if (vErrors === null) {
-            vErrors = [err13];
-          } else {
-            vErrors.push(err13);
-          }
-          errors++;
+    if (data.reason !== void 0) {
+      if (typeof data.reason !== "string") {
+        const err13 = { instancePath: instancePath + "/reason", schemaPath: "#/properties/reason/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err13];
+        } else {
+          vErrors.push(err13);
         }
-        if (data7.concept === void 0) {
-          const err14 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+        errors++;
+      }
+    }
+    if (data.source !== void 0) {
+      let data8 = data.source;
+      if (data8 && typeof data8 == "object" && !Array.isArray(data8)) {
+        if (data8.category === void 0) {
+          const err14 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
           if (vErrors === null) {
             vErrors = [err14];
           } else {
@@ -555,20 +612,18 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
-        for (const key1 in data7) {
-          if (!(key1 === "category" || key1 === "concept" || key1 === "value")) {
-            const err15 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
-            if (vErrors === null) {
-              vErrors = [err15];
-            } else {
-              vErrors.push(err15);
-            }
-            errors++;
+        if (data8.concept === void 0) {
+          const err15 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+          if (vErrors === null) {
+            vErrors = [err15];
+          } else {
+            vErrors.push(err15);
           }
+          errors++;
         }
-        if (data7.category !== void 0) {
-          if (typeof data7.category !== "string") {
-            const err16 = { instancePath: instancePath + "/source/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        for (const key1 in data8) {
+          if (!(key1 === "category" || key1 === "concept" || key1 === "documentation" || key1 === "value")) {
+            const err16 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
             if (vErrors === null) {
               vErrors = [err16];
             } else {
@@ -577,9 +632,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-        if (data7.concept !== void 0) {
-          if (typeof data7.concept !== "string") {
-            const err17 = { instancePath: instancePath + "/source/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (data8.category !== void 0) {
+          if (typeof data8.category !== "string") {
+            const err17 = { instancePath: instancePath + "/source/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
               vErrors = [err17];
             } else {
@@ -588,9 +643,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-        if (data7.value !== void 0) {
-          if (typeof data7.value !== "string") {
-            const err18 = { instancePath: instancePath + "/source/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (data8.concept !== void 0) {
+          if (typeof data8.concept !== "string") {
+            const err18 = { instancePath: instancePath + "/source/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
               vErrors = [err18];
             } else {
@@ -599,66 +654,66 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
+        if (data8.documentation !== void 0) {
+          if (typeof data8.documentation !== "string") {
+            const err19 = { instancePath: instancePath + "/source/documentation", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err19];
+            } else {
+              vErrors.push(err19);
+            }
+            errors++;
+          }
+        }
+        if (data8.value !== void 0) {
+          if (typeof data8.value !== "string") {
+            const err20 = { instancePath: instancePath + "/source/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err20];
+            } else {
+              vErrors.push(err20);
+            }
+            errors++;
+          }
+        }
       } else {
-        const err19 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err21 = { instancePath: instancePath + "/source", schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
-          vErrors = [err19];
+          vErrors = [err21];
         } else {
-          vErrors.push(err19);
+          vErrors.push(err21);
         }
         errors++;
       }
     }
     if (data.targets !== void 0) {
-      let data11 = data.targets;
-      if (Array.isArray(data11)) {
-        const len0 = data11.length;
+      let data13 = data.targets;
+      if (Array.isArray(data13)) {
+        const len0 = data13.length;
         for (let i0 = 0; i0 < len0; i0++) {
-          let data12 = data11[i0];
-          if (data12 && typeof data12 == "object" && !Array.isArray(data12)) {
-            if (data12.category === void 0) {
-              const err20 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+          let data14 = data13[i0];
+          if (data14 && typeof data14 == "object" && !Array.isArray(data14)) {
+            if (data14.category === void 0) {
+              const err22 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
               if (vErrors === null) {
-                vErrors = [err20];
+                vErrors = [err22];
               } else {
-                vErrors.push(err20);
+                vErrors.push(err22);
               }
               errors++;
             }
-            if (data12.concept === void 0) {
-              const err21 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+            if (data14.concept === void 0) {
+              const err23 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
               if (vErrors === null) {
-                vErrors = [err21];
+                vErrors = [err23];
               } else {
-                vErrors.push(err21);
+                vErrors.push(err23);
               }
               errors++;
             }
-            for (const key2 in data12) {
-              if (!(key2 === "category" || key2 === "concept" || key2 === "copy_value" || key2 === "value")) {
-                const err22 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err22];
-                } else {
-                  vErrors.push(err22);
-                }
-                errors++;
-              }
-            }
-            if (data12.category !== void 0) {
-              if (typeof data12.category !== "string") {
-                const err23 = { instancePath: instancePath + "/targets/" + i0 + "/category", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err23];
-                } else {
-                  vErrors.push(err23);
-                }
-                errors++;
-              }
-            }
-            if (data12.concept !== void 0) {
-              if (typeof data12.concept !== "string") {
-                const err24 = { instancePath: instancePath + "/targets/" + i0 + "/concept", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            for (const key2 in data14) {
+              if (!(key2 === "category" || key2 === "concept" || key2 === "copy_value" || key2 === "documentation" || key2 === "value")) {
+                const err24 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err24];
                 } else {
@@ -667,9 +722,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data12.copy_value !== void 0) {
-              if (typeof data12.copy_value !== "boolean") {
-                const err25 = { instancePath: instancePath + "/targets/" + i0 + "/copy_value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/copy_value/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+            if (data14.category !== void 0) {
+              if (typeof data14.category !== "string") {
+                const err25 = { instancePath: instancePath + "/targets/" + i0 + "/category", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err25];
                 } else {
@@ -678,9 +733,9 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data12.value !== void 0) {
-              if (typeof data12.value !== "string") {
-                const err26 = { instancePath: instancePath + "/targets/" + i0 + "/value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data14.concept !== void 0) {
+              if (typeof data14.concept !== "string") {
+                const err26 = { instancePath: instancePath + "/targets/" + i0 + "/concept", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err26];
                 } else {
@@ -689,32 +744,65 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data14.copy_value !== void 0) {
+              if (typeof data14.copy_value !== "boolean") {
+                const err27 = { instancePath: instancePath + "/targets/" + i0 + "/copy_value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/copy_value/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+                if (vErrors === null) {
+                  vErrors = [err27];
+                } else {
+                  vErrors.push(err27);
+                }
+                errors++;
+              }
+            }
+            if (data14.documentation !== void 0) {
+              if (typeof data14.documentation !== "string") {
+                const err28 = { instancePath: instancePath + "/targets/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err28];
+                } else {
+                  vErrors.push(err28);
+                }
+                errors++;
+              }
+            }
+            if (data14.value !== void 0) {
+              if (typeof data14.value !== "string") {
+                const err29 = { instancePath: instancePath + "/targets/" + i0 + "/value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err29];
+                } else {
+                  vErrors.push(err29);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err27 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err30 = { instancePath: instancePath + "/targets/" + i0, schemaPath: "#/$defs/CrosswalkTargetDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err27];
+              vErrors = [err30];
             } else {
-              vErrors.push(err27);
+              vErrors.push(err30);
             }
             errors++;
           }
         }
       } else {
-        const err28 = { instancePath: instancePath + "/targets", schemaPath: "#/properties/targets/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err31 = { instancePath: instancePath + "/targets", schemaPath: "#/properties/targets/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err28];
+          vErrors = [err31];
         } else {
-          vErrors.push(err28);
+          vErrors.push(err31);
         }
         errors++;
       }
     }
   } else {
-    const err29 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err32 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err29];
+      vErrors = [err32];
     } else {
-      vErrors.push(err29);
+      vErrors.push(err32);
     }
     errors++;
   }
@@ -723,7 +811,7 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
 }
 validate23.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 var schema50 = { "description": "Strategy for choosing one candidate from a reviewed cross-field decision.", "enum": ["first-match", "most-matches"], "type": "string" };
-var schema41 = { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" };
+var schema41 = { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" };
 function validate28(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -736,7 +824,7 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
   }
   if (data && typeof data == "object" && !Array.isArray(data)) {
     for (const key0 in data) {
-      if (!(key0 === "all" || key0 === "any" || key0 === "none")) {
+      if (!(key0 === "all" || key0 === "any" || key0 === "documentation" || key0 === "none")) {
         const err0 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err0];
@@ -772,7 +860,7 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
               errors++;
             }
             for (const key1 in data1) {
-              if (!(key1 === "category" || key1 === "concept" || key1 === "value")) {
+              if (!(key1 === "category" || key1 === "concept" || key1 === "documentation" || key1 === "value")) {
                 const err3 = { instancePath: instancePath + "/all/" + i0, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err3];
@@ -804,9 +892,9 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data1.value !== void 0) {
-              if (typeof data1.value !== "string") {
-                const err6 = { instancePath: instancePath + "/all/" + i0 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data1.documentation !== void 0) {
+              if (typeof data1.documentation !== "string") {
+                const err6 = { instancePath: instancePath + "/all/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err6];
                 } else {
@@ -815,44 +903,46 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data1.value !== void 0) {
+              if (typeof data1.value !== "string") {
+                const err7 = { instancePath: instancePath + "/all/" + i0 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err7];
+                } else {
+                  vErrors.push(err7);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err7 = { instancePath: instancePath + "/all/" + i0, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err8 = { instancePath: instancePath + "/all/" + i0, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err7];
+              vErrors = [err8];
             } else {
-              vErrors.push(err7);
+              vErrors.push(err8);
             }
             errors++;
           }
         }
       } else {
-        const err8 = { instancePath: instancePath + "/all", schemaPath: "#/properties/all/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err9 = { instancePath: instancePath + "/all", schemaPath: "#/properties/all/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err8];
+          vErrors = [err9];
         } else {
-          vErrors.push(err8);
+          vErrors.push(err9);
         }
         errors++;
       }
     }
     if (data.any !== void 0) {
-      let data5 = data.any;
-      if (Array.isArray(data5)) {
-        const len1 = data5.length;
+      let data6 = data.any;
+      if (Array.isArray(data6)) {
+        const len1 = data6.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          let data6 = data5[i1];
-          if (data6 && typeof data6 == "object" && !Array.isArray(data6)) {
-            if (data6.category === void 0) {
-              const err9 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
-              if (vErrors === null) {
-                vErrors = [err9];
-              } else {
-                vErrors.push(err9);
-              }
-              errors++;
-            }
-            if (data6.concept === void 0) {
-              const err10 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+          let data7 = data6[i1];
+          if (data7 && typeof data7 == "object" && !Array.isArray(data7)) {
+            if (data7.category === void 0) {
+              const err10 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
               if (vErrors === null) {
                 vErrors = [err10];
               } else {
@@ -860,20 +950,18 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
               }
               errors++;
             }
-            for (const key2 in data6) {
-              if (!(key2 === "category" || key2 === "concept" || key2 === "value")) {
-                const err11 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err11];
-                } else {
-                  vErrors.push(err11);
-                }
-                errors++;
+            if (data7.concept === void 0) {
+              const err11 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+              if (vErrors === null) {
+                vErrors = [err11];
+              } else {
+                vErrors.push(err11);
               }
+              errors++;
             }
-            if (data6.category !== void 0) {
-              if (typeof data6.category !== "string") {
-                const err12 = { instancePath: instancePath + "/any/" + i1 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            for (const key2 in data7) {
+              if (!(key2 === "category" || key2 === "concept" || key2 === "documentation" || key2 === "value")) {
+                const err12 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err12];
                 } else {
@@ -882,9 +970,9 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data6.concept !== void 0) {
-              if (typeof data6.concept !== "string") {
-                const err13 = { instancePath: instancePath + "/any/" + i1 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data7.category !== void 0) {
+              if (typeof data7.category !== "string") {
+                const err13 = { instancePath: instancePath + "/any/" + i1 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err13];
                 } else {
@@ -893,9 +981,9 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data6.value !== void 0) {
-              if (typeof data6.value !== "string") {
-                const err14 = { instancePath: instancePath + "/any/" + i1 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data7.concept !== void 0) {
+              if (typeof data7.concept !== "string") {
+                const err14 = { instancePath: instancePath + "/any/" + i1 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err14];
                 } else {
@@ -904,87 +992,87 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data7.documentation !== void 0) {
+              if (typeof data7.documentation !== "string") {
+                const err15 = { instancePath: instancePath + "/any/" + i1 + "/documentation", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err15];
+                } else {
+                  vErrors.push(err15);
+                }
+                errors++;
+              }
+            }
+            if (data7.value !== void 0) {
+              if (typeof data7.value !== "string") {
+                const err16 = { instancePath: instancePath + "/any/" + i1 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err16];
+                } else {
+                  vErrors.push(err16);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err15 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err17 = { instancePath: instancePath + "/any/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err15];
+              vErrors = [err17];
             } else {
-              vErrors.push(err15);
+              vErrors.push(err17);
             }
             errors++;
           }
         }
       } else {
-        const err16 = { instancePath: instancePath + "/any", schemaPath: "#/properties/any/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err18 = { instancePath: instancePath + "/any", schemaPath: "#/properties/any/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err16];
+          vErrors = [err18];
         } else {
-          vErrors.push(err16);
+          vErrors.push(err18);
+        }
+        errors++;
+      }
+    }
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err19 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err19];
+        } else {
+          vErrors.push(err19);
         }
         errors++;
       }
     }
     if (data.none !== void 0) {
-      let data10 = data.none;
-      if (Array.isArray(data10)) {
-        const len2 = data10.length;
+      let data13 = data.none;
+      if (Array.isArray(data13)) {
+        const len2 = data13.length;
         for (let i2 = 0; i2 < len2; i2++) {
-          let data11 = data10[i2];
-          if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
-            if (data11.category === void 0) {
-              const err17 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+          let data14 = data13[i2];
+          if (data14 && typeof data14 == "object" && !Array.isArray(data14)) {
+            if (data14.category === void 0) {
+              const err20 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
               if (vErrors === null) {
-                vErrors = [err17];
+                vErrors = [err20];
               } else {
-                vErrors.push(err17);
+                vErrors.push(err20);
               }
               errors++;
             }
-            if (data11.concept === void 0) {
-              const err18 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+            if (data14.concept === void 0) {
+              const err21 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
               if (vErrors === null) {
-                vErrors = [err18];
+                vErrors = [err21];
               } else {
-                vErrors.push(err18);
+                vErrors.push(err21);
               }
               errors++;
             }
-            for (const key3 in data11) {
-              if (!(key3 === "category" || key3 === "concept" || key3 === "value")) {
-                const err19 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err19];
-                } else {
-                  vErrors.push(err19);
-                }
-                errors++;
-              }
-            }
-            if (data11.category !== void 0) {
-              if (typeof data11.category !== "string") {
-                const err20 = { instancePath: instancePath + "/none/" + i2 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err20];
-                } else {
-                  vErrors.push(err20);
-                }
-                errors++;
-              }
-            }
-            if (data11.concept !== void 0) {
-              if (typeof data11.concept !== "string") {
-                const err21 = { instancePath: instancePath + "/none/" + i2 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err21];
-                } else {
-                  vErrors.push(err21);
-                }
-                errors++;
-              }
-            }
-            if (data11.value !== void 0) {
-              if (typeof data11.value !== "string") {
-                const err22 = { instancePath: instancePath + "/none/" + i2 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            for (const key3 in data14) {
+              if (!(key3 === "category" || key3 === "concept" || key3 === "documentation" || key3 === "value")) {
+                const err22 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err22];
                 } else {
@@ -993,32 +1081,76 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data14.category !== void 0) {
+              if (typeof data14.category !== "string") {
+                const err23 = { instancePath: instancePath + "/none/" + i2 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err23];
+                } else {
+                  vErrors.push(err23);
+                }
+                errors++;
+              }
+            }
+            if (data14.concept !== void 0) {
+              if (typeof data14.concept !== "string") {
+                const err24 = { instancePath: instancePath + "/none/" + i2 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err24];
+                } else {
+                  vErrors.push(err24);
+                }
+                errors++;
+              }
+            }
+            if (data14.documentation !== void 0) {
+              if (typeof data14.documentation !== "string") {
+                const err25 = { instancePath: instancePath + "/none/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err25];
+                } else {
+                  vErrors.push(err25);
+                }
+                errors++;
+              }
+            }
+            if (data14.value !== void 0) {
+              if (typeof data14.value !== "string") {
+                const err26 = { instancePath: instancePath + "/none/" + i2 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err26];
+                } else {
+                  vErrors.push(err26);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err23 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err27 = { instancePath: instancePath + "/none/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err23];
+              vErrors = [err27];
             } else {
-              vErrors.push(err23);
+              vErrors.push(err27);
             }
             errors++;
           }
         }
       } else {
-        const err24 = { instancePath: instancePath + "/none", schemaPath: "#/properties/none/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err28 = { instancePath: instancePath + "/none", schemaPath: "#/properties/none/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err24];
+          vErrors = [err28];
         } else {
-          vErrors.push(err24);
+          vErrors.push(err28);
         }
         errors++;
       }
     }
   } else {
-    const err25 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err29 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err25];
+      vErrors = [err29];
     } else {
-      vErrors.push(err25);
+      vErrors.push(err29);
     }
     errors++;
   }
@@ -1109,9 +1241,9 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.guidance !== void 0) {
-      if (typeof data.guidance !== "string") {
-        const err7 = { instancePath: instancePath + "/guidance", schemaPath: "#/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err7 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err7];
         } else {
@@ -1120,9 +1252,9 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.id !== void 0) {
-      if (typeof data.id !== "string") {
-        const err8 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.guidance !== void 0) {
+      if (typeof data.guidance !== "string") {
+        const err8 = { instancePath: instancePath + "/guidance", schemaPath: "#/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err8];
         } else {
@@ -1131,18 +1263,9 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.mappings !== void 0) {
-      let data5 = data.mappings;
-      if (Array.isArray(data5)) {
-        const len0 = data5.length;
-        for (let i0 = 0; i0 < len0; i0++) {
-          if (!validate23(data5[i0], { instancePath: instancePath + "/mappings/" + i0, parentData: data5, parentDataProperty: i0, rootData, dynamicAnchors })) {
-            vErrors = vErrors === null ? validate23.errors : vErrors.concat(validate23.errors);
-            errors = vErrors.length;
-          }
-        }
-      } else {
-        const err9 = { instancePath: instancePath + "/mappings", schemaPath: "#/properties/mappings/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+    if (data.id !== void 0) {
+      if (typeof data.id !== "string") {
+        const err9 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err9];
         } else {
@@ -1151,9 +1274,18 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.reason !== void 0) {
-      if (typeof data.reason !== "string") {
-        const err10 = { instancePath: instancePath + "/reason", schemaPath: "#/properties/reason/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.mappings !== void 0) {
+      let data6 = data.mappings;
+      if (Array.isArray(data6)) {
+        const len0 = data6.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          if (!validate23(data6[i0], { instancePath: instancePath + "/mappings/" + i0, parentData: data6, parentDataProperty: i0, rootData, dynamicAnchors })) {
+            vErrors = vErrors === null ? validate23.errors : vErrors.concat(validate23.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err10 = { instancePath: instancePath + "/mappings", schemaPath: "#/properties/mappings/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err10];
         } else {
@@ -1162,24 +1294,26 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.reason !== void 0) {
+      if (typeof data.reason !== "string") {
+        const err11 = { instancePath: instancePath + "/reason", schemaPath: "#/properties/reason/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err11];
+        } else {
+          vErrors.push(err11);
+        }
+        errors++;
+      }
+    }
     if (data.score !== void 0) {
-      let data8 = data.score;
-      if (Array.isArray(data8)) {
-        const len1 = data8.length;
+      let data9 = data.score;
+      if (Array.isArray(data9)) {
+        const len1 = data9.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          let data9 = data8[i1];
-          if (data9 && typeof data9 == "object" && !Array.isArray(data9)) {
-            if (data9.category === void 0) {
-              const err11 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
-              if (vErrors === null) {
-                vErrors = [err11];
-              } else {
-                vErrors.push(err11);
-              }
-              errors++;
-            }
-            if (data9.concept === void 0) {
-              const err12 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+          let data10 = data9[i1];
+          if (data10 && typeof data10 == "object" && !Array.isArray(data10)) {
+            if (data10.category === void 0) {
+              const err12 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
               if (vErrors === null) {
                 vErrors = [err12];
               } else {
@@ -1187,20 +1321,18 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
               }
               errors++;
             }
-            for (const key1 in data9) {
-              if (!(key1 === "category" || key1 === "concept" || key1 === "value")) {
-                const err13 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err13];
-                } else {
-                  vErrors.push(err13);
-                }
-                errors++;
+            if (data10.concept === void 0) {
+              const err13 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+              if (vErrors === null) {
+                vErrors = [err13];
+              } else {
+                vErrors.push(err13);
               }
+              errors++;
             }
-            if (data9.category !== void 0) {
-              if (typeof data9.category !== "string") {
-                const err14 = { instancePath: instancePath + "/score/" + i1 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            for (const key1 in data10) {
+              if (!(key1 === "category" || key1 === "concept" || key1 === "documentation" || key1 === "value")) {
+                const err14 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err14];
                 } else {
@@ -1209,9 +1341,9 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data9.concept !== void 0) {
-              if (typeof data9.concept !== "string") {
-                const err15 = { instancePath: instancePath + "/score/" + i1 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data10.category !== void 0) {
+              if (typeof data10.category !== "string") {
+                const err15 = { instancePath: instancePath + "/score/" + i1 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err15];
                 } else {
@@ -1220,9 +1352,9 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data9.value !== void 0) {
-              if (typeof data9.value !== "string") {
-                const err16 = { instancePath: instancePath + "/score/" + i1 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data10.concept !== void 0) {
+              if (typeof data10.concept !== "string") {
+                const err16 = { instancePath: instancePath + "/score/" + i1 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err16];
                 } else {
@@ -1231,76 +1363,76 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data10.documentation !== void 0) {
+              if (typeof data10.documentation !== "string") {
+                const err17 = { instancePath: instancePath + "/score/" + i1 + "/documentation", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err17];
+                } else {
+                  vErrors.push(err17);
+                }
+                errors++;
+              }
+            }
+            if (data10.value !== void 0) {
+              if (typeof data10.value !== "string") {
+                const err18 = { instancePath: instancePath + "/score/" + i1 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err18];
+                } else {
+                  vErrors.push(err18);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err17 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err19 = { instancePath: instancePath + "/score/" + i1, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err17];
+              vErrors = [err19];
             } else {
-              vErrors.push(err17);
+              vErrors.push(err19);
             }
             errors++;
           }
         }
       } else {
-        const err18 = { instancePath: instancePath + "/score", schemaPath: "#/properties/score/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err20 = { instancePath: instancePath + "/score", schemaPath: "#/properties/score/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err18];
+          vErrors = [err20];
         } else {
-          vErrors.push(err18);
+          vErrors.push(err20);
         }
         errors++;
       }
     }
     if (data.sources !== void 0) {
-      let data13 = data.sources;
-      if (Array.isArray(data13)) {
-        const len2 = data13.length;
+      let data15 = data.sources;
+      if (Array.isArray(data15)) {
+        const len2 = data15.length;
         for (let i2 = 0; i2 < len2; i2++) {
-          let data14 = data13[i2];
-          if (data14 && typeof data14 == "object" && !Array.isArray(data14)) {
-            if (data14.category === void 0) {
-              const err19 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+          let data16 = data15[i2];
+          if (data16 && typeof data16 == "object" && !Array.isArray(data16)) {
+            if (data16.category === void 0) {
+              const err21 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
               if (vErrors === null) {
-                vErrors = [err19];
+                vErrors = [err21];
               } else {
-                vErrors.push(err19);
+                vErrors.push(err21);
               }
               errors++;
             }
-            if (data14.concept === void 0) {
-              const err20 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+            if (data16.concept === void 0) {
+              const err22 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
               if (vErrors === null) {
-                vErrors = [err20];
+                vErrors = [err22];
               } else {
-                vErrors.push(err20);
+                vErrors.push(err22);
               }
               errors++;
             }
-            for (const key2 in data14) {
-              if (!(key2 === "category" || key2 === "concept" || key2 === "value")) {
-                const err21 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err21];
-                } else {
-                  vErrors.push(err21);
-                }
-                errors++;
-              }
-            }
-            if (data14.category !== void 0) {
-              if (typeof data14.category !== "string") {
-                const err22 = { instancePath: instancePath + "/sources/" + i2 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err22];
-                } else {
-                  vErrors.push(err22);
-                }
-                errors++;
-              }
-            }
-            if (data14.concept !== void 0) {
-              if (typeof data14.concept !== "string") {
-                const err23 = { instancePath: instancePath + "/sources/" + i2 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            for (const key2 in data16) {
+              if (!(key2 === "category" || key2 === "concept" || key2 === "documentation" || key2 === "value")) {
+                const err23 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err23];
                 } else {
@@ -1309,9 +1441,9 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data14.value !== void 0) {
-              if (typeof data14.value !== "string") {
-                const err24 = { instancePath: instancePath + "/sources/" + i2 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data16.category !== void 0) {
+              if (typeof data16.category !== "string") {
+                const err24 = { instancePath: instancePath + "/sources/" + i2 + "/category", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err24];
                 } else {
@@ -1320,87 +1452,87 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data16.concept !== void 0) {
+              if (typeof data16.concept !== "string") {
+                const err25 = { instancePath: instancePath + "/sources/" + i2 + "/concept", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err25];
+                } else {
+                  vErrors.push(err25);
+                }
+                errors++;
+              }
+            }
+            if (data16.documentation !== void 0) {
+              if (typeof data16.documentation !== "string") {
+                const err26 = { instancePath: instancePath + "/sources/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err26];
+                } else {
+                  vErrors.push(err26);
+                }
+                errors++;
+              }
+            }
+            if (data16.value !== void 0) {
+              if (typeof data16.value !== "string") {
+                const err27 = { instancePath: instancePath + "/sources/" + i2 + "/value", schemaPath: "#/$defs/CrosswalkAssertionDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err27];
+                } else {
+                  vErrors.push(err27);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err25 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err28 = { instancePath: instancePath + "/sources/" + i2, schemaPath: "#/$defs/CrosswalkAssertionDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err25];
+              vErrors = [err28];
             } else {
-              vErrors.push(err25);
+              vErrors.push(err28);
             }
             errors++;
           }
         }
       } else {
-        const err26 = { instancePath: instancePath + "/sources", schemaPath: "#/properties/sources/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err29 = { instancePath: instancePath + "/sources", schemaPath: "#/properties/sources/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err26];
+          vErrors = [err29];
         } else {
-          vErrors.push(err26);
+          vErrors.push(err29);
         }
         errors++;
       }
     }
     if (data.targets !== void 0) {
-      let data18 = data.targets;
-      if (Array.isArray(data18)) {
-        const len3 = data18.length;
+      let data21 = data.targets;
+      if (Array.isArray(data21)) {
+        const len3 = data21.length;
         for (let i3 = 0; i3 < len3; i3++) {
-          let data19 = data18[i3];
-          if (data19 && typeof data19 == "object" && !Array.isArray(data19)) {
-            if (data19.category === void 0) {
-              const err27 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+          let data22 = data21[i3];
+          if (data22 && typeof data22 == "object" && !Array.isArray(data22)) {
+            if (data22.category === void 0) {
+              const err30 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
               if (vErrors === null) {
-                vErrors = [err27];
+                vErrors = [err30];
               } else {
-                vErrors.push(err27);
+                vErrors.push(err30);
               }
               errors++;
             }
-            if (data19.concept === void 0) {
-              const err28 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+            if (data22.concept === void 0) {
+              const err31 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
               if (vErrors === null) {
-                vErrors = [err28];
+                vErrors = [err31];
               } else {
-                vErrors.push(err28);
+                vErrors.push(err31);
               }
               errors++;
             }
-            for (const key3 in data19) {
-              if (!(key3 === "category" || key3 === "concept" || key3 === "copy_value" || key3 === "value")) {
-                const err29 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err29];
-                } else {
-                  vErrors.push(err29);
-                }
-                errors++;
-              }
-            }
-            if (data19.category !== void 0) {
-              if (typeof data19.category !== "string") {
-                const err30 = { instancePath: instancePath + "/targets/" + i3 + "/category", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err30];
-                } else {
-                  vErrors.push(err30);
-                }
-                errors++;
-              }
-            }
-            if (data19.concept !== void 0) {
-              if (typeof data19.concept !== "string") {
-                const err31 = { instancePath: instancePath + "/targets/" + i3 + "/concept", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err31];
-                } else {
-                  vErrors.push(err31);
-                }
-                errors++;
-              }
-            }
-            if (data19.copy_value !== void 0) {
-              if (typeof data19.copy_value !== "boolean") {
-                const err32 = { instancePath: instancePath + "/targets/" + i3 + "/copy_value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/copy_value/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+            for (const key3 in data22) {
+              if (!(key3 === "category" || key3 === "concept" || key3 === "copy_value" || key3 === "documentation" || key3 === "value")) {
+                const err32 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err32];
                 } else {
@@ -1409,9 +1541,9 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data19.value !== void 0) {
-              if (typeof data19.value !== "string") {
-                const err33 = { instancePath: instancePath + "/targets/" + i3 + "/value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data22.category !== void 0) {
+              if (typeof data22.category !== "string") {
+                const err33 = { instancePath: instancePath + "/targets/" + i3 + "/category", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err33];
                 } else {
@@ -1420,22 +1552,66 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data22.concept !== void 0) {
+              if (typeof data22.concept !== "string") {
+                const err34 = { instancePath: instancePath + "/targets/" + i3 + "/concept", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err34];
+                } else {
+                  vErrors.push(err34);
+                }
+                errors++;
+              }
+            }
+            if (data22.copy_value !== void 0) {
+              if (typeof data22.copy_value !== "boolean") {
+                const err35 = { instancePath: instancePath + "/targets/" + i3 + "/copy_value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/copy_value/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+                if (vErrors === null) {
+                  vErrors = [err35];
+                } else {
+                  vErrors.push(err35);
+                }
+                errors++;
+              }
+            }
+            if (data22.documentation !== void 0) {
+              if (typeof data22.documentation !== "string") {
+                const err36 = { instancePath: instancePath + "/targets/" + i3 + "/documentation", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err36];
+                } else {
+                  vErrors.push(err36);
+                }
+                errors++;
+              }
+            }
+            if (data22.value !== void 0) {
+              if (typeof data22.value !== "string") {
+                const err37 = { instancePath: instancePath + "/targets/" + i3 + "/value", schemaPath: "#/$defs/CrosswalkTargetDoc/properties/value/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err37];
+                } else {
+                  vErrors.push(err37);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err34 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err38 = { instancePath: instancePath + "/targets/" + i3, schemaPath: "#/$defs/CrosswalkTargetDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err34];
+              vErrors = [err38];
             } else {
-              vErrors.push(err34);
+              vErrors.push(err38);
             }
             errors++;
           }
         }
       } else {
-        const err35 = { instancePath: instancePath + "/targets", schemaPath: "#/properties/targets/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err39 = { instancePath: instancePath + "/targets", schemaPath: "#/properties/targets/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err35];
+          vErrors = [err39];
         } else {
-          vErrors.push(err35);
+          vErrors.push(err39);
         }
         errors++;
       }
@@ -1447,11 +1623,11 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   } else {
-    const err36 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err40 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err36];
+      vErrors = [err40];
     } else {
-      vErrors.push(err36);
+      vErrors.push(err40);
     }
     errors++;
   }
@@ -1498,7 +1674,7 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!(key0 === "candidates" || key0 === "id" || key0 === "strategy")) {
+      if (!(key0 === "candidates" || key0 === "documentation" || key0 === "id" || key0 === "strategy")) {
         const err3 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err3];
@@ -1528,9 +1704,9 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.id !== void 0) {
-      if (typeof data.id !== "string") {
-        const err5 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err5 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err5];
         } else {
@@ -1539,10 +1715,9 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.strategy !== void 0) {
-      let data3 = data.strategy;
-      if (typeof data3 !== "string") {
-        const err6 = { instancePath: instancePath + "/strategy", schemaPath: "#/$defs/CrosswalkSelectionStrategy/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.id !== void 0) {
+      if (typeof data.id !== "string") {
+        const err6 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err6];
         } else {
@@ -1550,8 +1725,11 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      if (!(data3 === "first-match" || data3 === "most-matches")) {
-        const err7 = { instancePath: instancePath + "/strategy", schemaPath: "#/$defs/CrosswalkSelectionStrategy/enum", keyword: "enum", params: { allowedValues: schema50.enum }, message: "must be equal to one of the allowed values" };
+    }
+    if (data.strategy !== void 0) {
+      let data4 = data.strategy;
+      if (typeof data4 !== "string") {
+        const err7 = { instancePath: instancePath + "/strategy", schemaPath: "#/$defs/CrosswalkSelectionStrategy/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err7];
         } else {
@@ -1559,13 +1737,22 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
+      if (!(data4 === "first-match" || data4 === "most-matches")) {
+        const err8 = { instancePath: instancePath + "/strategy", schemaPath: "#/$defs/CrosswalkSelectionStrategy/enum", keyword: "enum", params: { allowedValues: schema50.enum }, message: "must be equal to one of the allowed values" };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
     }
   } else {
-    const err8 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err9 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err8];
+      vErrors = [err9];
     } else {
-      vErrors.push(err8);
+      vErrors.push(err9);
     }
     errors++;
   }
@@ -1617,8 +1804,8 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
-        if (data0.version === void 0) {
-          const err3 = { instancePath: instancePath + "/crosswalk", schemaPath: "#/properties/crosswalk/required", keyword: "required", params: { missingProperty: "version" }, message: "must have required property 'version'" };
+        if (data0.mappings === void 0) {
+          const err3 = { instancePath: instancePath + "/crosswalk", schemaPath: "#/properties/crosswalk/required", keyword: "required", params: { missingProperty: "mappings" }, message: "must have required property 'mappings'" };
           if (vErrors === null) {
             vErrors = [err3];
           } else {
@@ -1653,8 +1840,8 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
-        if (data0.mappings === void 0) {
-          const err7 = { instancePath: instancePath + "/crosswalk", schemaPath: "#/properties/crosswalk/required", keyword: "required", params: { missingProperty: "mappings" }, message: "must have required property 'mappings'" };
+        if (data0.version === void 0) {
+          const err7 = { instancePath: instancePath + "/crosswalk", schemaPath: "#/properties/crosswalk/required", keyword: "required", params: { missingProperty: "version" }, message: "must have required property 'version'" };
           if (vErrors === null) {
             vErrors = [err7];
           } else {
@@ -1695,9 +1882,9 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-        if (data0.guidance !== void 0) {
-          if (typeof data0.guidance !== "string") {
-            const err11 = { instancePath: instancePath + "/crosswalk/guidance", schemaPath: "#/properties/crosswalk/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (data0.documentation !== void 0) {
+          if (typeof data0.documentation !== "string") {
+            const err11 = { instancePath: instancePath + "/crosswalk/documentation", schemaPath: "#/properties/crosswalk/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
               vErrors = [err11];
             } else {
@@ -1706,13 +1893,24 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
-        if (data0.id !== void 0) {
-          if (typeof data0.id !== "string") {
-            const err12 = { instancePath: instancePath + "/crosswalk/id", schemaPath: "#/properties/crosswalk/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (data0.guidance !== void 0) {
+          if (typeof data0.guidance !== "string") {
+            const err12 = { instancePath: instancePath + "/crosswalk/guidance", schemaPath: "#/properties/crosswalk/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
               vErrors = [err12];
             } else {
               vErrors.push(err12);
+            }
+            errors++;
+          }
+        }
+        if (data0.id !== void 0) {
+          if (typeof data0.id !== "string") {
+            const err13 = { instancePath: instancePath + "/crosswalk/id", schemaPath: "#/properties/crosswalk/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err13];
+            } else {
+              vErrors.push(err13);
             }
             errors++;
           }
@@ -1724,28 +1922,17 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
           }
         }
         if (data0.mappings !== void 0) {
-          let data6 = data0.mappings;
-          if (Array.isArray(data6)) {
-            const len0 = data6.length;
+          let data7 = data0.mappings;
+          if (Array.isArray(data7)) {
+            const len0 = data7.length;
             for (let i0 = 0; i0 < len0; i0++) {
-              if (!validate23(data6[i0], { instancePath: instancePath + "/crosswalk/mappings/" + i0, parentData: data6, parentDataProperty: i0, rootData, dynamicAnchors })) {
+              if (!validate23(data7[i0], { instancePath: instancePath + "/crosswalk/mappings/" + i0, parentData: data7, parentDataProperty: i0, rootData, dynamicAnchors })) {
                 vErrors = vErrors === null ? validate23.errors : vErrors.concat(validate23.errors);
                 errors = vErrors.length;
               }
             }
           } else {
-            const err13 = { instancePath: instancePath + "/crosswalk/mappings", schemaPath: "#/properties/crosswalk/properties/mappings/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-            if (vErrors === null) {
-              vErrors = [err13];
-            } else {
-              vErrors.push(err13);
-            }
-            errors++;
-          }
-        }
-        if (data0.marking !== void 0) {
-          if (typeof data0.marking !== "string") {
-            const err14 = { instancePath: instancePath + "/crosswalk/marking", schemaPath: "#/properties/crosswalk/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            const err14 = { instancePath: instancePath + "/crosswalk/mappings", schemaPath: "#/properties/crosswalk/properties/mappings/type", keyword: "type", params: { type: "array" }, message: "must be array" };
             if (vErrors === null) {
               vErrors = [err14];
             } else {
@@ -1754,43 +1941,43 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
+        if (data0.marking !== void 0) {
+          if (typeof data0.marking !== "string") {
+            const err15 = { instancePath: instancePath + "/crosswalk/marking", schemaPath: "#/properties/crosswalk/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err15];
+            } else {
+              vErrors.push(err15);
+            }
+            errors++;
+          }
+        }
         if (data0.marking_scheme !== void 0) {
-          let data9 = data0.marking_scheme;
-          if (data9 && typeof data9 == "object" && !Array.isArray(data9)) {
-            if (data9.id === void 0) {
-              const err15 = { instancePath: instancePath + "/crosswalk/marking_scheme", schemaPath: "#/$defs/MarkingSchemeRefDoc/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+          let data10 = data0.marking_scheme;
+          if (data10 && typeof data10 == "object" && !Array.isArray(data10)) {
+            if (data10.id === void 0) {
+              const err16 = { instancePath: instancePath + "/crosswalk/marking_scheme", schemaPath: "#/$defs/MarkingSchemeRefDoc/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
               if (vErrors === null) {
-                vErrors = [err15];
+                vErrors = [err16];
               } else {
-                vErrors.push(err15);
+                vErrors.push(err16);
               }
               errors++;
             }
-            for (const key2 in data9) {
-              if (!(key2 === "id" || key2 === "version")) {
-                const err16 = { instancePath: instancePath + "/crosswalk/marking_scheme", schemaPath: "#/$defs/MarkingSchemeRefDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
+            for (const key2 in data10) {
+              if (!(key2 === "documentation" || key2 === "id" || key2 === "version")) {
+                const err17 = { instancePath: instancePath + "/crosswalk/marking_scheme", schemaPath: "#/$defs/MarkingSchemeRefDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
-                  vErrors = [err16];
+                  vErrors = [err17];
                 } else {
-                  vErrors.push(err16);
+                  vErrors.push(err17);
                 }
                 errors++;
               }
             }
-            if (data9.id !== void 0) {
-              let data10 = data9.id;
-              if (typeof data10 === "string") {
-                if (func3(data10) < 1) {
-                  const err17 = { instancePath: instancePath + "/crosswalk/marking_scheme/id", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                  if (vErrors === null) {
-                    vErrors = [err17];
-                  } else {
-                    vErrors.push(err17);
-                  }
-                  errors++;
-                }
-              } else {
-                const err18 = { instancePath: instancePath + "/crosswalk/marking_scheme/id", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data10.documentation !== void 0) {
+              if (typeof data10.documentation !== "string") {
+                const err18 = { instancePath: instancePath + "/crosswalk/marking_scheme/documentation", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err18];
                 } else {
@@ -1799,50 +1986,41 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data9.version !== void 0) {
-              if (typeof data9.version !== "string") {
-                const err19 = { instancePath: instancePath + "/crosswalk/marking_scheme/version", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data10.id !== void 0) {
+              let data12 = data10.id;
+              if (typeof data12 === "string") {
+                if (func3(data12) < 1) {
+                  const err19 = { instancePath: instancePath + "/crosswalk/marking_scheme/id", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  if (vErrors === null) {
+                    vErrors = [err19];
+                  } else {
+                    vErrors.push(err19);
+                  }
+                  errors++;
+                }
+              } else {
+                const err20 = { instancePath: instancePath + "/crosswalk/marking_scheme/id", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err19];
+                  vErrors = [err20];
                 } else {
-                  vErrors.push(err19);
+                  vErrors.push(err20);
+                }
+                errors++;
+              }
+            }
+            if (data10.version !== void 0) {
+              if (typeof data10.version !== "string") {
+                const err21 = { instancePath: instancePath + "/crosswalk/marking_scheme/version", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err21];
+                } else {
+                  vErrors.push(err21);
                 }
                 errors++;
               }
             }
           } else {
-            const err20 = { instancePath: instancePath + "/crosswalk/marking_scheme", schemaPath: "#/$defs/MarkingSchemeRefDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-            if (vErrors === null) {
-              vErrors = [err20];
-            } else {
-              vErrors.push(err20);
-            }
-            errors++;
-          }
-        }
-        if (data0.name !== void 0) {
-          if (typeof data0.name !== "string") {
-            const err21 = { instancePath: instancePath + "/crosswalk/name", schemaPath: "#/properties/crosswalk/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-            if (vErrors === null) {
-              vErrors = [err21];
-            } else {
-              vErrors.push(err21);
-            }
-            errors++;
-          }
-        }
-        if (data0.selections !== void 0) {
-          let data13 = data0.selections;
-          if (Array.isArray(data13)) {
-            const len1 = data13.length;
-            for (let i1 = 0; i1 < len1; i1++) {
-              if (!validate25(data13[i1], { instancePath: instancePath + "/crosswalk/selections/" + i1, parentData: data13, parentDataProperty: i1, rootData, dynamicAnchors })) {
-                vErrors = vErrors === null ? validate25.errors : vErrors.concat(validate25.errors);
-                errors = vErrors.length;
-              }
-            }
-          } else {
-            const err22 = { instancePath: instancePath + "/crosswalk/selections", schemaPath: "#/properties/crosswalk/properties/selections/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            const err22 = { instancePath: instancePath + "/crosswalk/marking_scheme", schemaPath: "#/$defs/MarkingSchemeRefDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
               vErrors = [err22];
             } else {
@@ -1851,43 +2029,52 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
         }
+        if (data0.name !== void 0) {
+          if (typeof data0.name !== "string") {
+            const err23 = { instancePath: instancePath + "/crosswalk/name", schemaPath: "#/properties/crosswalk/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err23];
+            } else {
+              vErrors.push(err23);
+            }
+            errors++;
+          }
+        }
+        if (data0.selections !== void 0) {
+          let data15 = data0.selections;
+          if (Array.isArray(data15)) {
+            const len1 = data15.length;
+            for (let i1 = 0; i1 < len1; i1++) {
+              if (!validate25(data15[i1], { instancePath: instancePath + "/crosswalk/selections/" + i1, parentData: data15, parentDataProperty: i1, rootData, dynamicAnchors })) {
+                vErrors = vErrors === null ? validate25.errors : vErrors.concat(validate25.errors);
+                errors = vErrors.length;
+              }
+            }
+          } else {
+            const err24 = { instancePath: instancePath + "/crosswalk/selections", schemaPath: "#/properties/crosswalk/properties/selections/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            if (vErrors === null) {
+              vErrors = [err24];
+            } else {
+              vErrors.push(err24);
+            }
+            errors++;
+          }
+        }
         if (data0.source_scheme !== void 0) {
-          let data15 = data0.source_scheme;
-          if (data15 && typeof data15 == "object" && !Array.isArray(data15)) {
-            if (data15.id === void 0) {
-              const err23 = { instancePath: instancePath + "/crosswalk/source_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+          let data17 = data0.source_scheme;
+          if (data17 && typeof data17 == "object" && !Array.isArray(data17)) {
+            if (data17.id === void 0) {
+              const err25 = { instancePath: instancePath + "/crosswalk/source_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
               if (vErrors === null) {
-                vErrors = [err23];
+                vErrors = [err25];
               } else {
-                vErrors.push(err23);
+                vErrors.push(err25);
               }
               errors++;
             }
-            for (const key3 in data15) {
-              if (!(key3 === "id" || key3 === "version")) {
-                const err24 = { instancePath: instancePath + "/crosswalk/source_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err24];
-                } else {
-                  vErrors.push(err24);
-                }
-                errors++;
-              }
-            }
-            if (data15.id !== void 0) {
-              let data16 = data15.id;
-              if (typeof data16 === "string") {
-                if (func3(data16) < 1) {
-                  const err25 = { instancePath: instancePath + "/crosswalk/source_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                  if (vErrors === null) {
-                    vErrors = [err25];
-                  } else {
-                    vErrors.push(err25);
-                  }
-                  errors++;
-                }
-              } else {
-                const err26 = { instancePath: instancePath + "/crosswalk/source_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            for (const key3 in data17) {
+              if (!(key3 === "documentation" || key3 === "id" || key3 === "version")) {
+                const err26 = { instancePath: instancePath + "/crosswalk/source_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err26];
                 } else {
@@ -1896,9 +2083,9 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data15.version !== void 0) {
-              if (typeof data15.version !== "string") {
-                const err27 = { instancePath: instancePath + "/crosswalk/source_scheme/version", schemaPath: "#/$defs/SchemeDependencyDoc/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data17.documentation !== void 0) {
+              if (typeof data17.documentation !== "string") {
+                const err27 = { instancePath: instancePath + "/crosswalk/source_scheme/documentation", schemaPath: "#/$defs/SchemeDependencyDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err27];
                 } else {
@@ -1907,31 +2094,31 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-          } else {
-            const err28 = { instancePath: instancePath + "/crosswalk/source_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-            if (vErrors === null) {
-              vErrors = [err28];
-            } else {
-              vErrors.push(err28);
-            }
-            errors++;
-          }
-        }
-        if (data0.target_scheme !== void 0) {
-          let data18 = data0.target_scheme;
-          if (data18 && typeof data18 == "object" && !Array.isArray(data18)) {
-            if (data18.id === void 0) {
-              const err29 = { instancePath: instancePath + "/crosswalk/target_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
-              if (vErrors === null) {
-                vErrors = [err29];
+            if (data17.id !== void 0) {
+              let data19 = data17.id;
+              if (typeof data19 === "string") {
+                if (func3(data19) < 1) {
+                  const err28 = { instancePath: instancePath + "/crosswalk/source_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  if (vErrors === null) {
+                    vErrors = [err28];
+                  } else {
+                    vErrors.push(err28);
+                  }
+                  errors++;
+                }
               } else {
-                vErrors.push(err29);
+                const err29 = { instancePath: instancePath + "/crosswalk/source_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err29];
+                } else {
+                  vErrors.push(err29);
+                }
+                errors++;
               }
-              errors++;
             }
-            for (const key4 in data18) {
-              if (!(key4 === "id" || key4 === "version")) {
-                const err30 = { instancePath: instancePath + "/crosswalk/target_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
+            if (data17.version !== void 0) {
+              if (typeof data17.version !== "string") {
+                const err30 = { instancePath: instancePath + "/crosswalk/source_scheme/version", schemaPath: "#/$defs/SchemeDependencyDoc/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err30];
                 } else {
@@ -1940,31 +2127,31 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data18.id !== void 0) {
-              let data19 = data18.id;
-              if (typeof data19 === "string") {
-                if (func3(data19) < 1) {
-                  const err31 = { instancePath: instancePath + "/crosswalk/target_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                  if (vErrors === null) {
-                    vErrors = [err31];
-                  } else {
-                    vErrors.push(err31);
-                  }
-                  errors++;
-                }
-              } else {
-                const err32 = { instancePath: instancePath + "/crosswalk/target_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err32];
-                } else {
-                  vErrors.push(err32);
-                }
-                errors++;
-              }
+          } else {
+            const err31 = { instancePath: instancePath + "/crosswalk/source_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            if (vErrors === null) {
+              vErrors = [err31];
+            } else {
+              vErrors.push(err31);
             }
-            if (data18.version !== void 0) {
-              if (typeof data18.version !== "string") {
-                const err33 = { instancePath: instancePath + "/crosswalk/target_scheme/version", schemaPath: "#/$defs/SchemeDependencyDoc/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            errors++;
+          }
+        }
+        if (data0.target_scheme !== void 0) {
+          let data21 = data0.target_scheme;
+          if (data21 && typeof data21 == "object" && !Array.isArray(data21)) {
+            if (data21.id === void 0) {
+              const err32 = { instancePath: instancePath + "/crosswalk/target_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+              if (vErrors === null) {
+                vErrors = [err32];
+              } else {
+                vErrors.push(err32);
+              }
+              errors++;
+            }
+            for (const key4 in data21) {
+              if (!(key4 === "documentation" || key4 === "id" || key4 === "version")) {
+                const err33 = { instancePath: instancePath + "/crosswalk/target_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err33];
                 } else {
@@ -1973,64 +2160,108 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data21.documentation !== void 0) {
+              if (typeof data21.documentation !== "string") {
+                const err34 = { instancePath: instancePath + "/crosswalk/target_scheme/documentation", schemaPath: "#/$defs/SchemeDependencyDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err34];
+                } else {
+                  vErrors.push(err34);
+                }
+                errors++;
+              }
+            }
+            if (data21.id !== void 0) {
+              let data23 = data21.id;
+              if (typeof data23 === "string") {
+                if (func3(data23) < 1) {
+                  const err35 = { instancePath: instancePath + "/crosswalk/target_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  if (vErrors === null) {
+                    vErrors = [err35];
+                  } else {
+                    vErrors.push(err35);
+                  }
+                  errors++;
+                }
+              } else {
+                const err36 = { instancePath: instancePath + "/crosswalk/target_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err36];
+                } else {
+                  vErrors.push(err36);
+                }
+                errors++;
+              }
+            }
+            if (data21.version !== void 0) {
+              if (typeof data21.version !== "string") {
+                const err37 = { instancePath: instancePath + "/crosswalk/target_scheme/version", schemaPath: "#/$defs/SchemeDependencyDoc/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err37];
+                } else {
+                  vErrors.push(err37);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err34 = { instancePath: instancePath + "/crosswalk/target_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err38 = { instancePath: instancePath + "/crosswalk/target_scheme", schemaPath: "#/$defs/SchemeDependencyDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err34];
+              vErrors = [err38];
             } else {
-              vErrors.push(err34);
+              vErrors.push(err38);
             }
             errors++;
           }
         }
         if (data0.type !== void 0) {
-          let data21 = data0.type;
-          if (typeof data21 !== "string") {
-            const err35 = { instancePath: instancePath + "/crosswalk/type", schemaPath: "#/properties/crosswalk/properties/type/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          let data25 = data0.type;
+          if (typeof data25 !== "string") {
+            const err39 = { instancePath: instancePath + "/crosswalk/type", schemaPath: "#/properties/crosswalk/properties/type/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err35];
+              vErrors = [err39];
             } else {
-              vErrors.push(err35);
+              vErrors.push(err39);
             }
             errors++;
           }
-          if (!(data21 === "crosswalk" || data21 === "layer")) {
-            const err36 = { instancePath: instancePath + "/crosswalk/type", schemaPath: "#/properties/crosswalk/properties/type/enum", keyword: "enum", params: { allowedValues: schema31.properties.crosswalk.properties.type.enum }, message: "must be equal to one of the allowed values" };
+          if (!(data25 === "crosswalk" || data25 === "layer")) {
+            const err40 = { instancePath: instancePath + "/crosswalk/type", schemaPath: "#/properties/crosswalk/properties/type/enum", keyword: "enum", params: { allowedValues: schema31.properties.crosswalk.properties.type.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
-              vErrors = [err36];
+              vErrors = [err40];
             } else {
-              vErrors.push(err36);
+              vErrors.push(err40);
             }
             errors++;
           }
         }
         if (data0.version !== void 0) {
           if (typeof data0.version !== "string") {
-            const err37 = { instancePath: instancePath + "/crosswalk/version", schemaPath: "#/properties/crosswalk/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            const err41 = { instancePath: instancePath + "/crosswalk/version", schemaPath: "#/properties/crosswalk/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err37];
+              vErrors = [err41];
             } else {
-              vErrors.push(err37);
+              vErrors.push(err41);
             }
             errors++;
           }
         }
       } else {
-        const err38 = { instancePath: instancePath + "/crosswalk", schemaPath: "#/properties/crosswalk/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err42 = { instancePath: instancePath + "/crosswalk", schemaPath: "#/properties/crosswalk/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
-          vErrors = [err38];
+          vErrors = [err42];
         } else {
-          vErrors.push(err38);
+          vErrors.push(err42);
         }
         errors++;
       }
     }
   } else {
-    const err39 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err43 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err39];
+      vErrors = [err43];
     } else {
-      vErrors.push(err39);
+      vErrors.push(err43);
     }
     errors++;
   }

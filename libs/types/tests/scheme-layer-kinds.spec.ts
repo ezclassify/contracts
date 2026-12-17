@@ -122,6 +122,7 @@ describe('the scheme layer kind table', () => {
         const keys = (removal.isUnion() ? removal.types : [removal])
             .flatMap((member) => checker.getPropertiesOfType(member))
             .map((property) => property.getName())
+            .filter((key) => key !== 'documentation')
             .sort();
         const removable = rows
             .filter((row) => row.removable)

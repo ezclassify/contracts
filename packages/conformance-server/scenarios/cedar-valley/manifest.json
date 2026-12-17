@@ -9,7 +9,7 @@
         "operationsCovered": 26
     },
     "generation": {
-        "contentDigest": "sha256:b64220a9eae80aaf03120c35efc581eb5ae8e1703555286e4e5f79adaec05492",
+        "contentDigest": "sha256:16fb271b52d3f28da5da1b4c283b962869984b46643c93aa8404c37dd3dd5593",
         "generator": "ezclassify-integration-scenario-recorder",
         "generatorDigest": "sha256:f798ee7e19a467fa60a43a7348bfa6e4b89ce8c0d6f966a432ebf7d7873066a3"
     },

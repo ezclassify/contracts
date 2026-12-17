@@ -1,13 +1,14 @@
-# A guide with a computed rule.
-#
-# Read it aloud: this guide offers two rules a reader can select, and a third
-# that applies on its own whenever both of the first two are selected. The guide
-# has an issuer, an issued date and a contact. Every rule has a reference, and
-# the third rule lasts ten years.
 guide:
   id: acme-quickmark-rules
   version: 1.0.0
   name: ACME Quickmark Rules
+  documentation: |-
+    A guide with a computed rule.
+
+    Read it aloud: this guide offers two rules a reader can select, and a third
+    that applies on its own whenever both of the first two are selected. The guide
+    has an issuer, an issued date and a contact. Every rule has a reference, and
+    the third rule lasts ten years.
   issuer: ACME Records Office
   issued: '2026-06-02'
   contact: ACME Records Office help desk

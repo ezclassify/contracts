@@ -1,11 +1,12 @@
-# An access policy.
-#
-# Read it aloud: a reader's clearance must reach the document's classification,
-# and when the document carries a caveat the reader must hold one of them.
 access:
   id: acme-rbac-access
   version: 1.0.0
   name: ACME RBAC Access Policy
+  documentation: |-
+    An access policy.
+
+    Read it aloud: a reader's clearance must reach the document's classification,
+    and when the document carries a caveat the reader must hold one of them.
   target_scheme:
     id: acme-classification-primary
   rules:

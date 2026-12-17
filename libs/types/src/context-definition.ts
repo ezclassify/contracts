@@ -1,3 +1,4 @@
+import type { Documented } from './authoring.js';
 import type {
     ContextAccessRef,
     ContextCrosswalkRef,
@@ -22,7 +23,7 @@ import type {
  *
  * @public
  */
-export interface ContextBlock {
+export interface ContextBlock extends Documented {
     /**
      * Unique context identifier: lowercase letters, digits and hyphens,
      * starting with a letter or digit.

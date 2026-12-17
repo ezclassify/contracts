@@ -6,6 +6,10 @@
             "additionalProperties": false,
             "description": "A reference to a versioned component (scheme, layer, guide, access policy, or crosswalk). The `version` may be a concrete semver string or the literal `'latest'`, in which case the highest published semver is resolved at request time.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -24,6 +28,10 @@
             "additionalProperties": false,
             "description": "The access-policy reference in a Context. An access ref carries the policy's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the access entry because a layer is semantically a derivative of _that_ policy; it cannot be paired with a different base, so nesting it under the policy keeps that coupling explicit.\n\nAn access layer only ever adds. See `AccessLayer` for why overriding or removing an inherited mapping is a composition error rather than a merge.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -60,6 +68,10 @@
                     "description": "Longer description of what this context composes and who uses it.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "guides": {
                     "description": "Optional guide references. Each guide is independent: its rules, their dependencies and its overrides stay within that guide and its layers, and two guides may use the same rule id. Layers stack on a base guide and are nested under it because a layer is a derivative of _that_ guide; it cannot be paired with a different base.",
                     "items": { "$ref": "#/definitions/ContextGuideRef" },
@@ -87,6 +99,10 @@
             "additionalProperties": false,
             "description": "A crosswalk reference in a Context. A crosswalk ref carries the crosswalk's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the crosswalk entry because a layer is semantically a derivative of _that_ crosswalk; it cannot be paired with a different base, so nesting it under the crosswalk keeps that coupling explicit.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -110,6 +126,10 @@
             "additionalProperties": false,
             "description": "A guide reference in a Context. A guide ref carries the guide's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the guide entry because a layer is semantically a derivative of _that_ guide; it cannot be paired with a different base, so nesting it under the guide keeps that coupling explicit.\n\nAdding guidance needs no layer, since a Context holds a list of guides. Layering is for tailoring a guide the composing organization received read-only.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -133,6 +153,10 @@
             "additionalProperties": false,
             "description": "The scheme reference in a Context. A scheme ref carries the scheme's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the scheme block because a layer is semantically a derivative of _that_ scheme; it cannot be paired with a different base, so nesting it under the scheme keeps that coupling explicit.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,

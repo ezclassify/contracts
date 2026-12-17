@@ -136,6 +136,11 @@ describe('schemeSchema: accept paths', () => {
         expect(validate(withProvenance({}))).toBe(false);
         expect(validate(withProvenance({ when: 'A' }))).toBe(false);
         expect(validate(withProvenance({ duration: {} }))).toBe(false);
+        expect(
+            validate(
+                withProvenance({ duration: { documentation: 'Date pending.' } }),
+            ),
+        ).toBe(false);
         expect(validate(withProvenance({ basis: { several: 'SOURCES' } }))).toBe(
             false,
         );

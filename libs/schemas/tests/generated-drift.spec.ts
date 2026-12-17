@@ -51,61 +51,39 @@ type TopLevelShape = {
     allowsAdditionalProperties: boolean;
 };
 
+// Include inherited members in the comparison, as the schema generator does.
+const program = ts.createProgram(
+    DOCUMENT_TYPES.map(({ path: srcPath }) => path.join(repoRoot, srcPath)),
+    {
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+    },
+);
+
 function readInterfaceTopLevelShape(
     srcPath: string,
     exportName: string,
 ): TopLevelShape {
-    const filePath = path.join(repoRoot, srcPath);
-    const sourceText = fs.readFileSync(filePath, 'utf8');
-    const sourceFile = ts.createSourceFile(
-        filePath,
-        sourceText,
-        ts.ScriptTarget.Latest,
-        true,
-        ts.ScriptKind.TS,
-    );
-
-    const declaration = sourceFile.statements.find(
-        (statement): statement is ts.InterfaceDeclaration =>
-            ts.isInterfaceDeclaration(statement) &&
-            statement.modifiers?.some(
-                (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-            ) &&
-            statement.name.text === exportName,
-    );
-
-    if (!declaration) {
+    const source = program.getSourceFile(path.join(repoRoot, srcPath));
+    const checker = program.getTypeChecker();
+    const module = source && checker.getSymbolAtLocation(source);
+    const symbol =
+        module &&
+        checker.getExportsOfModule(module).find((entry) => entry.getName() === exportName);
+    if (!symbol || !(symbol.flags & ts.SymbolFlags.Interface)) {
         throw new Error(
             `parity test: cannot find exported interface ${exportName} in ${srcPath}`,
         );
     }
-
-    const properties: string[] = [];
-    const required: string[] = [];
-    let allowsAdditionalProperties = false;
-
-    for (const member of declaration.members) {
-        if (
-            ts.isPropertySignature(member) &&
-            member.name &&
-            ts.isIdentifier(member.name)
-        ) {
-            properties.push(member.name.text);
-            if (!member.questionToken) {
-                required.push(member.name.text);
-            }
-            continue;
-        }
-
-        if (ts.isIndexSignatureDeclaration(member)) {
-            allowsAdditionalProperties = true;
-        }
-    }
-
+    const type = checker.getDeclaredTypeOfSymbol(symbol);
+    const members = type.getProperties();
     return {
-        properties: properties.sort(),
-        required: required.sort(),
-        allowsAdditionalProperties,
+        properties: members.map((member) => member.getName()).sort(),
+        required: members
+            .filter((member) => !(member.flags & ts.SymbolFlags.Optional))
+            .map((member) => member.getName())
+            .sort(),
+        allowsAdditionalProperties: checker.getIndexInfosOfType(type).length > 0,
     };
 }
 

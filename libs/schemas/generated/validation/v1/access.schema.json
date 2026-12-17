@@ -10,6 +10,10 @@
                     "description": "Longer description of what this access policy governs.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "Unique access policy identifier.",
                     "type": "string"
@@ -53,7 +57,7 @@
                     "description": "Display words this policy advertises for UI consumers. A presentation hint only."
                 }
             },
-            "required": ["id", "target_scheme", "rules"],
+            "required": ["id", "rules", "target_scheme"],
             "type": "object"
         },
         "AccessCheckOperator": {
@@ -87,6 +91,10 @@
                     "minLength": 1,
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "requires": {
                     "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
                     "items": { "minLength": 1, "type": "string" },
@@ -111,6 +119,10 @@
                 },
                 "data_category": {
                     "description": "A category whose concepts in the data are compared.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "operator": {
@@ -148,6 +160,10 @@
                     "description": "The reason given when this rule denies access. `{variable}` names a value the decision fills in.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "Unique identifier for this rule: at most 256 characters, with no white space at either end. Decision output and audit records name the rule by this id.",
                     "maxLength": 256,
@@ -182,6 +198,10 @@
                         "data": {
                             "$ref": "#/definitions/AccessRuleGateDoc",
                             "description": "The data gate."
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         }
                     },
                     "type": "object"
@@ -196,6 +216,10 @@
             "properties": {
                 "category": {
                     "description": "The category tested.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "operator": {
@@ -214,6 +238,10 @@
             "additionalProperties": false,
             "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The marking scheme's id.",
                     "minLength": 1,
@@ -235,6 +263,10 @@
             "additionalProperties": false,
             "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The scheme's id.",
                     "minLength": 1,
@@ -252,6 +284,10 @@
             "additionalProperties": false,
             "description": "A singular and plural display-word pair, as a document declares it.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "plural": {
                     "description": "The word for more than one, such as `rules`.",
                     "type": "string"

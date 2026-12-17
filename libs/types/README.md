@@ -26,6 +26,26 @@ browser provide it. If you compile against `"lib": ["ES2022"]` with no DOM lib
 and no `@types/node`, add one of those or the declarations will not resolve
 that name.
 
+## Author notes
+
+Use `documentation` to explain an authoring decision on a document or on
+the declaration it concerns. For example, a category can explain why it
+leaves a requirement to a rule.
+
+```yaml
+- id: department
+  label: Department
+  required: false
+  rollup: union
+  documentation: |-
+      Contractors supply a sponsor instead of a department.
+      The affiliation rule accepts either one.
+```
+
+The field holds plain text. Anyone who receives the exported YAML or JSON
+can read it. The engine ignores it when evaluating rules. Use `citation` for
+the source of a requirement and `message` for what a rule tells the user.
+
 ## Conditions over contributors
 
 A boolean condition block can evaluate the same expression against each input

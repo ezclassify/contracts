@@ -15,6 +15,7 @@ import {
     accessRuleSchema,
     crosswalkMappingSchema,
 } from '../src/index';
+import { testSuiteSchema } from '../src/test-suite-schema';
 import { repairRuleSchema, rollupPipelineSchema } from '../src/scheme-schema';
 
 const schemeFragments = [
@@ -98,6 +99,9 @@ describe('public scheme fragments', () => {
         ({ schema, valid, invalid }) => {
             const validate = new Ajv({ strict: false }).compile(schema);
             expect(validate(valid), JSON.stringify(validate.errors)).toBe(true);
+            const documentation = 'First line.\nSecond line.';
+            expect(validate({ ...valid, documentation })).toBe(true);
+            expect(validate({ ...valid, documentation: false })).toBe(false);
             expect(validate(invalid)).toBe(false);
         },
     );
@@ -146,6 +150,7 @@ describe('public guide metadata fragment', () => {
             version: '1.0.0',
             name: 'Guide',
             description: 'Example',
+            documentation: 'The second edition changed the rule names.',
             target_schemes: [{ id: 'demo' }],
         };
         expect(validate(metadata), JSON.stringify(validate.errors)).toBe(true);
@@ -182,7 +187,12 @@ describe('public guide metadata fragment', () => {
 describe('public access metadata fragment', () => {
     it('carries the whole marking and refuses self as its marking scheme', () => {
         const validate = new Ajv({ strict: false }).compile(accessMetaSchema);
-        const metadata = { id: 'policy', target_scheme: { id: 'demo' } };
+        const metadata = {
+            id: 'policy',
+            target_scheme: { id: 'demo' },
+            documentation: 'Maps to the local directory.',
+        };
+        expect(validate({ ...metadata, documentation: 7 })).toBe(false);
         expect(
             validate({
                 ...metadata,
@@ -196,7 +206,7 @@ describe('public access metadata fragment', () => {
     });
 });
 
-describe('public part-marking fragments', () => {
+describe('public rule and mapping fragments', () => {
     const parts = [
         {
             name: 'guide rule',
@@ -223,10 +233,49 @@ describe('public part-marking fragments', () => {
         },
     ];
 
+    it.each(parts)('$name takes plain text author notes', ({ compile, valid }) => {
+        const validate = compile();
+        expect(validate({ ...valid, documentation: 'Local override.' })).toBe(true);
+        expect(validate({ ...valid, documentation: { text: 'Wrong type' } })).toBe(false);
+    });
+
     it.each(parts)('$name takes a text marking', ({ compile, valid }) => {
         const validate = compile();
         expect(validate(valid), JSON.stringify(validate.errors)).toBe(true);
         expect(validate({ ...valid, marking: 'LOW' })).toBe(true);
         expect(validate({ ...valid, marking: 7 })).toBe(false);
+    });
+});
+
+describe('portable test suite documentation', () => {
+    it('accepts notes beside a case and its oracle while keeping operation inputs closed', () => {
+        const validate = new Ajv({ strict: false }).compile(testSuiteSchema);
+        const documentation = 'Use an exact version to reproduce the result.';
+        const suite = {
+            apiVersion: 'schemes.ezclassify.com/v1',
+            id: 'test',
+            version: '1.0.0',
+            documentation,
+            composition: {
+                scheme: { id: 'demo', version: '1.0.0', documentation },
+                documentation,
+            },
+            cases: [{
+                id: 'lower',
+                documentation: 'Check a lowercase spelling.',
+                operation: 'process',
+                input: { marking: 'low' },
+                assertions: [{
+                    path: ['rendered'],
+                    matcher: 'equals',
+                    value: 'LOW',
+                    documentation: 'Output always uses capitals.',
+                }],
+            }],
+        };
+        expect(validate(suite), JSON.stringify(validate.errors)).toBe(true);
+        const [test] = suite.cases;
+        const input = { ...test.input, documentation };
+        expect(validate({ ...suite, cases: [{ ...test, input }] })).toBe(false);
     });
 });

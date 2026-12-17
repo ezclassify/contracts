@@ -83,6 +83,10 @@
             "additionalProperties": false,
             "description": "A reference to a versioned component (scheme, layer, guide, access policy, or crosswalk). The `version` may be a concrete semver string or the literal `'latest'`, in which case the highest published semver is resolved at request time.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -130,6 +134,10 @@
             "additionalProperties": false,
             "description": "The access-policy reference in a Context. An access ref carries the policy's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the access entry because a layer is semantically a derivative of _that_ policy; it cannot be paired with a different base, so nesting it under the policy keeps that coupling explicit.\n\nAn access layer only ever adds. See `AccessLayer` for why overriding or removing an inherited mapping is a composition error rather than a merge.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -153,6 +161,10 @@
             "additionalProperties": false,
             "description": "A crosswalk reference in a Context. A crosswalk ref carries the crosswalk's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the crosswalk entry because a layer is semantically a derivative of _that_ crosswalk; it cannot be paired with a different base, so nesting it under the crosswalk keeps that coupling explicit.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -176,6 +188,10 @@
             "additionalProperties": false,
             "description": "A guide reference in a Context. A guide ref carries the guide's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the guide entry because a layer is semantically a derivative of _that_ guide; it cannot be paired with a different base, so nesting it under the guide keeps that coupling explicit.\n\nAdding guidance needs no layer, since a Context holds a list of guides. Layering is for tailoring a guide the composing organization received read-only.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -199,6 +215,10 @@
             "additionalProperties": false,
             "description": "The scheme reference in a Context. A scheme ref carries the scheme's `id` + `version` and optionally a list of layer refs that stack on top of the base. Layers belong inside the scheme block because a layer is semantically a derivative of _that_ scheme; it cannot be paired with a different base, so nesting it under the scheme keeps that coupling explicit.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The id of the component.",
                     "minLength": 1,
@@ -388,6 +408,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "matcher": {
                             "description": "How the value at `path` is compared with `value`.",
                             "enum": [
@@ -408,12 +432,16 @@
                             "description": "The expected value."
                         }
                     },
-                    "required": ["path", "matcher", "value"],
+                    "required": ["matcher", "path", "value"],
                     "type": "object"
                 },
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "matcher": {
                             "description": "Whether the value at `path` must be present or absent.",
                             "enum": ["exists", "absent"],
@@ -425,7 +453,7 @@
                             "type": "array"
                         }
                     },
-                    "required": ["path", "matcher"],
+                    "required": ["matcher", "path"],
                     "type": "object"
                 }
             ],
@@ -443,6 +471,10 @@
                 },
                 "description": {
                     "description": "What the case checks and why.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "id": {
@@ -481,6 +513,10 @@
                     "description": "The crosswalks the cases run with, each at an exact version.",
                     "items": { "$ref": "#/definitions/ContextCrosswalkRef" },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "guides": {
                     "description": "The guides the cases run with, each at an exact version.",
@@ -668,6 +704,10 @@
         },
         "description": {
             "description": "What the suite covers.",
+            "type": "string"
+        },
+        "documentation": {
+            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
             "type": "string"
         },
         "id": { "description": "Unique suite identifier.", "type": "string" },

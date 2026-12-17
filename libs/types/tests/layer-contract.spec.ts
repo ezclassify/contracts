@@ -41,6 +41,7 @@ import type {
     CrosswalkDefinition,
     CrosswalkLayer,
     CrosswalkLayerRemoval,
+    Documented,
     GuideDefinition,
     GuideLayer,
     GuideLayerRemoval,
@@ -51,6 +52,7 @@ import type {
 
 /** The shape every family's reference takes: a ref, with layers inside it. */
 interface NestedRef {
+    documentation?: string;
     id: string;
     version: string;
     layers?: ComponentRef[];
@@ -84,6 +86,7 @@ describe('layers bind by nesting, in the same shape for every family', () => {
             | 'id'
             | 'version'
             | 'description'
+            | 'documentation'
             | 'scheme'
             | 'guides'
             | 'crosswalks'
@@ -127,6 +130,7 @@ describe('the layer envelope is one envelope with per-family payloads', () => {
         expectTypeOf<LayerBinding>().toEqualTypeOf<{
             base: string;
             requires?: string[];
+            documentation?: string;
         }>();
         expectTypeOf<LayerBlockDoc>().toMatchTypeOf<LayerBinding>();
         expectTypeOf<CrosswalkLayer>().toMatchTypeOf<LayerBinding>();
@@ -136,10 +140,10 @@ describe('the layer envelope is one envelope with per-family payloads', () => {
 
     it('names removals by kind and id rather than by path', () => {
         expectTypeOf<CrosswalkLayerRemoval>().toEqualTypeOf<
-            { mapping: string } | { selection: string }
+            Documented & ({ mapping: string } | { selection: string })
         >();
         expectTypeOf<GuideLayerRemoval>().toEqualTypeOf<
-            { rule: string } | { category: string }
+            Documented & ({ rule: string } | { category: string })
         >();
     });
 });
@@ -149,16 +153,19 @@ describe('an access layer can only add', () => {
         expectTypeOf<AccessLayer>().toEqualTypeOf<{
             base: string;
             requires?: string[];
+            documentation?: string;
         }>();
-        expectTypeOf<keyof AccessLayer>().toEqualTypeOf<'base' | 'requires'>();
+        expectTypeOf<keyof AccessLayer>().toEqualTypeOf<
+            'base' | 'requires' | 'documentation'
+        >();
     });
 
     it('is the one family whose payload is nothing but the binding', () => {
         expectTypeOf<keyof CrosswalkLayer>().toEqualTypeOf<
-            'base' | 'requires' | 'removes' | 'restores'
+            'base' | 'requires' | 'removes' | 'restores' | 'documentation'
         >();
         expectTypeOf<keyof GuideLayer>().toEqualTypeOf<
-            'base' | 'requires' | 'removes' | 'restores'
+            'base' | 'requires' | 'removes' | 'restores' | 'documentation'
         >();
     });
 });
