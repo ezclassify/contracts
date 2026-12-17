@@ -79,13 +79,16 @@ export type RuleConditionOperator =
     | 'every_has_concept'
     | 'any_lacks_concept';
 
+/** Strip author notes from each branch separately to retain the target key. @internal */
+type RemovalTarget<T> = T extends unknown ? Omit<T, 'documentation'> : never;
+
 /**
  * One element a layer takes away or brings back, named by kind and id. Exactly
  * one key. The authored vocabulary also governs the resolved layer.
  *
  * @internal
  */
-export type LayerRemoval = LayerRemovalDoc;
+export type LayerRemoval = RemovalTarget<LayerRemovalDoc>;
 
 /**
  * What makes a scheme a layer. Present only when `type === 'layer'`.

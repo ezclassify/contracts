@@ -1,12 +1,13 @@
-# A scheme with a concept import.
-#
-# Read it aloud: this scheme declares two classification concepts of its own,
-# and imports ACME's handling-caveat list, where each record becomes a concept
-# in the caveats category.
 scheme:
   id: acme-classification-primary
   version: 1.0.0
   name: ACME Classification Primary
+  documentation: |-
+    A scheme with a concept import.
+
+    Read it aloud: this scheme declares two classification concepts of its own,
+    and imports ACME's handling-caveat list, where each record becomes a concept
+    in the caveats category.
   named_conditions:
     internal_use: { category: classification, has: internal }
   whole:

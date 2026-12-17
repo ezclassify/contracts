@@ -1,3 +1,4 @@
+import type { Documented } from './authoring.js';
 import type { ContextBlock } from './context-definition';
 import type { CrosswalkDefinition } from './crosswalk';
 
@@ -9,7 +10,7 @@ import type { CrosswalkDefinition } from './crosswalk';
  *
  * @public
  */
-export interface ComponentRef {
+export interface ComponentRef extends Documented {
     /**
      * The id of the component.
      *

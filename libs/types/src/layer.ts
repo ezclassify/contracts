@@ -14,6 +14,8 @@
  * and point back here for how composition works.
  */
 
+import type { Documented } from './authoring.js';
+
 /**
  * What every layer block carries, whatever family it belongs to.
  *
@@ -71,7 +73,7 @@
  * express. A child organization may complete what its parent could not know; it
  * may not change what its parent decided. Authority fails closed.
  */
-export interface LayerBinding {
+export interface LayerBinding extends Documented {
     /** The artifact or layer this one stacks on, as `id@version`. */
     base: string;
     /**

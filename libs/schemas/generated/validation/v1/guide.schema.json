@@ -8,6 +8,10 @@
                     "description": "The largest distance allowed between two spans, counted in characters (UTF-16 code units) between their nearest edges. Spans that touch or overlap are 0 apart.",
                     "minimum": 0,
                     "type": "integer"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 }
             },
             "required": ["chars"],
@@ -19,6 +23,10 @@
             "properties": {
                 "category": {
                     "description": "The category id, required when the concept belongs to several.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "id": {
@@ -42,6 +50,10 @@
                     "description": "Description shown below the heading.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "Unique identifier within the guide.",
                     "minLength": 1,
@@ -61,6 +73,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "years": {
                             "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.",
                             "minimum": 1,
@@ -73,6 +89,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "until": {
                             "description": "A fixed date, a real calendar date as YYYY-MM-DD.",
                             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
@@ -85,6 +105,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "event": {
                             "description": "An event, in the guide's words.",
                             "minLength": 1,
@@ -95,7 +119,7 @@
                     "type": "object"
                 }
             ],
-            "description": "How long a rule's outcome lasts, as the guide states it. Exactly one key."
+            "description": "How long a rule's outcome lasts, as the guide states it. Exactly one of years, until or event."
         },
         "guide_layer": {
             "additionalProperties": false,
@@ -104,6 +128,10 @@
                 "base": {
                     "description": "The artifact or layer this one stacks on, as `id@version`.",
                     "minLength": 1,
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "removes": {
@@ -127,13 +155,16 @@
         },
         "guide_layer_removal": {
             "additionalProperties": false,
-            "description": "One element a guide layer takes away, named by kind and id. Exactly one key.\n\nThe same reference-not-a-path reasoning as the scheme family: a rule or a category is addressed by its id, which survives a storage change and validates as a closed set.",
-            "maxProperties": 1,
-            "minProperties": 1,
+            "description": "One element a guide layer takes away, named by kind and id. Exactly one target.\n\nThe same reference-not-a-path reasoning as the scheme family: a rule or a category is addressed by its id, which survives a storage change and validates as a closed set.",
+            "oneOf": [{ "required": ["rule"] }, { "required": ["category"] }],
             "properties": {
                 "category": {
                     "description": "The id of the guide category to remove.",
                     "minLength": 1,
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "rule": {
@@ -153,6 +184,10 @@
                     "items": { "$ref": "#/$defs/guide_match_node" },
                     "minItems": 1,
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "label": {
                     "description": "Display label for this node's matches. Defaults to `all`.",
@@ -175,6 +210,10 @@
                     "items": { "$ref": "#/$defs/guide_match_node" },
                     "minItems": 1,
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "label": {
                     "description": "Display label for this node's matches. Defaults to `any`.",
@@ -200,6 +239,10 @@
                             "$ref": "#/$defs/guide_match_node",
                             "description": "The span that must lie near a candidate for it to count."
                         },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "side": {
                             "$ref": "#/$defs/match_context_side",
                             "description": "Where the cue may lie: `before`, `after`, or `both` (the default)."
@@ -211,6 +254,10 @@
                     },
                     "required": ["candidate", "cue", "within"],
                     "type": "object"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "label": {
                     "description": "Display label for this node's matches. Defaults to `context`.",
@@ -227,6 +274,10 @@
                 "case_sensitive": {
                     "description": "Case-sensitivity for a `type: regex` leaf. When true the pattern matches case exactly, so an `[A-Z]` class means uppercase only. Absent or false, the pattern matches case-insensitively. Ignored on other leaves.",
                     "type": "boolean"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "label": {
                     "description": "Display label: overrides the matcher's built-in label.",
@@ -253,6 +304,10 @@
             "additionalProperties": false,
             "description": "The `near` combinator: pair an `a` span with a `b` span within `within`.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "label": {
                     "description": "Display label for this node's matches. Defaults to `near`.",
                     "type": "string"
@@ -268,6 +323,10 @@
                         "b": {
                             "$ref": "#/$defs/guide_match_node",
                             "description": "The second span of the pair."
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         },
                         "emit": {
                             "$ref": "#/$defs/match_near_emit",
@@ -301,6 +360,10 @@
             "additionalProperties": false,
             "description": "The `not` combinator: keep each `of` span only when no `not` span lies within `within` of it.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "label": {
                     "description": "Display label for this node's matches. Defaults to `not`.",
                     "type": "string"
@@ -325,6 +388,10 @@
             "additionalProperties": false,
             "description": "The `validate` combinator: run a registered validator over each candidate span and keep the candidates that pass, or the ones that fail.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "label": {
                     "description": "Display label for this node's matches. Defaults to `validate`.",
                     "type": "string"
@@ -339,6 +406,10 @@
                         "candidate": {
                             "$ref": "#/$defs/guide_match_node",
                             "description": "The spans whose matched text the validator checks."
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         },
                         "keep": {
                             "$ref": "#/$defs/match_validation_keep",
@@ -367,6 +438,10 @@
                 },
                 "description": {
                     "description": "Description of the data element this rule covers.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "duration": {
@@ -437,6 +512,10 @@
                     "items": { "$ref": "#/$defs/concept_ref" },
                     "type": "array"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "rendered": {
                     "description": "A marking, read in the target scheme.",
                     "type": "string"
@@ -446,8 +525,12 @@
         },
         "guide_when": {
             "additionalProperties": false,
+            "anyOf": [
+                { "required": ["any"] },
+                { "required": ["all"] },
+                { "required": ["none"] }
+            ],
             "description": "A block of conditions over the rules the user selected. Every list present must hold: `any` when one of its nodes holds, `all` when each does, `none` when none does. Each list present is non-empty.",
-            "minProperties": 1,
             "properties": {
                 "all": {
                     "description": "Every one of these holds.",
@@ -460,6 +543,10 @@
                     "items": { "$ref": "#/$defs/guide_when_node" },
                     "minItems": 1,
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "none": {
                     "description": "None of these holds.",
@@ -474,6 +561,10 @@
             "additionalProperties": false,
             "description": "A condition that holds when the user selected one rule.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "has": {
                     "description": "The id of a selectable rule of this guide.",
                     "type": "string"
@@ -508,6 +599,10 @@
             "additionalProperties": false,
             "description": "A condition that tests the selection with an operator.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "operator": {
                     "$ref": "#/$defs/guide_when_operator",
                     "description": "The test to apply."
@@ -524,6 +619,10 @@
             "additionalProperties": false,
             "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The marking scheme's id.",
                     "minLength": 1,
@@ -563,6 +662,10 @@
             "additionalProperties": false,
             "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The scheme's id.",
                     "minLength": 1,
@@ -580,6 +683,10 @@
             "additionalProperties": false,
             "description": "A singular and plural display-word pair, as a document declares it.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "plural": {
                     "description": "The word for more than one, such as `rules`.",
                     "minLength": 1,
@@ -597,6 +704,10 @@
             "additionalProperties": false,
             "description": "Proximity measured in whitespace-delimited tokens.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "tokens": {
                     "description": "The largest distance allowed between two spans, counted in whitespace-delimited tokens between their nearest edges.",
                     "minimum": 0,
@@ -637,6 +748,10 @@
                 },
                 "description": {
                     "description": "Longer description of what this guide covers.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "id": {

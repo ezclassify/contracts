@@ -7,11 +7,11 @@ import schema from '../generated/validation/v1/context.schema.json';
  * Root shape: `{ context: { id, version, scheme: { id, version, layers? }, ...
  * } }`. The on-disk Context YAML wraps the body in a top-level `context:` key.
  * Required inner fields are `id`, `version`, `scheme.id`, `scheme.version`.
- * Optional inner fields: `description`, `guides[]`, `access`, and
+ * Optional inner fields: `description`, `documentation`, `guides[]`, `access`, and
  * `crosswalks[]`.
  *
  * Every one of those references takes the same shape: an `id` + `version` with
- * an optional `layers[]` nested inside it. Layers are never a top-level
+ * optional `documentation` and `layers[]`. Layers are never a top-level
  * sibling, because a layer is a derivative of the one artifact it names.
  *
  * Generated from `ContextDefinition` in `@ezclassify/types`, so the schema and

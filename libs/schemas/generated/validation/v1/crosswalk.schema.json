@@ -9,6 +9,10 @@
                     "type": "string"
                 },
                 "concept": { "description": "The concept.", "type": "string" },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "value": {
                     "description": "The captured value, for a value-bearing concept.",
                     "type": "string"
@@ -28,6 +32,10 @@
             "properties": {
                 "base": {
                     "description": "The artifact or layer this one stacks on, as `id@version`.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "removes": {
@@ -54,6 +62,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "mapping": {
                             "description": "The id of the mapping to remove.",
                             "type": "string"
@@ -65,6 +77,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "selection": {
                             "description": "The id of the selection to remove.",
                             "type": "string"
@@ -74,7 +90,7 @@
                     "type": "object"
                 }
             ],
-            "description": "One element a crosswalk layer takes away, named by kind and id. Exactly one key.\n\nThe same reference-not-a-path reasoning as the scheme family: a mapping or a selection is addressed by the id it was reviewed under, which survives a storage change and validates as a closed set."
+            "description": "One element a crosswalk layer takes away, named by kind and id. Exactly one target.\n\nThe same reference-not-a-path reasoning as the scheme family: a mapping or a selection is addressed by the id it was reviewed under, which survives a storage change and validates as a closed set."
         },
         "CrosswalkMappingDoc": {
             "additionalProperties": false,
@@ -91,6 +107,10 @@
                 "disposition": {
                     "$ref": "#/$defs/CrosswalkDisposition",
                     "description": "Whether the value is carried, reviewed, omitted, or forbids translation."
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "guidance": {
                     "description": "Operator guidance for applying or reviewing this mapping.",
@@ -136,6 +156,10 @@
                 "disposition": {
                     "$ref": "#/$defs/CrosswalkDisposition",
                     "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)."
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "guidance": {
                     "description": "Operator guidance for the candidate decision.",
@@ -191,6 +215,10 @@
                     "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" },
                     "type": "array"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "none": {
                     "description": "None of these may be present.",
                     "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" },
@@ -209,6 +237,10 @@
                         "$ref": "#/$defs/CrosswalkSelectionCandidateDoc"
                     },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "id": {
                     "description": "Stable selection identifier for audit and review.",
@@ -240,6 +272,10 @@
                     "description": "Copy the source assertion's captured value onto this target.",
                     "type": "boolean"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "value": {
                     "description": "The captured value, for a value-bearing concept.",
                     "type": "string"
@@ -252,6 +288,10 @@
             "additionalProperties": false,
             "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The marking scheme's id.",
                     "minLength": 1,
@@ -269,6 +309,10 @@
             "additionalProperties": false,
             "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The scheme's id.",
                     "minLength": 1,
@@ -298,6 +342,10 @@
                 },
                 "description": {
                     "description": "Longer description of what this crosswalk translates.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "guidance": {
@@ -354,11 +402,11 @@
             },
             "required": [
                 "id",
-                "version",
+                "mappings",
                 "name",
                 "source_scheme",
                 "target_scheme",
-                "mappings"
+                "version"
             ],
             "type": "object"
         }

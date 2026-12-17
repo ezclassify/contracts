@@ -6,6 +6,9 @@
             "AccessBlock": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "type": "string"
                     },
@@ -46,8 +49,8 @@
                 },
                 "required": [
                     "id",
-                    "target_scheme",
-                    "rules"
+                    "rules",
+                    "target_scheme"
                 ],
                 "type": "object"
             },
@@ -76,6 +79,9 @@
                 "properties": {
                     "base": {
                         "minLength": 1,
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "requires": {
@@ -109,6 +115,9 @@
                     "data_category": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "operator": {
                         "$ref": "#/definitions/AccessCheckOperator"
                     },
@@ -137,6 +146,9 @@
                     "deny_reason": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "maxLength": 256,
                         "minLength": 1,
@@ -163,6 +175,9 @@
                         "properties": {
                             "data": {
                                 "$ref": "#/definitions/AccessRuleGateDoc"
+                            },
+                            "documentation": {
+                                "type": "string"
                             }
                         },
                         "type": "object"
@@ -178,6 +193,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "operator": {
@@ -199,6 +217,9 @@
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -221,6 +242,9 @@
             "SchemeDependencyDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -237,6 +261,9 @@
             "term": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "plural": {
                         "type": "string"
                     },
@@ -271,6 +298,9 @@
             "ComponentRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -289,6 +319,9 @@
             "ContextAccessRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -322,6 +355,9 @@
                         },
                         "type": "array"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "guides": {
                         "items": {
                             "$ref": "#/definitions/ContextGuideRef"
@@ -350,6 +386,9 @@
             "ContextCrosswalkRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -374,6 +413,9 @@
             "ContextGuideRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -398,6 +440,9 @@
             "ContextSchemeRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -441,6 +486,9 @@
                     "concept": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "value": {
                         "type": "string"
                     }
@@ -464,6 +512,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "removes": {
@@ -495,6 +546,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "mapping": {
                                 "type": "string"
                             }
@@ -507,6 +561,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "selection": {
                                 "type": "string"
                             }
@@ -529,6 +586,9 @@
                     },
                     "disposition": {
                         "$ref": "#/$defs/CrosswalkDisposition"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "guidance": {
                         "type": "string"
@@ -571,6 +631,9 @@
                     },
                     "disposition": {
                         "$ref": "#/$defs/CrosswalkDisposition"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "guidance": {
                         "type": "string"
@@ -630,6 +693,9 @@
                         },
                         "type": "array"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "none": {
                         "items": {
                             "$ref": "#/$defs/CrosswalkAssertionDoc"
@@ -647,6 +713,9 @@
                             "$ref": "#/$defs/CrosswalkSelectionCandidateDoc"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "id": {
                         "type": "string"
@@ -681,6 +750,9 @@
                     "copy_value": {
                         "type": "boolean"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "value": {
                         "type": "string"
                     }
@@ -694,6 +766,9 @@
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -710,6 +785,9 @@
             "SchemeDependencyDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -732,6 +810,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "citation": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "guidance": {
@@ -783,11 +864,11 @@
                 },
                 "required": [
                     "id",
-                    "version",
+                    "mappings",
                     "name",
                     "source_scheme",
                     "target_scheme",
-                    "mappings"
+                    "version"
                 ],
                 "type": "object"
             }
@@ -806,6 +887,9 @@
                     "chars": {
                         "minimum": 0,
                         "type": "integer"
+                    },
+                    "documentation": {
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -817,6 +901,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "id": {
@@ -835,6 +922,9 @@
             "guide_category": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -855,6 +945,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "years": {
                                 "minimum": 1,
                                 "type": "integer"
@@ -868,6 +961,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "until": {
                                 "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
                                 "type": "string"
@@ -881,6 +977,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "event": {
                                 "minLength": 1,
                                 "type": "string"
@@ -898,6 +997,9 @@
                 "properties": {
                     "base": {
                         "minLength": 1,
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "removes": {
@@ -927,11 +1029,24 @@
             },
             "guide_layer_removal": {
                 "additionalProperties": false,
-                "maxProperties": 1,
-                "minProperties": 1,
+                "oneOf": [
+                    {
+                        "required": [
+                            "rule"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "category"
+                        ]
+                    }
+                ],
                 "properties": {
                     "category": {
                         "minLength": 1,
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "rule": {
@@ -950,6 +1065,9 @@
                         },
                         "minItems": 1,
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "label": {
                         "type": "string"
@@ -974,6 +1092,9 @@
                         "minItems": 1,
                         "type": "array"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "label": {
                         "type": "string"
                     }
@@ -995,6 +1116,9 @@
                             "cue": {
                                 "$ref": "#/$defs/guide_match_node"
                             },
+                            "documentation": {
+                                "type": "string"
+                            },
                             "side": {
                                 "$ref": "#/$defs/match_context_side"
                             },
@@ -1008,6 +1132,9 @@
                             "within"
                         ],
                         "type": "object"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "label": {
                         "type": "string"
@@ -1023,6 +1150,9 @@
                 "properties": {
                     "case_sensitive": {
                         "type": "boolean"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "label": {
                         "type": "string"
@@ -1046,6 +1176,9 @@
             "guide_match_near": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "label": {
                         "type": "string"
                     },
@@ -1057,6 +1190,9 @@
                             },
                             "b": {
                                 "$ref": "#/$defs/guide_match_node"
+                            },
+                            "documentation": {
+                                "type": "string"
                             },
                             "emit": {
                                 "$ref": "#/$defs/match_near_emit"
@@ -1106,6 +1242,9 @@
             "guide_match_not": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "label": {
                         "type": "string"
                     },
@@ -1129,6 +1268,9 @@
             "guide_match_validate": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "label": {
                         "type": "string"
                     },
@@ -1138,6 +1280,9 @@
                             "args": {},
                             "candidate": {
                                 "$ref": "#/$defs/guide_match_node"
+                            },
+                            "documentation": {
+                                "type": "string"
                             },
                             "keep": {
                                 "$ref": "#/$defs/match_validation_keep"
@@ -1163,6 +1308,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "duration": {
@@ -1240,6 +1388,9 @@
                         },
                         "type": "array"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "rendered": {
                         "type": "string"
                     }
@@ -1248,7 +1399,23 @@
             },
             "guide_when": {
                 "additionalProperties": false,
-                "minProperties": 1,
+                "anyOf": [
+                    {
+                        "required": [
+                            "any"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "all"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "none"
+                        ]
+                    }
+                ],
                 "properties": {
                     "all": {
                         "items": {
@@ -1264,6 +1431,9 @@
                         "minItems": 1,
                         "type": "array"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "none": {
                         "items": {
                             "$ref": "#/$defs/guide_when_node"
@@ -1277,6 +1447,9 @@
             "guide_when_has": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "has": {
                         "type": "string"
                     }
@@ -1315,6 +1488,9 @@
             "guide_when_test": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "operator": {
                         "$ref": "#/$defs/guide_when_operator"
                     },
@@ -1333,6 +1509,9 @@
             "marking_scheme_ref": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -1382,6 +1561,9 @@
             "scheme_dependency": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -1398,6 +1580,9 @@
             "term": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "plural": {
                         "minLength": 1,
                         "type": "string"
@@ -1412,6 +1597,9 @@
             "token_window": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "tokens": {
                         "minimum": 0,
                         "type": "integer"
@@ -1447,6 +1635,9 @@
                         "type": "string"
                     },
                     "contact": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "id": {
@@ -1537,6 +1728,9 @@
             "AffixPartDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "text": {
                         "type": "string"
                     },
@@ -1559,6 +1753,9 @@
                         "type": "array"
                     },
                     "attribute": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "name": {
@@ -1606,6 +1803,9 @@
                     "citation": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "license": {
                         "type": "string"
                     },
@@ -1640,6 +1840,9 @@
                                 "$ref": "#/definitions/ConditionalDefaultConceptDoc"
                             }
                         ]
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "format_hint": {
                         "type": "string"
@@ -1732,6 +1935,9 @@
                             "concept": {
                                 "type": "string"
                             },
+                            "documentation": {
+                                "type": "string"
+                            },
                             "each": {
                                 "$ref": "#/definitions/EachAffixDoc"
                             },
@@ -1811,6 +2017,9 @@
                                 "type": "string"
                             },
                             "concept": {
+                                "type": "string"
+                            },
+                            "documentation": {
                                 "type": "string"
                             },
                             "each": {
@@ -1911,6 +2120,9 @@
                     "children_of": {
                         "minLength": 1,
                         "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
                     }
                 },
                 "required": [
@@ -1926,6 +2138,9 @@
                             "type": "string"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "name": {
                         "type": "string"
@@ -1959,6 +2174,9 @@
             "ConceptApplicabilityDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "note": {
                         "type": "string"
                     },
@@ -1976,6 +2194,9 @@
                 "properties": {
                     "background": {
                         "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "text": {
@@ -2023,6 +2244,9 @@
                         "type": "string"
                     },
                     "deprecated_replacement": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "guidance": {
@@ -2118,6 +2342,9 @@
             "ConceptImportCategoryDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "type": "string"
                     },
@@ -2138,6 +2365,9 @@
                 "properties": {
                     "attribution": {
                         "$ref": "#/definitions/AttributionDoc"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "id": {
                         "minLength": 1,
@@ -2207,6 +2437,9 @@
                             "deprecated": {
                                 "type": "string"
                             },
+                            "documentation": {
+                                "type": "string"
+                            },
                             "guidance": {
                                 "type": "string"
                             },
@@ -2234,6 +2467,9 @@
                         ],
                         "type": "object"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "omit": {
                         "type": "string"
                     }
@@ -2247,6 +2483,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "condition": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "required": {
@@ -2277,6 +2516,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "has": {
@@ -2327,6 +2569,9 @@
                     "concept": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "when": {
                         "$ref": "#/definitions/WhenDoc"
                     }
@@ -2340,6 +2585,9 @@
             "DefaultViewByRoleDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "part": {
                         "type": "string"
                     },
@@ -2355,6 +2603,9 @@
             "EachAffixDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "prefix": {
                         "type": "string"
                     },
@@ -2367,6 +2618,9 @@
             "EmbeddedMarkingStyleDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "pattern": {
                         "type": "string"
                     },
@@ -2399,6 +2653,9 @@
             "FilterDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "explanation": {
                         "type": "string"
                     },
@@ -2438,6 +2695,9 @@
                     "attribute": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "name": {
                         "type": "string"
                     },
@@ -2467,6 +2727,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "fields": {
                                 "items": {
                                     "$ref": "#/definitions/FieldDoc"
@@ -2531,6 +2794,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "fields": {
                                 "items": {
                                     "$ref": "#/definitions/FieldDoc"
@@ -2604,6 +2870,9 @@
                     "attribute": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "fields": {
                         "items": {
                             "$ref": "#/definitions/FieldDoc"
@@ -2661,6 +2930,9 @@
                     "after_category": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "position": {
                         "enum": [
                             "leading",
@@ -2688,6 +2960,9 @@
                         "minItems": 2,
                         "type": "array"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "separator": {
                         "type": "string"
                     }
@@ -2702,6 +2977,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "removes": {
@@ -2735,6 +3013,9 @@
                         "properties": {
                             "concept": {
                                 "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
                             }
                         },
                         "required": [
@@ -2747,6 +3028,9 @@
                         "properties": {
                             "category": {
                                 "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
                             }
                         },
                         "required": [
@@ -2757,6 +3041,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "rule": {
                                 "type": "string"
                             }
@@ -2769,6 +3056,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "recognizer": {
                                 "type": "string"
                             }
@@ -2781,6 +3071,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "repair_rule": {
                                 "type": "string"
                             }
@@ -2793,6 +3086,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "render_format": {
                                 "type": "string"
                             }
@@ -2805,6 +3101,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "render_surface": {
                                 "type": "string"
                             }
@@ -2817,6 +3116,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "render_view": {
                                 "type": "string"
                             }
@@ -2829,6 +3131,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "rollup_pipeline": {
                                 "type": "string"
                             }
@@ -2841,6 +3146,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "label_preset": {
                                 "type": "string"
                             }
@@ -2854,6 +3162,9 @@
                         "additionalProperties": false,
                         "properties": {
                             "concept_import": {
+                                "type": "string"
+                            },
+                            "documentation": {
                                 "type": "string"
                             }
                         },
@@ -2870,6 +3181,9 @@
                     "color": {
                         "$ref": "#/definitions/ConceptColor"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "when": {
                         "$ref": "#/definitions/WhenDoc"
                     }
@@ -2882,6 +3196,9 @@
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -2898,6 +3215,9 @@
             "NamedConditionRefDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "named_condition": {
                         "type": "string"
                     }
@@ -2911,6 +3231,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "correction": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "explanation": {
@@ -2940,6 +3263,9 @@
             "OutputCaseDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "format": {
                         "type": "string"
                     },
@@ -2969,6 +3295,9 @@
                         },
                         "type": "array"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "format": {
                         "type": "string"
                     },
@@ -2988,6 +3317,9 @@
             "ParseConfigDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "normalize": {
                         "items": {
                             "$ref": "#/definitions/NormalizeRuleDoc"
@@ -3008,6 +3340,9 @@
                 "properties": {
                     "called": {
                         "$ref": "#/definitions/RoleTermDoc"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "embedded": {
                         "items": {
@@ -3049,6 +3384,9 @@
             "PhraseDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "fields": {
                         "items": {
                             "$ref": "#/definitions/FieldDoc"
@@ -3099,6 +3437,9 @@
                         "properties": {
                             "after": {
                                 "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
                             }
                         },
                         "required": [
@@ -3111,6 +3452,9 @@
             "PresenceTestDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "present": {
                         "$ref": "#/definitions/ProcessingRole"
                     }
@@ -3145,6 +3489,9 @@
                         "properties": {
                             "above": {
                                 "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
                             }
                         },
                         "required": [
@@ -3161,6 +3508,9 @@
                         "items": {
                             "additionalProperties": false,
                             "properties": {
+                                "documentation": {
+                                    "type": "string"
+                                },
                                 "field": {
                                     "type": "string"
                                 },
@@ -3169,12 +3519,15 @@
                                 }
                             },
                             "required": [
-                                "group",
-                                "field"
+                                "field",
+                                "group"
                             ],
                             "type": "object"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "format": {
                         "type": "string"
@@ -3254,6 +3607,9 @@
                     "default": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "formats": {
                         "items": {
                             "$ref": "#/definitions/FormatDoc"
@@ -3276,6 +3632,9 @@
             "RequiredWhenDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "when": {
                         "anyOf": [
                             {
@@ -3305,6 +3664,9 @@
             "RoleTermDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "plural": {
                         "type": "string"
                     },
@@ -3342,6 +3704,9 @@
                     "category": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "empty_fallback": {
                         "type": "string"
                     },
@@ -3357,6 +3722,9 @@
             "RollupLatestDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "ends": {
                         "items": {
                             "type": "string"
@@ -3378,6 +3746,9 @@
                             "type": "string"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "explanation": {
                         "type": "string"
@@ -3409,6 +3780,9 @@
             "RollupPipelineStepDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "then": {
                         "$ref": "#/definitions/RollupStepActionDoc"
                     },
@@ -3440,11 +3814,14 @@
                                             "type": "array"
                                         }
                                     ]
+                                },
+                                "documentation": {
+                                    "type": "string"
                                 }
                             },
                             "required": [
-                                "concept",
-                                "category"
+                                "category",
+                                "concept"
                             ],
                             "type": "object"
                         },
@@ -3455,6 +3832,9 @@
                             "type": "string"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "intersect": {
                         "anyOf": [
@@ -3488,6 +3868,9 @@
                     "move": {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "exclude": {
                                 "anyOf": [
                                     {
@@ -3576,6 +3959,9 @@
                     "definition": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "filters": {
                         "items": {
                             "$ref": "#/definitions/FilterDoc"
@@ -3642,6 +4028,9 @@
                         "items": {
                             "additionalProperties": false,
                             "properties": {
+                                "documentation": {
+                                    "type": "string"
+                                },
                                 "id": {
                                     "type": "string"
                                 },
@@ -3708,6 +4097,9 @@
                             "$ref": "#/definitions/ConceptDoc"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -3715,6 +4107,9 @@
             "SchemeProvenanceBasisDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "list": {
                         "type": "string"
                     },
@@ -3756,6 +4151,9 @@
                     "basis": {
                         "$ref": "#/definitions/SchemeProvenanceBasisDoc"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "duration": {
                         "$ref": "#/definitions/SchemeProvenanceDurationDoc"
                     },
@@ -3767,9 +4165,23 @@
             },
             "SchemeProvenanceDurationDoc": {
                 "additionalProperties": false,
-                "minProperties": 1,
+                "anyOf": [
+                    {
+                        "required": [
+                            "date"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "event"
+                        ]
+                    }
+                ],
                 "properties": {
                     "date": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "event": {
@@ -3788,6 +4200,9 @@
                         "type": "string"
                     },
                     "citation": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "exclude": {
@@ -3896,6 +4311,9 @@
                             }
                         ]
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "surface": {
                         "type": "string"
                     },
@@ -3919,6 +4337,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "type": {
                                 "const": "text",
                                 "type": "string"
@@ -3932,9 +4353,15 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "namespace": {
                                 "additionalProperties": false,
                                 "properties": {
+                                    "documentation": {
+                                        "type": "string"
+                                    },
                                     "prefix": {
                                         "type": "string"
                                     },
@@ -3963,6 +4390,9 @@
             "TermDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "plural": {
                         "type": "string"
                     },
@@ -3975,6 +4405,9 @@
             "TextInputDoc": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "encoding": {
                         "$ref": "#/definitions/ValueEncodingDoc"
                     },
@@ -4001,6 +4434,9 @@
                             "type": "string"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -4009,6 +4445,9 @@
                 "additionalProperties": false,
                 "properties": {
                     "attached_by": {
+                        "type": "string"
+                    },
+                    "documentation": {
                         "type": "string"
                     },
                     "head_view": {
@@ -4032,6 +4471,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "max_length": {
                                 "type": "integer"
                             },
@@ -4065,6 +4507,9 @@
                                 "const": "YYYY-MM-DD",
                                 "type": "string"
                             },
+                            "documentation": {
+                                "type": "string"
+                            },
                             "type": {
                                 "const": "calendar-date",
                                 "type": "string"
@@ -4074,15 +4519,18 @@
                             }
                         },
                         "required": [
-                            "type",
+                            "accepts",
                             "canonical",
-                            "accepts"
+                            "type"
                         ],
                         "type": "object"
                     },
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "fields": {
                                 "items": {
                                     "$ref": "#/definitions/CompositeFieldDoc"
@@ -4098,8 +4546,8 @@
                             }
                         },
                         "required": [
-                            "type",
-                            "fields"
+                            "fields",
+                            "type"
                         ],
                         "type": "object"
                     }
@@ -4181,6 +4629,9 @@
                     "category": {
                         "type": "string"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "none": {
                         "items": {
                             "anyOf": [
@@ -4219,6 +4670,9 @@
                     "called": {
                         "$ref": "#/definitions/RoleTermDoc"
                     },
+                    "documentation": {
+                        "type": "string"
+                    },
                     "read_in": {
                         "items": {
                             "type": "string"
@@ -4253,6 +4707,9 @@
                     },
                     "document_only": {
                         "type": "boolean"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "when": {
                         "$ref": "#/definitions/WhenDoc"
@@ -4357,6 +4814,9 @@
             "ComponentRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -4403,6 +4863,9 @@
             "ContextAccessRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -4427,6 +4890,9 @@
             "ContextCrosswalkRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -4451,6 +4917,9 @@
             "ContextGuideRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -4475,6 +4944,9 @@
             "ContextSchemeRef": {
                 "additionalProperties": false,
                 "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
                     "id": {
                         "minLength": 1,
                         "type": "string"
@@ -4678,6 +5150,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "matcher": {
                                 "enum": [
                                     "equals",
@@ -4698,8 +5173,8 @@
                             }
                         },
                         "required": [
-                            "path",
                             "matcher",
+                            "path",
                             "value"
                         ],
                         "type": "object"
@@ -4707,6 +5182,9 @@
                     {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "matcher": {
                                 "enum": [
                                     "exists",
@@ -4722,8 +5200,8 @@
                             }
                         },
                         "required": [
-                            "path",
-                            "matcher"
+                            "matcher",
+                            "path"
                         ],
                         "type": "object"
                     }
@@ -4738,6 +5216,9 @@
                         },
                         "minItems": 1,
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "id": {
                         "type": "string"
@@ -4774,6 +5255,9 @@
                             "$ref": "#/definitions/ContextCrosswalkRef"
                         },
                         "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
                     },
                     "guides": {
                         "items": {
@@ -4959,6 +5443,9 @@
             },
             "composition": {
                 "$ref": "#/definitions/TestComposition"
+            },
+            "documentation": {
+                "type": "string"
             },
             "id": {
                 "type": "string"

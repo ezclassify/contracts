@@ -61,6 +61,18 @@ describe('canonical guide description across validation surfaces', () => {
 });
 
 describe('guideRuleSchema single-rule fragment', () => {
+    it('requires a condition even when the author supplies documentation', () => {
+        const when = { documentation: 'Requires an earlier selection.' };
+        const rule = { ...guide.rules[0], when };
+        expect(validateRule(rule)).toBe(false);
+        expect(
+            validateRule({
+                ...rule,
+                when: { ...when, all: [{ has: 'earlier' }] },
+            }),
+        ).toBe(true);
+    });
+
     it.each([
         { id: 'dates', name: 'Dates', outcome: { rendered: 'DATE' } },
         {

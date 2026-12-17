@@ -1,3 +1,4 @@
+import type { Documented } from './authoring.js';
 import type {
     Assertion,
     ExplanationTrace,
@@ -37,7 +38,7 @@ export type TestValue =
     | { [key: string]: TestValue };
 
 /** Exact artifact composition; suite validation refuses mutable versions. */
-export interface TestComposition {
+export interface TestComposition extends Documented {
     /**
      * The scheme the cases run against, at an exact version, with any layers.
      */
@@ -159,7 +160,7 @@ export interface TestInput {
  * Exists and absent test presence, including values that are false or null,
  * and omit value.
  */
-export type TestAssertion =
+export type TestAssertion = Documented & (
     | {
           /** The JSON path to the value, one segment per key or array index. */
           path: string[];
@@ -174,7 +175,8 @@ export type TestAssertion =
           /** Whether the value at `path` must be present or absent. */
           matcher: 'exists' | 'absent';
           value?: never;
-      };
+      }
+);
 
 /**
  * Exact observed member identity; requirements never infer coverage from
@@ -237,7 +239,7 @@ export interface TestOptions {
 }
 
 /** One portable input and its separately authored oracle. */
-export interface TestCase {
+export interface TestCase extends Documented {
     /** Case id, unique within the suite. */
     id: string;
     /** Short human-readable case name. */
@@ -258,7 +260,7 @@ export interface TestCase {
 }
 
 /** Immutable versioned suite: the cases and the composition they run against. */
-export interface TestSuite {
+export interface TestSuite extends Documented {
     /** The suite format version. */
     apiVersion: 'schemes.ezclassify.com/v1';
     /** Unique suite identifier. */

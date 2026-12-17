@@ -97,6 +97,14 @@ function viewOf(document: Doc, id: string): Doc {
 }
 
 describe('render.surfaces', () => {
+    it('keeps author documentation separate from the default role names', () => {
+        const document = example();
+        document.scheme.render.surfaces[0].default.documentation =
+            'Use the short view for parts.\nThe full form fits only on the cover.';
+        expect(validateDocument(document).errors).toEqual([]);
+        expect(errors(document)).toEqual([]);
+    });
+
     it('accepts views that state their roles and their forms, beside a surface with a single default view', () => {
         const document = example();
         expect(validateDocument(document).errors).toEqual([]);

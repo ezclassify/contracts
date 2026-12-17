@@ -156,20 +156,27 @@ function guideView(schema) {
     ];
     for (const list of ['any', 'all', 'none'])
         defs.GuideWhenDoc.properties[list].minItems = 1;
-    defs.GuideWhenDoc.minProperties = 1;
+    defs.GuideWhenDoc.anyOf = [
+        { required: ['any'] },
+        { required: ['all'] },
+        { required: ['none'] },
+    ];
 
     const removal = defs.GuideLayerRemoval;
     removal.properties = Object.assign(
         {},
         ...removal.anyOf.map((branch) => branch.properties),
     );
-    for (const node of Object.values(removal.properties)) nonempty(node);
+    // Each branch requires one target. An optional author note neither
+    // supplies a target nor counts as a second one.
+    removal.oneOf = removal.anyOf.map(({ required }) => {
+        for (const key of required) nonempty(removal.properties[key]);
+        return { required };
+    });
     delete removal.anyOf;
     Object.assign(removal, {
         type: 'object',
         additionalProperties: false,
-        minProperties: 1,
-        maxProperties: 1,
     });
     defs.VocabularyDoc = inline(defs.VocabularyDoc, defs);
     defs.VocabularyDoc.minProperties = 1;
@@ -218,12 +225,16 @@ function schemeView(schema) {
         { required: ['applied_by'] },
         { required: ['duration'] },
     ];
-    schema.definitions.SchemeProvenanceDurationDoc.minProperties = 1;
+    schema.definitions.SchemeProvenanceDurationDoc.anyOf = [
+        { required: ['date'] },
+        { required: ['event'] },
+    ];
     schema.definitions.RollupIntersectDoc.oneOf = [
         { required: ['category'] },
         { required: ['categories'] },
     ];
-    return schema;
+    // Keep the published color fragment name when adding an author-only type.
+    return publish(schema, { ConceptColorDoc: 'ConceptColor' }, 'definitions');
 }
 
 function publish(schema, names, key, omitted = new Set()) {

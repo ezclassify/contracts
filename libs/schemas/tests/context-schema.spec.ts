@@ -216,7 +216,7 @@ describe('context-schema exports: sub-schema structure', () => {
         expect(props).toHaveProperty('version');
     });
 
-    it('every per-family ref sub-schema carries id, version, and layers', () => {
+    it('each component reference allows layers and documentation beside its identity', () => {
         const refs = {
             scheme: contextSchemeRefSchema,
             guide: contextGuideRefSchema,
@@ -226,6 +226,7 @@ describe('context-schema exports: sub-schema structure', () => {
         for (const [family, ref] of Object.entries(refs)) {
             const props = ref.properties as Record<string, unknown>;
             expect(Object.keys(props).sort(), family).toEqual([
+                'documentation',
                 'id',
                 'layers',
                 'version',

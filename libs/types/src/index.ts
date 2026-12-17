@@ -56,6 +56,7 @@
 // published package is Node ESM, where an extensionless relative specifier does
 // not resolve. Type-only re-exports are erased and would survive without it;
 // they keep it so the one line that does emit is not the odd one out.
+export type * from './authoring.js';
 export type * from './scheme.js';
 export type * from './scheme-definition.js';
 export type * from './guide.js';

@@ -1,12 +1,13 @@
-# A crosswalk layer.
-#
-# Read it aloud: this document is a layer of the ACME-to-partner crosswalk; it
-# adds mappings for the eastern division's own concepts, which the base
-# crosswalk had never seen and therefore left unmapped.
 crosswalk:
   id: acme-eastern-division-crosswalk-coverage
   version: 1.0.0
   name: ACME Eastern Division Crosswalk Coverage
+  documentation: |-
+    A crosswalk layer.
+
+    Read it aloud: this document is a layer of the ACME-to-partner crosswalk; it
+    adds mappings for the eastern division's own concepts, which the base
+    crosswalk had never seen and therefore left unmapped.
   type: layer
   layer:
     base: acme-to-partner@2.1.0

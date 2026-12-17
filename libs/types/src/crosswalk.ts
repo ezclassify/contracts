@@ -1,3 +1,4 @@
+import type { Documented } from './authoring.js';
 import type { Assertion, ValidateResult } from './scheme';
 import type { LayerBinding } from './layer';
 import type { ArtifactReference, AssertionReference } from './provenance';
@@ -99,7 +100,7 @@ export interface CrosswalkSelection {
  *
  * @public
  */
-export interface CrosswalkAssertionDoc {
+export interface CrosswalkAssertionDoc extends Documented {
     /** The category the concept is asserted in. */
     category: string;
     /** The concept. */
@@ -125,7 +126,7 @@ export interface CrosswalkTargetDoc extends CrosswalkAssertionDoc {
  *
  * @public
  */
-export interface CrosswalkMappingDoc {
+export interface CrosswalkMappingDoc extends Documented {
     /** Stable identifier for audit and review. */
     id: string;
     /**
@@ -160,7 +161,7 @@ export interface CrosswalkMappingDoc {
  *
  * @public
  */
-export interface CrosswalkSelectionConditionDoc {
+export interface CrosswalkSelectionConditionDoc extends Documented {
     /** At least one of these must be present. */
     any?: CrosswalkAssertionDoc[];
     /** Every one of these must be present. */
@@ -174,7 +175,7 @@ export interface CrosswalkSelectionConditionDoc {
  *
  * @public
  */
-export interface CrosswalkSelectionCandidateDoc {
+export interface CrosswalkSelectionCandidateDoc extends Documented {
     /** Stable candidate identifier within its selection. */
     id: string;
     /**
@@ -210,7 +211,7 @@ export interface CrosswalkSelectionCandidateDoc {
  *
  * @public
  */
-export interface CrosswalkSelectionDoc {
+export interface CrosswalkSelectionDoc extends Documented {
     /** Stable selection identifier for audit and review. */
     id: string;
     /** Deterministic candidate-selection strategy. */
@@ -221,13 +222,13 @@ export interface CrosswalkSelectionDoc {
 
 /**
  * One element a crosswalk layer takes away, named by kind and id. Exactly one
- * key.
+ * target.
  *
  * The same reference-not-a-path reasoning as the scheme family: a mapping or a
  * selection is addressed by the id it was reviewed under, which survives a
  * storage change and validates as a closed set.
  */
-export type CrosswalkLayerRemoval =
+export type CrosswalkLayerRemoval = Documented & (
     | {
           /** The id of the mapping to remove. */
           mapping: string;
@@ -235,7 +236,8 @@ export type CrosswalkLayerRemoval =
     | {
           /** The id of the selection to remove. */
           selection: string;
-      };
+      }
+);
 
 /**
  * The crosswalk family's layer payload. Required when `type: 'layer'`,
@@ -275,7 +277,7 @@ export interface CrosswalkLayer extends LayerBinding {
  */
 export interface CrosswalkDefinition {
     /** Root `crosswalk:` envelope. */
-    crosswalk: {
+    crosswalk: Documented & {
         /** Unique crosswalk identifier. */
         id: string;
         /** Semantic version of this crosswalk. */

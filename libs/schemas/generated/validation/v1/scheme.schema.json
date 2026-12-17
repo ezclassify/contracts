@@ -16,6 +16,10 @@
             "additionalProperties": false,
             "description": "One piece of a conditional affix: text, and when it is written.\n\nAn entry with no `when` is unconditional and always contributes.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "text": {
                     "description": "The text this part writes.",
                     "type": "string"
@@ -39,6 +43,10 @@
                 },
                 "attribute": {
                     "description": "`xml-attributes` syntax only: the attribute's local name.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "name": {
@@ -91,6 +99,10 @@
                     "description": "Suggested citation for the list.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "license": {
                     "description": "SPDX identifier or short license token, such as `CC-BY-4.0`.",
                     "type": "string"
@@ -125,6 +137,10 @@
                         { "$ref": "#/definitions/ConditionalDefaultConceptDoc" }
                     ],
                     "description": "Default concept when this category is empty; a string is unconditional."
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "format_hint": {
                     "description": "Advisory shape of this category's free-text values, for a host that wants to hint at the expected form in an input box. Provenance and UI only: nothing parses it, matches on it, or validates against it. A value's real shape is its concept's `text_input.encoding`.",
@@ -218,6 +234,10 @@
                             "description": "Narrow the binding to one concept: a fixed slot such as a header.",
                             "type": "string"
                         },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "each": {
                             "$ref": "#/definitions/EachAffixDoc",
                             "description": "Affix written around each value, as opposed to once around all of them."
@@ -303,6 +323,10 @@
                         },
                         "concept": {
                             "description": "The single concept this field writes.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                             "type": "string"
                         },
                         "each": {
@@ -405,6 +429,10 @@
                     "description": "The concept whose direct children are the targets.",
                     "minLength": 1,
                     "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 }
             },
             "required": ["children_of"],
@@ -418,6 +446,10 @@
                     "description": "`type: concept`: the concept ids this component may name.",
                     "items": { "type": "string" },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "name": {
                     "description": "Component name, used in diagnostics.",
@@ -452,6 +484,10 @@
             "additionalProperties": false,
             "description": "Applicability metadata: which organizations use this concept.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "note": {
                     "description": "Human-readable note about applicability.",
                     "type": "string"
@@ -466,11 +502,15 @@
         },
         "ConceptColor": {
             "additionalProperties": false,
-            "description": "Portable scheme-default display colors, carried as a text/background pair so contrast is authored together. In category mode they are declared only on concepts in the category named by `render.color_from`; consuming hosts may override them.\n\nBoth values are CSS hex (`#rgb` or `#rrggbb`). The pair travels together so a host never composes one authored color against an unknown surface (the white-on-white failure mode).",
+            "description": "The display color pair as authored on a concept or a color rule.",
             "properties": {
                 "background": {
                     "description": "Background color as a CSS hex string.",
                     "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "text": {
@@ -522,6 +562,10 @@
                 },
                 "deprecated_replacement": {
                     "description": "Concept ID that should be used instead of this deprecated concept.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "guidance": {
@@ -614,6 +658,10 @@
             "additionalProperties": false,
             "description": "One category membership a concept import gives, applied only to the records that satisfy its condition.\n\nA bare string entry in `categories` gives every record the same membership. That is right for a category every record belongs to and wrong for one that holds for most of them, which is why this form exists: the membership is still declared once, and the condition says which records it reaches.\n\n`when` and `unless` are conditions over the record. A bare field holds when it is present and not empty; `field == 'X'`, `field != 'X'` and `field in ['X', 'Y']` compare record values as strings. Declare one or the other, whichever reads as the plainer sentence.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "Expression for the category id this entry gives.",
                     "type": "string"
@@ -637,6 +685,10 @@
                 "attribution": {
                     "$ref": "#/definitions/AttributionDoc",
                     "description": "Who publishes the records, and how to credit them."
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "id": {
                     "description": "Identifier of this import within the scheme. A layer names it to remove the import and every concept it produced.",
@@ -706,6 +758,10 @@
                             "description": "Expression that marks the concept deprecated when it yields a truthy value.",
                             "type": "string"
                         },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "guidance": {
                             "description": "Expression for the concept's `guidance`.",
                             "type": "string"
@@ -738,6 +794,10 @@
                     "required": ["id"],
                     "type": "object"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "omit": {
                     "description": "Condition evaluated against each record. A record it holds for produces no concept.\n\nUse it when the list is the right source of truth and a few of its records have no place in this scheme. Every field the condition names must exist on the records, or the scheme fails to load.",
                     "type": "string"
@@ -752,6 +812,10 @@
             "properties": {
                 "condition": {
                     "description": "Concept ID: only show this notice when this concept is also present.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "required": {
@@ -781,6 +845,10 @@
             "properties": {
                 "category": {
                     "description": "Category ID to evaluate against.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "has": {
@@ -837,6 +905,10 @@
                     "description": "Concept ID to assert when the category is empty.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "when": {
                     "$ref": "#/definitions/WhenDoc",
                     "description": "Evaluated against assertions after inference and before any category defaults are added, independently of category declaration order. An unresolved condition does not fill the default."
@@ -849,6 +921,10 @@
             "additionalProperties": false,
             "description": "A surface's default view for each role, where the right default depends on whether the marking is a whole or a part.\n\n`{ whole: full, part: short }` writes a whole marking in `full` and a part in `short`. `whole` is required and `part` falls back to it, so `{ whole: block }` and `{ whole: block, part: block }` mean what the view id `block` means. A marking with no role is written as a whole, the same way the engine reads a call that names no role as a call about the whole marking. Each value is one of the surface's own views, and no other key is allowed.\n\nWhere `part` names a view of its own, that view is a view of part markings and the `whole` view is not, so a marking written in either is read back as that view and written in it again: a part, as a part, and a whole, as a whole or as a marking with no role. The exception is text that a form of a view of another role writes the same way: it reads back with no role, as `RenderConfigDoc.surfaces` decides, and a request that names neither an output nor a role writes it as a whole.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "part": {
                     "description": "The view a part marking is written in. Where the surface has views of part markings, one of them, and a view of part markings whenever it is not the `whole` view. Absent, the `whole` view. Only in a scheme with a part block.",
                     "type": "string"
@@ -865,6 +941,10 @@
             "additionalProperties": false,
             "description": "Affix written around every value of a field, as opposed to once around all of them.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "prefix": {
                     "description": "Written before each value.",
                     "type": "string"
@@ -880,6 +960,10 @@
             "additionalProperties": false,
             "description": "One way a part is written inside running text: the pattern that finds it and the template that writes it.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "pattern": {
                     "description": "Regex with one capture group around the marking inside the wrapper.",
                     "type": "string"
@@ -905,6 +989,10 @@
             "additionalProperties": false,
             "description": "A view filter: view-time concept filter consulted by render and suggest.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "explanation": {
                     "description": "Human-readable explanation.",
                     "type": "string"
@@ -941,6 +1029,10 @@
                     "description": "The attribute's local name.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "name": {
                     "description": "Human label for the field, for `joins` entries and diagnostics.",
                     "type": "string"
@@ -968,6 +1060,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "fields": {
                             "description": "The fields, in the order they are written.",
                             "items": { "$ref": "#/definitions/FieldDoc" },
@@ -1031,6 +1127,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "fields": {
                             "description": "The fields, in the order they are written.",
                             "items": { "$ref": "#/definitions/FieldDoc" },
@@ -1104,6 +1204,10 @@
                     "description": "`xml-attributes` syntax only: the attribute's local name.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "fields": {
                     "description": "The children, in the order they are written.",
                     "items": { "$ref": "#/definitions/FieldDoc" },
@@ -1164,6 +1268,10 @@
                     "description": "The category this text must follow, when that is the domain's rule.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "position": {
                     "description": "Where in the marking region the text must appear.",
                     "enum": ["leading", "non-leading"],
@@ -1188,6 +1296,10 @@
                     "minItems": 2,
                     "type": "array"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "separator": {
                     "description": "What is written between them.",
                     "type": "string"
@@ -1202,6 +1314,10 @@
             "properties": {
                 "base": {
                     "description": "The artifact or layer this one stacks on, as `id@version`.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "removes": {
@@ -1231,6 +1347,10 @@
                         "concept": {
                             "description": "The id of the concept to remove.",
                             "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         }
                     },
                     "required": ["concept"],
@@ -1242,6 +1362,10 @@
                         "category": {
                             "description": "The id of the category to remove.",
                             "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         }
                     },
                     "required": ["category"],
@@ -1250,6 +1374,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "rule": {
                             "description": "The id of the scheme rule to remove.",
                             "type": "string"
@@ -1261,6 +1389,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "recognizer": {
                             "description": "The id of the recognizer to remove.",
                             "type": "string"
@@ -1272,6 +1404,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "repair_rule": {
                             "description": "The id of the repair rule to remove.",
                             "type": "string"
@@ -1283,6 +1419,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "render_format": {
                             "description": "The id of the render format to remove.",
                             "type": "string"
@@ -1294,6 +1434,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "render_surface": {
                             "description": "The id of the render surface to remove.",
                             "type": "string"
@@ -1305,6 +1449,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "render_view": {
                             "description": "The view to remove, addressed `surface/view`.",
                             "type": "string"
@@ -1316,6 +1464,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "rollup_pipeline": {
                             "description": "The id of the rollup pipeline to remove.",
                             "type": "string"
@@ -1327,6 +1479,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "label_preset": {
                             "description": "The id of the label preset to remove.",
                             "type": "string"
@@ -1341,13 +1497,17 @@
                         "concept_import": {
                             "description": "The id of the concept import to remove.",
                             "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         }
                     },
                     "required": ["concept_import"],
                     "type": "object"
                 }
             ],
-            "description": "One element a scheme layer takes away, named by kind and id. Exactly one key.\n\nA reference rather than a path: `data.concepts[3]` would bake today's storage shape into every saved layer, and the collections are not uniformly addressable anyway. `{ concept: 'X' }` says what it means, survives a storage refactor, and validates as a closed set so a typo fails at load instead of silently removing nothing."
+            "description": "One element a scheme layer takes away, named by kind and id. Exactly one target.\n\nA reference rather than a path: `data.concepts[3]` would bake today's storage shape into every saved layer, and the collections are not uniformly addressable anyway. `{ concept: 'X' }` says what it means, survives a storage refactor, and validates as a closed set so a typo fails at load instead of silently removing nothing."
         },
         "MarkingColorRuleDoc": {
             "additionalProperties": false,
@@ -1356,6 +1516,10 @@
                 "color": {
                     "$ref": "#/definitions/ConceptColor",
                     "description": "Complete background/text pair to apply when the condition matches."
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "when": {
                     "$ref": "#/definitions/WhenDoc",
@@ -1369,6 +1533,10 @@
             "additionalProperties": false,
             "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "id": {
                     "description": "The marking scheme's id.",
                     "minLength": 1,
@@ -1386,6 +1554,10 @@
             "additionalProperties": false,
             "description": "A reference to a reusable condition declared in `scheme.named_conditions`.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "named_condition": {
                     "description": "Named-condition ID from this document or from a base/required layer.",
                     "type": "string"
@@ -1404,6 +1576,10 @@
                 },
                 "description": {
                     "description": "Brief description (used by tooling alongside `explanation`).",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "explanation": {
@@ -1428,6 +1604,10 @@
             "additionalProperties": false,
             "description": "A guarded alternative to a view's format.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "format": {
                     "description": "The format written while this case holds. It must write the view's surface.",
                     "type": "string"
@@ -1455,6 +1635,10 @@
                     "items": { "$ref": "#/definitions/OutputCaseDoc" },
                     "type": "array"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "format": {
                     "description": "The format written when no case holds. It must write the view's surface.",
                     "type": "string"
@@ -1475,6 +1659,10 @@
             "additionalProperties": false,
             "description": "Parse configuration: exceptional recognizers, and the repair rules applied before recognition.\n\nNo tokenizer settings and no comparison policy. Every boundary in a marking belongs to the field that writes it, and a spelling is compared against the vocabulary without regard to case or the whitespace around it.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "normalize": {
                     "description": "Normalize/repair rules applied during parse.",
                     "items": { "$ref": "#/definitions/NormalizeRuleDoc" },
@@ -1495,6 +1683,10 @@
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",
                     "description": "What a part is called, such as `{ singular: section mark, plural: section marks }`. Absent, \"part\"."
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "embedded": {
                     "description": "The ways a part is written inside running text. Text a pattern wraps is a part, whatever format it reads in. The first entry is the one a host writes.",
@@ -1536,6 +1728,10 @@
             "additionalProperties": false,
             "description": "One concept of a field's category, written together with the fields that belong to it.\n\nA category's own order says where each of its concepts is written. Some of them introduce something: a release control is written with the countries it releases to, and the control and the list are one phrase rather than two fields that happen to be adjacent. Written as two fields, the list has to sit somewhere in the format's own sequence, and the rest of the category has to sit beside it, which means the format has decided, once, whether the plain controls come before the list or after. A register that writes one control before the list and another after it has no such answer, and neither choice is right for more than half of them.\n\nA phrase is the sentence that says it. The head is a concept of this field's category, so the category's order already places it, and the phrase is written at the head's position among the field's other values. Nothing else moves: the plain controls keep their own places, before or after, because the order decides and no field had to know where a control sits.\n\nRead back as one unit, for the same reason. The head and its fields are one value of this field, so a reading that takes the head without its list, or the list without its head, is not a reading of this phrase.\n\nThe head is excluded from the field's plain values automatically. It is written here, and `exclude_concepts` is for a concept another field writes.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "fields": {
                     "description": "The fields written with the head.",
                     "items": { "$ref": "#/definitions/FieldDoc" },
@@ -1577,6 +1773,10 @@
                         "after": {
                             "description": "The concept this one renders after.",
                             "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         }
                     },
                     "required": ["after"],
@@ -1589,6 +1789,10 @@
             "additionalProperties": false,
             "description": "A test of whether the document carries a marking in a role, whatever it says. Only a role requirement's `when` takes it, in place of a condition.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "present": {
                     "$ref": "#/definitions/ProcessingRole",
                     "description": "The role whose presence makes the marking required. A document audit counts a marking in that role once it finds one, whether or not it reads in full or is valid: a whole is any line it takes for a whole, and a part is any part mark it finds, a mark it cannot read included. `part` needs the scheme's `part` block. A whole is never required when a whole is present, so `whole.required` cannot name `whole`."
@@ -1613,6 +1817,10 @@
                         "above": {
                             "description": "The concept this one ranks above.",
                             "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
                         }
                     },
                     "required": ["above"],
@@ -1630,6 +1838,10 @@
                     "items": {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                                "type": "string"
+                            },
                             "field": {
                                 "description": "Name of the field in `format` that receives the captured text.",
                                 "type": "string"
@@ -1639,10 +1851,14 @@
                                 "type": "integer"
                             }
                         },
-                        "required": ["group", "field"],
+                        "required": ["field", "group"],
                         "type": "object"
                     },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "format": {
                     "description": "The format whose field tree these captures feed.",
@@ -1711,6 +1927,10 @@
                     "description": "ID of the format used when none is specified. Not declared beside `surfaces`, where each surface names its own default view.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "formats": {
                     "description": "Render formats.",
                     "items": { "$ref": "#/definitions/FormatDoc" },
@@ -1733,6 +1953,10 @@
             "additionalProperties": false,
             "description": "The condition under which a document needs a marking in a role.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "when": {
                     "anyOf": [
                         { "$ref": "#/definitions/WhenDoc" },
@@ -1755,6 +1979,10 @@
             "additionalProperties": false,
             "description": "What a role is called: the word for one and, when it is not `singular` with an `s`, for more than one.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "plural": {
                     "description": "The word for more than one, such as `headers`. Absent, `singular` followed by `s`.",
                     "type": "string"
@@ -1785,6 +2013,10 @@
                     "description": "The category intersected.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "empty_fallback": {
                     "description": "Concept asserted when the intersection is empty. Firing it also clears the intersected categories.",
                     "type": "string"
@@ -1801,6 +2033,10 @@
             "additionalProperties": false,
             "description": "How a `latest` rollup step tells which contributor ends last.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "ends": {
                     "description": "Concepts whose value is the day a contributor ends. Each takes `text_input` with a `calendar-date` encoding and belongs to one of the pipeline's categories. A contributor's facts of these concepts must all name one day for it to have an end.",
                     "items": { "type": "string" },
@@ -1819,6 +2055,10 @@
                     "description": "Category IDs resolved together by this pipeline.",
                     "items": { "type": "string" },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "explanation": {
                     "description": "Human-readable explanation.",
@@ -1846,6 +2086,10 @@
             "additionalProperties": false,
             "description": "A rollup-pipeline step: a condition and what happens when it holds.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "then": {
                     "$ref": "#/definitions/RollupStepActionDoc",
                     "description": "How to combine and remove concepts when this step fires."
@@ -1879,9 +2123,13 @@
                                     }
                                 ],
                                 "description": "Id of the concept or concepts to add."
+                            },
+                            "documentation": {
+                                "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                                "type": "string"
                             }
                         },
-                        "required": ["concept", "category"],
+                        "required": ["category", "concept"],
                         "type": "object"
                     },
                     "type": "array"
@@ -1890,6 +2138,10 @@
                     "description": "Also clear these categories from the result.",
                     "items": { "type": "string" },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "intersect": {
                     "anyOf": [
@@ -1918,6 +2170,10 @@
                     "additionalProperties": false,
                     "description": "Move concepts from one category into another in the result (copy, then remove from the source). Concepts named in `exclude` are not moved; they stay in the source category. `keep_intersection: true` also keeps in the source every concept that appears in the source category on every contributing part, but only when at least one concept named in `exclude` is among them. That shared excluded concept anchors the parts as one joint source. When no excluded concept is on every part, every concept not named in `exclude` moves, shared or not.",
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "exclude": {
                             "anyOf": [
                                 { "type": "string" },
@@ -2007,6 +2263,10 @@
                     "description": "Longer description of what this scheme covers.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "filters": {
                     "description": "View filters.",
                     "items": { "$ref": "#/definitions/FilterDoc" },
@@ -2078,6 +2338,10 @@
                     "items": {
                         "additionalProperties": false,
                         "properties": {
+                            "documentation": {
+                                "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                                "type": "string"
+                            },
                             "id": {
                                 "description": "The scope id.",
                                 "type": "string"
@@ -2139,6 +2403,10 @@
                     "description": "Concepts, each carrying its own `id`.",
                     "items": { "$ref": "#/definitions/ConceptDoc" },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 }
             },
             "type": "object"
@@ -2147,6 +2415,10 @@
             "additionalProperties": false,
             "description": "The concepts that receive the basis a marking rests on. The basis counts guides, and cites a guide once: its citation, then its word for several rules and the reference of each rule of that guide the marking rests on, in the guide's order. Rules of more than one guide are the basis for `several`. Guides are taken in order of their id and version.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "list": {
                     "description": "A text concept, in a category that holds several values, that receives one value for each guide the marking rests on when `several` applies: the guide cited once with its rules, as `one` cites it. An output must write its category for the list to be shown.",
                     "type": "string"
@@ -2180,6 +2452,10 @@
                     "$ref": "#/definitions/SchemeProvenanceBasisDoc",
                     "description": "The concepts that receive the basis."
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "duration": {
                     "$ref": "#/definitions/SchemeProvenanceDurationDoc",
                     "description": "The concepts that receive the duration."
@@ -2193,11 +2469,15 @@
         },
         "SchemeProvenanceDurationDoc": {
             "additionalProperties": false,
+            "anyOf": [{ "required": ["date"] }, { "required": ["event"] }],
             "description": "The concepts that receive how long a marking's guidance lasts.",
-            "minProperties": 1,
             "properties": {
                 "date": {
                     "description": "A text concept with a calendar-date encoding.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "event": {
@@ -2221,6 +2501,10 @@
                 },
                 "citation": {
                     "description": "Where in the governing document this rule was read from. Free text, e.g. `32 CFR 2002.20(b)(1)`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `explanation` (what the rule does) and `message` (what a violation tells the author).",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "exclude": {
@@ -2323,6 +2607,10 @@
                     ],
                     "description": "The view written when a request names none, or names one this surface does not declare: a view id, or a view per role.\n\nA view id means every marking is written in that view, whatever its role. That is all a surface with one view, or one right default for every marking, needs. A `DefaultViewByRoleDoc` names the view for a whole and, when it differs, for a part. Either way each view named is one of `views`, the same way `render.default` is always one of `render.formats`.\n\nA surface that has views of a role writes a marking of that role in one of them. A default that would write it in a view of another role, or of none, is refused there: a view id that is not of that role, a map value that is not, or a `whole` that a part falls back to."
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "surface": {
                     "description": "The scheme scope id these outputs write.",
                     "type": "string"
@@ -2342,6 +2630,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "type": {
                             "const": "text",
                             "description": "Plain text.",
@@ -2354,10 +2646,18 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "namespace": {
                             "additionalProperties": false,
                             "description": "Namespace to write the attributes in, when the format has one.",
                             "properties": {
+                                "documentation": {
+                                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                                    "type": "string"
+                                },
                                 "prefix": {
                                     "description": "The namespace prefix the attributes are written with.",
                                     "type": "string"
@@ -2386,6 +2686,10 @@
             "additionalProperties": false,
             "description": "A singular and plural display-word pair, as a document declares it.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "plural": {
                     "description": "The word for more than one, such as `rules`.",
                     "type": "string"
@@ -2401,6 +2705,10 @@
             "additionalProperties": false,
             "description": "Free-text input configuration for a concept that accepts user-typed text.",
             "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "encoding": {
                     "$ref": "#/definitions/ValueEncodingDoc",
                     "description": "How the value is spelled and stored. Absent means plain text."
@@ -2432,6 +2740,10 @@
                     "description": "Words that may open an unbound run of this concept's free text.",
                     "items": { "type": "string" },
                     "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 }
             },
             "type": "object"
@@ -2442,6 +2754,10 @@
             "properties": {
                 "attached_by": {
                     "description": "What attaches this tier level to the one it composes with.\n\nNot `separator`. Everywhere else in this contract a separator joins siblings: a field's values, a group's children, a format's fields. This is a child-to-parent boundary. Reading \"the subprogram tier's separator is a hyphen\" aloud does not say which boundary is meant, and a reader who knows the rest of the contract guesses the wrong one. \"The subprogram tier is attached by a hyphen\" says it.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "head_view": {
@@ -2465,6 +2781,10 @@
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "max_length": {
                             "description": "Reject a value longer than this many characters.",
                             "type": "integer"
@@ -2498,6 +2818,10 @@
                             "description": "The spelling the value is stored in.",
                             "type": "string"
                         },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "type": {
                             "const": "calendar-date",
                             "description": "A calendar date: a real year, month and day, with leap years and month lengths enforced. Never a timestamp, never timezone-shifted.",
@@ -2508,12 +2832,16 @@
                             "description": "Per-view output spelling; views not named here use `canonical`."
                         }
                     },
-                    "required": ["type", "canonical", "accepts"],
+                    "required": ["accepts", "canonical", "type"],
                     "type": "object"
                 },
                 {
                     "additionalProperties": false,
                     "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
                         "fields": {
                             "description": "The components, in the order they are written.",
                             "items": {
@@ -2531,7 +2859,7 @@
                             "type": "string"
                         }
                     },
-                    "required": ["type", "fields"],
+                    "required": ["fields", "type"],
                     "type": "object"
                 }
             ],
@@ -2591,6 +2919,10 @@
                     "description": "Category-shorthand: any concept in this category triggers the rule.",
                     "type": "string"
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "none": {
                     "description": "Quantifier: no item may hold.",
                     "items": {
@@ -2627,6 +2959,10 @@
                     "$ref": "#/definitions/RoleTermDoc",
                     "description": "What a whole is called, such as `{ singular: header, plural: headers }`. Absent, \"whole\"."
                 },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
                 "read_in": {
                     "description": "The formats a whole is read in, for a scheme without `render.surfaces`. A scheme with them lists nothing here: each view states its own `role`.\n\nA line read in one of these formats is a whole. A format both blocks list is read as a whole, so a scheme whose wholes and parts share a format tells a part by `part.embedded` alone.",
                     "items": { "type": "string" },
@@ -2662,6 +2998,10 @@
                 "document_only": {
                     "description": "Require these fields during a document audit only. Omitted, they apply to every whole.",
                     "type": "boolean"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
                 },
                 "when": {
                     "$ref": "#/definitions/WhenDoc",

@@ -1,3 +1,4 @@
+import type { Documented } from './authoring.js';
 import type { AccessRule } from './access';
 import type { LayerBinding } from './layer';
 import type {
@@ -70,7 +71,7 @@ export type AccessCheckOperator =
  *
  * @public
  */
-export interface AccessRuleGateDoc {
+export interface AccessRuleGateDoc extends Documented {
     /** The category tested. */
     category: string;
     /** What the gate asks of the category. */
@@ -89,7 +90,7 @@ export interface AccessRuleGateDoc {
  *
  * @public
  */
-export interface AccessRuleCheckDoc {
+export interface AccessRuleCheckDoc extends Documented {
     /** Dot-path into the subject's attributes. */
     user?: string;
     /** Dot-path into the caller-provided request context. */
@@ -111,7 +112,7 @@ export interface AccessRuleCheckDoc {
  *
  * @public
  */
-export interface AccessRuleDoc {
+export interface AccessRuleDoc extends Documented {
     /**
      * Unique identifier for this rule: at most 256 characters, with no white
      * space at either end. Decision output and audit records name the rule
@@ -144,7 +145,7 @@ export interface AccessRuleDoc {
     /** Simple rule: maps attribute values onto concept ids. */
     values?: Record<string, string>;
     /** Evaluate the rule only when the data passes this gate. */
-    when?: {
+    when?: Documented & {
         /** The data gate. */
         data?: AccessRuleGateDoc;
     };
@@ -166,7 +167,7 @@ export interface AccessRuleDoc {
  */
 export interface AccessDefinition {
     /** Root `access:` envelope. */
-    access: {
+    access: Documented & {
         /** Unique access policy identifier. */
         id: string;
         /** Semantic version of this access policy. */

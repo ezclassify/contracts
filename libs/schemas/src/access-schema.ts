@@ -31,6 +31,7 @@ const metadataKeys = new Set([
     'marking_scheme',
     'marking',
     'description',
+    'documentation',
     'target_scheme',
 ]);
 

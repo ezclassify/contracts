@@ -88,6 +88,7 @@ const schemeMetadataKeys = new Set([
     'marking_scheme',
     'marking',
     'description',
+    'documentation',
     'definition',
     'guidance',
     'tier',

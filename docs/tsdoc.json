@@ -51,6 +51,10 @@
         },
         {
             "syntaxKind": "block",
+            "tagName": "@uniqueItems"
+        },
+        {
+            "syntaxKind": "block",
             "tagName": "@property"
         },
         {

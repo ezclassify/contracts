@@ -28,6 +28,7 @@ const guideMetadataKeys = new Set([
     'marking_scheme',
     'marking',
     'description',
+    'documentation',
     'target_schemes',
     'vocabulary',
     'type',

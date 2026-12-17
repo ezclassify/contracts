@@ -13,6 +13,7 @@
  * post-loader, resolved/flattened representation.
  */
 
+import type { Documented } from './authoring.js';
 import type { LayerBinding } from './layer';
 import type {
     ConceptColor,
@@ -22,7 +23,7 @@ import type {
 } from './scheme';
 
 /**
- * One element a scheme layer takes away, named by kind and id. Exactly one key.
+ * One element a scheme layer takes away, named by kind and id. Exactly one target.
  *
  * A reference rather than a path: `data.concepts[3]` would bake today's
  * storage shape into every saved layer, and the collections are not uniformly
@@ -30,7 +31,7 @@ import type {
  * refactor, and validates as a closed set so a typo fails at load instead of
  * silently removing nothing.
  */
-export type LayerRemovalDoc =
+export type LayerRemovalDoc = Documented & (
     | {
           /** The id of the concept to remove. */
           concept: string;
@@ -74,7 +75,8 @@ export type LayerRemovalDoc =
     | {
           /** The id of the concept import to remove. */
           concept_import: string;
-      };
+      }
+);
 
 /**
  * The scheme family's layer payload. Required when `type: 'layer'`, forbidden
@@ -183,10 +185,10 @@ export type PositionSpecDoc =
     | 'first'
     | 'last'
     | number
-    | {
+    | (Documented & {
           /** The concept this one renders after. */
           after: string;
-      };
+      });
 
 /**
  * Rank spec for a concept: its severity for rank-based rollup (max, min).
@@ -203,10 +205,10 @@ export type RankSpecDoc =
     | 'top'
     | 'bottom'
     | number
-    | {
+    | (Documented & {
           /** The concept this one ranks above. */
           above: string;
-      };
+      });
 
 /** Comparison operator for a structured `when:` condition. */
 export type ConditionOperator =
@@ -233,7 +235,7 @@ export type ConditionOperator =
  * `'has_content'`, `'count_eq 1'`). `has:` is shorthand for `operator:
  * has_concept, value: <id>`.
  */
-export interface ConditionDoc {
+export interface ConditionDoc extends Documented {
     /** Category ID to evaluate against. */
     category?: string;
     /** Shorthand: equivalent to `operator: has_concept, value: <concept-id>`. */
@@ -260,13 +262,13 @@ export interface ConditionDoc {
 }
 
 /** A reference to a reusable condition declared in `scheme.named_conditions`. */
-export interface NamedConditionRefDoc {
+export interface NamedConditionRefDoc extends Documented {
     /** Named-condition ID from this document or from a base/required layer. */
     named_condition: string;
 }
 
 /** A nested boolean block in a rule's `when:` tree. */
-export interface WhenQuantifierDoc {
+export interface WhenQuantifierDoc extends Documented {
     /** Evaluate the complete boolean expression separately for each contributor. */
     target?: 'contributors';
     /**
@@ -311,15 +313,18 @@ export type WhenDoc =
     | NamedConditionRefDoc
     | WhenQuantifierDoc;
 
+/** The display color pair as authored on a concept or a color rule. */
+export interface ConceptColorDoc extends ConceptColor, Documented {}
+
 /** A scheme-default display-color outcome chosen by a rule condition. */
-export interface MarkingColorRuleDoc {
+export interface MarkingColorRuleDoc extends Documented {
     /**
      * Rule condition, in the same `when` syntax scheme rules use. Omit only on
      * the final entry to create an unconditional/anything-else fallback.
      */
     when?: WhenDoc;
     /** Complete background/text pair to apply when the condition matches. */
-    color: ConceptColor;
+    color: ConceptColorDoc;
 }
 
 /**
@@ -382,7 +387,7 @@ export type RuleTargetSelectorDoc = ChildrenOfSelectorDoc;
  * every marking the rule fires on: a concept that requires one of its children
  * is refused while it has none.
  */
-export interface ChildrenOfSelectorDoc {
+export interface ChildrenOfSelectorDoc extends Documented {
     /**
      * The concept whose direct children are the targets.
      *
@@ -395,7 +400,7 @@ export interface ChildrenOfSelectorDoc {
  * A scheme rule: a trigger condition, an action, and action-specific
  * parameters.
  */
-export interface SchemeRuleDoc {
+export interface SchemeRuleDoc extends Documented {
     /**
      * Unique rule identifier within the scheme. An id that begins with `_` is
      * refused: the engine keeps that prefix for its own ids, the ones it
@@ -511,7 +516,7 @@ export interface SchemeRuleDoc {
  * optional condition. Where the text is placed in a document is the host's
  * convention, not part of the scheme.
  */
-export interface ConceptNoticeDoc {
+export interface ConceptNoticeDoc extends Documented {
     /** Notice category. */
     type: 'warning' | 'admonition';
     /** Whether this notice MUST be displayed (regulatory requirement). */
@@ -535,7 +540,7 @@ export interface ConceptNoticeDoc {
 }
 
 /** Applicability metadata: which organizations use this concept. */
-export interface ConceptApplicabilityDoc {
+export interface ConceptApplicabilityDoc extends Documented {
     /** Identifiers of the organizations that use this concept. */
     organizations?: string[];
     /** Human-readable note about applicability. */
@@ -550,7 +555,7 @@ export interface ConceptApplicabilityDoc {
  * declares what may be read and says nothing about how to print the stored
  * value again, which is why no encoding takes a regex.
  */
-export type ValueEncodingDoc =
+export type ValueEncodingDoc = Documented & (
     | {
           /** Plain text, stored exactly as supplied. */
           type: 'text';
@@ -597,7 +602,8 @@ export type ValueEncodingDoc =
           separator?: string;
           /** The components, in the order they are written. */
           fields: CompositeFieldDoc[];
-      };
+      }
+);
 
 /**
  * One component of a `composite` encoding.
@@ -605,7 +611,7 @@ export type ValueEncodingDoc =
  * A `concept` component names words inside the value. It identifies them; it
  * does not assert them as top-level facts of the marking.
  */
-export interface CompositeFieldDoc {
+export interface CompositeFieldDoc extends Documented {
     /** Component name, used in diagnostics. */
     name: string;
     /** Whether the component is free text or a reference to known concepts. */
@@ -630,13 +636,13 @@ export interface CompositeFieldDoc {
  * description supplied explicitly is still an event description whatever word
  * it opens with.
  */
-export interface TextInputRecognitionDoc {
+export interface TextInputRecognitionDoc extends Documented {
     /** Words that may open an unbound run of this concept's free text. */
     begins_with_word?: string[];
 }
 
 /** Free-text input configuration for a concept that accepts user-typed text. */
-export interface TextInputDoc {
+export interface TextInputDoc extends Documented {
     /** Hint text shown in the UI input field. */
     placeholder?: string;
     /** Display label for the text input in forms. */
@@ -658,7 +664,7 @@ export interface TextInputDoc {
  * by the engine. `position` is measured in the original recognized region,
  * after any wrapper is stripped and before any reordering.
  */
-export interface InputAliasDoc {
+export interface InputAliasDoc extends Documented {
     /** The text recognized as this concept. */
     text: string;
     /** Where in the marking region the text must appear. */
@@ -668,7 +674,7 @@ export interface InputAliasDoc {
 }
 
 /** A concept: the core unit of a scheme. */
-export interface ConceptDoc {
+export interface ConceptDoc extends Documented {
     /** Unique concept identifier within the scheme. */
     id: string;
     /** Human-readable display name. */
@@ -707,7 +713,7 @@ export interface ConceptDoc {
      * CSS hex). In category mode it is allowed only on concepts in the category
      * named by `render.color_from`. Hosts may override it.
      */
-    color?: ConceptColor;
+    color?: ConceptColorDoc;
     /** Alternative strings that parse to this concept (case-insensitive). */
     aliases?: string[];
     /** Aliases that mean this concept only in a stated position. */
@@ -804,7 +810,7 @@ export type CategoryLabelDoc =
       };
 
 /** A category default applied only when its condition holds. */
-export interface ConditionalDefaultConceptDoc {
+export interface ConditionalDefaultConceptDoc extends Documented {
     /** Concept ID to assert when the category is empty. */
     concept: string;
     /**
@@ -816,7 +822,7 @@ export interface ConditionalDefaultConceptDoc {
 }
 
 /** A category: a dimension of a marking that groups related concepts. */
-export interface CategoryDoc {
+export interface CategoryDoc extends Documented {
     /** Unique category identifier. */
     id: string;
     /** Human-readable label for UI display. */
@@ -905,7 +911,7 @@ export interface CategoryDoc {
  *
  * Exactly one of `category` and `categories` is declared.
  */
-export interface RollupIntersectDoc {
+export interface RollupIntersectDoc extends Documented {
     /** The category intersected. */
     category?: string;
     /**
@@ -928,7 +934,7 @@ export interface RollupIntersectDoc {
 }
 
 /** What a rollup step does to the merged result when it fires. */
-export interface RollupStepActionDoc {
+export interface RollupStepActionDoc extends Documented {
     /**
      * Assert these concepts in the pipeline's primary category, replacing
      * every other concept in that category.
@@ -951,7 +957,7 @@ export interface RollupStepActionDoc {
      * Add concepts to specific categories in the result, to re-home a concept
      * into a scheme-defined category during merge.
      */
-    add?: Array<{
+    add?: Array<Documented & {
         /** Id of the concept or concepts to add. */
         concept: string | string[];
         /** Id of the category to add them to. */
@@ -967,7 +973,7 @@ export interface RollupStepActionDoc {
      * joint source. When no excluded concept is on every part, every concept
      * not named in `exclude` moves, shared or not.
      */
-    move?: {
+    move?: Documented & {
         /** Id of the source category. */
         from: string;
         /** Id of the destination category. */
@@ -1015,7 +1021,7 @@ export interface RollupStepActionDoc {
 }
 
 /** How a `latest` rollup step tells which contributor ends last. */
-export interface RollupLatestDoc {
+export interface RollupLatestDoc extends Documented {
     /**
      * Concepts whose value is the day a contributor ends. Each takes
      * `text_input` with a `calendar-date` encoding and belongs to one of the
@@ -1028,7 +1034,7 @@ export interface RollupLatestDoc {
 }
 
 /** A rollup-pipeline step: a condition and what happens when it holds. */
-export interface RollupPipelineStepDoc {
+export interface RollupPipelineStepDoc extends Documented {
     /** Trigger condition for this step. Omit for unconditional fallback step. */
     when?: WhenDoc;
     /** How to combine and remove concepts when this step fires. */
@@ -1036,7 +1042,7 @@ export interface RollupPipelineStepDoc {
 }
 
 /** A rollup pipeline: resolves one or more pipeline-rolled categories. */
-export interface RollupPipelineDoc {
+export interface RollupPipelineDoc extends Documented {
     /** Unique pipeline identifier. */
     id: string;
     /** Category IDs resolved together by this pipeline. */
@@ -1050,7 +1056,7 @@ export interface RollupPipelineDoc {
 }
 
 /** One way a part is written inside running text: the pattern that finds it and the template that writes it. */
-export interface EmbeddedMarkingStyleDoc {
+export interface EmbeddedMarkingStyleDoc extends Documented {
     /** Regex with one capture group around the marking inside the wrapper. */
     pattern: string;
     /**
@@ -1077,7 +1083,7 @@ export interface EmbeddedMarkingStyleDoc {
  * has failed, because a fallback that only fires on failure is a way of turning
  * an unrecognized input into a confident one.
  */
-export interface RecognizerDoc {
+export interface RecognizerDoc extends Documented {
     /** Recognizer identifier, used in diagnostics. */
     id: string;
     /** One bounded pattern from the supported regex subset. */
@@ -1085,7 +1091,7 @@ export interface RecognizerDoc {
     /** The format whose field tree these captures feed. */
     format: string;
     /** Capture group to field name, within `format`. */
-    binds: Array<{
+    binds: Array<Documented & {
         /**
          * Capture-group index in `pattern`.
          *
@@ -1100,7 +1106,7 @@ export interface RecognizerDoc {
 }
 
 /** A single normalize/repair rule: input rewrite during parse. */
-export interface NormalizeRuleDoc {
+export interface NormalizeRuleDoc extends Documented {
     /** Rule identifier. */
     id: string;
     /**
@@ -1131,7 +1137,7 @@ export interface NormalizeRuleDoc {
  * belongs to the field that writes it, and a spelling is compared against the
  * vocabulary without regard to case or the whitespace around it.
  */
-export interface ParseConfigDoc {
+export interface ParseConfigDoc extends Documented {
     /** Declarations for input no field tree can describe. */
     recognizers?: RecognizerDoc[];
     /** Normalize/repair rules applied during parse. */
@@ -1139,7 +1145,7 @@ export interface ParseConfigDoc {
 }
 
 /** How a format's text is framed: its encoding, not its layout. */
-export type SyntaxDoc =
+export type SyntaxDoc = Documented & (
     | {
           /** Plain text. */
           type: 'text';
@@ -1148,13 +1154,14 @@ export type SyntaxDoc =
           /** XML attributes on one element. */
           type: 'xml-attributes';
           /** Namespace to write the attributes in, when the format has one. */
-          namespace?: {
+          namespace?: Documented & {
               /** The namespace prefix the attributes are written with. */
               prefix: string;
               /** The namespace URI the prefix is bound to. */
               uri: string;
           };
-      };
+      }
+);
 
 /**
  * A boundary-specific separator: what is written between two named adjacent
@@ -1169,7 +1176,7 @@ export type SyntaxDoc =
  * follows: a separator joins nonempty results. An absent child takes the
  * boundary before it with it rather than leaving a stray literal at the edge.
  */
-export interface JoinDoc {
+export interface JoinDoc extends Documented {
     /** The two adjacent children, by `name` or by category id. */
     between: [string, string];
     /** What is written between them. */
@@ -1194,7 +1201,7 @@ export interface JoinDoc {
  * either falls back to. Neither reaches the head written on its own, which is
  * not part of a composed token and keeps the field's view like any other value.
  */
-export interface TierCompositionDoc {
+export interface TierCompositionDoc extends Documented {
     /** The tier label this entry governs. */
     tier: string;
     /**
@@ -1226,7 +1233,7 @@ export interface TierCompositionDoc {
  *
  * An entry with no `when` is unconditional and always contributes.
  */
-export interface AffixPartDoc {
+export interface AffixPartDoc extends Documented {
     /** The text this part writes. */
     text: string;
     /** When this part is written. Absent means always. */
@@ -1250,7 +1257,7 @@ export interface AffixPartDoc {
 export type AffixDoc = string | AffixPartDoc[];
 
 /** Affix written around every value of a field, as opposed to once around all of them. */
-export interface EachAffixDoc {
+export interface EachAffixDoc extends Documented {
     /** Written before each value. */
     prefix?: string;
     /** Written after each value. */
@@ -1258,7 +1265,7 @@ export interface EachAffixDoc {
 }
 
 /** The properties every field shape carries. */
-export interface FieldCommonDoc {
+export interface FieldCommonDoc extends Documented {
     /**
      * Human label for the field. Required on groups and alternatives, because
      * a `joins` entry and a diagnostic both have to be able to name them.
@@ -1399,7 +1406,7 @@ export interface FieldCommonDoc {
  * The head is excluded from the field's plain values automatically. It is
  * written here, and `exclude_concepts` is for a concept another field writes.
  */
-export interface PhraseDoc {
+export interface PhraseDoc extends Documented {
     /**
      * The concept of this field's category that heads the phrase, and whose
      * position in that category's order the phrase is written at.
@@ -1546,7 +1553,7 @@ export interface AlternativesFieldDoc extends FieldCommonDoc {
  *
  * `xml-attributes` syntax only.
  */
-export interface FixedAttributeFieldDoc {
+export interface FixedAttributeFieldDoc extends Documented {
     /** The attribute's local name. */
     attribute: string;
     /** The literal written as the attribute's value. */
@@ -1578,7 +1585,7 @@ export type FieldDoc =
  * Everything a format declares except the surfaces it writes. A format is this
  * plus exactly one of `surface` or `surfaces`; see {@link FormatDoc}.
  */
-export interface FormatCommonDoc {
+export interface FormatCommonDoc extends Documented {
     /**
      * Format identifier. `render.default` and the views of `render.surfaces`
      * refer to it, and callers name it as an input format. In a scheme
@@ -1678,7 +1685,7 @@ export type FormatDoc = FormatCommonDoc &
     );
 
 /** A guarded alternative to a view's format. */
-export interface OutputCaseDoc {
+export interface OutputCaseDoc extends Documented {
     /** When this case holds, evaluated against the whole state of the operation. */
     when: WhenDoc;
     /** The format written while this case holds. It must write the view's surface. */
@@ -1686,7 +1693,7 @@ export interface OutputCaseDoc {
 }
 
 /** The format that writes an output, and the guarded cases that swap in another. */
-export interface OutputTargetDoc {
+export interface OutputTargetDoc extends Documented {
     /** The format written when no case holds. It must write the view's surface. */
     format: string;
     /**
@@ -1776,7 +1783,7 @@ export interface OutputViewDoc extends OutputTargetDoc {
  * `RenderConfigDoc.surfaces` decides, and a request that names neither an
  * output nor a role writes it as a whole.
  */
-export interface DefaultViewByRoleDoc {
+export interface DefaultViewByRoleDoc extends Documented {
     /**
      * The view a whole marking, or a marking with no role, is written in.
      * Where the surface has views of whole markings, one of them.
@@ -1802,7 +1809,7 @@ export interface DefaultViewByRoleDoc {
  * view, `block`, declares `default: block`. A request for a view a surface
  * does not declare gets that surface's default for the marking's role.
  */
-export interface SurfaceOutputDoc {
+export interface SurfaceOutputDoc extends Documented {
     /** The scheme scope id these outputs write. */
     surface: string;
     /**
@@ -1834,7 +1841,7 @@ export interface SurfaceOutputDoc {
  * Render configuration: the formats a scheme reads and writes, and, when it
  * declares them by surface, the outputs it offers.
  */
-export interface RenderConfigDoc {
+export interface RenderConfigDoc extends Documented {
     /**
      * Named outputs per surface. When declared, these are the scheme's outputs
      * and `formats` is the library of their forms: every format is a form of
@@ -1996,7 +2003,7 @@ export interface RenderConfigDoc {
 }
 
 /** A view filter: view-time concept filter consulted by render and suggest. */
-export interface FilterDoc {
+export interface FilterDoc extends Documented {
     /** Filter identifier. */
     id: string;
     /** Trigger condition. */
@@ -2023,7 +2030,7 @@ export interface FilterDoc {
  *
  * @public
  */
-export interface AttributionDoc {
+export interface AttributionDoc extends Documented {
     /** Display name of the list, such as `GENC Standard Edition 3.0`. */
     name: string;
     /** SPDX identifier or short license token, such as `CC-BY-4.0`. */
@@ -2050,7 +2057,7 @@ export interface AttributionDoc {
  *
  * @public
  */
-export interface ConceptImportCategoryDoc {
+export interface ConceptImportCategoryDoc extends Documented {
     /** Expression for the category id this entry gives. */
     id: string;
     /** Give the membership only to records this condition holds for. */
@@ -2071,7 +2078,7 @@ export interface ConceptImportCategoryDoc {
  *
  * @public
  */
-export interface ConceptImportMappingDoc {
+export interface ConceptImportMappingDoc extends Documented {
     /**
      * Condition evaluated against each record. A record it holds for produces
      * no concept.
@@ -2082,7 +2089,7 @@ export interface ConceptImportMappingDoc {
      */
     omit?: string;
     /** How each record's fields become a concept. */
-    concept: {
+    concept: Documented & {
         /** Expression for the concept id. A record that yields none is refused. */
         id: string;
         /** Expression for the display name. Falls back to the id. */
@@ -2151,7 +2158,7 @@ export interface ConceptImportMappingDoc {
  *
  * @public
  */
-export interface ConceptImportDoc {
+export interface ConceptImportDoc extends Documented {
     /**
      * Identifier of this import within the scheme. A layer names it to remove
      * the import and every concept it produced.
@@ -2181,7 +2188,7 @@ export interface ConceptImportDoc {
 }
 
 /** The `data` block: categories and concepts. */
-export interface SchemeDataDoc {
+export interface SchemeDataDoc extends Documented {
     /** Categories: dimensions of the marking. */
     categories?: CategoryDoc[];
     /** Concepts, each carrying its own `id`. */
@@ -2195,7 +2202,7 @@ export interface SchemeDataDoc {
  * optionally, version. Every document that can be marked names one this way;
  * a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.
  */
-export interface MarkingSchemeRefDoc {
+export interface MarkingSchemeRefDoc extends Documented {
     /**
      * The marking scheme's id.
      *
@@ -2210,7 +2217,7 @@ export interface MarkingSchemeRefDoc {
  * A scheme another document depends on: the scheme a guide's outcomes, an
  * access policy's rules, or one side of a crosswalk are written in.
  */
-export interface SchemeDependencyDoc {
+export interface SchemeDependencyDoc extends Documented {
     /**
      * The scheme's id.
      *
@@ -2225,7 +2232,7 @@ export interface SchemeDependencyDoc {
 }
 
 /** A singular and plural display-word pair, as a document declares it. */
-export interface TermDoc {
+export interface TermDoc extends Documented {
     /** The word for one, such as `rule`. */
     singular?: string;
     /** The word for more than one, such as `rules`. */
@@ -2240,7 +2247,7 @@ export interface TermDoc {
 export type VocabularyDoc = Record<string, TermDoc>;
 
 /** What a role is called: the word for one and, when it is not `singular` with an `s`, for more than one. */
-export interface RoleTermDoc {
+export interface RoleTermDoc extends Documented {
     /** The word for one, such as `header`. */
     singular: string;
     /** The word for more than one, such as `headers`. Absent, `singular` followed by `s`. */
@@ -2251,7 +2258,7 @@ export interface RoleTermDoc {
  * A test of whether the document carries a marking in a role, whatever it
  * says. Only a role requirement's `when` takes it, in place of a condition.
  */
-export interface PresenceTestDoc {
+export interface PresenceTestDoc extends Documented {
     /**
      * The role whose presence makes the marking required. A document audit
      * counts a marking in that role once it finds one, whether or not it
@@ -2264,7 +2271,7 @@ export interface PresenceTestDoc {
 }
 
 /** The condition under which a document needs a marking in a role. */
-export interface RequiredWhenDoc {
+export interface RequiredWhenDoc extends Documented {
     /**
      * Holds when the document needs the marking. Either a condition or a
      * presence test, `{ present: whole }` or `{ present: part }`, which holds
@@ -2292,7 +2299,7 @@ export interface RequiredWhenDoc {
 export type RoleRequirementDoc = boolean | RequiredWhenDoc;
 
 /** Categories the whole marking must carry while a condition holds. */
-export interface WholeCategoryRequirementDoc {
+export interface WholeCategoryRequirementDoc extends Documented {
     /** Require these fields during a document audit only. Omitted, they apply to every whole. */
     document_only?: boolean;
     /**
@@ -2320,7 +2327,7 @@ export interface WholeCategoryRequirementDoc {
  * `{ when }`, then `true`), never less.
  * Two conditional requirements are the same only when they are equal.
  */
-export interface WholeBlockDoc {
+export interface WholeBlockDoc extends Documented {
     /** What a whole is called, such as `{ singular: header, plural: headers }`. Absent, "whole". */
     called?: RoleTermDoc;
     /**
@@ -2362,7 +2369,7 @@ export interface WholeBlockDoc {
  * conditional requirements are the same only when they are equal; a layer
  * that gives a stack its first `part` block may state any value.
  */
-export interface PartBlockDoc {
+export interface PartBlockDoc extends Documented {
     /** What a part is called, such as `{ singular: section mark, plural: section marks }`. Absent, "part". */
     called?: RoleTermDoc;
     /**
@@ -2420,7 +2427,7 @@ export interface PartBlockDoc {
  * the guide's order. Rules of more than one guide are the basis for
  * `several`. Guides are taken in order of their id and version.
  */
-export interface SchemeProvenanceBasisDoc {
+export interface SchemeProvenanceBasisDoc extends Documented {
     /**
      * A text concept that holds the citation of the one guide a marking rests
      * on, with the reference of each of its rules that applies.
@@ -2438,7 +2445,7 @@ export interface SchemeProvenanceBasisDoc {
 }
 
 /** The concepts that receive how long a marking's guidance lasts. */
-export interface SchemeProvenanceDurationDoc {
+export interface SchemeProvenanceDurationDoc extends Documented {
     /** A text concept with a calendar-date encoding. */
     date?: string;
     /** A text concept that holds an event in words. */
@@ -2458,7 +2465,7 @@ export interface SchemeProvenanceDurationDoc {
  *
  * @public
  */
-export interface SchemeProvenanceDoc {
+export interface SchemeProvenanceDoc extends Documented {
     /**
      * Provenance is recorded only on a marking where this holds, and a rule
      * contributes its basis and duration only when its own outcome satisfies
@@ -2486,7 +2493,7 @@ export interface SchemeProvenanceDoc {
 }
 
 /** The body inside the top-level `scheme:` envelope. */
-export interface SchemeBlock {
+export interface SchemeBlock extends Documented {
     /** Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection'). */
     id: string;
     /** Semantic version (e.g. `3.0.0`, `20161231.0.0`). */
@@ -2571,7 +2578,7 @@ export interface SchemeBlock {
     /** Display label for the scope selector. */
     scope_label?: string;
     /** Scope definitions, in the order a selector offers them. */
-    scopes?: Array<{
+    scopes?: Array<Documented & {
         /** The scope id. */
         id: string;
         /** The scope's display label. */
