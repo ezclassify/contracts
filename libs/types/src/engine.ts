@@ -170,7 +170,9 @@ export interface ScanResult {
      * the role `role` names. A single value occupying the entire input can be
      * reported as an invalid whole when it has a verified correction.
      * A line within a longer document needs independent
-     * evidence of a marking.
+     * evidence of a marking. Automatic discovery distinguishes a part
+     * from an ordered list label, a match confined to an unrelated surface,
+     * or an optional word with no evidence of the required opening field.
      */
     result: ValidateResult;
     /**
@@ -275,6 +277,8 @@ export interface UnreadMark {
      * paragraph when it is the first line, when the line before it is blank
      * or ends in `.`, `!`, `?`, `:` or `;`, or when the line before it holds
      * nothing but a marking read in the whole role, such as a banner.
+     * A line following one that opens with a recognized part (optionally
+     * after outline labels) also starts a paragraph.
      *
      * Only whitespace and outline labels come before it on its line: at most
      * three labels, each followed by whitespace, in no more than 64 UTF-16 code
