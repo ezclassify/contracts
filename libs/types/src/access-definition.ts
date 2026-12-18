@@ -17,7 +17,9 @@ import type {
  * fields are absent so the refusal is in the shape, not only in the prose. The
  * layer's own `rules` carry the additions, and a rule id that collides with one
  * inherited from the base is a composition error the loader refuses, not an
- * override that quietly wins.
+ * override that quietly wins. The same holds for the layer's own
+ * `named_conditions`: a name that collides with one inherited from the base is
+ * a composition error.
  *
  * The reason is authority, not tidiness. An organization holds concepts its
  * parent structurally cannot know, and those concepts arrive through its own
@@ -67,18 +69,64 @@ export type AccessCheckOperator =
     | 'after';
 
 /**
- * A data gate: the rule is evaluated only when this holds of the data.
+ * One test of the data: a category, an operator, and the operand the operator
+ * needs.
  *
  * @public
  */
-export interface AccessRuleGateDoc extends Documented {
+export interface AccessDataTestDoc extends Documented {
     /** The category tested. */
     category: string;
-    /** What the gate asks of the category. */
+    /** What the test asks of the category. */
     operator: AccessGateOperator;
     /** A concept id for `has_concept`, a rank for `min_rank`. */
     value?: string | number;
 }
+
+/**
+ * A reference to a reusable gate declared in the policy's own
+ * `named_conditions`. The reference holds when the named gate holds of the
+ * data.
+ *
+ * A reference resolves within the policy that writes it, never in the scheme.
+ * A reference to a name the policy does not declare, and a cycle of
+ * references, are load errors the engine enforces; the schema cannot.
+ *
+ * @public
+ */
+export interface AccessNamedConditionRefDoc extends Documented {
+    /** The id of a condition in this policy's `named_conditions`. */
+    named_condition: string;
+}
+
+/**
+ * A block that combines gates. It names at least one of `all`, `any` and
+ * `none`, and holds when every key it names holds.
+ *
+ * @public
+ */
+export interface AccessConditionBlockDoc extends Documented {
+    /** Holds when every item holds. At least one item. */
+    all?: AccessRuleGateDoc[];
+    /** Holds when at least one item holds. At least one item. */
+    any?: AccessRuleGateDoc[];
+    /** Holds when no item holds. At least one item. */
+    none?: AccessRuleGateDoc[];
+}
+
+/**
+ * A data gate: the rule is evaluated only when this holds of the data.
+ *
+ * A gate is exactly one of a single test, a reference to a named condition, or
+ * a block of `all`, `any` and `none`. A block item is itself a gate, so blocks
+ * nest. A gate never mixes the forms.
+ *
+ * @public
+ */
+export type AccessRuleGateDoc =
+    | AccessDataTestDoc
+    | AccessNamedConditionRefDoc
+    | AccessConditionBlockDoc;
 
 /**
  * A check that compares a subject attribute, a request context value, the
@@ -211,6 +259,12 @@ export interface AccessDefinition {
         layer?: AccessLayer;
         /** The scheme whose markings this policy decides access to. */
         target_scheme: SchemeDependencyDoc;
+        /**
+         * Reusable gates, referenced from a rule's `when.data` or from another
+         * condition with `{ named_condition: <id> }`. A reference to an unknown
+         * name and a cycle of references are load errors.
+         */
+        named_conditions?: Record<string, AccessRuleGateDoc>;
         /** The policy's rules, evaluated in order. */
         rules: AccessRuleDoc[];
     };

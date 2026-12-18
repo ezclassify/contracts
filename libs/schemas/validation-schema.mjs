@@ -201,6 +201,14 @@ function accessView(schema) {
     };
     nonempty(defs.AccessLayer.properties.base);
     nonempty(defs.AccessLayer.properties.requires.items);
+    nonempty(defs.AccessNamedConditionRefDoc.properties.named_condition);
+    for (const list of ['all', 'any', 'none'])
+        defs.AccessConditionBlockDoc.properties[list].minItems = 1;
+    defs.AccessConditionBlockDoc.anyOf = [
+        { required: ['all'] },
+        { required: ['any'] },
+        { required: ['none'] },
+    ];
     defs.VocabularyDoc = inline(defs.VocabularyDoc, defs);
     defs.VocabularyDoc.minProperties = 1;
     return publish(
