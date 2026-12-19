@@ -427,12 +427,16 @@ export interface ValidationError {
 }
 
 /**
- * One way to make the marking valid. Every change in it answers an error.
+ * A proven step toward a valid marking. Every change in it answers an error.
  *
  * A fix is a whole marking, not a patch: `rendered` is the complete marking the
  * author would end up with. The engine proves each one before offering it: it
- * reads the marking back, judges it the way it judges any input, and offers
- * only those that read back valid.
+ * reads the marking back and judges it the way it judges any input. A fix
+ * clears at least one error, the ones `resolves` names, and brings no error
+ * the marking did not already have. A fix that clears every error makes the
+ * marking valid; one that leaves an error standing is still offered, so an
+ * error nothing can fix, such as a value only the author can supply, never
+ * hides the fixes for the others.
  */
 export interface Fix {
     /** What this fix does, in words. */
@@ -451,6 +455,15 @@ export interface Fix {
      * them.
      */
     removes: FixConceptReference[];
+    /**
+     * The `constraintId` of each error of the same result this fix clears, in
+     * the order the errors are listed. An error with no fix naming it is one
+     * the engine cannot fix; its `categoryId`, when set, names the category
+     * the author must fill.
+     *
+     * @minItems 1
+     */
+    resolves: string[];
 }
 
 /** A change the engine actually made while processing. Lives in `appliedFixes`; a declined addition is not a change. */
@@ -2652,7 +2665,8 @@ export interface ValidateResult {
  * - the corrections that turn the text into canonical text, inside
  * `recognition`;
  * - what was read before repair, when repair changed it;
- * - the fix paths, each a whole valid marking the engine has proven;
+ * - the fix paths, each a whole marking the engine has proven to clear the
+ * errors it names;
  * - the outputs the request named in `outputs`, and only those;
  * - the options for the categories the request named in `suggestFor`, only
  * when it named some.
@@ -2669,10 +2683,12 @@ export interface ProcessResult extends ValidateResult {
      */
     recognition?: RecognitionWithCorrections;
     /**
-     * The ways to make the resulting value valid, computed from that value
-     * after applied changes, each a whole marking the engine has
-     * read back and found valid before offering it. Empty when the marking is
-     * valid, or when no change the engine could prove would make it so.
+     * The proven fixes for the resulting value's errors, computed from that
+     * value after applied changes. Each is a whole marking the engine has read
+     * back before offering it, clears the errors it names in `resolves`, and
+     * brings no error the value did not already have. Fixes that make the
+     * value valid come first. Empty when the marking is valid, or when no
+     * change the engine could prove clears an error.
      *
      * A request's `parts` go back in with each fix, as the caller will send
      * them, so they are read again in the fix's whole and the fix is judged

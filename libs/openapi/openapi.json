@@ -7362,6 +7362,14 @@
               "$ref": "#/components/schemas/FixConceptReference"
             },
             "description": "Concepts of the author's marking this fix removes because an error names them."
+          },
+          "resolves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The `constraintId` of each error of the same result this fix clears, in the order the errors are listed. An error with no fix naming it is one the engine cannot fix; its `categoryId`, when set, names the category the author must fill.",
+            "minItems": 1
           }
         },
         "required": [
@@ -7369,9 +7377,10 @@
           "rendered",
           "keeps",
           "adds",
-          "removes"
+          "removes",
+          "resolves"
         ],
-        "description": "One way to make the marking valid. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back, judges it the way it judges any input, and offers only those that read back valid."
+        "description": "A proven step toward a valid marking. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back and judges it the way it judges any input. A fix clears at least one error, the ones `resolves` names, and brings no error the marking did not already have. A fix that clears every error makes the marking valid; one that leaves an error standing is still offered, so an error nothing can fix, such as a value only the author can supply, never hides the fixes for the others."
       },
       "FixAction": {
         "type": "string",
@@ -8829,7 +8838,7 @@
             "items": {
               "$ref": "#/components/schemas/Fix"
             },
-            "description": "The ways to make the marking valid, each a whole marking the engine has read back and found valid, as `ProcessResult.proposedFixes`. An audit offers them because its caller is usually the author about to fix the document."
+            "description": "The proven fixes for the marking's errors, each clearing the errors it names, as `ProcessResult.proposedFixes`. An audit offers them because its caller is usually the author about to fix the document."
           },
           "appliedFixes": {
             "type": "array",
@@ -8987,7 +8996,7 @@
             "items": {
               "$ref": "#/components/schemas/Fix"
             },
-            "description": "The ways to make the resulting value valid, computed from that value after applied changes, each a whole marking the engine has read back and found valid before offering it. Empty when the marking is valid, or when no change the engine could prove would make it so.\n\nA request's `parts` go back in with each fix, as the caller will send them, so they are read again in the fix's whole and the fix is judged with them: every part that read as a valid part marking in the call still does, and the fix covers every part that does. A part that did not read as a valid part marking in the call is one no fix to the whole can mend, so it does not keep a fix from being offered, and it may still fail beside the fix.\n\nProofs spend the call's work budget like the rest of the call. A call that reaches the deployment's work ceiling while proving is refused with `WORK_LIMIT`, never answered with a shorter list."
+            "description": "The proven fixes for the resulting value's errors, computed from that value after applied changes. Each is a whole marking the engine has read back before offering it, clears the errors it names in `resolves`, and brings no error the value did not already have. Fixes that make the value valid come first. Empty when the marking is valid, or when no change the engine could prove clears an error.\n\nA request's `parts` go back in with each fix, as the caller will send them, so they are read again in the fix's whole and the fix is judged with them: every part that read as a valid part marking in the call still does, and the fix covers every part that does. A part that did not read as a valid part marking in the call is one no fix to the whole can mend, so it does not keep a fix from being offered, and it may still fail beside the fix.\n\nProofs spend the call's work budget like the rest of the call. A call that reaches the deployment's work ceiling while proving is refused with `WORK_LIMIT`, never answered with a shorter list."
           },
           "renders": {
             "$ref": "#/components/schemas/RenderResultsByFormat",
@@ -9011,7 +9020,7 @@
           "valid",
           "warnings"
         ],
-        "description": "What process answers: everything validate answers, plus what an author needs to correct and finish the marking.\n\nProcess is the author's call. A composer, a picker or an editor that helps someone write a marking calls it, often on every keystroke, and can send what was typed together with the facts already chosen. Beside the validate answer it carries:\n\n- the corrections that turn the text into canonical text, inside `recognition`;\n- what was read before repair, when repair changed it;\n- the fix paths, each a whole valid marking the engine has proven;\n- the outputs the request named in `outputs`, and only those;\n- the options for the categories the request named in `suggestFor`, only when it named some.\n\nThe step-by-step trace of how the engine got here is not part of it. That is what explain answers, from the same request."
+        "description": "What process answers: everything validate answers, plus what an author needs to correct and finish the marking.\n\nProcess is the author's call. A composer, a picker or an editor that helps someone write a marking calls it, often on every keystroke, and can send what was typed together with the facts already chosen. Beside the validate answer it carries:\n\n- the corrections that turn the text into canonical text, inside `recognition`;\n- what was read before repair, when repair changed it;\n- the fix paths, each a whole marking the engine has proven to clear the errors it names;\n- the outputs the request named in `outputs`, and only those;\n- the options for the categories the request named in `suggestFor`, only when it named some.\n\nThe step-by-step trace of how the engine got here is not part of it. That is what explain answers, from the same request."
       },
       "ProcessingContext": {
         "type": "object",

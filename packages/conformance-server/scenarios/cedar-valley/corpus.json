@@ -4890,7 +4890,10 @@
                                         "conceptId": "INTERNAL"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL//FINANCIAL INFORMATION"
+                                "rendered": "CONFIDENTIAL//FINANCIAL INFORMATION",
+                                "resolves": [
+                                    "financial-information-is-confidential"
+                                ]
                             },
                             {
                                 "adds": [],
@@ -4907,7 +4910,10 @@
                                         "conceptId": "FINANCIAL_INFORMATION"
                                     }
                                 ],
-                                "rendered": "INTERNAL"
+                                "rendered": "INTERNAL",
+                                "resolves": [
+                                    "financial-information-is-confidential"
+                                ]
                             }
                         ],
                         "recognition": {
@@ -5222,7 +5228,10 @@
                                         "conceptId": "INTERNAL"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL//FINANCIAL INFORMATION"
+                                "rendered": "CONFIDENTIAL//FINANCIAL INFORMATION",
+                                "resolves": [
+                                    "financial-information-is-confidential"
+                                ]
                             },
                             {
                                 "adds": [],
@@ -5239,7 +5248,10 @@
                                         "conceptId": "FINANCIAL_INFORMATION"
                                     }
                                 ],
-                                "rendered": "INTERNAL"
+                                "rendered": "INTERNAL",
+                                "resolves": [
+                                    "financial-information-is-confidential"
+                                ]
                             }
                         ],
                         "recognition": {
@@ -5558,7 +5570,10 @@
                                         "conceptId": "INTERNAL"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL//FINANCIAL INFORMATION"
+                                "rendered": "CONFIDENTIAL//FINANCIAL INFORMATION",
+                                "resolves": [
+                                    "financial-information-is-confidential"
+                                ]
                             },
                             {
                                 "adds": [],
@@ -5575,7 +5590,10 @@
                                         "conceptId": "FINANCIAL_INFORMATION"
                                     }
                                 ],
-                                "rendered": "INTERNAL"
+                                "rendered": "INTERNAL",
+                                "resolves": [
+                                    "financial-information-is-confidential"
+                                ]
                             }
                         ],
                         "recognition": {
@@ -22308,7 +22326,12 @@
                                         "conceptId": "PUBLIC"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL"
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             },
                             {
                                 "adds": [],
@@ -22325,7 +22348,12 @@
                                         "conceptId": "CONFIDENTIAL"
                                     }
                                 ],
-                                "rendered": "PUBLIC"
+                                "rendered": "PUBLIC",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             }
                         ],
                         "recognition": {
@@ -22836,7 +22864,12 @@
                                         "conceptId": "PUBLIC"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL"
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             },
                             {
                                 "adds": [],
@@ -22853,7 +22886,12 @@
                                         "conceptId": "CONFIDENTIAL"
                                     }
                                 ],
-                                "rendered": "PUBLIC"
+                                "rendered": "PUBLIC",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             }
                         ],
                         "recognition": {
@@ -23369,7 +23407,12 @@
                                         "conceptId": "PUBLIC"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL"
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             },
                             {
                                 "adds": [],
@@ -23386,7 +23429,12 @@
                                         "conceptId": "CONFIDENTIAL"
                                     }
                                 ],
-                                "rendered": "PUBLIC"
+                                "rendered": "PUBLIC",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             }
                         ],
                         "recognition": {
@@ -23911,7 +23959,12 @@
                                         "conceptId": "PUBLIC"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL"
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             },
                             {
                                 "adds": [],
@@ -23928,7 +23981,12 @@
                                         "conceptId": "CONFIDENTIAL"
                                     }
                                 ],
-                                "rendered": "PUBLIC"
+                                "rendered": "PUBLIC",
+                                "resolves": [
+                                    "one-protection-level",
+                                    "nonpublic-is-internal-by-default",
+                                    "_single-category:level"
+                                ]
                             }
                         ],
                         "recognition": {
@@ -33334,7 +33392,10 @@
                                         "conceptId": "INTERNAL"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL"
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "_part-coverage:level:CONFIDENTIAL"
+                                ]
                             }
                         ],
                         "rendered": "INTERNAL",
@@ -34713,7 +34774,10 @@
                                         "conceptId": "INTERNAL"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL"
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "_part-coverage:level:CONFIDENTIAL"
+                                ]
                             }
                         ],
                         "rendered": "INTERNAL",
@@ -35148,7 +35212,10 @@
                                         "conceptId": "INTERNAL"
                                     }
                                 ],
-                                "rendered": "CONFIDENTIAL"
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "_part-coverage:level:CONFIDENTIAL"
+                                ]
                             }
                         ],
                         "recognition": {
