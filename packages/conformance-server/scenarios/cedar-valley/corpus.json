@@ -204,6 +204,7 @@
                         }
                     ],
                     "hasParts": true,
+                    "hasWholeCategoryRequirements": false,
                     "id": "cedar-valley",
                     "name": "Cedar Valley District Files",
                     "referenceSurfaceLabel": {
@@ -222,7 +223,7 @@
                 "headers": {
                     "cache-control": "private, max-age=300",
                     "content-type": "application/json",
-                    "etag": "\"2c3ece11a0e1db4b8b1d5496a5bb6c7f404479f45c9e5be3f7990752c7cc51dc\"",
+                    "etag": "\"7843119b811bda719e3912528de3173b4e8eb30e085f3608dc3fa912279adcff\"",
                     "vary": "x-ezclassify-context-token",
                     "x-ezclassify-resolved-composition": "b962e644276809102641b484b40b91e8547e1237ac9ef6ee2f66900f32cec16c",
                     "x-ezclassify-resolved-version": "1.0.0"
@@ -18408,6 +18409,10 @@
                             ],
                             "unrepresentable": []
                         },
+                        "displayColor": {
+                            "background": "#6a1b9a",
+                            "text": "#ffffff"
+                        },
                         "result": "CONFIDENTIAL//FINANCIAL INFORMATION/STUDENT INFORMATION//OAKWOOD/PINECREST//STUDENT TRANSPORTATION SERVICES//DO NOT FORWARD/REDACT BEFORE RELEASE"
                     }
                 },
@@ -18571,6 +18576,10 @@
                             ],
                             "unrepresentable": []
                         },
+                        "displayColor": {
+                            "background": "#6a1b9a",
+                            "text": "#ffffff"
+                        },
                         "result": "C//FINANCIAL/STUDENT//OAK/PINE//TRANSPORTATION//NO FWD/REDACT"
                     }
                 },
@@ -18650,6 +18659,10 @@
                             ],
                             "omitted": [],
                             "unrepresentable": []
+                        },
+                        "displayColor": {
+                            "background": "#2e7d32",
+                            "text": "#ffffff"
                         },
                         "result": "PUBLIC"
                     }
@@ -18731,6 +18744,10 @@
                             ],
                             "omitted": [],
                             "unrepresentable": []
+                        },
+                        "displayColor": {
+                            "background": "#2e7d32",
+                            "text": "#ffffff"
                         },
                         "result": "P"
                     }
@@ -31401,6 +31418,7 @@
                                 "wrapped": true
                             }
                         ],
+                        "unmarked": [],
                         "unread": []
                     }
                 },
@@ -31626,6 +31644,10 @@
                                 }
                             ],
                             "unrepresentable": []
+                        },
+                        "displayColor": {
+                            "background": "#1565c0",
+                            "text": "#ffffff"
                         },
                         "result": "I"
                     }
@@ -38907,6 +38929,7 @@
                                 "wrapped": true
                             }
                         ],
+                        "unmarked": [],
                         "unread": []
                     }
                 },
@@ -41376,6 +41399,7 @@
                                 "wrapped": true
                             }
                         ],
+                        "unmarked": [],
                         "unread": []
                     }
                 },
@@ -41699,6 +41723,7 @@
                                 "wrapped": true
                             }
                         ],
+                        "unmarked": [],
                         "unread": []
                     }
                 },
@@ -42082,6 +42107,10 @@
                                 }
                             ],
                             "unrepresentable": []
+                        },
+                        "displayColor": {
+                            "background": "#6a1b9a",
+                            "text": "#ffffff"
                         },
                         "result": "C"
                     }
