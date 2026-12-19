@@ -86,7 +86,6 @@ const ROOT_TYPES = [
     'DocumentInputErrorDetail',
     'ArtifactKind',
     'AssertionConfidence',
-    'CharacterWindow',
     'CalendarDateSpelling',
     'CalendarDateValueEncoding',
     'CalendarDateViewSpellings',
@@ -106,14 +105,7 @@ const ROOT_TYPES = [
     'GuideFactKind',
     'GuideFindingDecision',
     'GuideRule',
-    'MatchContextExpression',
-    'MatchContextSide',
-    'MatchNearEmit',
-    'MatchNearExpression',
-    'MatchValidationExpression',
-    'MatchValidationKeep',
     'ProcessingRole',
-    'TokenWindow',
     'TraceInference',
     'TraceRepair',
     'TraceValidationIssue',
@@ -261,9 +253,6 @@ function promoteNamedContractRefs(schemas) {
         ['Change', 'action', 'FixAction'],
         ['GuideFactReference', 'kind', 'GuideFactKind'],
         ['GuideFindingDetermination', 'decision', 'GuideFindingDecision'],
-        ['MatchContextNode', 'context', 'MatchContextExpression'],
-        ['MatchNearNode', 'near', 'MatchNearExpression'],
-        ['MatchValidateNode', 'validate', 'MatchValidationExpression'],
         ['ProcessingContext', 'role', 'ProcessingRole'],
         ['ScanResult', 'role', 'ProcessingRole'],
         ['Warning', 'kind', 'WarningKind'],
@@ -276,9 +265,6 @@ function promoteNamedContractRefs(schemas) {
         ['RecognitionWithCorrections', 'status', 'RecognitionStatus'],
         ['MarkingValidation', 'recognition', 'RecognitionResult'],
         ['RenderResponseBody', 'assessment', 'RenderAssessment'],
-        ['MatchContextExpression', 'side', 'MatchContextSide'],
-        ['MatchNearExpression', 'emit', 'MatchNearEmit'],
-        ['MatchValidationExpression', 'keep', 'MatchValidationKeep'],
         ['CompositeEncodingField', 'type', 'CompositeEncodingFieldType'],
         ['CalendarDateValueEncoding', 'views', 'CalendarDateViewSpellings'],
         ['ProcessResult', 'renders', 'RenderResultsByFormat'],
@@ -341,7 +327,6 @@ function promoteNamedContractRefs(schemas) {
     }
 
     const unionBranchRefs = [
-        ['Win', ['TokenWindow', 'CharacterWindow']],
         [
             'ValueEncoding',
             [

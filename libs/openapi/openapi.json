@@ -4256,20 +4256,6 @@
         ],
         "description": "A change the engine actually made while processing. Lives in `appliedFixes`; a declined addition is not a change."
       },
-      "CharacterWindow": {
-        "type": "object",
-        "properties": {
-          "chars": {
-            "type": "integer",
-            "description": "The largest distance allowed between two spans, counted in characters (UTF-16 code units) between their nearest edges. Spans that touch or overlap are 0 apart.",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "chars"
-        ],
-        "description": "Proximity measured in raw characters."
-      },
       "CheckCoverageResult": {
         "type": "object",
         "properties": {
@@ -8168,36 +8154,6 @@
         ],
         "description": "Records an explicit analyst decision about one lexical nomination."
       },
-      "GuideMatchSpec": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Matcher type: a built-in name (ipv4, cidr, ipv6, mac_address, email, hostname, url, coordinates, mgrs, phone, ssn, credit_card, date, uuid) or 'regex' for custom. Domain-specific packs (usgov, healthcare, financial, ...) add further names when registered.",
-            "minLength": 1
-          },
-          "pattern": {
-            "type": "string",
-            "description": "Custom regex pattern: only used when type is 'regex'."
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label: overrides the matcher's built-in label."
-          },
-          "caseSensitive": {
-            "type": "boolean",
-            "description": "Case-sensitivity for a `type: 'regex'` leaf. When true the pattern compiles without the `i` flag, so an `[A-Z]` class means uppercase only. Absent or false, the pattern matches case-insensitively. Ignored on non-`regex` leaves."
-          },
-          "runtime": {
-            "type": "boolean",
-            "description": "`runtime: true` marks a matcher provided by the host at runtime. Such a leaf is always valid at load; if the named matcher is not registered it matches nothing here, and resolves normally where it is registered."
-          }
-        },
-        "required": [
-          "type"
-        ],
-        "description": "A named pattern matcher specification. Use built-in types like 'ipv4', 'email', 'coordinates', or 'regex' with a custom pattern."
-      },
       "GuideNomination": {
         "type": "object",
         "properties": {
@@ -8305,13 +8261,6 @@
             },
             "description": "Searchable terms for literal keyword filtering (absent on computed rules)."
           },
-          "match": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MatchNode"
-            },
-            "description": "Named pattern matchers for content evaluation. Each entry is a `MatchNode`: a leaf spec referencing a built-in matcher (e.g. `{ type: 'ipv4' }`) or a custom regex (`{ type: 'regex', pattern: '...' }`), or a combinator node (`any` / `all` / `not` / `near` / `context` / `validate`) composed over child nodes. When content is evaluated, both `keywords` and `match` are checked."
-          },
           "category": {
             "type": "string",
             "description": "Guide category ID for grouping in the UI."
@@ -8328,10 +8277,6 @@
             "$ref": "#/components/schemas/GuideDuration",
             "description": "How long the rule's outcome lasts, as the guide states it."
           },
-          "when": {
-            "$ref": "#/components/schemas/GuideWhen",
-            "description": "When present, the rule is computed: it activates when this block holds over the rules the user selected, and it is not offered as a checkbox."
-          },
           "overrides": {
             "type": "array",
             "items": {
@@ -8345,7 +8290,7 @@
           "name",
           "outcome"
         ],
-        "description": "A rule in a marking guide: a data-element description with an outcome that contributes to the aggregate marking when activated.\n\nRules are presented as checkboxes in the UI. `keywords` enables keyword-search filtering; `match` enables text-scan detection (e.g., finding IPv4 addresses in a document body). `outcome.rendered` or `outcome.concepts` provides the marking contribution. Rules with `when` are computed; they auto-activate based on sibling rule selection state and do not appear as user-visible checkboxes.\n\nThis is the named runtime/read-result shape. A guide document authors its rules as `GuideRuleDoc` entries in `guide.rules`."
+        "description": "A rule in a marking guide as a client sees it: what the rule covers, how a reader finds it, and what it contributes to the marking when active.\n\n`keywords` enables keyword-search filtering. `outcome.rendered` or `outcome.concepts` provides the marking contribution. How the engine finds the rule in text and when a computed rule activates stay with the engine.\n\nA guide document authors its rules as `GuideRuleDoc` entries in `guide.rules`."
       },
       "GuideRuleOutcome": {
         "type": "object",
@@ -8744,94 +8689,6 @@
         ],
         "description": "Render-ready Guidebook tree for a guide: its rules grouped under the guide's categories, with every compound rule in one `_compound` category at the end."
       },
-      "GuideWhen": {
-        "type": "object",
-        "properties": {
-          "any": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GuideWhenNode"
-            },
-            "description": "At least one of these holds."
-          },
-          "all": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GuideWhenNode"
-            },
-            "description": "Every one of these holds."
-          },
-          "none": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GuideWhenNode"
-            },
-            "description": "None of these holds."
-          }
-        },
-        "description": "A block of conditions over the rules the user selected. Every list present must hold: `any` when one of its nodes holds, `all` when each does, `none` when none does."
-      },
-      "GuideWhenHas": {
-        "type": "object",
-        "properties": {
-          "has": {
-            "type": "string",
-            "description": "The id of a selectable rule of this guide."
-          }
-        },
-        "required": [
-          "has"
-        ],
-        "description": "A guide condition that holds when the user selected one rule."
-      },
-      "GuideWhenNode": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/GuideWhenHas"
-          },
-          {
-            "$ref": "#/components/schemas/GuideWhenTest"
-          },
-          {
-            "$ref": "#/components/schemas/GuideWhen"
-          }
-        ],
-        "description": "One node of a guide `when` block: a condition, or a nested block."
-      },
-      "GuideWhenOperator": {
-        "type": "string",
-        "enum": [
-          "has_concept",
-          "not_has_concept",
-          "has_content",
-          "count_gt",
-          "count_gte",
-          "count_eq",
-          "count_lt",
-          "count_lte"
-        ],
-        "description": "The tests a guide `when` condition can apply to the rules the user selected. `has_concept` and `not_has_concept` name a rule by id in `value`; the `count_*` tests (greater than, greater than or equal, equal, less than, less than or equal) compare the number of selected rules with the number in `value`; `has_content` holds when any rule is selected."
-      },
-      "GuideWhenTest": {
-        "type": "object",
-        "properties": {
-          "operator": {
-            "$ref": "#/components/schemas/GuideWhenOperator",
-            "description": "The test to apply."
-          },
-          "value": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "description": "A rule id for `has_concept` and `not_has_concept`, a count for the `count_*` tests, absent for `has_content`."
-          }
-        },
-        "required": [
-          "operator"
-        ],
-        "description": "A guide condition that tests the user's selection with an operator."
-      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -9056,263 +8913,6 @@
           "rendered"
         ],
         "description": "How an audit judged one authored marking, whole or part.\n\n`valid` and `inputWasValid` mean exactly what `ValidateResult` defines them to mean. An audit asks whether the marking was right as the author wrote it, and that is `inputWasValid`; `valid` says whether it stands once the engine has settled it, as it does everywhere else.\n\nIt carries the marking's facts and how far recognition got with it, so a caller that rolls markings up, checks access or offers a correction works from the audit instead of reading each marking a second time."
-      },
-      "MatchAllNode": {
-        "type": "object",
-        "properties": {
-          "all": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MatchNode"
-            },
-            "description": "The signals that must all match. The first is the anchor whose span is kept.",
-            "minItems": 1
-          },
-          "within": {
-            "$ref": "#/components/schemas/Win",
-            "description": "How close every other child's match must lie to the anchor's."
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label for this node's matches. Defaults to `all`."
-          }
-        },
-        "required": [
-          "all",
-          "within"
-        ],
-        "description": "The `all` combinator: every child must match, and all children must overlap within `within` of the first child's span. The emitted span is the first child's (the anchor). Used to require several signals co-occur."
-      },
-      "MatchAnyNode": {
-        "type": "object",
-        "properties": {
-          "any": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MatchNode"
-            },
-            "description": "The alternatives. A span any of them matches is a match.",
-            "minItems": 1
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label for this node's matches. Defaults to `any`."
-          }
-        },
-        "required": [
-          "any"
-        ],
-        "description": "The `any` combinator: a union of child spans under one label. Used to express a multi-format value as several small, individually screened leaves instead of one giant alternation."
-      },
-      "MatchContextExpression": {
-        "type": "object",
-        "properties": {
-          "candidate": {
-            "$ref": "#/components/schemas/MatchNode",
-            "description": "The spans to keep when the cue is present."
-          },
-          "cue": {
-            "$ref": "#/components/schemas/MatchNode",
-            "description": "The span that must lie near a candidate for it to count."
-          },
-          "within": {
-            "$ref": "#/components/schemas/Win",
-            "description": "How close the cue must lie to the candidate."
-          },
-          "side": {
-            "$ref": "#/components/schemas/MatchContextSide",
-            "description": "Where the cue may lie relative to the candidate: `before`, `after`, or `both` (the default)."
-          }
-        },
-        "required": [
-          "candidate",
-          "cue",
-          "within"
-        ],
-        "description": "Cue relationship used by the context combinator."
-      },
-      "MatchContextNode": {
-        "type": "object",
-        "properties": {
-          "context": {
-            "$ref": "#/components/schemas/MatchContextExpression",
-            "description": "The candidate and the cue it needs."
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label for this node's matches. Defaults to `context`."
-          }
-        },
-        "required": [
-          "context"
-        ],
-        "description": "The `context` combinator: keep each `candidate` span only when a `cue` span lies within `within` on the given `side` (default `both`). Used to require a positive cue (e.g. a ZIP only counts with a postal/state cue nearby)."
-      },
-      "MatchContextSide": {
-        "type": "string",
-        "enum": [
-          "before",
-          "after",
-          "both"
-        ],
-        "description": "Relative position accepted by a context-expression cue."
-      },
-      "MatchNearEmit": {
-        "type": "string",
-        "enum": [
-          "a",
-          "b",
-          "envelope"
-        ],
-        "description": "Span emitted by a near-expression match."
-      },
-      "MatchNearExpression": {
-        "type": "object",
-        "properties": {
-          "a": {
-            "$ref": "#/components/schemas/MatchNode",
-            "description": "The first span of the pair. Kept by default."
-          },
-          "b": {
-            "$ref": "#/components/schemas/MatchNode",
-            "description": "The second span of the pair."
-          },
-          "within": {
-            "$ref": "#/components/schemas/Win",
-            "description": "How close the `b` span must lie to the `a` span."
-          },
-          "emit": {
-            "$ref": "#/components/schemas/MatchNearEmit",
-            "description": "Which span survives a match: `a` (the default), `b`, or `envelope`, the span covering both."
-          }
-        },
-        "required": [
-          "a",
-          "b",
-          "within"
-        ],
-        "description": "Pairing expression used by the near combinator."
-      },
-      "MatchNearNode": {
-        "type": "object",
-        "properties": {
-          "near": {
-            "$ref": "#/components/schemas/MatchNearExpression",
-            "description": "The pairing to match."
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label for this node's matches. Defaults to `near`."
-          }
-        },
-        "required": [
-          "near"
-        ],
-        "description": "The `near` combinator: pair an `a` span with a `b` span that lies within `within`. `emit` selects which span survives: the `a` span (default), the `b` span, or the envelope spanning both."
-      },
-      "MatchNode": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/GuideMatchSpec"
-          },
-          {
-            "$ref": "#/components/schemas/MatchAnyNode"
-          },
-          {
-            "$ref": "#/components/schemas/MatchAllNode"
-          },
-          {
-            "$ref": "#/components/schemas/MatchNotNode"
-          },
-          {
-            "$ref": "#/components/schemas/MatchNearNode"
-          },
-          {
-            "$ref": "#/components/schemas/MatchContextNode"
-          },
-          {
-            "$ref": "#/components/schemas/MatchValidateNode"
-          }
-        ],
-        "description": "A declarative match expression: a `GuideMatchSpec` leaf, or one of the combinator nodes composed over child nodes. A guide rule's `match` array is a list of these."
-      },
-      "MatchNotNode": {
-        "type": "object",
-        "properties": {
-          "not": {
-            "$ref": "#/components/schemas/MatchNode",
-            "description": "The competing cue. A candidate with one of its spans nearby is dropped."
-          },
-          "of": {
-            "$ref": "#/components/schemas/MatchNode",
-            "description": "The candidate spans to keep or drop."
-          },
-          "within": {
-            "$ref": "#/components/schemas/Win",
-            "description": "How close a `not` span must lie to a candidate to drop it."
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label for this node's matches. Defaults to `not`."
-          }
-        },
-        "required": [
-          "not",
-          "of",
-          "within"
-        ],
-        "description": "The `not` combinator: keep each `of` candidate span only when NO `not` span lies within `within` of it. Drops a candidate that has a competing cue nearby."
-      },
-      "MatchValidateNode": {
-        "type": "object",
-        "properties": {
-          "validate": {
-            "$ref": "#/components/schemas/MatchValidationExpression",
-            "description": "The validator to run and which outcome to keep."
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label for this node's matches. Defaults to `validate`."
-          }
-        },
-        "required": [
-          "validate"
-        ],
-        "description": "The `validate` combinator: run the named validator over each `candidate` span's matched text and keep the candidate when the validator passes (`keep: 'pass'`, the default) or when it fails (`keep: 'fail'`). The validator is content-free arithmetic or structure registered in the validator registry; an unknown name is a load-time error."
-      },
-      "MatchValidationExpression": {
-        "type": "object",
-        "properties": {
-          "candidate": {
-            "$ref": "#/components/schemas/MatchNode",
-            "description": "The spans whose matched text the validator checks."
-          },
-          "with": {
-            "type": "string",
-            "description": "Registered validator name.",
-            "minLength": 1
-          },
-          "keep": {
-            "$ref": "#/components/schemas/MatchValidationKeep",
-            "description": "Which outcome keeps a candidate: `pass` (the default) or `fail`."
-          },
-          "args": {
-            "description": "Optional opaque arguments passed through to the validator."
-          }
-        },
-        "required": [
-          "candidate",
-          "with"
-        ],
-        "description": "Validator invocation used by the validate combinator."
-      },
-      "MatchValidationKeep": {
-        "type": "string",
-        "enum": [
-          "pass",
-          "fail"
-        ],
-        "description": "Validator outcome retained by a validation expression."
       },
       "Notice": {
         "type": "object",
@@ -10481,20 +10081,6 @@
         ],
         "description": "How a tiered concept composes inside one field: what attaches a tier level to the one above it, and the view each half of the composed token is written in.\n\nThe head is the level being composed with and the child is the level this entry governs. They need not agree: a format that spells its concepts out can still want the head short inside a composed token, where the composed form is a name in its own right. Either falls back to the field's view, and neither reaches a head written on its own."
       },
-      "TokenWindow": {
-        "type": "object",
-        "properties": {
-          "tokens": {
-            "type": "integer",
-            "description": "The largest distance allowed between two spans, counted in whitespace-delimited tokens between their nearest edges.",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "tokens"
-        ],
-        "description": "Proximity measured in whitespace-delimited tokens."
-      },
       "TraceEntry": {
         "type": "object",
         "properties": {
@@ -10924,17 +10510,6 @@
           "notice"
         ],
         "description": "Non-blocking warning category: a deprecated concept, a scheme's authored `warn` rule, or a notice the engine gives about the operation itself."
-      },
-      "Win": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/TokenWindow"
-          },
-          {
-            "$ref": "#/components/schemas/CharacterWindow"
-          }
-        ],
-        "description": "A bounded proximity window. Exactly one token or character bound is present, so a windowed operation can never widen to the whole line accidentally."
       }
     },
     "securitySchemes": {
