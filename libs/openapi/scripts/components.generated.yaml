@@ -2661,7 +2661,8 @@ components:
             with them, as `ProcessResult.proposedFixes` states. Each entry is a marking in one of the scheme's part
             formats, or any format the scheme reads. Absent, the marking is judged on its own. A list, even an empty
             one, makes it the whole of the document those parts belong to, so the document's own whole requirements
-            apply too.
+            apply too. With `surface`, they apply only to the categories the call states: those on that surface, and
+            those on the scopes of any facts handed in with it.
         outputs:
           type: array
           items:
