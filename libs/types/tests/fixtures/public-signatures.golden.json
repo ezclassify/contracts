@@ -160,7 +160,7 @@
     "FieldCommonDoc": "export interface FieldCommonDoc extends Documented { name?: string; when?: WhenDoc; required?: boolean; view?: string; prefix?: AffixDoc; prefix_aliases?: string[]; suffix?: AffixDoc; separator?: string; separator_aliases?: string[]; attribute?: string; }",
     "FieldDoc": "export type FieldDoc = CategoryFieldDoc | GroupFieldDoc | AlternativesFieldDoc | FixedAttributeFieldDoc;",
     "FilterDoc": "export interface FilterDoc extends Documented { id: string; when?: WhenDoc; in?: string[]; formats?: string[]; remove?: string[]; explanation?: string; }",
-    "Fix": "export interface Fix { message: string; rendered: string; keeps: FixConceptReference[]; adds: FixConceptReference[]; removes: FixConceptReference[]; }",
+    "Fix": "export interface Fix { message: string; rendered: string; keeps: FixConceptReference[]; adds: FixConceptReference[]; removes: FixConceptReference[]; resolves: string[]; }",
     "FixAction": "export type FixAction = 'add' | 'remove' | 'replace' | 'reorder';",
     "FixConceptReference": "export interface FixConceptReference { conceptId: string; categoryId: string; }",
     "FixedAttributeFieldDoc": "export interface FixedAttributeFieldDoc extends Documented { attribute: string; value: string; when: WhenDoc; output_surfaces?: string[]; name?: string; }",

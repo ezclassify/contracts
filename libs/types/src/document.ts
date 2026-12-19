@@ -641,8 +641,8 @@ export interface MarkingValidation {
     /** What the scheme's rules find wrong with the settled marking. */
     errors: ValidationError[];
     /**
-     * The ways to make the marking valid, each a whole marking the engine has
-     * read back and found valid, as `ProcessResult.proposedFixes`. An audit
+     * The proven fixes for the marking's errors, each clearing the errors it
+     * names, as `ProcessResult.proposedFixes`. An audit
      * offers them because its caller is usually the author about to fix the
      * document.
      */

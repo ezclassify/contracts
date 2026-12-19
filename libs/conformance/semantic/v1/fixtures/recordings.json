@@ -12751,7 +12751,11 @@
                     "conceptId": "CHARLIE"
                   }
                 ],
-                "rendered": "LOW//BRAVO"
+                "rendered": "LOW//BRAVO",
+                "resolves": [
+                  "_part-excess:share:ALPHA",
+                  "_part-excess:share:CHARLIE"
+                ]
               }
             ],
             "recognition": {

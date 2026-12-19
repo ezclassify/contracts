@@ -198,7 +198,7 @@
             "type": "string"
         },
         "Fix": {
-            "description": "One way to make the marking valid. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back, judges it the way it judges any input, and offers only those that read back valid.",
+            "description": "A proven step toward a valid marking. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back and judges it the way it judges any input. A fix clears at least one error, the ones `resolves` names, and brings no error the marking did not already have. A fix that clears every error makes the marking valid; one that leaves an error standing is still offered, so an error nothing can fix, such as a value only the author can supply, never hides the fixes for the others.",
             "properties": {
                 "adds": {
                     "description": "Concepts introduced by the correction.",
@@ -228,9 +228,24 @@
                 "rendered": {
                     "description": "The complete corrected marking, verified by reading it back. For a wrapped scan occurrence this replaces the inner text only.",
                     "type": "string"
+                },
+                "resolves": {
+                    "description": "The `constraintId` of each error of the same result this fix clears, in the order the errors are listed. An error with no fix naming it is one the engine cannot fix; its `categoryId`, when set, names the category the author must fill.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
                 }
             },
-            "required": ["message", "rendered", "keeps", "adds", "removes"],
+            "required": [
+                "message",
+                "rendered",
+                "keeps",
+                "adds",
+                "removes",
+                "resolves"
+            ],
             "type": "object"
         },
         "FixAction": {

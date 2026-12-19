@@ -4174,7 +4174,10 @@
                                         "conceptId": "OPEN"
                                     }
                                 ],
-                                "rendered": "SENSITIVE"
+                                "rendered": "SENSITIVE",
+                                "resolves": [
+                                    "_part-coverage:level:SENSITIVE"
+                                ]
                             }
                         ],
                         "recognition": {
