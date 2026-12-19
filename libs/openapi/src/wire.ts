@@ -757,9 +757,8 @@ export interface CtxSchemeSuggestRequestBody {
      */
     assertions?: Assertion[];
     /**
-     * Include concepts the active filter would otherwise hide because their
-     * prerequisites are unmet. Each comes back with `gated: true` and the
-     * `requires` ids that would unlock it.
+     * Include concepts the active filter matches but a conflict with the
+     * marking forbids. Each comes back with `gated: true`.
      */
     includeGated?: boolean;
 }

@@ -1263,10 +1263,12 @@ export interface SchemeEngineAdapter {
      * is typed beside facts already chosen is what process answers, with the
      * categories to offer options for named in `suggestFor`.
      *
-     * `includeGated` asks for the concepts a filter would otherwise hide
-     * because their prerequisites are unmet: each comes back marked `gated`
-     * with the `requires` ids that would unlock it, so a picker can show the
-     * "add X first" row instead of an unexplained absence.
+     * Every option a conflict does not forbid is offered. One that would
+     * bring a requirement carries the concepts it would newly require in
+     * `requires`, as a hint rather than a lock. `includeGated` asks for the
+     * concepts a filter matches but a conflict with the marking forbids: each
+     * comes back marked `gated`, so a picker can show why instead of an
+     * unexplained absence.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to suggest from.
