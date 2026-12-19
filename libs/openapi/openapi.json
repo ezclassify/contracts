@@ -8900,6 +8900,10 @@
           "rendered": {
             "type": "string",
             "description": "The settled marking, written as validate writes it when the request names no output: in the scheme's default format, or for a scheme that declares `render.surfaces`, in the defaults for the role the marking has in this document that the rule `RenderConfigDoc.surfaces` states for an unnamed output selects."
+          },
+          "displayColor": {
+            "$ref": "#/components/schemas/ConceptColor",
+            "description": "Portable scheme-derived display color for the settled marking. Embedding hosts may override this presentation default."
           }
         },
         "required": [
@@ -9420,6 +9424,10 @@
           "assessment": {
             "$ref": "#/components/schemas/RenderAssessment",
             "description": "What this render did to the state it was given: what was written, what was left out, what collapsed, what this format cannot write. Bound to this render, not to the format in the abstract."
+          },
+          "displayColor": {
+            "$ref": "#/components/schemas/ConceptColor",
+            "description": "Portable scheme-derived display color for the settled marking. Embedding hosts may override this presentation default."
           }
         },
         "required": [
@@ -9438,6 +9446,10 @@
           "assessment": {
             "$ref": "#/components/schemas/RenderAssessment",
             "description": "What this render did to the state it was given."
+          },
+          "displayColor": {
+            "$ref": "#/components/schemas/ConceptColor",
+            "description": "Portable scheme-derived display color for the settled marking. Embedding hosts may override this presentation default."
           }
         },
         "required": [

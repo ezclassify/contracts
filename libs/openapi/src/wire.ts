@@ -17,6 +17,7 @@
 
 import type {
     AccessDecision,
+    ConceptColor,
     AccessRequirementsDescription,
     AccessRuleDescription,
     AggregateResult,
@@ -72,6 +73,11 @@ export interface RenderResponseBody {
      * this render, not to the format in the abstract.
      */
     assessment: RenderAssessment;
+    /**
+     * Portable scheme-derived display color for the settled marking. Embedding
+     * hosts may override this presentation default.
+     */
+    displayColor?: ConceptColor;
 }
 
 /** One scope a scheme declares, as the scopes resource lists it. */

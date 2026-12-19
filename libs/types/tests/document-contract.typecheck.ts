@@ -16,6 +16,7 @@ import type {
     AssertionSupport,
     AssessmentLimitation,
     Change,
+    ConceptColor,
     ConceptModernization,
     ContentEvidenceSpan,
     ContextOperationResult,
@@ -377,7 +378,9 @@ expectTypeOf<AccessRequirementsDescription>().toEqualTypeOf<{
 // One meaning of `valid` and `inputWasValid` at every door, the audit
 // included: an audit's strict "right as written" verdict is `inputWasValid`.
 // Every audited marking, whole or part, carries its facts and its recognition,
-// so no caller reads a marking again after an audit.
+// so no caller reads a marking again after an audit. Each carries the color a
+// host paints it in, as validate does, so no host needs the scheme's color
+// rules.
 expectTypeOf<MarkingValidation>().toEqualTypeOf<{
     assertions: Assertion[];
     recognition: RecognitionResult;
@@ -387,6 +390,7 @@ expectTypeOf<MarkingValidation>().toEqualTypeOf<{
     proposedFixes: Fix[];
     appliedFixes: Change[];
     rendered: string;
+    displayColor?: ConceptColor;
 }>();
 expectTypeOf<DocumentUnmarkedSpan>().toEqualTypeOf<{
     scopeId: string;

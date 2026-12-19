@@ -2,6 +2,7 @@ import type {
     AggregateExplanation,
     Assertion,
     Change,
+    ConceptColor,
     CoverageReport,
     Fix,
     RecognitionResult,
@@ -660,6 +661,11 @@ export interface MarkingValidation {
      * unnamed output selects.
      */
     rendered: string;
+    /**
+     * Portable scheme-derived display color for the settled marking. Embedding
+     * hosts may override this presentation default.
+     */
+    displayColor?: ConceptColor;
 }
 
 /**

@@ -16,6 +16,7 @@ import type {
     CtxSchemeProcessRequestBody,
     CtxSchemeScanRequestBody,
     CtxSchemeValidateRequestBody,
+    RenderResponseBody,
     ScanResponseBody,
 } from '../src/wire.js';
 
@@ -208,4 +209,16 @@ expectTypeOf<
 >().toEqualTypeOf<'crosswalks'>();
 expectTypeOf<CtxCrosswalkDescribeResponseBody['crosswalks']>().toEqualTypeOf<
     Awaited<ReturnType<RemoteContextAdapter['describeCrosswalks']>>
+>();
+
+/**
+ * The render response body and the adapter's render result. The wire names the
+ * written marking `result` and the adapter names it `rendered`; everything
+ * else, the color a host paints the marking in included, is the same.
+ */
+expectTypeOf<Omit<RenderResponseBody, 'result'>>().toEqualTypeOf<
+    Omit<
+        Awaited<ReturnType<RemoteContextSchemeEngineAdapter['render']>>,
+        'rendered'
+    >
 >();

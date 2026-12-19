@@ -2997,6 +2997,11 @@ export interface RenderResult {
     rendered: string;
     /** What this render did to the state it was given. */
     assessment: RenderAssessment;
+    /**
+     * Portable scheme-derived display color for the settled marking. Embedding
+     * hosts may override this presentation default.
+     */
+    displayColor?: ConceptColor;
 }
 
 /**
