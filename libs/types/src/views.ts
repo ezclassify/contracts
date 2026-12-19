@@ -717,8 +717,6 @@ export interface GuideRuleView {
     whenText?: string;
     /** True when the rule has a `when` condition and is activated by it. */
     isComputed: boolean;
-    /** The keywords a text scan matches for this rule. */
-    keywords: string[];
     /**
      * Labels like "IPv4 address", "CIDR block", already resolved via
      * getMatcher.

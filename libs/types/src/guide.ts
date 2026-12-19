@@ -436,12 +436,13 @@ export interface GuideWhen {
 export type GuideWhenNode = GuideWhenHas | GuideWhenTest | GuideWhen;
 
 /**
- * A rule in a marking guide as a client sees it: what the rule covers, how a
- * reader finds it, and what it contributes to the marking when active.
+ * A rule in a marking guide as a client sees it: what the rule covers and
+ * what it contributes to the marking when active.
  *
- * `keywords` enables keyword-search filtering. `outcome.rendered` or
- * `outcome.concepts` provides the marking contribution. How the engine finds
- * the rule in text and when a computed rule activates stay with the engine.
+ * `outcome.rendered` or `outcome.concepts` provides the marking contribution.
+ * How the engine finds the rule in text and when a computed rule activates
+ * stay with the engine. A scan of supplied text reports which rules it found
+ * and the text they matched.
  *
  * A guide document authors its rules as `GuideRuleDoc` entries in
  * `guide.rules`.
@@ -458,11 +459,6 @@ export interface GuideRule {
     name: string;
     /** Description of the data element this rule covers. */
     description?: string;
-    /**
-     * Searchable terms for literal keyword filtering (absent on computed
-     * rules).
-     */
-    keywords?: string[];
     /** Guide category ID for grouping in the UI. */
     category?: string;
     /**
@@ -483,12 +479,18 @@ export interface GuideRule {
 }
 
 /**
- * A guide rule as the engine holds it after loading, with the matchers that
- * find it in text and the condition that activates a computed rule.
+ * A guide rule as the engine holds it after loading, with the keywords and
+ * matchers that find it in text and the condition that activates a computed
+ * rule.
  *
  * @internal
  */
 export interface LoadedGuideRule extends GuideRule {
+    /**
+     * Literal terms a text scan finds for this rule (absent on computed
+     * rules).
+     */
+    keywords?: string[];
     /**
      * Pattern matchers for content evaluation. Each entry is a leaf spec
      * naming a built-in matcher or a custom regex, or a combinator node over

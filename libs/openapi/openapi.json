@@ -4504,10 +4504,6 @@
             "type": "string",
             "description": "The notice text the marking requires."
           },
-          "condition": {
-            "type": "string",
-            "description": "Only show when this concept is also present"
-          },
           "views": {
             "$ref": "#/components/schemas/NoticeViewValues",
             "description": "The value this notice is registered under, keyed by view.\n\nA view that has a controlled vocabulary for notices spells this notice as one of its values; a view that has none, or that does not register this particular notice, has no entry here and the notice travels unregistered. The value belongs to the notice because that is what it names: a second notice on the same concept is a second registration."
@@ -4518,7 +4514,7 @@
           "required",
           "text"
         ],
-        "description": "Regulatory or handling notice attached to a concept: the text the marking requires, what kind of notice it is, whether showing it is mandatory, and an optional condition that gates it.\n\nWhere the text appears and how it is styled are the host's to decide. A scheme states what has to be said, not where the document says it."
+        "description": "Regulatory or handling notice attached to a concept: the text the marking requires, what kind of notice it is, and whether showing it is mandatory. Whether a notice applies to a marking is the engine's to decide; a result carries the notices that apply as `CollectedNotice` entries.\n\nWhere the text appears and how it is styled are the host's to decide. A scheme states what has to be said, not where the document says it."
       },
       "ConceptNoticeType": {
         "type": "string",
@@ -6343,7 +6339,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Part markings the whole must cover. The whole is judged as covering them: a part it does not cover is an error, and so is a part that does not read as a marking. Every rank floor is worked out against the whole and these parts together, so a raise never lands below what a part needs, and every proposed fix is proven with them, as `ProcessResult.proposedFixes` states. Each entry is a marking in one of the scheme's part formats, or any format the scheme reads. Absent, the marking is judged on its own. A list, even an empty one, makes it the whole of the document those parts belong to, so the document's own whole requirements apply too."
+            "description": "Part markings the whole must cover. The whole is judged as covering them: a part it does not cover is an error, and so is a part that does not read as a marking. Every rank floor is worked out against the whole and these parts together, so a raise never lands below what a part needs, and every proposed fix is proven with them, as `ProcessResult.proposedFixes` states. Each entry is a marking in one of the scheme's part formats, or any format the scheme reads. Absent, the marking is judged on its own. A list, even an empty one, makes it the whole of the document those parts belong to, so the document's own whole requirements apply too. With `surface`, they apply only to the categories the call states: those on that surface, and those on the scopes of any facts handed in with it."
           },
           "outputs": {
             "type": "array",
@@ -8214,13 +8210,6 @@
             "type": "string",
             "description": "Description of the data element this rule covers."
           },
-          "keywords": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Searchable terms for literal keyword filtering (absent on computed rules)."
-          },
           "category": {
             "type": "string",
             "description": "Guide category ID for grouping in the UI."
@@ -8250,7 +8239,7 @@
           "name",
           "outcome"
         ],
-        "description": "A rule in a marking guide as a client sees it: what the rule covers, how a reader finds it, and what it contributes to the marking when active.\n\n`keywords` enables keyword-search filtering. `outcome.rendered` or `outcome.concepts` provides the marking contribution. How the engine finds the rule in text and when a computed rule activates stay with the engine.\n\nA guide document authors its rules as `GuideRuleDoc` entries in `guide.rules`."
+        "description": "A rule in a marking guide as a client sees it: what the rule covers and what it contributes to the marking when active.\n\n`outcome.rendered` or `outcome.concepts` provides the marking contribution. How the engine finds the rule in text and when a computed rule activates stay with the engine. A scan of supplied text reports which rules it found and the text they matched.\n\nA guide document authors its rules as `GuideRuleDoc` entries in `guide.rules`."
       },
       "GuideRuleOutcome": {
         "type": "object",
@@ -8319,13 +8308,6 @@
             "type": "boolean",
             "description": "True when the rule has a `when` condition and is activated by it."
           },
-          "keywords": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The keywords a text scan matches for this rule."
-          },
           "matcherLabels": {
             "type": "array",
             "items": {
@@ -8375,7 +8357,6 @@
           "name",
           "outcomeText",
           "isComputed",
-          "keywords",
           "matcherLabels",
           "dependsOn",
           "dependsOnNames",

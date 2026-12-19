@@ -819,6 +819,9 @@ export interface SchemeEngineAdapter {
              * scheme reads. Absent, the marking is judged on its own. A list,
              * even an empty one, makes it the whole of the document those parts
              * belong to, so the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             /**
@@ -889,6 +892,9 @@ export interface SchemeEngineAdapter {
              * scheme reads. Absent, the marking is judged on its own. A list,
              * even an empty one, makes it the whole of the document those parts
              * belong to, so the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             /**
@@ -975,6 +981,9 @@ export interface SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1023,6 +1032,9 @@ export interface SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1083,6 +1095,9 @@ export interface SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1134,6 +1149,9 @@ export interface SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1702,6 +1720,9 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1743,6 +1764,9 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1792,6 +1816,9 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * scheme reads. Absent, the marking is judged on its own. A list,
              * even an empty one, makes it the whole of the document those parts
              * belong to, so the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             /**
@@ -1855,6 +1882,9 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * scheme reads. Absent, the marking is judged on its own. A list,
              * even an empty one, makes it the whole of the document those parts
              * belong to, so the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             /**
@@ -1916,6 +1946,9 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1961,6 +1994,9 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2217,6 +2253,9 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * scheme reads. Absent, the marking is judged on its own. A list,
              * even an empty one, makes it the whole of the document those parts
              * belong to, so the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             /**
@@ -2280,6 +2319,9 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * scheme reads. Absent, the marking is judged on its own. A list,
              * even an empty one, makes it the whole of the document those parts
              * belong to, so the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             /**
@@ -2341,6 +2383,9 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2386,6 +2431,9 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2434,6 +2482,9 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2475,6 +2526,9 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -3164,6 +3218,9 @@ export interface RemoteContextSchemeEngineAdapter
              * scheme reads. Absent, the marking is judged on its own. A list,
              * even an empty one, makes it the whole of the document those parts
              * belong to, so the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             /**
@@ -3228,6 +3285,9 @@ export interface RemoteContextSchemeEngineAdapter
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -3279,6 +3339,9 @@ export interface RemoteContextSchemeEngineAdapter
              * Absent, the marking is judged on its own. A list, even an empty
              * one, makes it the whole of the document those parts belong to, so
              * the document's own whole requirements apply too.
+             * With `surface`, they apply only to the categories the call
+             * states: those on that surface, and those on the scopes of any
+             * facts handed in with it.
              */
             parts?: string[];
             signal?: AbortSignal;
