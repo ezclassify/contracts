@@ -10,7 +10,6 @@
 
 import type {
     ConceptColor,
-    ConditionalDefaultConcept,
     ConceptNotice,
     EachAffix,
     EmbeddedMarkingStyle,
@@ -603,10 +602,12 @@ export interface CategoryView {
     hierarchyRoot?: boolean;
     /**
      * Concept ID to assert automatically when no selection exists in this
-     * category. With `single: true`, this provides a default level. Mirrors
-     * the scheme's `default_concept` for the category.
+     * category. With `single: true`, this provides a default level. Present
+     * only when the scheme's `default_concept` for the category always
+     * applies. A default that depends on a condition is applied by the engine
+     * and not described here.
      */
-    defaultConcept?: string | ConditionalDefaultConcept;
+    defaultConcept?: string;
 }
 
 /**

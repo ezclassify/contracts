@@ -1212,7 +1212,11 @@ export type GroupConcept = Concept & {
 /** How concepts within a category are sorted during rendering. */
 export type SortType = 'position' | 'alphabetical';
 
-/** A category default evaluated before any category defaults are added. */
+/**
+ * A category default evaluated before any category defaults are added.
+ *
+ * @internal
+ */
 export interface ConditionalDefaultConcept {
     /** Concept ID to fill when the category is empty. */
     concept: string;
@@ -1365,6 +1369,8 @@ export interface ChildrenOfSelector {
 /**
  * A single condition in a rule's `when` block. Can test category contents,
  * processing context role, or concept presence.
+ *
+ * @internal
  */
 export interface RuleCondition {
     /**
@@ -1394,6 +1400,8 @@ export interface RuleCondition {
  * The tree structure allows arbitrarily deep boolean logic within a rule's
  * trigger condition. Leaf nodes test assertion or context state; inner nodes
  * combine them with OR (`any`), AND (`all`), or NOT-OR (`none`).
+ *
+ * @internal
  */
 export interface RuleWhenQuantifier {
     /** Evaluate this entire boolean block within each contributor. */
@@ -1411,7 +1419,11 @@ export interface RuleWhenQuantifier {
     none?: RuleWhenNode[];
 }
 
-/** A leaf condition or recursively nested boolean quantifier in a rule tree. */
+/**
+ * A leaf condition or recursively nested boolean quantifier in a rule tree.
+ *
+ * @internal
+ */
 export type RuleWhenNode = RuleCondition | RuleWhenQuantifier;
 
 /**
@@ -1420,6 +1432,8 @@ export type RuleWhenNode = RuleCondition | RuleWhenQuantifier;
  * - `string`: concept ID must be present (any category)
  * - `string[]`: any of these concept IDs must be present
  * - `object`: structured `{ any | all | none }` block, possibly nested
+ *
+ * @internal
  */
 export type RuleWhen = string | string[] | RuleWhenQuantifier;
 

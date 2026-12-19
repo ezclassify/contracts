@@ -4194,15 +4194,8 @@
             "description": "When true, the category grades its concepts by severity `rank`, and a coverage comparison counts a whole-marking concept here as covering a part's concept of equal or lower rank. It does not change rendering."
           },
           "defaultConcept": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "$ref": "#/components/schemas/ConditionalDefaultConcept"
-              }
-            ],
-            "description": "Concept ID to assert automatically when no selection exists in this category. With `single: true`, this provides a default level. Mirrors the scheme's `default_concept` for the category."
+            "type": "string",
+            "description": "Concept ID to assert automatically when no selection exists in this category. With `single: true`, this provides a default level. Present only when the scheme's `default_concept` for the category always applies. A default that depends on a condition is applied by the engine and not described here."
           }
         },
         "required": [
@@ -4710,24 +4703,6 @@
           "position"
         ],
         "description": "Resolved view of a concept, suitable for display and adapter consumers.\n\nReturned by `SchemeEngineAdapter.getConceptsInCategory()`. Field names mirror the YAML `ConceptDoc` shape. `position` and `rank` are concrete numbers (already resolved from relative specs by the loader).\n\n`rulesReferencing` is populated by `buildSchemeView` (Handbook) and omitted by `getConceptsInCategory`; treat it as absent unless explicitly set."
-      },
-      "ConditionalDefaultConcept": {
-        "type": "object",
-        "properties": {
-          "concept": {
-            "type": "string",
-            "description": "Concept ID to fill when the category is empty."
-          },
-          "when": {
-            "$ref": "#/components/schemas/RuleWhen",
-            "description": "Existing rule condition; an unresolved condition supplies no default."
-          }
-        },
-        "required": [
-          "concept",
-          "when"
-        ],
-        "description": "A category default evaluated before any category defaults are added."
       },
       "ContentEvidenceSpan": {
         "type": "object",
@@ -9926,76 +9901,6 @@
         ],
         "description": "Canonical rollup operator. `pipeline` requires a matching entry in the scheme's `rollup_pipelines`. Most merge operators are set-algebraic over each input's assertions; rank-based operators (max/min) require categories whose concepts declare `rank`."
       },
-      "RuleCondition": {
-        "type": "object",
-        "properties": {
-          "category": {
-            "type": "string",
-            "description": "Category to evaluate against. Also serves as a shorthand matching any concept in this category within when blocks."
-          },
-          "has": {
-            "type": "string",
-            "description": "Shorthand for has_concept: check if this concept is present"
-          },
-          "operator": {
-            "$ref": "#/components/schemas/RuleConditionOperator",
-            "description": "The test to apply to the category's assertions."
-          },
-          "value": {
-            "type": [
-              "string",
-              "number"
-            ],
-            "description": "Explicit value for the operator"
-          },
-          "role": {
-            "$ref": "#/components/schemas/ProcessingRole",
-            "description": "Processing context role filter"
-          },
-          "target": {
-            "$ref": "#/components/schemas/RuleConditionTarget",
-            "description": "Which assertion set to evaluate: 'self' (default), 'context' (the whole marking), or 'contributors' (every set that fed an aggregate)."
-          }
-        },
-        "description": "A single condition in a rule's `when` block. Can test category contents, processing context role, or concept presence."
-      },
-      "RuleConditionOperator": {
-        "type": "string",
-        "enum": [
-          "has_content",
-          "has_concept",
-          "not_has_concept",
-          "count_gt",
-          "count_gte",
-          "count_eq",
-          "count_lt",
-          "count_lte",
-          "min_rank",
-          "subset_of",
-          "shares_concept_with",
-          "every_has_concept",
-          "any_lacks_concept"
-        ],
-        "description": "The test a scheme condition applies to one category's assertions. `has_concept` and `not_has_concept` name a concept in `value`; `has_content` holds when the category holds anything; the `count_*` tests (greater than, greater than or equal, equal, less than, less than or equal) compare the number of concepts in the category with the number in `value`; `min_rank` holds when the category holds a concept ranked at or above the rank in `value`; `subset_of` holds when this category's concepts are a subset of the category named in `value`, and `shares_concept_with` when the two share a concept; `every_has_concept` and `any_lacks_concept` ask whether every assertion set, or at least one, holds the concept named in `value`."
-      },
-      "RuleConditionTarget": {
-        "type": "string",
-        "enum": [
-          "self",
-          "context",
-          "contributors"
-        ],
-        "description": "Assertion set a rule condition is evaluated against.\n\n- `'self'` (default): the assertions currently under evaluation.\n- `'context'`: the assertions of the whole marking this one is part of. Such a condition has an answer only when the part has a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the condition is unresolved, and so is any `all`, `any` or `none` around it whose answer depends on it. A rule whose `when` is unresolved never fires, changes no value, reports no error and offers no fix; a check rule (`require`, `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the marking already meets still passes, and any other unresolved rule gives the part the `_whole_unverified` notice. A part's stand-in for its whole's values is not left open this way: without a verified whole it is a `_stand_in_requires_whole` error. See `ProcessingContext.partOf`.\n- `'contributors'`: each contributing assertion set that went into an aggregate, evaluated separately. The condition holds only when EVERY contributor satisfies it, and it is never satisfied outside aggregation, where there are no contributors to inspect. Use it to describe what must be true of every part of a document, which the merged set can no longer answer once the parts have been collapsed into one."
-      },
-      "RuleContributorQuantifier": {
-        "type": "string",
-        "enum": [
-          "any",
-          "all",
-          "none"
-        ],
-        "description": "Quantifies a condition block over contributing assertion sets."
-      },
       "RuleReference": {
         "type": "object",
         "properties": {
@@ -10018,70 +9923,6 @@
           "ruleDigest"
         ],
         "description": "Identifies the exact resolved semantics of one policy rule."
-      },
-      "RuleWhen": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/schemas/RuleWhenQuantifier"
-          }
-        ],
-        "description": "Conditions that trigger a rule. Supports shorthand forms:\n\n- `string`: concept ID must be present (any category)\n- `string[]`: any of these concept IDs must be present\n- `object`: structured `{ any | all | none }` block, possibly nested"
-      },
-      "RuleWhenNode": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/RuleCondition"
-          },
-          {
-            "$ref": "#/components/schemas/RuleWhenQuantifier"
-          }
-        ],
-        "description": "A leaf condition or recursively nested boolean quantifier in a rule tree."
-      },
-      "RuleWhenQuantifier": {
-        "type": "object",
-        "properties": {
-          "target": {
-            "type": "string",
-            "const": "contributors",
-            "description": "Evaluate this entire boolean block within each contributor."
-          },
-          "quantifier": {
-            "$ref": "#/components/schemas/RuleContributorQuantifier",
-            "description": "Combine contributor results; defaults to all. Requires target: contributors. Missing or empty contributors never satisfy the block."
-          },
-          "any": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RuleWhenNode"
-            },
-            "description": "Satisfied when at least one of these nodes is."
-          },
-          "all": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RuleWhenNode"
-            },
-            "description": "Satisfied when every one of these nodes is."
-          },
-          "none": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RuleWhenNode"
-            },
-            "description": "Satisfied when none of these nodes is."
-          }
-        },
-        "description": "A node in a rule `when`-tree: either a leaf `RuleCondition` or a nested quantifier (`any` / `all` / `none`) over further nodes.\n\nThe tree structure allows arbitrarily deep boolean logic within a rule's trigger condition. Leaf nodes test assertion or context state; inner nodes combine them with OR (`any`), AND (`all`), or NOT-OR (`none`)."
       },
       "ScanDocumentMarkings": {
         "type": "object",

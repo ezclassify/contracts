@@ -113,10 +113,6 @@ const ROOT_TYPES = [
     'MatchValidationExpression',
     'MatchValidationKeep',
     'ProcessingRole',
-    'RuleConditionOperator',
-    'RuleConditionTarget',
-    'RuleContributorQuantifier',
-    'RuleWhenQuantifier',
     'TokenWindow',
     'TraceInference',
     'TraceRepair',
@@ -269,10 +265,6 @@ function promoteNamedContractRefs(schemas) {
         ['MatchNearNode', 'near', 'MatchNearExpression'],
         ['MatchValidateNode', 'validate', 'MatchValidationExpression'],
         ['ProcessingContext', 'role', 'ProcessingRole'],
-        ['RuleCondition', 'role', 'ProcessingRole'],
-        ['RuleCondition', 'operator', 'RuleConditionOperator'],
-        ['RuleCondition', 'target', 'RuleConditionTarget'],
-        ['RuleWhenQuantifier', 'quantifier', 'RuleContributorQuantifier'],
         ['ScanResult', 'role', 'ProcessingRole'],
         ['Warning', 'kind', 'WarningKind'],
         ['ValidateResult', 'recognition', 'RecognitionResult'],
@@ -371,25 +363,6 @@ function promoteNamedContractRefs(schemas) {
             namedRef(schemas[schemaName].anyOf[index], targetName),
         );
     }
-    if (!schemas.RuleWhenQuantifier)
-        throw new Error('Missing named contract RuleWhenQuantifier');
-    if (!Array.isArray(schemas.RuleWhen?.anyOf) || !schemas.RuleWhen.anyOf[2]) {
-        throw new Error('Missing reviewed union RuleWhen');
-    }
-    schemas.RuleWhen.anyOf[2] = namedRef(
-        schemas.RuleWhen.anyOf[2],
-        'RuleWhenQuantifier',
-    );
-    if (
-        !Array.isArray(schemas.RuleWhenNode?.anyOf) ||
-        !schemas.RuleWhenNode.anyOf[1]
-    ) {
-        throw new Error('Missing reviewed union RuleWhenNode');
-    }
-    schemas.RuleWhenNode.anyOf[1] = namedRef(
-        schemas.RuleWhenNode.anyOf[1],
-        'RuleWhenQuantifier',
-    );
 }
 
 /**
