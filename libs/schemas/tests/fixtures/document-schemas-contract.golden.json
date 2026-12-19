@@ -57,6 +57,41 @@
                 ],
                 "type": "object"
             },
+            "AccessCheckBlockDoc": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "required": [
+                            "all"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "any"
+                        ]
+                    }
+                ],
+                "properties": {
+                    "all": {
+                        "items": {
+                            "$ref": "#/definitions/AccessRuleCheckDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "any": {
+                        "items": {
+                            "$ref": "#/definitions/AccessRuleCheckDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "AccessCheckOperator": {
                 "enum": [
                     "is_in",
@@ -67,6 +102,31 @@
                     "after"
                 ],
                 "type": "string"
+            },
+            "AccessComparisonDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "context": {
+                        "type": "string"
+                    },
+                    "data_category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "operator": {
+                        "$ref": "#/definitions/AccessCheckOperator"
+                    },
+                    "user": {
+                        "type": "string"
+                    },
+                    "value": {}
+                },
+                "required": [
+                    "operator"
+                ],
+                "type": "object"
             },
             "AccessConditionBlockDoc": {
                 "additionalProperties": false,
@@ -198,29 +258,14 @@
                 "type": "string"
             },
             "AccessRuleCheckDoc": {
-                "additionalProperties": false,
-                "properties": {
-                    "context": {
-                        "type": "string"
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/AccessComparisonDoc"
                     },
-                    "data_category": {
-                        "type": "string"
-                    },
-                    "documentation": {
-                        "type": "string"
-                    },
-                    "operator": {
-                        "$ref": "#/definitions/AccessCheckOperator"
-                    },
-                    "user": {
-                        "type": "string"
-                    },
-                    "value": {}
-                },
-                "required": [
-                    "operator"
-                ],
-                "type": "object"
+                    {
+                        "$ref": "#/definitions/AccessCheckBlockDoc"
+                    }
+                ]
             },
             "AccessRuleDoc": {
                 "additionalProperties": false,

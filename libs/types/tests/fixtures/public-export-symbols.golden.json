@@ -1,5 +1,7 @@
 [
+    "AccessCheckBlockDoc",
     "AccessCheckOperator",
+    "AccessComparisonDoc",
     "AccessComparisonResult",
     "AccessConditionBlockDoc",
     "AccessDataTestDoc",

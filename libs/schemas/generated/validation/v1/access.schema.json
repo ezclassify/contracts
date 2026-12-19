@@ -64,6 +64,30 @@
             "required": ["id", "rules", "target_scheme"],
             "type": "object"
         },
+        "AccessCheckBlockDoc": {
+            "additionalProperties": false,
+            "anyOf": [{ "required": ["all"] }, { "required": ["any"] }],
+            "description": "A block that combines comparisons. It names at least one of `all` and `any`, and holds when every key it names holds.\n\nThere is no `none`. Negating a comparison would turn a subject attribute the subject does not have, which denies on its own, into a grant.",
+            "properties": {
+                "all": {
+                    "description": "Holds when every item holds. At least one item.",
+                    "items": { "$ref": "#/definitions/AccessRuleCheckDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "any": {
+                    "description": "Holds when at least one item holds. At least one item.",
+                    "items": { "$ref": "#/definitions/AccessRuleCheckDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
         "AccessCheckOperator": {
             "description": "How a check compares its operands.\n\n- `is_in`: the left value is one of the right values.\n- `contains_any`: the two sets share at least one value.\n- `superset`: the left set holds every right value.\n- `equals`: the two values are equal.\n- `gte`: the left value is at or above the right one.\n- `after`: the left value, a date and time, is later than the moment the   request is decided. It reads no right operand.",
             "enum": [
@@ -75,6 +99,37 @@
                 "after"
             ],
             "type": "string"
+        },
+        "AccessComparisonDoc": {
+            "additionalProperties": false,
+            "description": "One comparison of a subject attribute, a request context value, the data's concepts in a category, or a literal.\n\nThe left operand is `user`, or `context` when there is no `user`. The right operand is the first of `context`, `data_category` and `value` that is not already the left one.",
+            "properties": {
+                "context": {
+                    "description": "Dot-path into the caller-provided request context.",
+                    "type": "string"
+                },
+                "data_category": {
+                    "description": "A category whose concepts in the data are compared.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "operator": {
+                    "$ref": "#/definitions/AccessCheckOperator",
+                    "description": "How the operands are compared."
+                },
+                "user": {
+                    "description": "Dot-path into the subject's attributes.",
+                    "type": "string"
+                },
+                "value": {
+                    "description": "A literal compared against, when neither other operand is."
+                }
+            },
+            "required": ["operator"],
+            "type": "object"
         },
         "AccessConditionBlockDoc": {
             "additionalProperties": false,
@@ -189,35 +244,11 @@
             "type": "string"
         },
         "AccessRuleCheckDoc": {
-            "additionalProperties": false,
-            "description": "A check that compares a subject attribute, a request context value, the data's concepts in a category, or a literal.\n\nThe left operand is `user`, or `context` when there is no `user`. The right operand is the first of `context`, `data_category` and `value` that is not already the left one.",
-            "properties": {
-                "context": {
-                    "description": "Dot-path into the caller-provided request context.",
-                    "type": "string"
-                },
-                "data_category": {
-                    "description": "A category whose concepts in the data are compared.",
-                    "type": "string"
-                },
-                "documentation": {
-                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
-                    "type": "string"
-                },
-                "operator": {
-                    "$ref": "#/definitions/AccessCheckOperator",
-                    "description": "How the operands are compared."
-                },
-                "user": {
-                    "description": "Dot-path into the subject's attributes.",
-                    "type": "string"
-                },
-                "value": {
-                    "description": "A literal compared against, when neither other operand is."
-                }
-            },
-            "required": ["operator"],
-            "type": "object"
+            "anyOf": [
+                { "$ref": "#/definitions/AccessComparisonDoc" },
+                { "$ref": "#/definitions/AccessCheckBlockDoc" }
+            ],
+            "description": "The check a check rule makes.\n\nA check is exactly one of a single comparison or a block of `all` and `any`. A block item is itself a check, so blocks nest. A check never mixes the forms."
         },
         "AccessRuleDoc": {
             "additionalProperties": false,

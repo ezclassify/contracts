@@ -209,6 +209,12 @@ function accessView(schema) {
         { required: ['any'] },
         { required: ['none'] },
     ];
+    for (const list of ['all', 'any'])
+        defs.AccessCheckBlockDoc.properties[list].minItems = 1;
+    defs.AccessCheckBlockDoc.anyOf = [
+        { required: ['all'] },
+        { required: ['any'] },
+    ];
     defs.VocabularyDoc = inline(defs.VocabularyDoc, defs);
     defs.VocabularyDoc.minProperties = 1;
     return publish(

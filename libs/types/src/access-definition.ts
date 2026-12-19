@@ -129,8 +129,8 @@ export type AccessRuleGateDoc =
     | AccessConditionBlockDoc;
 
 /**
- * A check that compares a subject attribute, a request context value, the
- * data's concepts in a category, or a literal.
+ * One comparison of a subject attribute, a request context value, the data's
+ * concepts in a category, or a literal.
  *
  * The left operand is `user`, or `context` when there is no `user`. The right
  * operand is the first of `context`, `data_category` and `value` that is not
@@ -138,7 +138,7 @@ export type AccessRuleGateDoc =
  *
  * @public
  */
-export interface AccessRuleCheckDoc extends Documented {
+export interface AccessComparisonDoc extends Documented {
     /** Dot-path into the subject's attributes. */
     user?: string;
     /** Dot-path into the caller-provided request context. */
@@ -150,6 +150,33 @@ export interface AccessRuleCheckDoc extends Documented {
     /** A literal compared against, when neither other operand is. */
     value?: unknown;
 }
+
+/**
+ * A block that combines comparisons. It names at least one of `all` and
+ * `any`, and holds when every key it names holds.
+ *
+ * There is no `none`. Negating a comparison would turn a subject attribute
+ * the subject does not have, which denies on its own, into a grant.
+ *
+ * @public
+ */
+export interface AccessCheckBlockDoc extends Documented {
+    /** Holds when every item holds. At least one item. */
+    all?: AccessRuleCheckDoc[];
+    /** Holds when at least one item holds. At least one item. */
+    any?: AccessRuleCheckDoc[];
+}
+
+/**
+ * The check a check rule makes.
+ *
+ * A check is exactly one of a single comparison or a block of `all` and
+ * `any`. A block item is itself a check, so blocks nest. A check never mixes
+ * the forms.
+ *
+ * @public
+ */
+export type AccessRuleCheckDoc = AccessComparisonDoc | AccessCheckBlockDoc;
 
 /**
  * One access rule as a policy authors it.

@@ -1,5 +1,7 @@
 {
+    "AccessCheckBlockDoc": "export interface AccessCheckBlockDoc extends Documented { all?: AccessRuleCheckDoc[]; any?: AccessRuleCheckDoc[]; }",
     "AccessCheckOperator": "export type AccessCheckOperator = 'is_in' | 'contains_any' | 'superset' | 'equals' | 'gte' | 'after';",
+    "AccessComparisonDoc": "export interface AccessComparisonDoc extends Documented { user?: string; context?: string; data_category?: string; operator: AccessCheckOperator; value?: unknown; }",
     "AccessComparisonResult": "export interface AccessComparisonResult { left: AccessOperand; operator: string; right: AccessOperand; matched: boolean; missing?: unknown[]; }",
     "AccessConditionBlockDoc": "export interface AccessConditionBlockDoc extends Documented { all?: AccessRuleGateDoc[]; any?: AccessRuleGateDoc[]; none?: AccessRuleGateDoc[]; }",
     "AccessDataTestDoc": "export interface AccessDataTestDoc extends Documented { category: string; operator: AccessGateOperator; value?: string | number; }",
@@ -16,7 +18,7 @@
     "AccessRequirementsInput": "export interface AccessRequirementsInput { marking?: string; assertions?: Assertion[]; }",
     "AccessRule": "export type AccessRule = 'gte' | 'superset' | 'includes' | 'exact';",
     "AccessRuleActivation": "export interface AccessRuleActivation { matched: boolean; assertions: AssertionReference[]; contextPaths: string[]; }",
-    "AccessRuleCheckDoc": "export interface AccessRuleCheckDoc extends Documented { user?: string; context?: string; data_category?: string; operator: AccessCheckOperator; value?: unknown; }",
+    "AccessRuleCheckDoc": "export type AccessRuleCheckDoc = AccessComparisonDoc | AccessCheckBlockDoc;",
     "AccessRuleDescription": "export interface AccessRuleDescription { rule: RuleReference; access: ArtifactReference; scheme: ArtifactReference; name: string; description?: string; requirementText: string; whenText?: string; attributesNeeded: string[]; dependsOn: RuleReference[]; overrides: RuleReference[]; }",
     "AccessRuleDoc": "export interface AccessRuleDoc extends Documented { id: string; name: string; marking?: string; attribute?: string; category?: string; strategy?: AccessRule; view?: string; values?: Record<string, string>; when?: Documented & { data?: AccessRuleGateDoc; }; check?: AccessRuleCheckDoc; deny_reason?: string; }",
     "AccessRuleGateDoc": "export type AccessRuleGateDoc = AccessDataTestDoc | AccessNamedConditionRefDoc | AccessConditionBlockDoc;",
