@@ -228,8 +228,8 @@ export interface TestOptions {
     /** The text a `suggest` case filters concepts by. */
     filter?: string;
     /**
-     * Whether a `suggest` case also lists concepts the filter matches but the
-     * scheme's rules currently gate.
+     * Whether a `suggest` case also lists concepts the filter matches but a
+     * conflict with the marking forbids.
      */
     includeGated?: boolean;
     /** The outputs a process case writes into `renders`, by output address. */

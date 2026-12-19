@@ -628,7 +628,7 @@
                     "type": "string"
                 },
                 "includeGated": {
-                    "description": "Whether a `suggest` case also lists concepts the filter matches but the scheme's rules currently gate.",
+                    "description": "Whether a `suggest` case also lists concepts the filter matches but a conflict with the marking forbids.",
                     "type": "boolean"
                 },
                 "inputFormat": {

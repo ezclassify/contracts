@@ -711,25 +711,25 @@ export interface Suggestion {
      */
     source?: 'parse' | 'preset' | 'alias';
     /**
-     * True when this concept matches the active filter but is currently gated
-     * by the scheme's rules (a rule prerequisite is unmet, or a constraint
-     * forbids it). Gated suggestions are surfaced as non-selectable,
-     * explanatory rows so the user can see why the concept is unavailable. Only
-     * populated when the caller passes `includeGated: true` and a filter is
-     * active.
+     * True when this concept matches the active filter but cannot sit with
+     * what the marking holds: a forbidden combination or an exclusive choice.
+     * Gated suggestions are surfaced as non-selectable, explanatory rows so the
+     * user can see why the concept is unavailable. Only populated when the
+     * caller passes `includeGated: true` and a filter is active. A requirement
+     * never gates a concept; see `requires`.
      */
     gated?: boolean;
     /**
-     * When `gated` is true, the unmet prerequisite concept ids that would
-     * unlock this concept. Empty array when the concept is gated by a
-     * constraint with no specific prerequisite (e.g. mutual exclusion).
+     * The concept ids choosing this concept would newly require, as a hint on
+     * the option. The concept stays selectable; once chosen, what it requires
+     * is an ordinary validation error until it is added. Omitted when choosing
+     * it would require nothing the marking does not already owe.
      */
     requires?: string[];
     /**
      * Resolved operational display (rendered marking view) for each id in
-     * `requires`, index-aligned, so the unlock row can read "add X first" with
-     * the marking rather than the raw id. `requires` stays as the machine
-     * keys.
+     * `requires`, index-aligned, so the hint can read "also needs X" with the
+     * marking rather than the raw id. `requires` stays as the machine keys.
      */
     requiresDisplay?: string[];
 }
