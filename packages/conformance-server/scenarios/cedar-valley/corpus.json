@@ -31437,6 +31437,203 @@
                 "credential": "context-token",
                 "deployment": "open"
             },
+            "id": "document-form.load.scan.in-document",
+            "operationId": "ctxSchemeScan",
+            "request": {
+                "body": {
+                    "document": {
+                        "parts": [
+                            "C",
+                            "P"
+                        ],
+                        "whole": "INTERNAL"
+                    },
+                    "outputFormat": "short",
+                    "text": "(INTERNAL) Planning notes.\n(PUBLIC) Published background."
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/scan",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/scan"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "limits": {
+                            "regionsFound": 2,
+                            "status": "complete"
+                        },
+                        "results": [
+                            {
+                                "end": 10,
+                                "inner": "INTERNAL",
+                                "marking": "(INTERNAL)",
+                                "result": {
+                                    "appliedFixes": [
+                                        {
+                                            "action": "add",
+                                            "add": [
+                                                {
+                                                    "categoryId": "allow_sharing_with",
+                                                    "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                                }
+                                            ],
+                                            "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
+                                            "ruleId": "nonpublic-is-internal-by-default",
+                                            "triggerConceptIds": [
+                                                "INTERNAL"
+                                            ]
+                                        }
+                                    ],
+                                    "assertions": [
+                                        {
+                                            "categoryId": "level",
+                                            "conceptId": "INTERNAL",
+                                            "confidence": "certain",
+                                            "source": "parse"
+                                        },
+                                        {
+                                            "categoryId": "allow_sharing_with",
+                                            "conceptId": "CEDAR_VALLEY_DISTRICT",
+                                            "confidence": "inferred",
+                                            "source": "infer",
+                                            "sourceRule": "nonpublic-is-internal-by-default"
+                                        }
+                                    ],
+                                    "assessment": {
+                                        "collapsed": [],
+                                        "conflicts": [],
+                                        "emitted": [
+                                            {
+                                                "categoryId": "level",
+                                                "conceptId": "INTERNAL"
+                                            }
+                                        ],
+                                        "omitted": [
+                                            {
+                                                "categoryId": "allow_sharing_with",
+                                                "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                            }
+                                        ],
+                                        "unrepresentable": []
+                                    },
+                                    "displayColor": {
+                                        "background": "#1565c0",
+                                        "text": "#ffffff"
+                                    },
+                                    "errors": [],
+                                    "inputWasValid": true,
+                                    "notices": [],
+                                    "recognition": {
+                                        "status": "complete",
+                                        "surface": "marking",
+                                        "unmatched": []
+                                    },
+                                    "rendered": "I",
+                                    "valid": true,
+                                    "warnings": []
+                                },
+                                "role": "part",
+                                "start": 0,
+                                "type": "long",
+                                "wrapped": true
+                            },
+                            {
+                                "end": 35,
+                                "inner": "PUBLIC",
+                                "marking": "(PUBLIC)",
+                                "result": {
+                                    "appliedFixes": [],
+                                    "assertions": [
+                                        {
+                                            "categoryId": "level",
+                                            "conceptId": "PUBLIC",
+                                            "confidence": "certain",
+                                            "source": "parse"
+                                        }
+                                    ],
+                                    "assessment": {
+                                        "collapsed": [],
+                                        "conflicts": [],
+                                        "emitted": [
+                                            {
+                                                "categoryId": "level",
+                                                "conceptId": "PUBLIC"
+                                            }
+                                        ],
+                                        "omitted": [],
+                                        "unrepresentable": []
+                                    },
+                                    "displayColor": {
+                                        "background": "#2e7d32",
+                                        "text": "#ffffff"
+                                    },
+                                    "errors": [],
+                                    "inputWasValid": true,
+                                    "notices": [],
+                                    "recognition": {
+                                        "status": "complete",
+                                        "surface": "marking",
+                                        "unmatched": []
+                                    },
+                                    "rendered": "P",
+                                    "valid": true,
+                                    "warnings": []
+                                },
+                                "role": "part",
+                                "start": 27,
+                                "type": "long",
+                                "wrapped": true
+                            }
+                        ],
+                        "unmarked": [],
+                        "unread": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "b962e644276809102641b484b40b91e8547e1237ac9ef6ee2f66900f32cec16c",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "document-form: load: scan in its document"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
             "id": "document-form.load.process.4",
             "operationId": "ctxSchemeProcess",
             "request": {
@@ -38948,6 +39145,336 @@
                 "credential": "context-token",
                 "deployment": "open"
             },
+            "id": "document-form.set-document.scan.in-document",
+            "operationId": "ctxSchemeScan",
+            "request": {
+                "body": {
+                    "document": {
+                        "parts": [
+                            "C",
+                            "P"
+                        ],
+                        "whole": "CONFIDENTIAL"
+                    },
+                    "outputFormat": "short",
+                    "text": "(INTERNAL) Planning notes.\n(PUBLIC) Published background."
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/scan",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/scan"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "limits": {
+                            "regionsFound": 2,
+                            "status": "complete"
+                        },
+                        "results": [
+                            {
+                                "end": 10,
+                                "inner": "INTERNAL",
+                                "marking": "(INTERNAL)",
+                                "result": {
+                                    "appliedFixes": [
+                                        {
+                                            "action": "add",
+                                            "add": [
+                                                {
+                                                    "categoryId": "allow_sharing_with",
+                                                    "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                                }
+                                            ],
+                                            "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
+                                            "ruleId": "nonpublic-is-internal-by-default",
+                                            "triggerConceptIds": [
+                                                "INTERNAL"
+                                            ]
+                                        }
+                                    ],
+                                    "assertions": [
+                                        {
+                                            "categoryId": "level",
+                                            "conceptId": "INTERNAL",
+                                            "confidence": "certain",
+                                            "source": "parse"
+                                        },
+                                        {
+                                            "categoryId": "allow_sharing_with",
+                                            "conceptId": "CEDAR_VALLEY_DISTRICT",
+                                            "confidence": "inferred",
+                                            "source": "infer",
+                                            "sourceRule": "nonpublic-is-internal-by-default"
+                                        }
+                                    ],
+                                    "assessment": {
+                                        "collapsed": [],
+                                        "conflicts": [],
+                                        "emitted": [
+                                            {
+                                                "categoryId": "level",
+                                                "conceptId": "INTERNAL"
+                                            }
+                                        ],
+                                        "omitted": [
+                                            {
+                                                "categoryId": "allow_sharing_with",
+                                                "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                            }
+                                        ],
+                                        "unrepresentable": []
+                                    },
+                                    "displayColor": {
+                                        "background": "#1565c0",
+                                        "text": "#ffffff"
+                                    },
+                                    "errors": [],
+                                    "inputWasValid": true,
+                                    "notices": [],
+                                    "recognition": {
+                                        "status": "complete",
+                                        "surface": "marking",
+                                        "unmatched": []
+                                    },
+                                    "rendered": "I",
+                                    "valid": true,
+                                    "warnings": []
+                                },
+                                "role": "part",
+                                "start": 0,
+                                "type": "long",
+                                "wrapped": true
+                            },
+                            {
+                                "end": 35,
+                                "inner": "PUBLIC",
+                                "marking": "(PUBLIC)",
+                                "result": {
+                                    "appliedFixes": [],
+                                    "assertions": [
+                                        {
+                                            "categoryId": "level",
+                                            "conceptId": "PUBLIC",
+                                            "confidence": "certain",
+                                            "source": "parse"
+                                        }
+                                    ],
+                                    "assessment": {
+                                        "collapsed": [],
+                                        "conflicts": [],
+                                        "emitted": [
+                                            {
+                                                "categoryId": "level",
+                                                "conceptId": "PUBLIC"
+                                            }
+                                        ],
+                                        "omitted": [],
+                                        "unrepresentable": []
+                                    },
+                                    "displayColor": {
+                                        "background": "#2e7d32",
+                                        "text": "#ffffff"
+                                    },
+                                    "errors": [],
+                                    "inputWasValid": true,
+                                    "notices": [],
+                                    "recognition": {
+                                        "status": "complete",
+                                        "surface": "marking",
+                                        "unmatched": []
+                                    },
+                                    "rendered": "P",
+                                    "valid": true,
+                                    "warnings": []
+                                },
+                                "role": "part",
+                                "start": 27,
+                                "type": "long",
+                                "wrapped": true
+                            }
+                        ],
+                        "unmarked": [],
+                        "unread": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "b962e644276809102641b484b40b91e8547e1237ac9ef6ee2f66900f32cec16c",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "document-form: set-document: scan in its document"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
+            "id": "document-form.set-document.process.in-document",
+            "operationId": "ctxSchemeProcess",
+            "request": {
+                "body": {
+                    "context": {
+                        "partOf": {
+                            "rendered": "CONFIDENTIAL"
+                        },
+                        "role": "part"
+                    },
+                    "input": "INTERNAL",
+                    "outputFormat": "short"
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/process",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/process"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "appliedFixes": [
+                            {
+                                "action": "add",
+                                "add": [
+                                    {
+                                        "categoryId": "allow_sharing_with",
+                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                    }
+                                ],
+                                "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
+                                "ruleId": "nonpublic-is-internal-by-default",
+                                "triggerConceptIds": [
+                                    "INTERNAL"
+                                ]
+                            }
+                        ],
+                        "assertions": [
+                            {
+                                "categoryId": "level",
+                                "conceptId": "INTERNAL",
+                                "confidence": "certain",
+                                "source": "parse"
+                            },
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "conceptId": "CEDAR_VALLEY_DISTRICT",
+                                "confidence": "inferred",
+                                "source": "infer",
+                                "sourceRule": "nonpublic-is-internal-by-default"
+                            }
+                        ],
+                        "assessment": {
+                            "collapsed": [],
+                            "conflicts": [],
+                            "emitted": [
+                                {
+                                    "categoryId": "level",
+                                    "conceptId": "INTERNAL"
+                                }
+                            ],
+                            "omitted": [
+                                {
+                                    "categoryId": "allow_sharing_with",
+                                    "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                }
+                            ],
+                            "unrepresentable": []
+                        },
+                        "displayColor": {
+                            "background": "#1565c0",
+                            "text": "#ffffff"
+                        },
+                        "errors": [],
+                        "inputWasValid": true,
+                        "notices": [],
+                        "proposedFixes": [],
+                        "recognition": {
+                            "corrections": [],
+                            "status": "complete",
+                            "surface": "marking",
+                            "unmatched": []
+                        },
+                        "rendered": "I",
+                        "renders": {},
+                        "valid": true,
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "b962e644276809102641b484b40b91e8547e1237ac9ef6ee2f66900f32cec16c",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "document-form: set-document: process in its document"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
             "id": "document-form.set-document.process.2",
             "operationId": "ctxSchemeProcess",
             "request": {
@@ -41412,6 +41939,203 @@
                 "statusDeclaredInContract": true
             },
             "summary": "document-form: edit-body: scan: 1"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
+            "id": "document-form.edit-body.scan.1.in-document",
+            "operationId": "ctxSchemeScan",
+            "request": {
+                "body": {
+                    "document": {
+                        "parts": [
+                            "C",
+                            "P"
+                        ],
+                        "whole": "CONFIDENTIAL"
+                    },
+                    "outputFormat": "short",
+                    "text": "(CONFIDENTIAL) Planning notes.\n(PUBLIC) Published background."
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/scan",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/scan"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "limits": {
+                            "regionsFound": 2,
+                            "status": "complete"
+                        },
+                        "results": [
+                            {
+                                "end": 14,
+                                "inner": "CONFIDENTIAL",
+                                "marking": "(CONFIDENTIAL)",
+                                "result": {
+                                    "appliedFixes": [
+                                        {
+                                            "action": "add",
+                                            "add": [
+                                                {
+                                                    "categoryId": "allow_sharing_with",
+                                                    "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                                }
+                                            ],
+                                            "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
+                                            "ruleId": "nonpublic-is-internal-by-default",
+                                            "triggerConceptIds": [
+                                                "CONFIDENTIAL"
+                                            ]
+                                        }
+                                    ],
+                                    "assertions": [
+                                        {
+                                            "categoryId": "level",
+                                            "conceptId": "CONFIDENTIAL",
+                                            "confidence": "certain",
+                                            "source": "parse"
+                                        },
+                                        {
+                                            "categoryId": "allow_sharing_with",
+                                            "conceptId": "CEDAR_VALLEY_DISTRICT",
+                                            "confidence": "inferred",
+                                            "source": "infer",
+                                            "sourceRule": "nonpublic-is-internal-by-default"
+                                        }
+                                    ],
+                                    "assessment": {
+                                        "collapsed": [],
+                                        "conflicts": [],
+                                        "emitted": [
+                                            {
+                                                "categoryId": "level",
+                                                "conceptId": "CONFIDENTIAL"
+                                            }
+                                        ],
+                                        "omitted": [
+                                            {
+                                                "categoryId": "allow_sharing_with",
+                                                "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                            }
+                                        ],
+                                        "unrepresentable": []
+                                    },
+                                    "displayColor": {
+                                        "background": "#6a1b9a",
+                                        "text": "#ffffff"
+                                    },
+                                    "errors": [],
+                                    "inputWasValid": true,
+                                    "notices": [],
+                                    "recognition": {
+                                        "status": "complete",
+                                        "surface": "marking",
+                                        "unmatched": []
+                                    },
+                                    "rendered": "C",
+                                    "valid": true,
+                                    "warnings": []
+                                },
+                                "role": "part",
+                                "start": 0,
+                                "type": "long",
+                                "wrapped": true
+                            },
+                            {
+                                "end": 39,
+                                "inner": "PUBLIC",
+                                "marking": "(PUBLIC)",
+                                "result": {
+                                    "appliedFixes": [],
+                                    "assertions": [
+                                        {
+                                            "categoryId": "level",
+                                            "conceptId": "PUBLIC",
+                                            "confidence": "certain",
+                                            "source": "parse"
+                                        }
+                                    ],
+                                    "assessment": {
+                                        "collapsed": [],
+                                        "conflicts": [],
+                                        "emitted": [
+                                            {
+                                                "categoryId": "level",
+                                                "conceptId": "PUBLIC"
+                                            }
+                                        ],
+                                        "omitted": [],
+                                        "unrepresentable": []
+                                    },
+                                    "displayColor": {
+                                        "background": "#2e7d32",
+                                        "text": "#ffffff"
+                                    },
+                                    "errors": [],
+                                    "inputWasValid": true,
+                                    "notices": [],
+                                    "recognition": {
+                                        "status": "complete",
+                                        "surface": "marking",
+                                        "unmatched": []
+                                    },
+                                    "rendered": "P",
+                                    "valid": true,
+                                    "warnings": []
+                                },
+                                "role": "part",
+                                "start": 31,
+                                "type": "long",
+                                "wrapped": true
+                            }
+                        ],
+                        "unmarked": [],
+                        "unread": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "b962e644276809102641b484b40b91e8547e1237ac9ef6ee2f66900f32cec16c",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "document-form: edit-body: scan: 1 in its document"
         },
         {
             "auth": {
