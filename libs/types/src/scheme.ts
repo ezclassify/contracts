@@ -770,8 +770,9 @@ export type ConceptNoticeType = 'warning' | 'admonition';
 
 /**
  * Regulatory or handling notice attached to a concept: the text the marking
- * requires, what kind of notice it is, whether showing it is mandatory, and an
- * optional condition that gates it.
+ * requires, what kind of notice it is, and whether showing it is mandatory.
+ * Whether a notice applies to a marking is the engine's to decide; a result
+ * carries the notices that apply as `CollectedNotice` entries.
  *
  * Where the text appears and how it is styled are the host's to decide. A
  * scheme states what has to be said, not where the document says it.
@@ -783,8 +784,6 @@ export interface ConceptNotice {
     required: boolean;
     /** The notice text the marking requires. */
     text: string;
-    /** Only show when this concept is also present */
-    condition?: string;
     /**
      * The value this notice is registered under, keyed by view.
      *
@@ -807,6 +806,17 @@ export interface ConceptNotice {
  * substitutable for the other.
  */
 export type NoticeViewValues = Record<string, string>;
+
+/**
+ * A concept notice as the engine holds it after loading, with the concept
+ * that gates it.
+ *
+ * @internal
+ */
+export interface LoadedConceptNotice extends ConceptNotice {
+    /** The notice applies only when this concept is also asserted. */
+    condition?: string;
+}
 
 /**
  * A notice that was resolved and collected for a specific concept in a
@@ -980,7 +990,12 @@ export interface ConceptApplicability {
     note?: string;
 }
 
-/** Structured documentation for a concept, with basic/detailed typing. */
+/**
+ * Structured documentation for a concept as the engine holds it after
+ * loading, with basic/detailed typing.
+ *
+ * @internal
+ */
 export interface ConceptDocumentation {
     /** Human-readable definition of this concept (basic, shown in tooltips) */
     definition?: string;
@@ -992,7 +1007,7 @@ export interface ConceptDocumentation {
     /** Applicability metadata: which organizations use this concept (detailed) */
     applicability?: ConceptApplicability;
     /** Regulatory or handling notices (basic, always surfaced when present) */
-    notices?: ConceptNotice[];
+    notices?: LoadedConceptNotice[];
 }
 
 /**
