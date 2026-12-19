@@ -424,14 +424,15 @@ export interface CtxSchemeProcessRequestBody {
      */
     surface?: string;
     /**
-     * Part markings the whole must cover. The whole is judged as covering
-     * them: a part it does not cover is an error, and so is a part that does
-     * not read as a marking. Every rank floor is worked out against the whole
-     * and these parts together, so a raise never lands below what a part
-     * needs, and every proposed fix is proven with them, as
-     * `ProcessResult.proposedFixes` states. Each entry is a marking in one of
-     * the scheme's part formats, or any format the scheme reads. Empty or
-     * absent, the whole stands alone.
+     * Part markings the whole must cover. The whole is judged as covering them:
+     * a part it does not cover is an error, and so is a part that does not read
+     * as a marking. Every rank floor is worked out against the whole and these
+     * parts together, so a raise never lands below what a part needs, and every
+     * proposed fix is proven with them, as `ProcessResult.proposedFixes`
+     * states. Each entry is a marking in one of the scheme's part formats, or
+     * any format the scheme reads. Absent, the marking is judged on its own. A
+     * list, even an empty one, makes it the whole of the document those parts
+     * belong to, so the document's own whole requirements apply too.
      */
     parts?: string[];
     /**
@@ -653,11 +654,13 @@ export interface CtxSchemeValidateRequestBody {
      */
     surface?: string;
     /**
-     * Part markings the whole must cover. The whole is judged as covering
-     * them: a part it does not cover is an error, and so is a part that does
-     * not read as a marking. Each entry is a marking in one of the scheme's
-     * part formats, or any format the scheme reads. Empty or absent, the whole
-     * stands alone.
+     * Part markings the whole must cover. The whole is judged as covering them:
+     * a part it does not cover is an error, and so is a part that does not read
+     * as a marking. Each entry is a marking in one of the scheme's part
+     * formats, or any format the scheme reads. Absent, the marking is judged on
+     * its own. A list, even an empty one, makes it the whole of the document
+     * those parts belong to, so the document's own whole requirements apply
+     * too.
      */
     parts?: string[];
 }
