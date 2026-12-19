@@ -2765,6 +2765,12 @@ components:
             The output each found marking is rendered back in. For a scheme that declares `render.surfaces`, an output
             as the scheme document's `render.surfaces` defines it. Omitted or empty, each marking is written as
             `ScanResult.type` describes.
+        document:
+          $ref: "#/components/schemas/ScanDocumentMarkings"
+          description: >-
+            The markings the document carries outside `text`, for text that is one piece of a larger document, such as
+            one field of a form. Whether the scheme requires a part marking, and so what `unmarked` reports, is judged
+            for the document `text` and these markings form together. Absent, `text` is the whole document.
       required:
         - text
       additionalProperties: false
@@ -6305,6 +6311,31 @@ components:
 
         The tree structure allows arbitrarily deep boolean logic within a rule's trigger condition. Leaf nodes test
         assertion or context state; inner nodes combine them with OR (`any`), AND (`all`), or NOT-OR (`none`).
+    ScanDocumentMarkings:
+      type: object
+      properties:
+        whole:
+          type: string
+          description: >-
+            The document's whole marking, as text, in any format the scheme reads a whole in. Absent, the document has
+            no whole outside the scanned text.
+        parts:
+          type: array
+          items:
+            type: string
+          description: >-
+            Part markings the document holds outside the scanned text, such as those in other fields. Each entry is a
+            marking in one of the scheme's part formats, or any format the scheme reads. Empty or absent, the document
+            holds no part outside the scanned text.
+      additionalProperties: false
+      description: >-
+        The markings a document carries outside the text a scan reads.
+
+
+        A host that scans one field of a form holds the rest of the document elsewhere: the whole in a header field,
+        parts in sibling fields. A scheme's part requirement can depend on them, so the scan is told about them. They
+        decide only whether a part marking is required. They are not scanned, and no entry of `results` or `unread`
+        comes from them.
     ScanLimits:
       type: object
       properties:
@@ -6350,12 +6381,22 @@ components:
           description: >-
             Failed part marking reads with recognition evidence, in document order. Delimiters alone do not qualify.
             Text beyond a stopped scan is absent.
+        unmarked:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScanUnmarkedSpan"
+          description: >-
+            The spans of `text` that no part marking governs, in document order, listed only where the scheme requires a
+            part marking for the document `text` and the request's `document` form together. Empty when the scheme has
+            no parts, requires none, or its requirement does not hold for that document. Text beyond a stopped scan is
+            absent: when `limits.status` is `resource-limit`, the spans cover only the text the scan read.
         limits:
           $ref: "#/components/schemas/ScanLimits"
           description: How far the scan got, and what stopped it.
       required:
         - results
         - unread
+        - unmarked
         - limits
       description: >-
         What a scan answers on the wire.
@@ -6458,6 +6499,24 @@ components:
 
         `complete` means the whole document was offered to recognition. `resource-limit` means the budget was spent or
         the caller aborted.
+    ScanUnmarkedSpan:
+      type: object
+      properties:
+        start:
+          type: integer
+          description: Start position in the input text
+        end:
+          type: integer
+          description: End position in the input text
+      required:
+        - start
+        - end
+      description: >-
+        A span of scanned text that no part marking governs, where the scheme requires one.
+
+
+        How much text a part marking governs is the scheme's to say. `start`/`end` are offsets in UTF-16 code units in
+        the input text, as on `ScanResult`.
     SchemeScope:
       type: object
       properties:

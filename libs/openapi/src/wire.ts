@@ -46,8 +46,10 @@ import type {
     ReferenceSurfaceLabel,
     RenderAssessment,
     RenderPreservation,
+    ScanDocumentMarkings,
     ScanLimits,
     ScanResult,
+    ScanUnmarkedSpan,
     UnreadMark,
     Vocabulary,
     SchemeStructuralView,
@@ -503,6 +505,14 @@ export interface CtxSchemeScanRequestBody {
      * as `ScanResult.type` describes.
      */
     outputFormat?: string;
+    /**
+     * The markings the document carries outside `text`, for text that is one
+     * piece of a larger document, such as one field of a form. Whether the
+     * scheme requires a part marking, and so what `unmarked` reports, is
+     * judged for the document `text` and these markings form together.
+     * Absent, `text` is the whole document.
+     */
+    document?: ScanDocumentMarkings;
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/aggregate */
@@ -911,6 +921,15 @@ export interface ScanResponseBody {
      * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
      */
     unread: UnreadMark[];
+    /**
+     * The spans of `text` that no part marking governs, in document order,
+     * listed only where the scheme requires a part marking for the document
+     * `text` and the request's `document` form together. Empty when the scheme
+     * has no parts, requires none, or its requirement does not hold for that
+     * document. Text beyond a stopped scan is absent: when `limits.status` is
+     * `resource-limit`, the spans cover only the text the scan read.
+     */
+    unmarked: ScanUnmarkedSpan[];
     /** How far the scan got, and what stopped it. */
     limits: ScanLimits;
 }

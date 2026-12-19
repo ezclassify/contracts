@@ -133,10 +133,64 @@ export interface ScanOptions {
      */
     outputFormat?: string;
     /**
+     * The markings the document carries outside the scanned text, for text
+     * that is one piece of a larger document, such as one field of a form.
+     * Whether the scheme requires a part marking, and so what `unmarked`
+     * reports, is judged for the document the text and these markings form
+     * together. Absent, the text is the whole document.
+     */
+    document?: ScanDocumentMarkings;
+    /**
      * Abort signal for the operation. A remote adapter cancels the in-flight
      * request; an in-process engine may ignore it.
      */
     signal?: AbortSignal;
+}
+
+/**
+ * The markings a document carries outside the text a scan reads.
+ *
+ * A host that scans one field of a form holds the rest of the document
+ * elsewhere: the whole in a header field, parts in sibling fields. A scheme's
+ * part requirement can depend on them, so the scan is told about them. They
+ * decide only whether a part marking is required. They are not scanned, and no
+ * entry of `results` or `unread` comes from them.
+ */
+export interface ScanDocumentMarkings {
+    /**
+     * The document's whole marking, as text, in any format the scheme reads a
+     * whole in. Absent, the document has no whole outside the scanned text.
+     */
+    whole?: string;
+    /**
+     * Part markings the document holds outside the scanned text, such as
+     * those in other fields. Each entry is a marking in one of the scheme's
+     * part formats, or any format the scheme reads. Empty or absent, the
+     * document holds no part outside the scanned text.
+     */
+    parts?: string[];
+}
+
+/**
+ * A span of scanned text that no part marking governs, where the scheme
+ * requires one.
+ *
+ * How much text a part marking governs is the scheme's to say. `start`/`end`
+ * are offsets in UTF-16 code units in the input text, as on `ScanResult`.
+ */
+export interface ScanUnmarkedSpan {
+    /**
+     * Start position in the input text
+     *
+     * @asType integer
+     */
+    start: number;
+    /**
+     * End position in the input text
+     *
+     * @asType integer
+     */
+    end: number;
 }
 
 /**
@@ -346,7 +400,8 @@ export interface ScanLimits {
  * so the limit report travels beside the markings on every scan instead of
  * behind a second call. A caller whose next step depends on completeness reads
  * `limits`; one that only highlights matches reads `results`. A caller that
- * shows the author what is wrong with the document reads `unread` too.
+ * shows the author what is wrong with the document reads `unread` and
+ * `unmarked` too.
  */
 export interface ScanOutcome {
     /** The markings the scan found, in document order. */
@@ -356,6 +411,16 @@ export interface ScanOutcome {
      * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
      */
     unread: UnreadMark[];
+    /**
+     * The spans of the text that no part marking governs, in document order,
+     * listed only where the scheme requires a part marking for the document
+     * the text and `ScanOptions.document` form together. Empty when the
+     * scheme has no parts, requires none, or its requirement does not hold
+     * for that document. Text beyond a stopped scan is absent: when
+     * `limits.status` is `resource-limit`, the spans cover only the text the
+     * scan read.
+     */
+    unmarked: ScanUnmarkedSpan[];
     /** How far the scan got, and what stopped it. */
     limits: ScanLimits;
 }
