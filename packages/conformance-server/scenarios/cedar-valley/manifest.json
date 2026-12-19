@@ -5,13 +5,13 @@
     },
     "corpusVersion": "v1",
     "coverage": {
-        "cases": 249,
+        "cases": 222,
         "operationsCovered": 26
     },
     "generation": {
         "contentDigest": "sha256:16fb271b52d3f28da5da1b4c283b962869984b46643c93aa8404c37dd3dd5593",
         "generator": "ezclassify-integration-scenario-recorder",
-        "generatorDigest": "sha256:53940e918a9cea0f54a46e690c50eb7e8ecac9e05a1fb54bfcb9ce422e6376f9"
+        "generatorDigest": "sha256:248b400be572d359c485112776869a2c04a1e491f2478cb216cff71cdad17caf"
     },
     "recordedResponseHeaders": [
         "allow",
