@@ -39,7 +39,6 @@ import type {
     GuideRuleSelection,
     GuideScanResult,
     GuideStructuralView,
-    MarkingColorRule,
     ProcessResult,
     ProcessingContext,
     ReadinessWarning,
@@ -127,8 +126,6 @@ export interface SchemeSummaryResponseBody {
     marking?: string;
     /** Single-category scheme-default color source, when category mode is used. */
     colorFrom?: string;
-    /** Ordered rule-driven color outcomes, when rule mode is used. */
-    colorRules?: MarkingColorRule[];
     /**
      * Whether a part is read with its whole (`part.read_with_whole`). Omitted
      * or false for a scheme without parts.

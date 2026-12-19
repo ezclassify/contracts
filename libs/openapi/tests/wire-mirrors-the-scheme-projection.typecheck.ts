@@ -60,7 +60,6 @@ expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
             | 'guidance'
             | 'marking'
             | 'colorFrom'
-            | 'colorRules'
             | 'roleAware'
             | 'vocabulary'
             | 'referenceSurfaceLabel'

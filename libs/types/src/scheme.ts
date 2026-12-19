@@ -1020,7 +1020,11 @@ export interface ConceptColor {
     text: string;
 }
 
-/** Ordered scheme-default or host display-color override. */
+/**
+ * Ordered scheme-default display-color rule.
+ *
+ * @internal
+ */
 export interface MarkingColorRule {
     /**
      * Assertion-set condition. Omit only on the final rule to create the

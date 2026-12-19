@@ -14,7 +14,6 @@ import type {
     ConceptNotice,
     EachAffix,
     EmbeddedMarkingStyle,
-    MarkingColorRule,
     ProcessingRole,
     ReferenceSurfaceLabel,
     Rollup,
@@ -297,11 +296,6 @@ export interface SchemeMetaView {
      */
     colorFrom?: string;
     /**
-     * Ordered scheme-default compound color rules. First matching rule wins;
-     * consuming hosts retain final presentation precedence.
-     */
-    colorRules?: MarkingColorRule[];
-    /**
      * Default scope ID applied when none is selected. Present exactly when the
      * scheme declares at least one scope.
      */
@@ -462,8 +456,6 @@ export interface SchemePublicView {
     marking?: string;
     /** Category whose selected concept supplies the marking color. */
     colorFrom?: string;
-    /** Ordered compound color rules; first matching rule wins. */
-    colorRules?: MarkingColorRule[];
     /** See {@link SchemeMetaView.defaultScope}. */
     defaultScope?: string;
     /** Display label for the scope selector. */

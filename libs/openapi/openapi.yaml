@@ -7595,20 +7595,6 @@ components:
         - reason
       additionalProperties: false
       description: Input for an analyst-selected rule that lexical scanning missed.
-    MarkingColorRule:
-      type: object
-      properties:
-        when:
-          $ref: "#/components/schemas/RuleWhen"
-          description: >-
-            Assertion-set condition. Omit only on the final rule to create the standard unconditional/anything-else
-            fallback.
-        color:
-          $ref: "#/components/schemas/ConceptColor"
-          description: Complete background/text pair to use when the condition matches.
-      required:
-        - color
-      description: Ordered scheme-default or host display-color override.
     MarkingValidation:
       type: object
       properties:
@@ -9104,11 +9090,6 @@ components:
         colorFrom:
           type: string
           description: Single-category scheme-default color source, when category mode is used.
-        colorRules:
-          type: array
-          items:
-            $ref: "#/components/schemas/MarkingColorRule"
-          description: Ordered rule-driven color outcomes, when rule mode is used.
         roleAware:
           type: boolean
           description: Whether a part is read with its whole (`part.read_with_whole`). Omitted or false for a scheme without parts.

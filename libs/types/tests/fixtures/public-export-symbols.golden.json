@@ -259,7 +259,6 @@
     "LocalSchemeEngineAdapter",
     "ManualGuideSelection",
     "ManualGuideSelectionInput",
-    "MarkingColorRule",
     "MarkingColorRuleDoc",
     "MarkingSchemeRefDoc",
     "MarkingValidation",

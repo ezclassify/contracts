@@ -17,7 +17,6 @@ import type {
     DiffResult,
     Selectable,
     Vocabulary,
-    MarkingColorRule,
     ProcessingRole,
     RecognitionLimit,
     ReferenceSurfaceLabel,
