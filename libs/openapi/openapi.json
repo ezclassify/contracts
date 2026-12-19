@@ -10332,6 +10332,10 @@
             "type": "boolean",
             "description": "Whether the scheme declares parts. False: nothing is read as a part, no part is required, and a request that names the part role is refused."
           },
+          "hasWholeCategoryRequirements": {
+            "type": "boolean",
+            "description": "Whether the scheme names categories a whole marking must carry, under any condition. Which categories, and when, stay with the runtime."
+          },
           "vocabulary": {
             "$ref": "#/components/schemas/Vocabulary",
             "description": "Display vocabulary: the scheme's `vocabulary` terms, followed by `whole` and `part` from `whole.called` and `part.called` when stated."
@@ -10397,6 +10401,7 @@
           "version",
           "name",
           "hasParts",
+          "hasWholeCategoryRequirements",
           "referenceSurfaceLabel"
         ],
         "description": "Context scheme summary response."

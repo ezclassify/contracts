@@ -557,8 +557,9 @@ export interface SchemePublicView {
     /**
      * How much text a part marking governs in a document audit: 'paragraph'
      * (default) or 'until-next', from `part.governs`. The engine's own view
-     * carries it exactly when the scheme has parts; a view built from the
-     * REST scheme summary does not.
+     * carries it exactly when the scheme has parts. The REST scheme summary
+     * leaves it out, because the summary describes the scheme without
+     * revealing its rules.
      */
     partScope?: 'paragraph' | 'until-next';
     /**
@@ -567,8 +568,15 @@ export interface SchemePublicView {
      */
     hasParts: boolean;
     /**
-     * Role and whole-category requirements of the composed scheme.
-     * Present on the engine's own view, omitted from the REST scheme summary.
+     * Whether the scheme names categories a whole marking must carry, under
+     * any condition. It says nothing about which categories or when, so a UI
+     * can tell an author to expect them without learning the rule.
+     */
+    hasWholeCategoryRequirements: boolean;
+    /**
+     * Role and whole-category requirements of the composed scheme. Present on
+     * the engine's own view. The REST scheme summary leaves it out, because
+     * the summary describes the scheme without revealing its rules.
      */
     markingRequirements?: MarkingRequirements;
 }

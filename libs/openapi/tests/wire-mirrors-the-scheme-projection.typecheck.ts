@@ -69,7 +69,10 @@ expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
             | 'defaultScope'
             | 'scopeLabel'
         > &
-            Pick<SchemePublicView, 'hasParts'> &
+            Pick<
+                SchemePublicView,
+                'hasParts' | 'hasWholeCategoryRequirements'
+            > &
             Pick<
                 SchemeMetaView,
                 | 'defaultRenderFormat'

@@ -140,6 +140,11 @@ export interface SchemeSummaryResponseBody {
      */
     hasParts: boolean;
     /**
+     * Whether the scheme names categories a whole marking must carry, under
+     * any condition. Which categories, and when, stay with the runtime.
+     */
+    hasWholeCategoryRequirements: boolean;
+    /**
      * Display vocabulary: the scheme's `vocabulary` terms, followed by `whole`
      * and `part` from `whole.called` and `part.called` when stated.
      */
