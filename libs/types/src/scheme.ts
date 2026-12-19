@@ -144,6 +144,8 @@ export type RankSpec =
 /**
  * A single predicate that tests one category's assertions (e.g., has_content,
  * count_gt, min_rank).
+ *
+ * @internal
  */
 export interface Condition {
     /**
@@ -171,6 +173,8 @@ export interface Condition {
 /**
  * A node in a when-block tree: either a leaf condition or a nested any/all/none
  * quantifier.
+ *
+ * @internal
  */
 export type WhenNode =
     | Condition
@@ -196,6 +200,8 @@ export type WhenNode =
  * - Array form: all conditions must pass (single-set AND)
  * - Object with any/all/none: standard OR/AND/NOT-OR over leaf or nested nodes
  *   Multiple quantifier keys on the same object are AND'd together.
+ *
+ * @internal
  */
 export type When =
     | Condition[]
@@ -1999,37 +2005,6 @@ export interface EmbeddedMarkingStyle {
     autoInsert?: EmbeddedMarkingStyleAutoInsert;
 }
 
-/** A test of whether the document carries a marking in a role. */
-export interface PresenceTest {
-    /** The role whose marking the document carries. */
-    present: ProcessingRole;
-}
-
-/** Whether a document needs a marking in a role: always, never, or while a condition or presence test holds. */
-export type RoleRequirement =
-    | boolean
-    | {
-          /** The condition or presence test under which the marking is needed. */
-          when: When | PresenceTest;
-      };
-
-/** The scheme's requirements for document markings, with named conditions resolved. */
-export interface MarkingRequirements {
-    /** When the document needs a whole marking. */
-    whole: RoleRequirement;
-    /** When body text needs part markings. Absent when the scheme has no parts. */
-    part?: RoleRequirement;
-    /** Conditions on the whole across all surfaces, in composition order. Omitted when empty. */
-    wholeCategories?: Array<{
-        /** Whether this requirement applies only when auditing a document. */
-        documentOnly?: boolean;
-        /** Category ids the whole must carry when the condition holds. */
-        categories: string[];
-        /** The resolved condition on the whole and its contributors. */
-        when: When;
-    }>;
-}
-
 /** A singular/plural display-word pair. */
 export interface Term {
     /** The word for one, such as `rule`. */
@@ -2468,11 +2443,6 @@ export interface Scheme {
      * has parts.
      */
     partScope?: 'paragraph' | 'until-next';
-    /**
-     * Role and whole-category requirements of the composed scheme.
-     * Present on the engine's own view, omitted from the REST scheme summary.
-     */
-    markingRequirements?: MarkingRequirements;
 }
 
 /**

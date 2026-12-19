@@ -17,7 +17,6 @@ import type {
     MarkingColorRule,
     ProcessingRole,
     ReferenceSurfaceLabel,
-    MarkingRequirements,
     Rollup,
     SortType,
     TierComposition,
@@ -573,12 +572,6 @@ export interface SchemePublicView {
      * can tell an author to expect them without learning the rule.
      */
     hasWholeCategoryRequirements: boolean;
-    /**
-     * Role and whole-category requirements of the composed scheme. Present on
-     * the engine's own view. The REST scheme summary leaves it out, because
-     * the summary describes the scheme without revealing its rules.
-     */
-    markingRequirements?: MarkingRequirements;
 }
 
 /**
