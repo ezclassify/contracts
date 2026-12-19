@@ -4711,6 +4711,35 @@
         ],
         "description": "Resolved view of a concept, suitable for display and adapter consumers.\n\nReturned by `SchemeEngineAdapter.getConceptsInCategory()`. Field names mirror the YAML `ConceptDoc` shape. `position` and `rank` are concrete numbers (already resolved from relative specs by the loader).\n\n`rulesReferencing` is populated by `buildSchemeView` (Handbook) and omitted by `getConceptsInCategory`; treat it as absent unless explicitly set."
       },
+      "Condition": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/RuleConditionTarget",
+            "description": "Which assertion set to evaluate against: 'self' (default), 'context' (the whole marking), or 'contributors' (every set that fed an aggregate)."
+          },
+          "role": {
+            "$ref": "#/components/schemas/ProcessingRole",
+            "description": "Check the processing context role instead of assertions. When set, category/operator are ignored."
+          },
+          "category": {
+            "type": "string",
+            "description": "Id of the category whose assertions the operator tests."
+          },
+          "operator": {
+            "$ref": "#/components/schemas/RuleConditionOperator",
+            "description": "The test to apply to the category's assertions."
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests."
+          }
+        },
+        "description": "A single predicate that tests one category's assertions (e.g., has_content, count_gt, min_rank)."
+      },
       "ConditionalDefaultConcept": {
         "type": "object",
         "properties": {
@@ -9039,6 +9068,51 @@
         ],
         "description": "Ordered scheme-default or host display-color override."
       },
+      "MarkingRequirements": {
+        "type": "object",
+        "properties": {
+          "whole": {
+            "$ref": "#/components/schemas/RoleRequirement",
+            "description": "When the document needs a whole marking."
+          },
+          "part": {
+            "$ref": "#/components/schemas/RoleRequirement",
+            "description": "When body text needs part markings. Absent when the scheme has no parts."
+          },
+          "wholeCategories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "documentOnly": {
+                  "type": "boolean",
+                  "description": "Whether this requirement applies only when auditing a document."
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Category ids the whole must carry when the condition holds."
+                },
+                "when": {
+                  "$ref": "#/components/schemas/When",
+                  "description": "The resolved condition on the whole and its contributors."
+                }
+              },
+              "required": [
+                "categories",
+                "when"
+              ]
+            },
+            "description": "Conditions on the whole across all surfaces, in composition order. Omitted when empty."
+          }
+        },
+        "required": [
+          "whole"
+        ],
+        "description": "The scheme's requirements for document markings, with named conditions resolved."
+      },
       "MarkingValidation": {
         "type": "object",
         "properties": {
@@ -9399,6 +9473,19 @@
           "type": "string"
         },
         "description": "The value a notice is registered under, keyed by view name, e.g. `{ ism: 'RD' }`.\n\nStructurally the same map as `ViewLabels` and deliberately not the same type. A view label is how a view spells something for a reader; this is the token a view's own vocabulary files the notice under, and one is never substitutable for the other."
+      },
+      "PresenceTest": {
+        "type": "object",
+        "properties": {
+          "present": {
+            "$ref": "#/components/schemas/ProcessingRole",
+            "description": "The role whose marking the document carries."
+          }
+        },
+        "required": [
+          "present"
+        ],
+        "description": "A test of whether the document carries a marking in a role."
       },
       "ProcessResult": {
         "type": "object",
@@ -9931,6 +10018,33 @@
         ],
         "description": "One surface of a marking other than its default, with the facts it holds."
       },
+      "RoleRequirement": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "when": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/When"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PresenceTest"
+                  }
+                ],
+                "description": "The condition or presence test under which the marking is needed."
+              }
+            },
+            "required": [
+              "when"
+            ]
+          }
+        ],
+        "description": "Whether a document needs a marking in a role: always, never, or while a condition or presence test holds."
+      },
       "Rollup": {
         "type": "string",
         "enum": [
@@ -10390,6 +10504,18 @@
           "defaultWholeRenderFormat": {
             "type": "string",
             "description": "Present only for a scheme that declares `render.surfaces`: the output address a whole marking is written in by default, the default scope's surface's default for a whole, resolved the same way `defaultPartRenderFormat` is for a part."
+          },
+          "partScope": {
+            "type": "string",
+            "enum": [
+              "paragraph",
+              "until-next"
+            ],
+            "description": "How much text a part marking governs in a document: `paragraph`, its own paragraph, or `until-next`, the text up to the next part marking. Present exactly when the scheme has parts."
+          },
+          "markingRequirements": {
+            "$ref": "#/components/schemas/MarkingRequirements",
+            "description": "When a document needs a whole marking and part markings, and which categories the whole must carry, as the scheme states them. Each role is required always (`true`), never (`false`), or while a condition or a presence test holds (`{ when }`). Conditions are in their resolved form, with named conditions already expanded, so a client reads them without the scheme document. `part` is absent when the scheme has no parts. The same value a local engine's scheme view carries."
           }
         },
         "required": [
@@ -10397,7 +10523,8 @@
           "version",
           "name",
           "hasParts",
-          "referenceSurfaceLabel"
+          "referenceSurfaceLabel",
+          "markingRequirements"
         ],
         "description": "Context scheme summary response."
       },
@@ -11102,6 +11229,102 @@
           "notice"
         ],
         "description": "Non-blocking warning category: a deprecated concept, a scheme's authored `warn` rule, or a notice the engine gives about the operation itself."
+      },
+      "When": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "const": "contributors",
+                "description": "Evaluate this entire boolean block within each contributor."
+              },
+              "quantifier": {
+                "$ref": "#/components/schemas/RuleContributorQuantifier",
+                "description": "Combine contributor results; defaults to all. Requires target: contributors. Missing or empty contributors never satisfy the block."
+              },
+              "any": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WhenNode"
+                },
+                "description": "Holds when at least one node holds."
+              },
+              "all": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WhenNode"
+                },
+                "description": "Holds when every node holds."
+              },
+              "none": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WhenNode"
+                },
+                "description": "Holds when no node holds."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Contexts this condition applies in (e.g., ['render', 'suggest'])."
+              }
+            }
+          }
+        ],
+        "description": "Conditional block. Uses standard boolean quantifiers:\n\n- Array form: all conditions must pass (single-set AND)\n- Object with any/all/none: standard OR/AND/NOT-OR over leaf or nested nodes   Multiple quantifier keys on the same object are AND'd together."
+      },
+      "WhenNode": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Condition"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "const": "contributors",
+                "description": "Evaluate this entire boolean block within each contributor."
+              },
+              "quantifier": {
+                "$ref": "#/components/schemas/RuleContributorQuantifier",
+                "description": "Combine contributor results; defaults to all. Requires target: contributors. Missing or empty contributors never satisfy the block."
+              },
+              "any": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WhenNode"
+                },
+                "description": "Holds when at least one node holds."
+              },
+              "all": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WhenNode"
+                },
+                "description": "Holds when every node holds."
+              },
+              "none": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WhenNode"
+                },
+                "description": "Holds when no node holds."
+              }
+            }
+          }
+        ],
+        "description": "A node in a when-block tree: either a leaf condition or a nested any/all/none quantifier."
       },
       "Win": {
         "anyOf": [

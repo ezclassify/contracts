@@ -48,6 +48,11 @@ type Flatten<T> = { [K in keyof T]: T[K] };
 // `Scheme.defaultRenderFormat` is absent and all three are resolved the way
 // `getSchemeMeta` resolves them, so the meta view is the shape the summary
 // carries.
+//
+// `partScope` and `markingRequirements` are pinned against the public view, so
+// a remote client hands a UI the same value a local engine's `getScheme()`
+// does. The summary always carries the requirements, because every scheme
+// states at least whether a whole is required.
 expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
     Flatten<
         Pick<
@@ -69,7 +74,8 @@ expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
             | 'defaultScope'
             | 'scopeLabel'
         > &
-            Pick<SchemePublicView, 'hasParts'> &
+            Pick<SchemePublicView, 'hasParts' | 'partScope'> &
+            Required<Pick<SchemePublicView, 'markingRequirements'>> &
             Pick<
                 SchemeMetaView,
                 | 'defaultRenderFormat'

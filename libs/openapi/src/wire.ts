@@ -40,6 +40,7 @@ import type {
     GuideScanResult,
     GuideStructuralView,
     MarkingColorRule,
+    MarkingRequirements,
     ProcessResult,
     ProcessingContext,
     ReadinessWarning,
@@ -220,6 +221,22 @@ export interface SchemeSummaryResponseBody {
      * `defaultPartRenderFormat` is for a part.
      */
     defaultWholeRenderFormat?: string;
+    /**
+     * How much text a part marking governs in a document: `paragraph`, its
+     * own paragraph, or `until-next`, the text up to the next part marking.
+     * Present exactly when the scheme has parts.
+     */
+    partScope?: 'paragraph' | 'until-next';
+    /**
+     * When a document needs a whole marking and part markings, and which
+     * categories the whole must carry, as the scheme states them. Each role
+     * is required always (`true`), never (`false`), or while a condition or a
+     * presence test holds (`{ when }`). Conditions are in their resolved form,
+     * with named conditions already expanded, so a client reads them without
+     * the scheme document. `part` is absent when the scheme has no parts. The
+     * same value a local engine's scheme view carries.
+     */
+    markingRequirements: MarkingRequirements;
 }
 
 /**
