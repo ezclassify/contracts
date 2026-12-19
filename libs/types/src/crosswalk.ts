@@ -16,21 +16,42 @@ export interface CrosswalkTarget extends AssertionReference {
     copyValue?: boolean;
 }
 
-/** Reviewed treatment of one source assertion in a directional crosswalk. */
+/**
+ * One mapping of a Context's crosswalk, as its handbook prints it. The engine
+ * writes each side from the schemes' own category and concept names, so the
+ * row reads without the crosswalk document and carries no ids a program could
+ * load back in as a crosswalk. A row reads:
+ *
+ * ```yaml
+ * id: handling-open
+ * source: "Handling: Open"
+ * targets: ["Audience: Everyone"]
+ * disposition: carry
+ * reason: Open handling means anyone may read it in the partner scheme.
+ * ```
+ *
+ * That is: "Handling: Open carries to Audience: Everyone, because open
+ * handling means anyone may read it in the partner scheme."
+ */
 export interface CrosswalkMapping {
-    /** Stable identifier for audit and review. */
+    /** Stable identifier the mapping was reviewed under. */
     id: string;
-    /** Source assertion matched by this mapping. */
-    source: AssertionReference;
     /**
-     * Target assertions. `carry` mappings emit these automatically; `review`
-     * mappings expose them only as proposals. `omit` and `forbid` mappings have
-     * no targets.
+     * The source fact this mapping decides, written `Category: Concept` in
+     * the source scheme's names. A value-bearing concept shows its value in
+     * parentheses, such as `Review date: Date (2030-01-01)`.
      */
-    targets?: CrosswalkTarget[];
-    /** Whether the value is carried, reviewed, omitted, or forbids translation. */
+    source: string;
+    /**
+     * The target facts, one per entry, written as `source` is in the target
+     * scheme's names. A target that copies the source's value says so, such
+     * as `Review date: Date (value copied)`. `carry` emits every entry;
+     * `review` proposes them. Absent for `omit` and `forbid`, which have none.
+     */
+    targets?: string[];
+    /** Whether the fact is carried, reviewed, omitted, or forbids translation. */
     disposition: CrosswalkDisposition;
-    /** Human-readable basis for the decision. */
+    /** Why the mapping decides as it does. */
     reason: string;
     /** Authority or reviewed source behind the mapping, when one exists. */
     authority?: string;
@@ -40,60 +61,8 @@ export interface CrosswalkMapping {
     citation?: string;
 }
 
-/** Boolean test over source assertions used to choose a crosswalk candidate. */
-export interface CrosswalkSelectionCondition {
-    /** At least one referenced assertion must be present. */
-    any?: AssertionReference[];
-    /** Every referenced assertion must be present. */
-    all?: AssertionReference[];
-    /** None of the referenced assertions may be present. */
-    none?: AssertionReference[];
-}
-
-/** One possible reviewed mapping set in a cross-field crosswalk decision. */
-export interface CrosswalkSelectionCandidate {
-    /** Stable candidate identifier within its selection. */
-    id: string;
-    /**
-     * Treatment applied when this candidate is selected. Omitted, the
-     * candidate carries (`carry`).
-     */
-    disposition?: CrosswalkDisposition;
-    /**
-     * Predicate used by a `first-match` selection; omission makes this the
-     * fallback.
-     */
-    when?: CrosswalkSelectionCondition;
-    /** Assertions counted by a `most-matches` selection. */
-    score?: AssertionReference[];
-    /** Source assertions covered when this candidate is selected. */
-    sources?: AssertionReference[];
-    /** Per-assertion mappings activated when this candidate is selected. */
-    mappings?: CrosswalkMapping[];
-    /** Targets emitted once when this candidate is selected. */
-    targets?: CrosswalkTarget[];
-    /** Human-readable basis for selecting and applying this candidate. */
-    reason: string;
-    /** Authority behind the candidate decision, when one exists. */
-    authority?: string;
-    /** Operator guidance for the candidate decision. */
-    guidance?: string;
-    /** Citation supporting the candidate decision. */
-    citation?: string;
-}
-
 /** Strategy for choosing one candidate from a reviewed cross-field decision. */
 export type CrosswalkSelectionStrategy = 'first-match' | 'most-matches';
-
-/** Cross-field decision that activates exactly one reviewed mapping candidate. */
-export interface CrosswalkSelection {
-    /** Stable selection identifier for audit and review. */
-    id: string;
-    /** Deterministic candidate-selection strategy. */
-    strategy: CrosswalkSelectionStrategy;
-    /** Ordered candidates; order breaks ties and places a fallback last. */
-    candidates: CrosswalkSelectionCandidate[];
-}
 
 /**
  * A concept in a category, as a crosswalk document names it.
@@ -122,7 +91,7 @@ export interface CrosswalkTargetDoc extends CrosswalkAssertionDoc {
 /**
  * A reviewed treatment of one source assertion, as a crosswalk document
  * authors it. A mapping a Context describes is a `CrosswalkMapping`, which
- * carries the same facts in the wire shape and no marking.
+ * writes the same decision as text for a reader of the crosswalk's handbook.
  *
  * @public
  */

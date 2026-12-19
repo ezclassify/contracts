@@ -56,7 +56,6 @@ import type {
 import type {
     CrosswalkDisposition,
     CrosswalkMapping,
-    CrosswalkSelectionCandidate,
     CrosswalkSelectionStrategy,
     CrosswalkTranslationInput,
     CrosswalkTranslationResult,
@@ -2715,10 +2714,8 @@ export interface ContextCrosswalkDescriptor {
 }
 
 /**
- * One cross-field decision a Context's crosswalk applies.
- *
- * The document form of a selection, with every candidate's treatment written
- * out.
+ * One cross-field decision a Context's crosswalk applies, as its handbook
+ * prints it, with every candidate's treatment written out.
  */
 export interface ContextCrosswalkSelection {
     /** Selection id, as reviewed. */
@@ -2730,14 +2727,55 @@ export interface ContextCrosswalkSelection {
 }
 
 /**
- * One candidate of a cross-field decision a Context's crosswalk applies.
+ * One candidate of a cross-field decision a Context's crosswalk applies, as
+ * its handbook prints it. What picks the candidate is one sentence the engine
+ * writes, and every fact is written as `CrosswalkMapping` writes it. A
+ * selection reads:
+ *
+ * ```yaml
+ * id: shared-audience
+ * strategy: first-match
+ * candidates:
+ *   - id: staff-and-partners
+ *     disposition: carry
+ *     trigger: "When Audience: Staff and Audience: Partners are both present"
+ *     targets: ["Audience: Joint"]
+ *     reason: Staff and partners together are the joint audience.
+ *   - id: otherwise
+ *     disposition: review
+ *     trigger: "Otherwise"
+ *     reason: Any other mix of audiences needs a reviewer.
+ * ```
  *
  * A candidate document may leave its disposition out to mean `carry`. The
  * description always states it, so a reader never applies that default itself.
  */
-export interface ContextCrosswalkCandidate extends CrosswalkSelectionCandidate {
+export interface ContextCrosswalkCandidate {
+    /** Stable candidate identifier within its selection. */
+    id: string;
     /** Treatment applied when this candidate is selected. */
     disposition: CrosswalkDisposition;
+    /**
+     * When this candidate is chosen, in one sentence: for `first-match`, the
+     * facts that pick it; for `most-matches`, the facts it counts; for the
+     * fallback, that it applies when no other candidate does.
+     */
+    trigger: string;
+    /** Per-fact mappings that apply when this candidate is selected. */
+    mappings?: CrosswalkMapping[];
+    /**
+     * Facts emitted once when this candidate is selected, written as
+     * `CrosswalkMapping.targets` are.
+     */
+    targets?: string[];
+    /** Why this candidate is chosen and applied as it is. */
+    reason: string;
+    /** Authority behind the candidate decision, when one exists. */
+    authority?: string;
+    /** Operator guidance for the candidate decision. */
+    guidance?: string;
+    /** Citation supporting the candidate decision. */
+    citation?: string;
 }
 
 /**

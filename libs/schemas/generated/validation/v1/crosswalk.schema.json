@@ -94,7 +94,7 @@
         },
         "CrosswalkMappingDoc": {
             "additionalProperties": false,
-            "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which carries the same facts in the wire shape and no marking.",
+            "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which writes the same decision as text for a reader of the crosswalk's handbook.",
             "properties": {
                 "authority": {
                     "description": "Authority or reviewed source behind the mapping, when one exists.",
