@@ -303,7 +303,7 @@
                 },
                 "when": {
                     "additionalProperties": false,
-                    "description": "Evaluate the rule only when the data passes this gate.",
+                    "description": "Apply the rule unless the data definitely fails this gate.",
                     "properties": {
                         "data": {
                             "$ref": "#/definitions/AccessRuleGateDoc",
@@ -326,7 +326,7 @@
                 { "$ref": "#/definitions/AccessNamedConditionRefDoc" },
                 { "$ref": "#/definitions/AccessConditionBlockDoc" }
             ],
-            "description": "A data gate: the rule is evaluated only when this holds of the data.\n\nA gate is exactly one of a single test, a reference to a named condition, or a block of `all`, `any` and `none`. A block item is itself a gate, so blocks nest. A gate never mixes the forms."
+            "description": "A data gate: the rule applies unless this is definitely false of the data. A gate the data cannot decide, such as a rank test over a concept with no rank, applies the rule, so a gate can only keep a rule from applying when the data settles it.\n\nA gate is exactly one of a single test, a reference to a named condition, or a block of `all`, `any` and `none`. A block item is itself a gate, so blocks nest. A gate never mixes the forms."
         },
         "MarkingSchemeRefDoc": {
             "additionalProperties": false,

@@ -115,7 +115,10 @@ export interface AccessConditionBlockDoc extends Documented {
 }
 
 /**
- * A data gate: the rule is evaluated only when this holds of the data.
+ * A data gate: the rule applies unless this is definitely false of the data.
+ * A gate the data cannot decide, such as a rank test over a concept with no
+ * rank, applies the rule, so a gate can only keep a rule from applying when the
+ * data settles it.
  *
  * A gate is exactly one of a single test, a reference to a named condition, or
  * a block of `all`, `any` and `none`. A block item is itself a gate, so blocks
@@ -219,7 +222,7 @@ export interface AccessRuleDoc extends Documented {
     view?: string;
     /** Simple rule: maps attribute values onto concept ids. */
     values?: Record<string, string>;
-    /** Evaluate the rule only when the data passes this gate. */
+    /** Apply the rule unless the data definitely fails this gate. */
     when?: Documented & {
         /** The data gate. */
         data?: AccessRuleGateDoc;
