@@ -4078,6 +4078,357 @@
                 "credential": "context-token",
                 "deployment": "open"
             },
+            "id": "ctx-scheme-process.surface-states-its-own-scope",
+            "operationId": "ctxSchemeProcess",
+            "request": {
+                "body": {
+                    "input": "OPEN",
+                    "parts": [
+                        "SENSITIVE"
+                    ],
+                    "surface": "banner"
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/ez-parts-scoped/1.0.0/scheme/process",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/process"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "ez-parts-scoped",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "ez-parts-scoped",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "ez-parts-scoped",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "appliedFixes": [],
+                        "assertions": [
+                            {
+                                "categoryId": "level",
+                                "conceptId": "OPEN",
+                                "confidence": "certain",
+                                "source": "parse"
+                            }
+                        ],
+                        "assessment": {
+                            "collapsed": [],
+                            "conflicts": [],
+                            "emitted": [
+                                {
+                                    "categoryId": "level",
+                                    "conceptId": "OPEN"
+                                }
+                            ],
+                            "omitted": [],
+                            "unrepresentable": []
+                        },
+                        "errors": [
+                            {
+                                "affectedConcepts": [
+                                    "SENSITIVE"
+                                ],
+                                "categoryId": "level",
+                                "constraintId": "_part-coverage:level:SENSITIVE",
+                                "message": "The whole does not cover SENSITIVE, which a part carries."
+                            }
+                        ],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "SENSITIVE"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
+                        "inputWasValid": false,
+                        "notices": [],
+                        "proposedFixes": [
+                            {
+                                "adds": [
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "SENSITIVE"
+                                    }
+                                ],
+                                "keeps": [],
+                                "message": "Replace OPEN with SENSITIVE.",
+                                "removes": [
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "OPEN"
+                                    }
+                                ],
+                                "rendered": "SENSITIVE"
+                            }
+                        ],
+                        "recognition": {
+                            "corrections": [],
+                            "inputFormat": "banner/line",
+                            "status": "complete",
+                            "surface": "banner",
+                            "unmatched": []
+                        },
+                        "rendered": "OPEN",
+                        "renders": {},
+                        "valid": false,
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "75c9f7e24a88c40119a476a1ea576a047f109c20876e781ad35846e259c17ff9",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "A banner surface call with the document's parts states only the banner: the source the document needs on another scope is not judged from its silence, and the coverage fix is offered."
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
+            "id": "ctx-scheme-process.surface-with-facts-of-another-scope",
+            "operationId": "ctxSchemeProcess",
+            "request": {
+                "body": {
+                    "assertions": [
+                        {
+                            "categoryId": "source",
+                            "conceptId": "SOURCE_A",
+                            "confidence": "certain",
+                            "source": "user"
+                        }
+                    ],
+                    "input": "SENSITIVE",
+                    "parts": [
+                        "SENSITIVE"
+                    ],
+                    "surface": "banner"
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/ez-parts-scoped/1.0.0/scheme/process",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/process"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "ez-parts-scoped",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "ez-parts-scoped",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "ez-parts-scoped",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "appliedFixes": [],
+                        "assertions": [
+                            {
+                                "categoryId": "level",
+                                "conceptId": "SENSITIVE",
+                                "confidence": "certain",
+                                "source": "parse"
+                            },
+                            {
+                                "categoryId": "source",
+                                "conceptId": "SOURCE_A",
+                                "confidence": "certain",
+                                "source": "user"
+                            }
+                        ],
+                        "assessment": {
+                            "collapsed": [],
+                            "conflicts": [],
+                            "emitted": [
+                                {
+                                    "categoryId": "level",
+                                    "conceptId": "SENSITIVE"
+                                }
+                            ],
+                            "omitted": [
+                                {
+                                    "categoryId": "source",
+                                    "conceptId": "SOURCE_A"
+                                }
+                            ],
+                            "unrepresentable": []
+                        },
+                        "errors": [],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "SENSITIVE"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
+                        "inputWasValid": true,
+                        "notices": [],
+                        "proposedFixes": [],
+                        "recognition": {
+                            "corrections": [],
+                            "inputFormat": "banner/line",
+                            "status": "complete",
+                            "surface": "banner",
+                            "unmatched": []
+                        },
+                        "rendered": "SENSITIVE",
+                        "renders": {},
+                        "valid": true,
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "75c9f7e24a88c40119a476a1ea576a047f109c20876e781ad35846e259c17ff9",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "A banner surface call with the document's source handed in as a fact states that scope too, and the document's requirement is met."
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
+            "id": "ctx-scheme-process.whole-with-parts-judges-the-document",
+            "operationId": "ctxSchemeProcess",
+            "request": {
+                "body": {
+                    "input": "SENSITIVE",
+                    "parts": [
+                        "SENSITIVE"
+                    ]
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/ez-parts-scoped/1.0.0/scheme/process",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/process"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "ez-parts-scoped",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "ez-parts-scoped",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "ez-parts-scoped",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "appliedFixes": [],
+                        "assertions": [
+                            {
+                                "categoryId": "level",
+                                "conceptId": "SENSITIVE",
+                                "confidence": "certain",
+                                "source": "parse"
+                            }
+                        ],
+                        "assessment": {
+                            "collapsed": [],
+                            "conflicts": [],
+                            "emitted": [
+                                {
+                                    "categoryId": "level",
+                                    "conceptId": "SENSITIVE"
+                                }
+                            ],
+                            "omitted": [],
+                            "unrepresentable": []
+                        },
+                        "errors": [
+                            {
+                                "categoryId": "source",
+                                "constraintId": "_required-category:source",
+                                "message": "Source is required."
+                            }
+                        ],
+                        "explanations": [
+                            {
+                                "category": "level",
+                                "concepts": [
+                                    "SENSITIVE"
+                                ],
+                                "operation": "max",
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
+                        "inputWasValid": false,
+                        "notices": [],
+                        "proposedFixes": [],
+                        "recognition": {
+                            "corrections": [],
+                            "inputFormat": "banner/line",
+                            "status": "complete",
+                            "surface": "banner",
+                            "unmatched": []
+                        },
+                        "rendered": "SENSITIVE",
+                        "renders": {},
+                        "valid": false,
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "75c9f7e24a88c40119a476a1ea576a047f109c20876e781ad35846e259c17ff9",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "The same whole sent with its parts and no surface states the whole marking, so the document's source requirement is judged."
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
             "id": "ctx-scheme-process.undeclared-format",
             "operationId": "ctxSchemeProcess",
             "request": {
