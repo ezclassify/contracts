@@ -34,6 +34,10 @@
                     "description": "Human-readable access policy name.",
                     "type": "string"
                 },
+                "named_conditions": {
+                    "$ref": "#/definitions/Record%3Cstring%2CAccessRuleGateDoc%3E",
+                    "description": "Reusable gates, referenced from a rule's `when.data` or from another condition with `{ named_condition: <id> }`. A reference to an unknown name and a cycle of references are load errors."
+                },
                 "rules": {
                     "description": "The policy's rules, evaluated in order.",
                     "items": { "$ref": "#/definitions/AccessRuleDoc" },
@@ -60,6 +64,30 @@
             "required": ["id", "rules", "target_scheme"],
             "type": "object"
         },
+        "AccessCheckBlockDoc": {
+            "additionalProperties": false,
+            "anyOf": [{ "required": ["all"] }, { "required": ["any"] }],
+            "description": "A block that combines comparisons. It names at least one of `all` and `any`, and holds when every key it names holds.\n\nThere is no `none`. Negating a comparison would turn a subject attribute the subject does not have, which denies on its own, into a grant.",
+            "properties": {
+                "all": {
+                    "description": "Holds when every item holds. At least one item.",
+                    "items": { "$ref": "#/definitions/AccessRuleCheckDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "any": {
+                    "description": "Holds when at least one item holds. At least one item.",
+                    "items": { "$ref": "#/definitions/AccessRuleCheckDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
         "AccessCheckOperator": {
             "description": "How a check compares its operands.\n\n- `is_in`: the left value is one of the right values.\n- `contains_any`: the two sets share at least one value.\n- `superset`: the left set holds every right value.\n- `equals`: the two values are equal.\n- `gte`: the left value is at or above the right one.\n- `after`: the left value, a date and time, is later than the moment the   request is decided. It reads no right operand.",
             "enum": [
@@ -72,46 +100,9 @@
             ],
             "type": "string"
         },
-        "AccessGateOperator": {
-            "description": "What a data gate asks of the data before a rule is evaluated.\n\n- `has_concept`: the category holds the concept named in `value`.\n- `has_content`: the category holds anything.\n- `has_no_content`: the category holds nothing.\n- `min_rank`: the category holds a concept ranked at or above `value`.",
-            "enum": [
-                "has_concept",
-                "has_content",
-                "has_no_content",
-                "min_rank"
-            ],
-            "type": "string"
-        },
-        "AccessLayer": {
+        "AccessComparisonDoc": {
             "additionalProperties": false,
-            "description": "The access family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nAn access layer is complete-only, and this type is deliberately nothing but the binding. It has no `removes` and no `restores`, because there is no legitimate way for a layer to take away a mapping its base made: the two fields are absent so the refusal is in the shape, not only in the prose. The layer's own `rules` carry the additions, and a rule id that collides with one inherited from the base is a composition error the loader refuses, not an override that quietly wins.\n\nThe reason is authority, not tidiness. An organization holds concepts its parent structurally cannot know, and those concepts arrive through its own scheme layer, so mapping them to subject attributes is its own call to make. Everything the parent mapped stays the parent's. A child may complete what its parent could not know; it may not alter what its parent decided.\n\nBinding is the cross-family one: see `LayerBinding`.",
-            "properties": {
-                "base": {
-                    "description": "The artifact or layer this one stacks on, as `id@version`.",
-                    "minLength": 1,
-                    "type": "string"
-                },
-                "documentation": {
-                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
-                    "type": "string"
-                },
-                "requires": {
-                    "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
-                    "items": { "minLength": 1, "type": "string" },
-                    "type": "array"
-                }
-            },
-            "required": ["base"],
-            "type": "object"
-        },
-        "AccessRule": {
-            "description": "Strategy for comparing subject attributes against data assertions in a category during an access check.\n\n- `gte`: user's ranked concept must be at or above the data concept's rank\n- `superset`: user's concept set must include all data concepts\n- `includes`: user's concept set must include at least one data concept\n- `exact`: user's concepts must exactly match the data concepts\n\nDeclared on `AccessRuleDoc.strategy` for simple attribute-mapping rules.",
-            "enum": ["gte", "superset", "includes", "exact"],
-            "type": "string"
-        },
-        "AccessRuleCheckDoc": {
-            "additionalProperties": false,
-            "description": "A check that compares a subject attribute, a request context value, the data's concepts in a category, or a literal.\n\nThe left operand is `user`, or `context` when there is no `user`. The right operand is the first of `context`, `data_category` and `value` that is not already the left one.",
+            "description": "One comparison of a subject attribute, a request context value, the data's concepts in a category, or a literal.\n\nThe left operand is `user`, or `context` when there is no `user`. The right operand is the first of `context`, `data_category` and `value` that is not already the left one.",
             "properties": {
                 "context": {
                     "description": "Dot-path into the caller-provided request context.",
@@ -139,6 +130,125 @@
             },
             "required": ["operator"],
             "type": "object"
+        },
+        "AccessConditionBlockDoc": {
+            "additionalProperties": false,
+            "anyOf": [
+                { "required": ["all"] },
+                { "required": ["any"] },
+                { "required": ["none"] }
+            ],
+            "description": "A block that combines gates. It names at least one of `all`, `any` and `none`, and holds when every key it names holds.",
+            "properties": {
+                "all": {
+                    "description": "Holds when every item holds. At least one item.",
+                    "items": { "$ref": "#/definitions/AccessRuleGateDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "any": {
+                    "description": "Holds when at least one item holds. At least one item.",
+                    "items": { "$ref": "#/definitions/AccessRuleGateDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "none": {
+                    "description": "Holds when no item holds. At least one item.",
+                    "items": { "$ref": "#/definitions/AccessRuleGateDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "AccessDataTestDoc": {
+            "additionalProperties": false,
+            "description": "One test of the data: a category, an operator, and the operand the operator needs.",
+            "properties": {
+                "category": {
+                    "description": "The category tested.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "operator": {
+                    "$ref": "#/definitions/AccessGateOperator",
+                    "description": "What the test asks of the category."
+                },
+                "value": {
+                    "description": "A concept id for `has_concept`, a rank for `min_rank`.",
+                    "type": ["string", "number"]
+                }
+            },
+            "required": ["category", "operator"],
+            "type": "object"
+        },
+        "AccessGateOperator": {
+            "description": "What a data gate asks of the data before a rule is evaluated.\n\n- `has_concept`: the category holds the concept named in `value`.\n- `has_content`: the category holds anything.\n- `has_no_content`: the category holds nothing.\n- `min_rank`: the category holds a concept ranked at or above `value`.",
+            "enum": [
+                "has_concept",
+                "has_content",
+                "has_no_content",
+                "min_rank"
+            ],
+            "type": "string"
+        },
+        "AccessLayer": {
+            "additionalProperties": false,
+            "description": "The access family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nAn access layer is complete-only, and this type is deliberately nothing but the binding. It has no `removes` and no `restores`, because there is no legitimate way for a layer to take away a mapping its base made: the two fields are absent so the refusal is in the shape, not only in the prose. The layer's own `rules` carry the additions, and a rule id that collides with one inherited from the base is a composition error the loader refuses, not an override that quietly wins. The same holds for the layer's own `named_conditions`: a name that collides with one inherited from the base is a composition error.\n\nThe reason is authority, not tidiness. An organization holds concepts its parent structurally cannot know, and those concepts arrive through its own scheme layer, so mapping them to subject attributes is its own call to make. Everything the parent mapped stays the parent's. A child may complete what its parent could not know; it may not alter what its parent decided.\n\nBinding is the cross-family one: see `LayerBinding`.",
+            "properties": {
+                "base": {
+                    "description": "The artifact or layer this one stacks on, as `id@version`.",
+                    "minLength": 1,
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "requires": {
+                    "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
+                    "items": { "minLength": 1, "type": "string" },
+                    "type": "array"
+                }
+            },
+            "required": ["base"],
+            "type": "object"
+        },
+        "AccessNamedConditionRefDoc": {
+            "additionalProperties": false,
+            "description": "A reference to a reusable gate declared in the policy's own `named_conditions`. The reference holds when the named gate holds of the data.\n\nA reference resolves within the policy that writes it, never in the scheme. A reference to a name the policy does not declare, and a cycle of references, are load errors the engine enforces; the schema cannot.",
+            "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "named_condition": {
+                    "description": "The id of a condition in this policy's `named_conditions`.",
+                    "minLength": 1,
+                    "type": "string"
+                }
+            },
+            "required": ["named_condition"],
+            "type": "object"
+        },
+        "AccessRule": {
+            "description": "Strategy for comparing subject attributes against data assertions in a category during an access check.\n\n- `gte`: user's ranked concept must be at or above the data concept's rank\n- `superset`: user's concept set must include all data concepts\n- `includes`: user's concept set must include at least one data concept\n- `exact`: user's concepts must exactly match the data concepts\n\nDeclared on `AccessRuleDoc.strategy` for simple attribute-mapping rules.",
+            "enum": ["gte", "superset", "includes", "exact"],
+            "type": "string"
+        },
+        "AccessRuleCheckDoc": {
+            "anyOf": [
+                { "$ref": "#/definitions/AccessComparisonDoc" },
+                { "$ref": "#/definitions/AccessCheckBlockDoc" }
+            ],
+            "description": "The check a check rule makes.\n\nA check is exactly one of a single comparison or a block of `all` and `any`. A block item is itself a check, so blocks nest. A check never mixes the forms."
         },
         "AccessRuleDoc": {
             "additionalProperties": false,
@@ -193,7 +303,7 @@
                 },
                 "when": {
                     "additionalProperties": false,
-                    "description": "Evaluate the rule only when the data passes this gate.",
+                    "description": "Apply the rule unless the data definitely fails this gate.",
                     "properties": {
                         "data": {
                             "$ref": "#/definitions/AccessRuleGateDoc",
@@ -211,28 +321,12 @@
             "type": "object"
         },
         "AccessRuleGateDoc": {
-            "additionalProperties": false,
-            "description": "A data gate: the rule is evaluated only when this holds of the data.",
-            "properties": {
-                "category": {
-                    "description": "The category tested.",
-                    "type": "string"
-                },
-                "documentation": {
-                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
-                    "type": "string"
-                },
-                "operator": {
-                    "$ref": "#/definitions/AccessGateOperator",
-                    "description": "What the gate asks of the category."
-                },
-                "value": {
-                    "description": "A concept id for `has_concept`, a rank for `min_rank`.",
-                    "type": ["string", "number"]
-                }
-            },
-            "required": ["category", "operator"],
-            "type": "object"
+            "anyOf": [
+                { "$ref": "#/definitions/AccessDataTestDoc" },
+                { "$ref": "#/definitions/AccessNamedConditionRefDoc" },
+                { "$ref": "#/definitions/AccessConditionBlockDoc" }
+            ],
+            "description": "A data gate: the rule applies unless this is definitely false of the data. A gate the data cannot decide, such as a rank test over a concept with no rank, applies the rule, so a gate can only keep a rule from applying when the data settles it.\n\nA gate is exactly one of a single test, a reference to a named condition, or a block of `all`, `any` and `none`. A block item is itself a gate, so blocks nest. A gate never mixes the forms."
         },
         "MarkingSchemeRefDoc": {
             "additionalProperties": false,
@@ -253,6 +347,12 @@
                 }
             },
             "required": ["id"],
+            "type": "object"
+        },
+        "Record<string,AccessRuleGateDoc>": {
+            "additionalProperties": {
+                "$ref": "#/definitions/AccessRuleGateDoc"
+            },
             "type": "object"
         },
         "Record<string,string>": {

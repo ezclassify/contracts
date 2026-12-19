@@ -29,6 +29,7 @@ const EXPECTED_SCHEMAS = [
     'scan-limits.schema.json',
     'scan-result.schema.json',
     'unread-mark.schema.json',
+    'scan-unmarked-span.schema.json',
     'access-rule-result.schema.json',
     'access-decision.schema.json',
     'category-access-result.schema.json',

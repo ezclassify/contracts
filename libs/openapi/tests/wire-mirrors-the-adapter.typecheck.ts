@@ -14,7 +14,10 @@ import type {
     CtxComponentDescriptor,
     CtxSchemeExplainRequestBody,
     CtxSchemeProcessRequestBody,
+    CtxSchemeScanRequestBody,
     CtxSchemeValidateRequestBody,
+    RenderResponseBody,
+    ScanResponseBody,
 } from '../src/wire.js';
 
 /**
@@ -157,6 +160,29 @@ expectTypeOf<Omit<CtxSchemeExplainRequestBody, 'input'>>().toEqualTypeOf<
     >
 >();
 
+/**
+ * The scan option bag and the scan request body, and the scan outcome and the
+ * scan response body. `text` is the positional argument on the adapter and a
+ * field on the wire; `signal` never travels. A host that scans one field of a
+ * form passes the rest of the document's markings in `document` and reads
+ * `unmarked` back, so a field added to either side alone fails here.
+ */
+type ScanOptionBag<Scan> = Scan extends (
+    text: string,
+    options?: infer Options,
+) => unknown
+    ? Options
+    : never;
+expectTypeOf<
+    Omit<
+        NonNullable<ScanOptionBag<RemoteContextSchemeEngineAdapter['scan']>>,
+        'signal'
+    >
+>().toEqualTypeOf<Omit<CtxSchemeScanRequestBody, 'text'>>();
+expectTypeOf<
+    Awaited<ReturnType<RemoteContextSchemeEngineAdapter['scan']>>
+>().toEqualTypeOf<ScanResponseBody>();
+
 // Discovery describes concrete context identity and ordered component provenance.
 expectTypeOf<keyof CtxDescribeResponseBody>().toEqualTypeOf<
     | 'id'
@@ -183,4 +209,16 @@ expectTypeOf<
 >().toEqualTypeOf<'crosswalks'>();
 expectTypeOf<CtxCrosswalkDescribeResponseBody['crosswalks']>().toEqualTypeOf<
     Awaited<ReturnType<RemoteContextAdapter['describeCrosswalks']>>
+>();
+
+/**
+ * The render response body and the adapter's render result. The wire names the
+ * written marking `result` and the adapter names it `rendered`; everything
+ * else, the color a host paints the marking in included, is the same.
+ */
+expectTypeOf<Omit<RenderResponseBody, 'result'>>().toEqualTypeOf<
+    Omit<
+        Awaited<ReturnType<RemoteContextSchemeEngineAdapter['render']>>,
+        'rendered'
+    >
 >();

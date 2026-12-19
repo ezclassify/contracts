@@ -17,6 +17,7 @@
 
 import type {
     AccessDecision,
+    ConceptColor,
     AccessRequirementsDescription,
     AccessRuleDescription,
     AggregateResult,
@@ -39,15 +40,16 @@ import type {
     GuideRuleSelection,
     GuideScanResult,
     GuideStructuralView,
-    MarkingColorRule,
     ProcessResult,
     ProcessingContext,
     ReadinessWarning,
     ReferenceSurfaceLabel,
     RenderAssessment,
     RenderPreservation,
+    ScanDocumentMarkings,
     ScanLimits,
     ScanResult,
+    ScanUnmarkedSpan,
     UnreadMark,
     Vocabulary,
     SchemeStructuralView,
@@ -71,6 +73,11 @@ export interface RenderResponseBody {
      * this render, not to the format in the abstract.
      */
     assessment: RenderAssessment;
+    /**
+     * Portable scheme-derived display color for the settled marking. Embedding
+     * hosts may override this presentation default.
+     */
+    displayColor?: ConceptColor;
 }
 
 /** One scope a scheme declares, as the scopes resource lists it. */
@@ -125,8 +132,6 @@ export interface SchemeSummaryResponseBody {
     marking?: string;
     /** Single-category scheme-default color source, when category mode is used. */
     colorFrom?: string;
-    /** Ordered rule-driven color outcomes, when rule mode is used. */
-    colorRules?: MarkingColorRule[];
     /**
      * Whether a part is read with its whole (`part.read_with_whole`). Omitted
      * or false for a scheme without parts.
@@ -137,6 +142,11 @@ export interface SchemeSummaryResponseBody {
      * part is required, and a request that names the part role is refused.
      */
     hasParts: boolean;
+    /**
+     * Whether the scheme names categories a whole marking must carry, under
+     * any condition. Which categories, and when, stay with the runtime.
+     */
+    hasWholeCategoryRequirements: boolean;
     /**
      * Display vocabulary: the scheme's `vocabulary` terms, followed by `whole`
      * and `part` from `whole.called` and `part.called` when stated.
@@ -414,14 +424,15 @@ export interface CtxSchemeProcessRequestBody {
      */
     surface?: string;
     /**
-     * Part markings the whole must cover. The whole is judged as covering
-     * them: a part it does not cover is an error, and so is a part that does
-     * not read as a marking. Every rank floor is worked out against the whole
-     * and these parts together, so a raise never lands below what a part
-     * needs, and every proposed fix is proven with them, as
-     * `ProcessResult.proposedFixes` states. Each entry is a marking in one of
-     * the scheme's part formats, or any format the scheme reads. Empty or
-     * absent, the whole stands alone.
+     * Part markings the whole must cover. The whole is judged as covering them:
+     * a part it does not cover is an error, and so is a part that does not read
+     * as a marking. Every rank floor is worked out against the whole and these
+     * parts together, so a raise never lands below what a part needs, and every
+     * proposed fix is proven with them, as `ProcessResult.proposedFixes`
+     * states. Each entry is a marking in one of the scheme's part formats, or
+     * any format the scheme reads. Absent, the marking is judged on its own. A
+     * list, even an empty one, makes it the whole of the document those parts
+     * belong to, so the document's own whole requirements apply too.
      */
     parts?: string[];
     /**
@@ -503,6 +514,14 @@ export interface CtxSchemeScanRequestBody {
      * as `ScanResult.type` describes.
      */
     outputFormat?: string;
+    /**
+     * The markings the document carries outside `text`, for text that is one
+     * piece of a larger document, such as one field of a form. Whether the
+     * scheme requires a part marking, and so what `unmarked` reports, is
+     * judged for the document `text` and these markings form together.
+     * Absent, `text` is the whole document.
+     */
+    document?: ScanDocumentMarkings;
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/aggregate */
@@ -635,11 +654,13 @@ export interface CtxSchemeValidateRequestBody {
      */
     surface?: string;
     /**
-     * Part markings the whole must cover. The whole is judged as covering
-     * them: a part it does not cover is an error, and so is a part that does
-     * not read as a marking. Each entry is a marking in one of the scheme's
-     * part formats, or any format the scheme reads. Empty or absent, the whole
-     * stands alone.
+     * Part markings the whole must cover. The whole is judged as covering them:
+     * a part it does not cover is an error, and so is a part that does not read
+     * as a marking. Each entry is a marking in one of the scheme's part
+     * formats, or any format the scheme reads. Absent, the marking is judged on
+     * its own. A list, even an empty one, makes it the whole of the document
+     * those parts belong to, so the document's own whole requirements apply
+     * too.
      */
     parts?: string[];
 }
@@ -911,6 +932,15 @@ export interface ScanResponseBody {
      * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
      */
     unread: UnreadMark[];
+    /**
+     * The spans of `text` that no part marking governs, in document order,
+     * listed only where the scheme requires a part marking for the document
+     * `text` and the request's `document` form together. Empty when the scheme
+     * has no parts, requires none, or its requirement does not hold for that
+     * document. Text beyond a stopped scan is absent: when `limits.status` is
+     * `resource-limit`, the spans cover only the text the scan read.
+     */
+    unmarked: ScanUnmarkedSpan[];
     /** How far the scan got, and what stopped it. */
     limits: ScanLimits;
 }

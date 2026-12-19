@@ -267,6 +267,173 @@ describe('accessSchema: reject paths', () => {
     });
 });
 
+describe('accessSchema: data gate forms', () => {
+    let validate: ValidateFunction;
+
+    beforeAll(() => {
+        const ajv = new (Ajv as unknown as new (o: { strict: boolean }) => {
+            compile(s: unknown): ValidateFunction;
+        })({ strict: false });
+        validate = ajv.compile(accessSchema);
+    });
+
+    const test = { category: 'level', operator: 'min_rank', value: 1 };
+    const ref = { named_condition: 'open' };
+
+    /** A policy whose one rule carries the gate, and whose named conditions are given. */
+    const policy = (
+        gate: unknown,
+        namedConditions?: Record<string, unknown>,
+    ) => ({
+        access: {
+            id: 'x',
+            target_scheme: { id: 'demo' },
+            ...(namedConditions ? { named_conditions: namedConditions } : {}),
+            rules: [{ id: 'r', name: 'R', when: { data: gate } }],
+        },
+    });
+
+    it.each([
+        ['a single test', test],
+        ['a reference', ref],
+        ['an all block', { all: [test, ref] }],
+        ['an any block', { any: [test, ref] }],
+        ['a none block', { none: [test] }],
+        ['a block with several keys', { all: [test], none: [ref] }],
+        ['a nested block', { all: [{ any: [test, { none: [ref] }] }] }],
+        [
+            'documentation on a test, a reference and a block',
+            {
+                documentation: 'block',
+                all: [
+                    { ...test, documentation: 'test' },
+                    { ...ref, documentation: 'ref' },
+                ],
+            },
+        ],
+    ])('accepts %s', (_name, gate) => {
+        expect(validate(policy(gate)), JSON.stringify(validate.errors)).toBe(
+            true,
+        );
+    });
+
+    it('accepts named conditions that use tests, references and blocks', () => {
+        const doc = policy(
+            { all: [{ named_condition: 'classified' }, ref] },
+            {
+                classified: { any: [test] },
+                open: { all: [{ category: 'rel', operator: 'has_no_content' }] },
+                both: { all: [{ named_condition: 'classified' }, ref] },
+                single: test,
+            },
+        );
+        expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
+    });
+
+    it('accepts a layer that declares its own named conditions', () => {
+        const doc = {
+            access: {
+                id: 'x',
+                type: 'layer',
+                layer: { base: 'base-access@1.0.0' },
+                target_scheme: { id: 'demo' },
+                named_conditions: { open: { any: [test] } },
+                rules: [],
+            },
+        };
+        expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
+    });
+
+    it.each([
+        ['an empty all', { all: [] }],
+        ['an empty any', { any: [] }],
+        ['an empty none', { none: [] }],
+        ['a block with no key', {}],
+        ['a block with only documentation', { documentation: 'x' }],
+        ['a test mixed with a block key', { ...test, all: [test] }],
+        ['a reference mixed with a block key', { ...ref, any: [test] }],
+        ['a test mixed with a reference', { ...test, ...ref }],
+        ['an unknown field on a test', { ...test, extra: true }],
+        ['an unknown field on a block', { all: [test], extra: true }],
+        ['an unknown field on a reference', { ...ref, extra: true }],
+        ['an empty reference name', { named_condition: '' }],
+        ['a nested empty block', { all: [{ any: [] }] }],
+        ['a shorthand string item', { all: ['level'] }],
+        ['an operator outside the four', { ...test, operator: 'is' }],
+    ])('refuses %s', (_name, gate) => {
+        expect(validate(policy(gate))).toBe(false);
+    });
+
+    it('refuses an invalid gate inside named_conditions', () => {
+        expect(validate(policy(ref, { open: { all: [] } }))).toBe(false);
+    });
+});
+
+describe('accessSchema: check forms', () => {
+    let validate: ValidateFunction;
+
+    beforeAll(() => {
+        const ajv = new (Ajv as unknown as new (o: { strict: boolean }) => {
+            compile(s: unknown): ValidateFunction;
+        })({ strict: false });
+        validate = ajv.compile(accessSchema);
+    });
+
+    const equals = { user: 'nationality', operator: 'equals', value: 'USA' };
+    const isIn = {
+        user: 'nationality',
+        operator: 'is_in',
+        data_category: 'rel',
+    };
+
+    /** A policy whose one rule makes the check. */
+    const policy = (check: unknown) => ({
+        access: {
+            id: 'x',
+            target_scheme: { id: 'demo' },
+            rules: [{ id: 'r', name: 'R', check }],
+        },
+    });
+
+    it.each([
+        ['a single comparison', equals],
+        ['an any block', { any: [equals, isIn] }],
+        ['an all block', { all: [equals, isIn] }],
+        ['a block with both keys', { all: [equals], any: [isIn] }],
+        ['a nested block', { any: [equals, { all: [isIn, { any: [equals] }] }] }],
+        [
+            'documentation on a comparison and a block',
+            {
+                documentation: 'block',
+                any: [{ ...equals, documentation: 'comparison' }],
+            },
+        ],
+    ])('accepts %s', (_name, check) => {
+        expect(validate(policy(check)), JSON.stringify(validate.errors)).toBe(
+            true,
+        );
+    });
+
+    it.each([
+        ['a none block', { none: [equals] }],
+        ['a none key beside any', { any: [equals], none: [isIn] }],
+        ['a named condition reference', { named_condition: 'open' }],
+        ['a reference as a block item', { any: [{ named_condition: 'open' }] }],
+        ['an empty all', { all: [] }],
+        ['an empty any', { any: [] }],
+        ['a nested empty block', { any: [{ all: [] }] }],
+        ['a block with no key', {}],
+        ['a block with only documentation', { documentation: 'x' }],
+        ['a comparison mixed with a block key', { ...equals, any: [isIn] }],
+        ['an unknown field on a comparison', { ...equals, extra: true }],
+        ['an unknown field on a block', { any: [equals], extra: true }],
+        ['a data test as a block item', { any: [{ category: 'rel', operator: 'has_content' }] }],
+        ['an operator outside the six', { ...equals, operator: 'is' }],
+    ])('refuses %s', (_name, check) => {
+        expect(validate(policy(check))).toBe(false);
+    });
+});
+
 // ---------------------------------------------------------------------------
 // Exported sub-schema structure
 // ---------------------------------------------------------------------------

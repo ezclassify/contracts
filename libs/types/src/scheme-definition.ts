@@ -2300,7 +2300,12 @@ export type RoleRequirementDoc = boolean | RequiredWhenDoc;
 
 /** Categories the whole marking must carry while a condition holds. */
 export interface WholeCategoryRequirementDoc extends Documented {
-    /** Require these fields during a document audit only. Omitted, they apply to every whole. */
+    /**
+     * Require these fields of a document's whole, not of every whole: when a
+     * whole is judged with its document's parts, and in a document audit,
+     * where any whole occurrence of the document may carry them. Omitted, they
+     * apply to every whole.
+     */
     document_only?: boolean;
     /**
      * Distinct category ids. The whole needs a concept in each one.

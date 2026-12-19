@@ -2996,7 +2996,7 @@
                     "uniqueItems": true
                 },
                 "document_only": {
-                    "description": "Require these fields during a document audit only. Omitted, they apply to every whole.",
+                    "description": "Require these fields of a document's whole, not of every whole: when a whole is judged with its document's parts, and in a document audit, where any whole occurrence of the document may carry them. Omitted, they apply to every whole.",
                     "type": "boolean"
                 },
                 "documentation": {

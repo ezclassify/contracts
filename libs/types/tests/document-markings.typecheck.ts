@@ -31,11 +31,21 @@ expectTypeOf<CrosswalkMappingDoc['source']>().toEqualTypeOf<{
     concept: string;
     value?: string;
 }>();
-expectTypeOf<CrosswalkMapping['source']>().toEqualTypeOf<{
+expectTypeOf<CrosswalkOutcome['source']>().toEqualTypeOf<{
     categoryId: string;
     conceptId: string;
     value?: string;
 }>();
+
+/**
+ * A described crosswalk is what its handbook prints: each side of a mapping is
+ * text the engine writes, never the category and concept ids a translation
+ * reports.
+ */
+expectTypeOf<CrosswalkMapping['source']>().toEqualTypeOf<string>();
+expectTypeOf<CrosswalkMapping['targets']>().toEqualTypeOf<
+    string[] | undefined
+>();
 expectTypeOf<CrosswalkTargetDoc>().toHaveProperty('copy_value');
 expectTypeOf<CrosswalkTarget>().toHaveProperty('copyValue');
 expectTypeOf<GuideBlock>().toHaveProperty('target_schemes');

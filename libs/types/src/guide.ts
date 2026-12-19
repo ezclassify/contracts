@@ -36,6 +36,8 @@ export interface GuideMatcher {
 /**
  * A named pattern matcher specification. Use built-in types like 'ipv4',
  * 'email', 'coordinates', or 'regex' with a custom pattern.
+ *
+ * @internal
  */
 export interface GuideMatchSpec {
     /**
@@ -66,7 +68,11 @@ export interface GuideMatchSpec {
     runtime?: boolean;
 }
 
-/** Proximity measured in whitespace-delimited tokens. */
+/**
+ * Proximity measured in whitespace-delimited tokens.
+ *
+ * @internal
+ */
 export interface TokenWindow {
     /**
      * The largest distance allowed between two spans, counted in
@@ -78,7 +84,11 @@ export interface TokenWindow {
     tokens: number;
 }
 
-/** Proximity measured in raw characters. */
+/**
+ * Proximity measured in raw characters.
+ *
+ * @internal
+ */
 export interface CharacterWindow {
     /**
      * The largest distance allowed between two spans, counted in characters
@@ -94,6 +104,8 @@ export interface CharacterWindow {
 /**
  * A bounded proximity window. Exactly one token or character bound is present,
  * so a windowed operation can never widen to the whole line accidentally.
+ *
+ * @internal
  */
 export type Win = TokenWindow | CharacterWindow;
 
@@ -110,6 +122,8 @@ export type MatchValidationKeep = 'pass' | 'fail';
  * The `any` combinator: a union of child spans under one label. Used to express
  * a multi-format value as several small, individually screened leaves instead
  * of one giant alternation.
+ *
+ * @internal
  */
 export interface MatchAnyNode {
     /**
@@ -126,6 +140,8 @@ export interface MatchAnyNode {
  * The `all` combinator: every child must match, and all children must overlap
  * within `within` of the first child's span. The emitted span is the first
  * child's (the anchor). Used to require several signals co-occur.
+ *
+ * @internal
  */
 export interface MatchAllNode {
     /**
@@ -145,6 +161,8 @@ export interface MatchAllNode {
  * The `not` combinator: keep each `of` candidate span only when NO `not` span
  * lies within `within` of it. Drops a candidate that has a competing cue
  * nearby.
+ *
+ * @internal
  */
 export interface MatchNotNode {
     /**
@@ -163,6 +181,8 @@ export interface MatchNotNode {
  * The `near` combinator: pair an `a` span with a `b` span that lies within
  * `within`. `emit` selects which span survives: the `a` span (default), the `b`
  * span, or the envelope spanning both.
+ *
+ * @internal
  */
 export interface MatchNearNode {
     /** The pairing to match. */
@@ -171,7 +191,11 @@ export interface MatchNearNode {
     label?: string;
 }
 
-/** Pairing expression used by the near combinator. */
+/**
+ * Pairing expression used by the near combinator.
+ *
+ * @internal
+ */
 export interface MatchNearExpression {
     /** The first span of the pair. Kept by default. */
     a: MatchNode;
@@ -190,6 +214,8 @@ export interface MatchNearExpression {
  * The `context` combinator: keep each `candidate` span only when a `cue` span
  * lies within `within` on the given `side` (default `both`). Used to require a
  * positive cue (e.g. a ZIP only counts with a postal/state cue nearby).
+ *
+ * @internal
  */
 export interface MatchContextNode {
     /** The candidate and the cue it needs. */
@@ -198,7 +224,11 @@ export interface MatchContextNode {
     label?: string;
 }
 
-/** Cue relationship used by the context combinator. */
+/**
+ * Cue relationship used by the context combinator.
+ *
+ * @internal
+ */
 export interface MatchContextExpression {
     /** The spans to keep when the cue is present. */
     candidate: MatchNode;
@@ -219,6 +249,8 @@ export interface MatchContextExpression {
  * 'pass'`, the default) or when it fails (`keep: 'fail'`). The validator is
  * content-free arithmetic or structure registered in the validator registry; an
  * unknown name is a load-time error.
+ *
+ * @internal
  */
 export interface MatchValidateNode {
     /** The validator to run and which outcome to keep. */
@@ -227,7 +259,11 @@ export interface MatchValidateNode {
     label?: string;
 }
 
-/** Validator invocation used by the validate combinator. */
+/**
+ * Validator invocation used by the validate combinator.
+ *
+ * @internal
+ */
 export interface MatchValidationExpression {
     /** The spans whose matched text the validator checks. */
     candidate: MatchNode;
@@ -247,6 +283,8 @@ export interface MatchValidationExpression {
  * A declarative match expression: a `GuideMatchSpec` leaf, or one of the
  * combinator nodes composed over child nodes. A guide rule's `match` array is a
  * list of these.
+ *
+ * @internal
  */
 export type MatchNode =
     | GuideMatchSpec
@@ -349,13 +387,21 @@ export type GuideWhenOperator =
     | 'count_lt'
     | 'count_lte';
 
-/** A guide condition that holds when the user selected one rule. */
+/**
+ * A guide condition that holds when the user selected one rule.
+ *
+ * @internal
+ */
 export interface GuideWhenHas {
     /** The id of a selectable rule of this guide. */
     has: string;
 }
 
-/** A guide condition that tests the user's selection with an operator. */
+/**
+ * A guide condition that tests the user's selection with an operator.
+ *
+ * @internal
+ */
 export interface GuideWhenTest {
     /** The test to apply. */
     operator: GuideWhenOperator;
@@ -370,6 +416,8 @@ export interface GuideWhenTest {
  * A block of conditions over the rules the user selected. Every list present
  * must hold: `any` when one of its nodes holds, `all` when each does, `none`
  * when none does.
+ *
+ * @internal
  */
 export interface GuideWhen {
     /** At least one of these holds. */
@@ -380,22 +428,23 @@ export interface GuideWhen {
     none?: GuideWhenNode[];
 }
 
-/** One node of a guide `when` block: a condition, or a nested block. */
+/**
+ * One node of a guide `when` block: a condition, or a nested block.
+ *
+ * @internal
+ */
 export type GuideWhenNode = GuideWhenHas | GuideWhenTest | GuideWhen;
 
 /**
- * A rule in a marking guide: a data-element description with an outcome that
- * contributes to the aggregate marking when activated.
+ * A rule in a marking guide as a client sees it: what the rule covers, how a
+ * reader finds it, and what it contributes to the marking when active.
  *
- * Rules are presented as checkboxes in the UI. `keywords` enables
- * keyword-search filtering; `match` enables text-scan detection (e.g., finding
- * IPv4 addresses in a document body). `outcome.rendered` or `outcome.concepts`
- * provides the marking contribution. Rules with `when` are computed; they
- * auto-activate based on sibling rule selection state and do not appear as
- * user-visible checkboxes.
+ * `keywords` enables keyword-search filtering. `outcome.rendered` or
+ * `outcome.concepts` provides the marking contribution. How the engine finds
+ * the rule in text and when a computed rule activates stay with the engine.
  *
- * This is the named runtime/read-result shape. A guide document authors its
- * rules as `GuideRuleDoc` entries in `guide.rules`.
+ * A guide document authors its rules as `GuideRuleDoc` entries in
+ * `guide.rules`.
  */
 export interface GuideRule {
     /** Unique identifier within the guide. */
@@ -414,15 +463,6 @@ export interface GuideRule {
      * rules).
      */
     keywords?: string[];
-    /**
-     * Named pattern matchers for content evaluation. Each entry is a
-     * `MatchNode`: a leaf spec referencing a built-in matcher (e.g. `{
-     * type: 'ipv4' }`) or a custom regex (`{ type: 'regex', pattern: '...' }`),
-     * or a combinator node (`any` / `all` / `not` / `near` / `context` /
-     * `validate`) composed over child nodes. When content is evaluated, both
-     * `keywords` and `match` are checked.
-     */
-    match?: MatchNode[];
     /** Guide category ID for grouping in the UI. */
     category?: string;
     /**
@@ -435,16 +475,31 @@ export interface GuideRule {
     /** How long the rule's outcome lasts, as the guide states it. */
     duration?: GuideDuration;
     /**
-     * When present, the rule is computed: it activates when this block holds
-     * over the rules the user selected, and it is not offered as a checkbox.
-     */
-    when?: GuideWhen;
-    /**
      * Rule IDs whose outcomes this rule replaces when active. When omitted
      * (default), this rule's outcome is additive: it contributes alongside the
      * rules it depends on.
      */
     overrides?: string[];
+}
+
+/**
+ * A guide rule as the engine holds it after loading, with the matchers that
+ * find it in text and the condition that activates a computed rule.
+ *
+ * @internal
+ */
+export interface LoadedGuideRule extends GuideRule {
+    /**
+     * Pattern matchers for content evaluation. Each entry is a leaf spec
+     * naming a built-in matcher or a custom regex, or a combinator node over
+     * child nodes. Both `keywords` and `match` are checked.
+     */
+    match?: MatchNode[];
+    /**
+     * When present, the rule is computed: it activates when this block holds
+     * over the rules the user selected, and it is not offered as a checkbox.
+     */
+    when?: GuideWhen;
 }
 
 /**
@@ -505,7 +560,7 @@ export interface Guide {
     /** Sections for organizing rules in the UI. */
     categories?: GuideCategory[];
     /** Resolved rule list, post-load, in document order. */
-    rules: GuideRule[];
+    rules: LoadedGuideRule[];
 }
 
 /** Per-rule breakdown in a guide evaluation result. */

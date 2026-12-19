@@ -393,8 +393,8 @@ export type GuideDurationDoc = Documented & (
 
 /**
  * A guide rule as a guide document authors it. A rule an engine answers with
- * is a `GuideRule`, which carries the same facts in the wire shape and no
- * marking.
+ * is a `GuideRule`, which carries what a client shows about the rule in the
+ * wire shape, without its matchers, its condition or a marking.
  *
  * Rules are presented as checkboxes. `keywords` and `match` find the rule in
  * text; `outcome` is what it contributes to the marking. A rule with `when` is

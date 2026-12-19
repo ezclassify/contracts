@@ -6,9 +6,16 @@ access:
     An access policy.
 
     Read it aloud: a reader's clearance must reach the document's classification,
-    and when the document carries a caveat the reader must hold one of them.
+    and when the document carries a caveat the reader must hold one of them or
+    hold a waiver for every caveat it carries.
+    Named conditions give a gate a name so several rules can share it.
   target_scheme:
     id: acme-classification-primary
+  named_conditions:
+    carries-caveat:
+      any:
+        - category: caveats
+          operator: has_content
   rules:
     - id: classification-floor
       name: User clearance must dominate document classification
@@ -17,12 +24,19 @@ access:
       strategy: gte
       deny_reason: Your clearance is below {conceptName}.
     - id: caveat-membership
-      name: User must hold a caveat the document carries
+      name: User must hold a caveat the document carries, or a waiver for all of them
       when:
         data:
-          category: caveats
-          operator: has_content
+          all:
+            - named_condition: carries-caveat
+            - category: classification
+              operator: min_rank
+              value: 1
       check:
-        user: caveats
-        data_category: caveats
-        operator: contains_any
+        any:
+          - user: caveats
+            data_category: caveats
+            operator: contains_any
+          - user: caveat_waivers
+            data_category: caveats
+            operator: superset

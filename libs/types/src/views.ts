@@ -10,14 +10,11 @@
 
 import type {
     ConceptColor,
-    ConditionalDefaultConcept,
     ConceptNotice,
     EachAffix,
     EmbeddedMarkingStyle,
-    MarkingColorRule,
     ProcessingRole,
     ReferenceSurfaceLabel,
-    MarkingRequirements,
     Rollup,
     SortType,
     TierComposition,
@@ -298,11 +295,6 @@ export interface SchemeMetaView {
      */
     colorFrom?: string;
     /**
-     * Ordered scheme-default compound color rules. First matching rule wins;
-     * consuming hosts retain final presentation precedence.
-     */
-    colorRules?: MarkingColorRule[];
-    /**
      * Default scope ID applied when none is selected. Present exactly when the
      * scheme declares at least one scope.
      */
@@ -463,8 +455,6 @@ export interface SchemePublicView {
     marking?: string;
     /** Category whose selected concept supplies the marking color. */
     colorFrom?: string;
-    /** Ordered compound color rules; first matching rule wins. */
-    colorRules?: MarkingColorRule[];
     /** See {@link SchemeMetaView.defaultScope}. */
     defaultScope?: string;
     /** Display label for the scope selector. */
@@ -557,8 +547,9 @@ export interface SchemePublicView {
     /**
      * How much text a part marking governs in a document audit: 'paragraph'
      * (default) or 'until-next', from `part.governs`. The engine's own view
-     * carries it exactly when the scheme has parts; a view built from the
-     * REST scheme summary does not.
+     * carries it exactly when the scheme has parts. The REST scheme summary
+     * leaves it out, because the summary describes the scheme without
+     * revealing its rules.
      */
     partScope?: 'paragraph' | 'until-next';
     /**
@@ -567,10 +558,11 @@ export interface SchemePublicView {
      */
     hasParts: boolean;
     /**
-     * Role and whole-category requirements of the composed scheme.
-     * Present on the engine's own view, omitted from the REST scheme summary.
+     * Whether the scheme names categories a whole marking must carry, under
+     * any condition. It says nothing about which categories or when, so a UI
+     * can tell an author to expect them without learning the rule.
      */
-    markingRequirements?: MarkingRequirements;
+    hasWholeCategoryRequirements: boolean;
 }
 
 /**
@@ -610,10 +602,12 @@ export interface CategoryView {
     hierarchyRoot?: boolean;
     /**
      * Concept ID to assert automatically when no selection exists in this
-     * category. With `single: true`, this provides a default level. Mirrors
-     * the scheme's `default_concept` for the category.
+     * category. With `single: true`, this provides a default level. Present
+     * only when the scheme's `default_concept` for the category always
+     * applies. A default that depends on a condition is applied by the engine
+     * and not described here.
      */
-    defaultConcept?: string | ConditionalDefaultConcept;
+    defaultConcept?: string;
 }
 
 /**

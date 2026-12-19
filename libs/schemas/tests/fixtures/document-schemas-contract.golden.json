@@ -24,6 +24,9 @@
                     "name": {
                         "type": "string"
                     },
+                    "named_conditions": {
+                        "$ref": "#/definitions/Record%3Cstring%2CAccessRuleGateDoc%3E"
+                    },
                     "rules": {
                         "items": {
                             "$ref": "#/definitions/AccessRuleDoc"
@@ -54,6 +57,41 @@
                 ],
                 "type": "object"
             },
+            "AccessCheckBlockDoc": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "required": [
+                            "all"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "any"
+                        ]
+                    }
+                ],
+                "properties": {
+                    "all": {
+                        "items": {
+                            "$ref": "#/definitions/AccessRuleCheckDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "any": {
+                        "items": {
+                            "$ref": "#/definitions/AccessRuleCheckDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "AccessCheckOperator": {
                 "enum": [
                     "is_in",
@@ -64,6 +102,103 @@
                     "after"
                 ],
                 "type": "string"
+            },
+            "AccessComparisonDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "context": {
+                        "type": "string"
+                    },
+                    "data_category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "operator": {
+                        "$ref": "#/definitions/AccessCheckOperator"
+                    },
+                    "user": {
+                        "type": "string"
+                    },
+                    "value": {}
+                },
+                "required": [
+                    "operator"
+                ],
+                "type": "object"
+            },
+            "AccessConditionBlockDoc": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "required": [
+                            "all"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "any"
+                        ]
+                    },
+                    {
+                        "required": [
+                            "none"
+                        ]
+                    }
+                ],
+                "properties": {
+                    "all": {
+                        "items": {
+                            "$ref": "#/definitions/AccessRuleGateDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "any": {
+                        "items": {
+                            "$ref": "#/definitions/AccessRuleGateDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "none": {
+                        "items": {
+                            "$ref": "#/definitions/AccessRuleGateDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
+            "AccessDataTestDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "operator": {
+                        "$ref": "#/definitions/AccessGateOperator"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "number"
+                        ]
+                    }
+                },
+                "required": [
+                    "category",
+                    "operator"
+                ],
+                "type": "object"
             },
             "AccessGateOperator": {
                 "enum": [
@@ -97,6 +232,22 @@
                 ],
                 "type": "object"
             },
+            "AccessNamedConditionRefDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "named_condition": {
+                        "minLength": 1,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "named_condition"
+                ],
+                "type": "object"
+            },
             "AccessRule": {
                 "enum": [
                     "gte",
@@ -107,29 +258,14 @@
                 "type": "string"
             },
             "AccessRuleCheckDoc": {
-                "additionalProperties": false,
-                "properties": {
-                    "context": {
-                        "type": "string"
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/AccessComparisonDoc"
                     },
-                    "data_category": {
-                        "type": "string"
-                    },
-                    "documentation": {
-                        "type": "string"
-                    },
-                    "operator": {
-                        "$ref": "#/definitions/AccessCheckOperator"
-                    },
-                    "user": {
-                        "type": "string"
-                    },
-                    "value": {}
-                },
-                "required": [
-                    "operator"
-                ],
-                "type": "object"
+                    {
+                        "$ref": "#/definitions/AccessCheckBlockDoc"
+                    }
+                ]
             },
             "AccessRuleDoc": {
                 "additionalProperties": false,
@@ -190,29 +326,17 @@
                 "type": "object"
             },
             "AccessRuleGateDoc": {
-                "additionalProperties": false,
-                "properties": {
-                    "category": {
-                        "type": "string"
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/AccessDataTestDoc"
                     },
-                    "documentation": {
-                        "type": "string"
+                    {
+                        "$ref": "#/definitions/AccessNamedConditionRefDoc"
                     },
-                    "operator": {
-                        "$ref": "#/definitions/AccessGateOperator"
-                    },
-                    "value": {
-                        "type": [
-                            "string",
-                            "number"
-                        ]
+                    {
+                        "$ref": "#/definitions/AccessConditionBlockDoc"
                     }
-                },
-                "required": [
-                    "category",
-                    "operator"
-                ],
-                "type": "object"
+                ]
             },
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
@@ -231,6 +355,12 @@
                 "required": [
                     "id"
                 ],
+                "type": "object"
+            },
+            "Record<string,AccessRuleGateDoc>": {
+                "additionalProperties": {
+                    "$ref": "#/definitions/AccessRuleGateDoc"
+                },
                 "type": "object"
             },
             "Record<string,string>": {

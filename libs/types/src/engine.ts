@@ -17,7 +17,6 @@ import type {
     DiffResult,
     Selectable,
     Vocabulary,
-    MarkingColorRule,
     ProcessingRole,
     RecognitionLimit,
     ReferenceSurfaceLabel,
@@ -57,7 +56,6 @@ import type {
 import type {
     CrosswalkDisposition,
     CrosswalkMapping,
-    CrosswalkSelectionCandidate,
     CrosswalkSelectionStrategy,
     CrosswalkTranslationInput,
     CrosswalkTranslationResult,
@@ -133,10 +131,64 @@ export interface ScanOptions {
      */
     outputFormat?: string;
     /**
+     * The markings the document carries outside the scanned text, for text
+     * that is one piece of a larger document, such as one field of a form.
+     * Whether the scheme requires a part marking, and so what `unmarked`
+     * reports, is judged for the document the text and these markings form
+     * together. Absent, the text is the whole document.
+     */
+    document?: ScanDocumentMarkings;
+    /**
      * Abort signal for the operation. A remote adapter cancels the in-flight
      * request; an in-process engine may ignore it.
      */
     signal?: AbortSignal;
+}
+
+/**
+ * The markings a document carries outside the text a scan reads.
+ *
+ * A host that scans one field of a form holds the rest of the document
+ * elsewhere: the whole in a header field, parts in sibling fields. A scheme's
+ * part requirement can depend on them, so the scan is told about them. They
+ * decide only whether a part marking is required. They are not scanned, and no
+ * entry of `results` or `unread` comes from them.
+ */
+export interface ScanDocumentMarkings {
+    /**
+     * The document's whole marking, as text, in any format the scheme reads a
+     * whole in. Absent, the document has no whole outside the scanned text.
+     */
+    whole?: string;
+    /**
+     * Part markings the document holds outside the scanned text, such as
+     * those in other fields. Each entry is a marking in one of the scheme's
+     * part formats, or any format the scheme reads. Empty or absent, the
+     * document holds no part outside the scanned text.
+     */
+    parts?: string[];
+}
+
+/**
+ * A span of scanned text that no part marking governs, where the scheme
+ * requires one.
+ *
+ * How much text a part marking governs is the scheme's to say. `start`/`end`
+ * are offsets in UTF-16 code units in the input text, as on `ScanResult`.
+ */
+export interface ScanUnmarkedSpan {
+    /**
+     * Start position in the input text
+     *
+     * @asType integer
+     */
+    start: number;
+    /**
+     * End position in the input text
+     *
+     * @asType integer
+     */
+    end: number;
 }
 
 /**
@@ -346,7 +398,8 @@ export interface ScanLimits {
  * so the limit report travels beside the markings on every scan instead of
  * behind a second call. A caller whose next step depends on completeness reads
  * `limits`; one that only highlights matches reads `results`. A caller that
- * shows the author what is wrong with the document reads `unread` too.
+ * shows the author what is wrong with the document reads `unread` and
+ * `unmarked` too.
  */
 export interface ScanOutcome {
     /** The markings the scan found, in document order. */
@@ -356,6 +409,16 @@ export interface ScanOutcome {
      * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
      */
     unread: UnreadMark[];
+    /**
+     * The spans of the text that no part marking governs, in document order,
+     * listed only where the scheme requires a part marking for the document
+     * the text and `ScanOptions.document` form together. Empty when the
+     * scheme has no parts, requires none, or its requirement does not hold
+     * for that document. Text beyond a stopped scan is absent: when
+     * `limits.status` is `resource-limit`, the spans cover only the text the
+     * scan read.
+     */
+    unmarked: ScanUnmarkedSpan[];
     /** How far the scan got, and what stopped it. */
     limits: ScanLimits;
 }
@@ -747,14 +810,15 @@ export interface SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Every rank floor is
-             * worked out against the whole and these parts together, so a
-             * raise never lands below what a part needs, and every proposed
-             * fix is proven with them, as `ProcessResult.proposedFixes`
-             * states. Each entry is a marking in one of the scheme's part
-             * formats, or any format the scheme reads. Empty or absent, the
-             * whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Every rank floor is worked
+             * out against the whole and these parts together, so a raise never
+             * lands below what a part needs, and every proposed fix is proven
+             * with them, as `ProcessResult.proposedFixes` states. Each entry is
+             * a marking in one of the scheme's part formats, or any format the
+             * scheme reads. Absent, the marking is judged on its own. A list,
+             * even an empty one, makes it the whole of the document those parts
+             * belong to, so the document's own whole requirements apply too.
              */
             parts?: string[];
             /**
@@ -816,14 +880,15 @@ export interface SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Every rank floor is
-             * worked out against the whole and these parts together, so a
-             * raise never lands below what a part needs, and every proposed
-             * fix is proven with them, as `ProcessResult.proposedFixes`
-             * states. Each entry is a marking in one of the scheme's part
-             * formats, or any format the scheme reads. Empty or absent, the
-             * whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Every rank floor is worked
+             * out against the whole and these parts together, so a raise never
+             * lands below what a part needs, and every proposed fix is proven
+             * with them, as `ProcessResult.proposedFixes` states. Each entry is
+             * a marking in one of the scheme's part formats, or any format the
+             * scheme reads. Absent, the marking is judged on its own. A list,
+             * even an empty one, makes it the whole of the document those parts
+             * belong to, so the document's own whole requirements apply too.
              */
             parts?: string[];
             /**
@@ -904,10 +969,12 @@ export interface SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -950,10 +1017,12 @@ export interface SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1008,10 +1077,12 @@ export interface SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1057,10 +1128,12 @@ export interface SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1623,10 +1696,12 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1662,10 +1737,12 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1706,14 +1783,15 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Every rank floor is
-             * worked out against the whole and these parts together, so a
-             * raise never lands below what a part needs, and every proposed
-             * fix is proven with them, as `ProcessResult.proposedFixes`
-             * states. Each entry is a marking in one of the scheme's part
-             * formats, or any format the scheme reads. Empty or absent, the
-             * whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Every rank floor is worked
+             * out against the whole and these parts together, so a raise never
+             * lands below what a part needs, and every proposed fix is proven
+             * with them, as `ProcessResult.proposedFixes` states. Each entry is
+             * a marking in one of the scheme's part formats, or any format the
+             * scheme reads. Absent, the marking is judged on its own. A list,
+             * even an empty one, makes it the whole of the document those parts
+             * belong to, so the document's own whole requirements apply too.
              */
             parts?: string[];
             /**
@@ -1768,14 +1846,15 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Every rank floor is
-             * worked out against the whole and these parts together, so a
-             * raise never lands below what a part needs, and every proposed
-             * fix is proven with them, as `ProcessResult.proposedFixes`
-             * states. Each entry is a marking in one of the scheme's part
-             * formats, or any format the scheme reads. Empty or absent, the
-             * whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Every rank floor is worked
+             * out against the whole and these parts together, so a raise never
+             * lands below what a part needs, and every proposed fix is proven
+             * with them, as `ProcessResult.proposedFixes` states. Each entry is
+             * a marking in one of the scheme's part formats, or any format the
+             * scheme reads. Absent, the marking is judged on its own. A list,
+             * even an empty one, makes it the whole of the document those parts
+             * belong to, so the document's own whole requirements apply too.
              */
             parts?: string[];
             /**
@@ -1831,10 +1910,12 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -1874,10 +1955,12 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2125,14 +2208,15 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Every rank floor is
-             * worked out against the whole and these parts together, so a
-             * raise never lands below what a part needs, and every proposed
-             * fix is proven with them, as `ProcessResult.proposedFixes`
-             * states. Each entry is a marking in one of the scheme's part
-             * formats, or any format the scheme reads. Empty or absent, the
-             * whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Every rank floor is worked
+             * out against the whole and these parts together, so a raise never
+             * lands below what a part needs, and every proposed fix is proven
+             * with them, as `ProcessResult.proposedFixes` states. Each entry is
+             * a marking in one of the scheme's part formats, or any format the
+             * scheme reads. Absent, the marking is judged on its own. A list,
+             * even an empty one, makes it the whole of the document those parts
+             * belong to, so the document's own whole requirements apply too.
              */
             parts?: string[];
             /**
@@ -2187,14 +2271,15 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Every rank floor is
-             * worked out against the whole and these parts together, so a
-             * raise never lands below what a part needs, and every proposed
-             * fix is proven with them, as `ProcessResult.proposedFixes`
-             * states. Each entry is a marking in one of the scheme's part
-             * formats, or any format the scheme reads. Empty or absent, the
-             * whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Every rank floor is worked
+             * out against the whole and these parts together, so a raise never
+             * lands below what a part needs, and every proposed fix is proven
+             * with them, as `ProcessResult.proposedFixes` states. Each entry is
+             * a marking in one of the scheme's part formats, or any format the
+             * scheme reads. Absent, the marking is judged on its own. A list,
+             * even an empty one, makes it the whole of the document those parts
+             * belong to, so the document's own whole requirements apply too.
              */
             parts?: string[];
             /**
@@ -2250,10 +2335,12 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2293,10 +2380,12 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2339,10 +2428,12 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2378,10 +2469,12 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -2651,10 +2744,8 @@ export interface ContextCrosswalkDescriptor {
 }
 
 /**
- * One cross-field decision a Context's crosswalk applies.
- *
- * The document form of a selection, with every candidate's treatment written
- * out.
+ * One cross-field decision a Context's crosswalk applies, as its handbook
+ * prints it, with every candidate's treatment written out.
  */
 export interface ContextCrosswalkSelection {
     /** Selection id, as reviewed. */
@@ -2666,14 +2757,55 @@ export interface ContextCrosswalkSelection {
 }
 
 /**
- * One candidate of a cross-field decision a Context's crosswalk applies.
+ * One candidate of a cross-field decision a Context's crosswalk applies, as
+ * its handbook prints it. What picks the candidate is one sentence the engine
+ * writes, and every fact is written as `CrosswalkMapping` writes it. A
+ * selection reads:
+ *
+ * ```yaml
+ * id: shared-audience
+ * strategy: first-match
+ * candidates:
+ *   - id: staff-and-partners
+ *     disposition: carry
+ *     trigger: "When Audience: Staff and Audience: Partners are both present"
+ *     targets: ["Audience: Joint"]
+ *     reason: Staff and partners together are the joint audience.
+ *   - id: otherwise
+ *     disposition: review
+ *     trigger: "Otherwise"
+ *     reason: Any other mix of audiences needs a reviewer.
+ * ```
  *
  * A candidate document may leave its disposition out to mean `carry`. The
  * description always states it, so a reader never applies that default itself.
  */
-export interface ContextCrosswalkCandidate extends CrosswalkSelectionCandidate {
+export interface ContextCrosswalkCandidate {
+    /** Stable candidate identifier within its selection. */
+    id: string;
     /** Treatment applied when this candidate is selected. */
     disposition: CrosswalkDisposition;
+    /**
+     * When this candidate is chosen, in one sentence: for `first-match`, the
+     * facts that pick it; for `most-matches`, the facts it counts; for the
+     * fallback, that it applies when no other candidate does.
+     */
+    trigger: string;
+    /** Per-fact mappings that apply when this candidate is selected. */
+    mappings?: CrosswalkMapping[];
+    /**
+     * Facts emitted once when this candidate is selected, written as
+     * `CrosswalkMapping.targets` are.
+     */
+    targets?: string[];
+    /** Why this candidate is chosen and applied as it is. */
+    reason: string;
+    /** Authority behind the candidate decision, when one exists. */
+    authority?: string;
+    /** Operator guidance for the candidate decision. */
+    guidance?: string;
+    /** Citation supporting the candidate decision. */
+    citation?: string;
 }
 
 /**
@@ -3023,14 +3155,15 @@ export interface RemoteContextSchemeEngineAdapter
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Every rank floor is
-             * worked out against the whole and these parts together, so a
-             * raise never lands below what a part needs, and every proposed
-             * fix is proven with them, as `ProcessResult.proposedFixes`
-             * states. Each entry is a marking in one of the scheme's part
-             * formats, or any format the scheme reads. Empty or absent, the
-             * whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Every rank floor is worked
+             * out against the whole and these parts together, so a raise never
+             * lands below what a part needs, and every proposed fix is proven
+             * with them, as `ProcessResult.proposedFixes` states. Each entry is
+             * a marking in one of the scheme's part formats, or any format the
+             * scheme reads. Absent, the marking is judged on its own. A list,
+             * even an empty one, makes it the whole of the document those parts
+             * belong to, so the document's own whole requirements apply too.
              */
             parts?: string[];
             /**
@@ -3089,10 +3222,12 @@ export interface RemoteContextSchemeEngineAdapter
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
@@ -3138,10 +3273,12 @@ export interface RemoteContextSchemeEngineAdapter
             surface?: string;
             /**
              * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is
-             * a part that does not read as a marking. Each entry is a marking
-             * in one of the scheme's part formats, or any format the scheme
-             * reads. Empty or absent, the whole stands alone.
+             * covering them: a part it does not cover is an error, and so is a
+             * part that does not read as a marking. Each entry is a marking in
+             * one of the scheme's part formats, or any format the scheme reads.
+             * Absent, the marking is judged on its own. A list, even an empty
+             * one, makes it the whole of the document those parts belong to, so
+             * the document's own whole requirements apply too.
              */
             parts?: string[];
             signal?: AbortSignal;
