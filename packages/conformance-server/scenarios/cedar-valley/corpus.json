@@ -29843,7 +29843,6 @@
                             "source": "parse"
                         }
                     ],
-                    "marking": "",
                     "outputFormat": "short",
                     "role": "part"
                 },
@@ -29953,7 +29952,6 @@
                             "sourceRule": "nonpublic-is-internal-by-default"
                         }
                     ],
-                    "marking": "",
                     "outputFormat": "short",
                     "role": "part"
                 },
@@ -31128,6 +31126,7 @@
                     },
                     "marking": "",
                     "outputFormat": "long",
+                    "scope": "marking",
                     "suggestFor": [
                         "level"
                     ]
@@ -31500,7 +31499,8 @@
                     ],
                     "filter": "CONFIDENTIAL",
                     "includeGated": true,
-                    "outputFormat": "short"
+                    "outputFormat": "short",
+                    "scope": "marking"
                 },
                 "headers": {
                     "content-type": "application/json"
@@ -31595,6 +31595,7 @@
                     "marking": "",
                     "outputFormat": "short",
                     "role": "part",
+                    "scope": "marking",
                     "suggestFor": [
                         "level",
                         "sensitive_content",
@@ -32098,6 +32099,7 @@
                     "marking": "",
                     "outputFormat": "short",
                     "role": "part",
+                    "scope": "marking",
                     "suggestFor": [
                         "level",
                         "sensitive_content",
@@ -32984,6 +32986,470 @@
                 "credential": "context-token",
                 "deployment": "open"
             },
+            "id": "document-form.open-picker-document.suggest",
+            "operationId": "ctxSchemeSuggest",
+            "request": {
+                "body": {
+                    "assertions": [],
+                    "outputFormat": "long",
+                    "scope": "marking"
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/suggest",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/suggest"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "suggestions": [
+                            {
+                                "categoryId": "level",
+                                "conceptId": "PUBLIC",
+                                "description": "Public",
+                                "group": "Protection",
+                                "kind": "concept",
+                                "label": "PUBLIC",
+                                "name": "Public",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "PUBLIC",
+                                    "long": "PUBLIC",
+                                    "short": "P"
+                                }
+                            },
+                            {
+                                "categoryId": "level",
+                                "conceptId": "INTERNAL",
+                                "description": "Internal",
+                                "group": "Protection",
+                                "kind": "concept",
+                                "label": "INTERNAL",
+                                "name": "Internal",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "INTERNAL",
+                                    "long": "INTERNAL",
+                                    "short": "I"
+                                }
+                            },
+                            {
+                                "categoryId": "level",
+                                "conceptId": "CONFIDENTIAL",
+                                "description": "Confidential",
+                                "group": "Protection",
+                                "kind": "concept",
+                                "label": "CONFIDENTIAL",
+                                "name": "Confidential",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "CONFIDENTIAL",
+                                    "long": "CONFIDENTIAL",
+                                    "short": "C"
+                                }
+                            },
+                            {
+                                "categoryId": "level",
+                                "conceptId": "RESTRICTED",
+                                "description": "Restricted",
+                                "group": "Protection",
+                                "kind": "concept",
+                                "label": "RESTRICTED",
+                                "name": "Restricted",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "RESTRICTED",
+                                    "long": "RESTRICTED",
+                                    "short": "R"
+                                }
+                            }
+                        ],
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "8d1cd9a75808308dc896847b3cafe0b7885315bcf4a359c7eb86c554c30cb9e7",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "document-form: open-picker-document: suggest"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
+            "id": "document-form.open-picker-document.suggest-internal",
+            "operationId": "ctxSchemeSuggest",
+            "request": {
+                "body": {
+                    "assertions": [
+                        {
+                            "categoryId": "level",
+                            "conceptId": "INTERNAL",
+                            "confidence": "certain",
+                            "source": "parse"
+                        },
+                        {
+                            "categoryId": "allow_sharing_with",
+                            "conceptId": "CEDAR_VALLEY_DISTRICT",
+                            "confidence": "inferred",
+                            "source": "infer",
+                            "sourceRule": "nonpublic-is-internal-by-default"
+                        }
+                    ],
+                    "outputFormat": "long",
+                    "scope": "marking"
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/suggest",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/suggest"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "suggestions": [
+                            {
+                                "categoryId": "level",
+                                "conceptId": "INTERNAL",
+                                "description": "Internal",
+                                "group": "Protection",
+                                "kind": "concept",
+                                "label": "INTERNAL",
+                                "name": "Internal",
+                                "order": 0,
+                                "selected": true,
+                                "views": {
+                                    "default": "INTERNAL",
+                                    "long": "INTERNAL",
+                                    "short": "I"
+                                }
+                            },
+                            {
+                                "categoryId": "sensitive_content",
+                                "conceptId": "EMPLOYEE_INFORMATION",
+                                "description": "Employee information",
+                                "group": "Sensitive content",
+                                "kind": "concept",
+                                "label": "EMPLOYEE INFORMATION",
+                                "name": "Employee information",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "EMPLOYEE INFORMATION",
+                                    "long": "EMPLOYEE INFORMATION",
+                                    "short": "EMPLOYEE"
+                                }
+                            },
+                            {
+                                "categoryId": "sensitive_content",
+                                "conceptId": "FINANCIAL_INFORMATION",
+                                "description": "Financial information",
+                                "group": "Sensitive content",
+                                "kind": "concept",
+                                "label": "FINANCIAL INFORMATION",
+                                "name": "Financial information",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "FINANCIAL INFORMATION",
+                                    "long": "FINANCIAL INFORMATION",
+                                    "short": "FINANCIAL"
+                                }
+                            },
+                            {
+                                "categoryId": "sensitive_content",
+                                "conceptId": "SECURE_ASSESSMENTS",
+                                "description": "Secure assessments",
+                                "group": "Sensitive content",
+                                "kind": "concept",
+                                "label": "SECURE ASSESSMENTS",
+                                "name": "Secure assessments",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "SECURE ASSESSMENTS",
+                                    "long": "SECURE ASSESSMENTS",
+                                    "short": "ASSESSMENT"
+                                }
+                            },
+                            {
+                                "categoryId": "sensitive_content",
+                                "conceptId": "SECURITY_INFORMATION",
+                                "description": "Security information",
+                                "group": "Sensitive content",
+                                "kind": "concept",
+                                "label": "SECURITY INFORMATION",
+                                "name": "Security information",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "SECURITY INFORMATION",
+                                    "long": "SECURITY INFORMATION",
+                                    "short": "SECURITY"
+                                }
+                            },
+                            {
+                                "categoryId": "sensitive_content",
+                                "conceptId": "STUDENT_INFORMATION",
+                                "description": "Student information",
+                                "group": "Sensitive content",
+                                "kind": "concept",
+                                "label": "STUDENT INFORMATION",
+                                "name": "Student information",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "STUDENT INFORMATION",
+                                    "long": "STUDENT INFORMATION",
+                                    "short": "STUDENT"
+                                }
+                            },
+                            {
+                                "categoryId": "permitted_schools",
+                                "conceptId": "ALL",
+                                "description": "All three schools",
+                                "group": "Permitted schools",
+                                "kind": "concept",
+                                "label": "ALL",
+                                "name": "All three schools",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "ALL",
+                                    "long": "ALL SCHOOLS",
+                                    "short": "ALL"
+                                }
+                            },
+                            {
+                                "categoryId": "permitted_schools",
+                                "conceptId": "OAKWOOD",
+                                "description": "Oakwood Middle School",
+                                "group": "Permitted schools",
+                                "kind": "concept",
+                                "label": "OAKWOOD",
+                                "name": "Oakwood Middle School",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "OAKWOOD",
+                                    "long": "OAKWOOD MIDDLE SCHOOL",
+                                    "short": "OAK"
+                                }
+                            },
+                            {
+                                "categoryId": "permitted_schools",
+                                "conceptId": "PINECREST",
+                                "description": "Pinecrest Middle School",
+                                "group": "Permitted schools",
+                                "kind": "concept",
+                                "label": "PINECREST",
+                                "name": "Pinecrest Middle School",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "PINECREST",
+                                    "long": "PINECREST MIDDLE SCHOOL",
+                                    "short": "PINE"
+                                }
+                            },
+                            {
+                                "categoryId": "permitted_schools",
+                                "conceptId": "RIVERSIDE",
+                                "description": "Riverside High School",
+                                "group": "Permitted schools",
+                                "kind": "concept",
+                                "label": "RIVERSIDE",
+                                "name": "Riverside High School",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "RIVERSIDE",
+                                    "long": "RIVERSIDE HIGH SCHOOL",
+                                    "short": "RIVER"
+                                }
+                            },
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "conceptId": "COMMONWEALTH_EDUCATION_DEPARTMENT",
+                                "description": "Commonwealth Education Department",
+                                "group": "Allow sharing with",
+                                "kind": "concept",
+                                "label": "COMMONWEALTH EDUCATION DEPARTMENT",
+                                "name": "Commonwealth Education Department",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "COMMONWEALTH EDUCATION DEPARTMENT",
+                                    "long": "COMMONWEALTH EDUCATION DEPARTMENT",
+                                    "short": "EDUCATION DEPARTMENT"
+                                }
+                            },
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "conceptId": "STUDENT_TRANSPORTATION_SERVICES",
+                                "description": "Student Transportation Services",
+                                "group": "Allow sharing with",
+                                "kind": "concept",
+                                "label": "STUDENT TRANSPORTATION SERVICES",
+                                "name": "Student Transportation Services",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "STUDENT TRANSPORTATION SERVICES",
+                                    "long": "STUDENT TRANSPORTATION SERVICES",
+                                    "short": "TRANSPORTATION"
+                                }
+                            },
+                            {
+                                "categoryId": "handling",
+                                "conceptId": "COLLECT_AFTER_USE",
+                                "description": "Collect after use",
+                                "group": "Handling",
+                                "kind": "concept",
+                                "label": "COLLECT AFTER USE",
+                                "name": "Collect after use",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "COLLECT AFTER USE",
+                                    "long": "COLLECT AFTER USE",
+                                    "short": "COLLECT"
+                                }
+                            },
+                            {
+                                "categoryId": "handling",
+                                "conceptId": "DO_NOT_FORWARD",
+                                "description": "Do not forward",
+                                "group": "Handling",
+                                "kind": "concept",
+                                "label": "DO NOT FORWARD",
+                                "name": "Do not forward",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "DO NOT FORWARD",
+                                    "long": "DO NOT FORWARD",
+                                    "short": "NO FWD"
+                                }
+                            },
+                            {
+                                "categoryId": "handling",
+                                "conceptId": "KEEP_SEALED",
+                                "description": "Keep sealed",
+                                "group": "Handling",
+                                "kind": "concept",
+                                "label": "KEEP SEALED",
+                                "name": "Keep sealed",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "KEEP SEALED",
+                                    "long": "KEEP SEALED",
+                                    "short": "SEALED"
+                                }
+                            },
+                            {
+                                "categoryId": "handling",
+                                "conceptId": "REDACT_BEFORE_RELEASE",
+                                "description": "Redact before release",
+                                "group": "Handling",
+                                "kind": "concept",
+                                "label": "REDACT BEFORE RELEASE",
+                                "name": "Redact before release",
+                                "order": 0,
+                                "selected": false,
+                                "views": {
+                                    "default": "REDACT BEFORE RELEASE",
+                                    "long": "REDACT BEFORE RELEASE",
+                                    "short": "REDACT"
+                                }
+                            }
+                        ],
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "8d1cd9a75808308dc896847b3cafe0b7885315bcf4a359c7eb86c554c30cb9e7",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "Document marking suggestions for the loaded whole"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
             "id": "document-form.open-picker-document.process",
             "operationId": "ctxSchemeProcess",
             "request": {
@@ -33344,6 +33810,7 @@
                     "marking": "",
                     "outputFormat": "short",
                     "role": "part",
+                    "scope": "marking",
                     "suggestFor": [
                         "level",
                         "sensitive_content",
@@ -33767,6 +34234,7 @@
                     "marking": "",
                     "outputFormat": "short",
                     "role": "part",
+                    "scope": "marking",
                     "suggestFor": [
                         "level",
                         "sensitive_content",
@@ -35161,7 +35629,6 @@
                             "marking": "CONFIDENTIAL"
                         }
                     },
-                    "marking": "",
                     "outputFormat": "short",
                     "role": "part"
                 },
@@ -36305,7 +36772,6 @@
                             "marking": "CONFIDENTIAL"
                         }
                     },
-                    "marking": "",
                     "outputFormat": "short",
                     "role": "part"
                 },
