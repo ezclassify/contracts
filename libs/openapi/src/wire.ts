@@ -662,7 +662,7 @@ export interface ContextSchemeNoticesRequest {
  */
 export interface ContextSchemeSuggestRequest {
     /**
-     * The marking as text, which may be empty to ask for every option.
+     * The marking as text. An empty string asks for the initial choices.
      * Provide this or `assertions`, never both.
      */
     marking?: string;
@@ -702,8 +702,11 @@ export interface ContextSchemeSuggestRequest {
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/suggest-for-categories */
 export interface ContextSchemeSuggestForCategoriesRequest {
     /**
-     * The caller's full committed assertion set. Each category is answered as
-     * if its own assertions were not present.
+     * Supply all committed assertions. The engine checks establishing
+     * requirements on the settled marking before computing replacements.
+     * It normally sets aside each category's current choices. For a part
+     * with multiple selections, it can use them to determine what the
+     * enclosing whole permits.
      */
     assertions: Assertion[];
     /** Category ids to produce suggestions for. */

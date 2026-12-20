@@ -9,7 +9,7 @@ export const decl: RouteDecl<undefined, CategoryView[]> = {
     path: '/v1/ctx/:ctxId/:version/scheme/categories',
     summary: 'Get the scheme categories in a context',
     description:
-        "Returns every category of the context's composed scheme as a category view, in declared order: label, scopes, default concept, rollup, and concept sort order, the same shape a local engine's scheme view carries. The :version segment may be omitted to default to \"latest\"; the resolved version is returned in the X-EzClassify-Resolved-Version response header.",
+        "Returns the categories of the composed scheme in declared order. Each view gives the category label and any declared scopes and sort order. Omit :version to use the latest version. The X-EzClassify-Resolved-Version header identifies the version used.",
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [
