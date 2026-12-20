@@ -1,9 +1,7 @@
 name: Prepare mirror (GitHub Packages)
 
-# Contracts prepares sealed mirror files for the configured publisher. Native
-# build and proof steps receive read-only access. Each push to main prepares
-# that exact commit.
-# Manual dispatch prepares the current main source again on demand.
+# The public build records the package checksums for this revision.
+# The publisher must reproduce each checksum in a private build.
 
 on:
   push:
@@ -22,7 +20,6 @@ concurrency:
 
 jobs:
   prepare:
-    # Only the enabled official main prepares native files for the conductor.
     if: >-
       github.repository == 'ezclassify/contracts' && github.ref == 'refs/heads/main' &&
       vars.EZ_DEVELOPMENT_MIRROR_PUBLISHER == 'true' &&
@@ -97,7 +94,7 @@ jobs:
         # publish. The remaining packages publish maintained sources or data.
         run: npm run build
 
-      - name: Pack the native mirror without publication hooks
+      - name: Compute package checksums without publication hooks
         run: |
           mkdir -p "$RUNNER_TEMP/contracts-mirror"
           for pkg in ${{ steps.plan.outputs.packages }}; do
@@ -108,7 +105,7 @@ jobs:
         id: artifact
         with:
           name: contracts-development-mirror-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/contracts-mirror
+          path: ${{ runner.temp }}/contracts-mirror/development-mirror.json
           if-no-files-found: error
           # Downstream snapshots reverify this artifact through the publication receipt.
           retention-days: 90

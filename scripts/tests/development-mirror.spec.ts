@@ -179,10 +179,14 @@ test('read-only native preparation and a source-free handoff keep write credenti
         workflow.jobs.prepare.if ?? '',
         /github\.event\.client_payload\.source_sha == github\.sha/,
     );
-    const artifact = workflow.jobs.prepare.steps.find((step) =>
+    const uploads = workflow.jobs.prepare.steps.filter((step) =>
         step.uses?.startsWith('actions/upload-artifact'),
     );
-    assert.equal(artifact?.with['retention-days'], 90);
+    assert.deepEqual(
+        uploads.map((step) => step.with.path),
+        ['${{ runner.temp }}/contracts-mirror/development-mirror.json'],
+    );
+    assert.equal(uploads[0]?.with['retention-days'], 90);
     assert.equal(
         JSON.stringify(workflow.jobs.prepare).includes('secrets.'),
         false,
