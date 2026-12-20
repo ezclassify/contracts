@@ -6,6 +6,7 @@ import type {
     MarkingDocument,
     MarkingInput,
     ValidationError,
+    Notice,
     Assertion,
     Fix,
     ProcessResult,
@@ -1395,20 +1396,7 @@ export interface SchemeEngineAdapter {
     collectNotices(
         assertions: Assertion[],
         schemeId?: string,
-    ): MaybePromise<
-        Array<{
-            /** Id of the concept that carries the notice. */
-            conceptId: string;
-            /** Display name of that concept. */
-            conceptName: string;
-            /** Notice category, such as `warning` or `handling`. */
-            type: string;
-            /** The notice text. */
-            text: string;
-            /** Whether the notice must be displayed. */
-            required: boolean;
-        }>
-    >;
+    ): MaybePromise<Notice[]>;
 
     /**
      * Scan document text for markings.
@@ -1912,18 +1900,7 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
     collectNotices(
         assertions: Assertion[],
         schemeId?: string,
-    ): Array<{
-        /** Id of the concept that carries the notice. */
-        conceptId: string;
-        /** Display name of that concept. */
-        conceptName: string;
-        /** Notice category, such as `warning` or `handling`. */
-        type: string;
-        /** The notice text. */
-        text: string;
-        /** Whether the notice must be displayed. */
-        required: boolean;
-    }>;
+    ): Notice[];
     scan(text: string, schemeId: string, options?: ScanOptions): ScanOutcome;
     scan(text: string, options?: ScanOptions): ScanOutcome;
     describeConcept(
@@ -2360,20 +2337,7 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
     collectNotices(
         assertions: Assertion[],
         schemeId?: string,
-    ): Promise<
-        Array<{
-            /** Id of the concept that carries the notice. */
-            conceptId: string;
-            /** Display name of that concept. */
-            conceptName: string;
-            /** Notice category, such as `warning` or `handling`. */
-            type: string;
-            /** The notice text. */
-            text: string;
-            /** Whether the notice must be displayed. */
-            required: boolean;
-        }>
-    >;
+    ): Promise<Notice[]>;
     scan(
         text: string,
         schemeId: string,
@@ -3122,20 +3086,7 @@ export interface RemoteContextSchemeEngineAdapter
      */
     collectNotices(
         assertions: Assertion[],
-    ): Promise<
-        Array<{
-            /** Id of the concept that carries the notice. */
-            conceptId: string;
-            /** Display name of that concept. */
-            conceptName: string;
-            /** Notice category, such as `warning` or `handling`. */
-            type: string;
-            /** The notice text. */
-            text: string;
-            /** Whether the notice must be displayed. */
-            required: boolean;
-        }>
-    >;
+    ): Promise<Notice[]>;
     /**
      * Scans document text for markings. See {@link SchemeEngineAdapter.scan}.
      *
