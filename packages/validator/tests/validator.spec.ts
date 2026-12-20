@@ -581,7 +581,7 @@ describe('rule ids the engine keeps for itself', () => {
                 id: RULE_DIAGNOSTICS.RESERVED_ID,
                 path: '/scheme/rules/1',
                 message:
-                    "rule `_controls-need-a-level` has an id that begins with `_`, which is reserved for the engine's own ids, the ones it reports its own errors under as `constraintId` and writes as `sourceRule` on assertions its structure added. Rename the rule so its id does not begin with `_`.",
+                    "rule `_controls-need-a-level` has an id that begins with `_`, which is reserved for the engine. Rename the rule so its id does not begin with `_`.",
             },
         ]);
     });
@@ -591,7 +591,9 @@ describe('rule ids the engine keeps for itself', () => {
             schemeFileWithRules([{ ...controlsNeedALevel, id: '_reserved' }]),
         ]);
         expect(status).toBe(1);
-        expect(output).toContain("reserved for the engine's own ids");
+        expect(output).toContain(
+            'rule `_reserved` has an id that begins with `_`, which is reserved for the engine.',
+        );
     });
 });
 

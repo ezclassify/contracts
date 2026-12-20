@@ -238,16 +238,14 @@ describe('schemeSchema: accept paths', () => {
         }
     });
 
-    it('rejects category flags and the old whole requirement list', () => {
-        for (const required of [true, false, { when: { named_condition: 'high' } }]) {
+    it('rejects undeclared properties on categories and wholes', () => {
+        for (const value of [true, false, { when: { named_condition: 'high' } }]) {
             const doc = structuredClone(MINIMAL_VALID_SCHEME);
-            Object.assign(doc.scheme.data.categories[0], { required });
+            Object.assign(doc.scheme.data.categories[0], { unknown: value });
             expect(validate(doc)).toBe(false);
         }
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
-        Object.assign(doc.scheme, { whole: { required_categories: [
-            { categories: ['level'], when: { named_condition: 'high' } },
-        ] } });
+        Object.assign(doc.scheme, { whole: { unknown: [] } });
         expect(validate(doc)).toBe(false);
     });
 
@@ -584,7 +582,7 @@ describe('contributor condition block schema', () => {
 
     it.each([
         { target: 'contributors', quantifier: 'some' },
-        { target: 'context', quantifier: 'any' },
+        { target: 'whole', quantifier: 'any' },
         { target: 'self', quantifier: 'any' },
     ])('rejects unsupported contributor block settings: %j', (settings) => {
         expect(validate(documentWith({ ...settings, ...predicate }))).toBe(
