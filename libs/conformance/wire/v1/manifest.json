@@ -41,13 +41,13 @@
     "generation": {
         "contractVersion": "1.0.0-dev.30",
         "generator": "ezclassify-wire-corpus-recorder",
-        "generatorDigest": "sha256:30130022f18bb5a971e75adb09f3bca4c2e1a847cf790052dcc4ff922c4980d8"
+        "generatorDigest": "sha256:f01d3ee8ab0b0239a333a5698b7acce31d070055620dde051d0516fea25062bd"
     },
     "runtime": {
         "engineVersion": "1.0.0-dev.30"
     },
     "spec": {
-        "digest": "sha256:642002d7fcff3718efa177a29776d45642c14bd326bb1718f7f837ff4c06226a",
+        "digest": "sha256:0e247199b52c6b4959e6079e9070bf45b1e9399614061c42e310bc80239d7df4",
         "infoVersion": "1.0.0-dev.30",
         "package": "@ezclassify/openapi",
         "packageVersion": "1.0.0-dev.30"

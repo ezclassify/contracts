@@ -144,7 +144,7 @@ describe('report identities and alternatives', () => {
     });
 
     it.each(['Change', 'ValidationError'])(
-        'reserves ruleId for authored rules in %s',
+        'identifies the authored source of a %s',
         (name) => {
             const check = accepts(name);
             const base =
@@ -156,6 +156,19 @@ describe('report identities and alternatives', () => {
             expect(check({ ...item, kind: 'future' })).toBe(true);
         },
     );
+
+    it('identifies a missing category or group by its requirement', () => {
+        const check = accepts('ValidationError');
+        const error = {
+            id: 'e1',
+            kind: 'required-category',
+            message: 'A level is required.',
+        };
+        expect(check(error)).toBe(false);
+        const group = { ...error, ruleId: 'level-required' };
+        expect(check(group)).toBe(true);
+        expect(check({ ...group, categoryId: 'level' })).toBe(true);
+    });
 
     it('locates a rejected value without altering the submitted spelling', () => {
         const check = accepts('ValidationError');

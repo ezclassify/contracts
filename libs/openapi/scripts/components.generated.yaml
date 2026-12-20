@@ -6821,8 +6821,10 @@ components:
           - kind
         properties:
           kind:
-            const: rule
-            description: An authored rule.
+            enum:
+              - rule
+              - required-category
+            description: An authored rule or category requirement.
       then:
         required:
           - ruleId

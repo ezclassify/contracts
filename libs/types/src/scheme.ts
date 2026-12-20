@@ -368,8 +368,8 @@ export interface ValidationError {
     id: string;
     /**
      * Classifies the error. A rule failure has kind `rule`. A missing
-     * category or an unmet group has kind `required-category`. Both can
-     * carry an authored id. Other kinds include `single-category`,
+     * category or an unmet group has kind `required-category`. Both carry
+     * the authored id in `ruleId`. Other kinds include `single-category`,
      * `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`,
      * `stand-in-requires-whole`, `unmatched-token`,
      * `missing-assertion-value` and `invalid-assertion-value`.

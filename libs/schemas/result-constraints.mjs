@@ -53,7 +53,14 @@ export function constrainResults(definitions) {
         entry.if = {
             required: ['kind'],
             properties: {
-                kind: { const: 'rule', description: 'An authored rule.' },
+                kind:
+                    name === 'ValidationError'
+                        ? {
+                              enum: ['rule', 'required-category'],
+                              description:
+                                  'An authored rule or category requirement.',
+                          }
+                        : { const: 'rule', description: 'An authored rule.' },
             },
         };
         entry.then = { required: ['ruleId'] };

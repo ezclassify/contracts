@@ -34,7 +34,10 @@ function readJson(...segments: string[]): unknown {
 
 type Json = { [key: string]: unknown };
 
-/** A copy of `schema` with every object that names its properties closed. */
+/**
+ * Close declared object shapes. A condition can inspect a subset of their
+ * fields.
+ */
 function closed(schema: unknown): unknown {
     if (Array.isArray(schema)) return schema.map(closed);
     if (!schema || typeof schema !== 'object') return schema;
@@ -44,7 +47,11 @@ function closed(schema: unknown): unknown {
             closed(value),
         ]),
     );
-    if (copy.properties && copy.additionalProperties === undefined)
+    if (
+        copy.type === 'object' &&
+        copy.properties &&
+        copy.additionalProperties === undefined
+    )
         copy.additionalProperties = false;
     return copy;
 }
@@ -186,6 +193,19 @@ describe('recordings hold to the result contract', () => {
 
     it('matches the result contract with nothing awaiting a re-record', () => {
         expect(found).toEqual({});
+    });
+
+    it('applies the kind condition inside a closed error object', () => {
+        const validate = engineValidator('validation-error.schema.json');
+        const error = {
+            id: 'e1',
+            kind: 'required-category',
+            ruleId: 'level-required',
+            message: 'A level is required.',
+        };
+        expect(validate(error)).toBe(true);
+        expect(validate({ ...error, unexpected: true })).toBe(false);
+        expect(validate({ ...error, kind: 'unmatched-token' })).toBe(false);
     });
 
     it('rejects undeclared properties in a recording', () => {
