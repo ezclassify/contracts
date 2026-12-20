@@ -38,7 +38,7 @@
             "type": "object"
         },
         "Fix": {
-            "description": "A proven step toward a valid marking. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back and judges it the way it judges any input. A fix clears at least one error, the ones `resolves` names, and brings no error the marking did not already have. A fix that clears every error makes the marking valid; one that leaves an error standing is still offered, so an error nothing can fix, such as a value only the author can supply, never hides the fixes for the others.",
+            "description": "A whole marking the engine has proven clears the errors in `resolves` and adds none. The engine reads the replacement back and judges it the same way as the original. The marking becomes valid when the fix clears every error. A fix may leave errors for the author to address.",
             "properties": {
                 "adds": {
                     "description": "Concepts introduced by the correction.",
@@ -68,7 +68,7 @@
                     "type": "string"
                 },
                 "resolves": {
-                    "description": "The `ValidationError.id` of each error this step clears, in report order. Read these ids against the originating report. For a scan match that is its nested validation, and for an unread mark it is the mark itself. A finding left standing by this step can still have a fix of its own.",
+                    "description": "The `ValidationError.id` of each error this fix clears, in report order. Read these ids against the originating report. For a scan match that is its nested validation, and for an unread mark it is the mark itself. An error left standing by this fix can still have a fix of its own.",
                     "items": { "type": "string" },
                     "minItems": 1,
                     "type": "array",
@@ -86,7 +86,7 @@
             "type": "object"
         },
         "TextSpan": {
-            "description": "Half-open UTF-8 byte range in the exact string identified at the use site. Count without normalization. Both offsets must be Unicode scalar boundaries in ascending order within the source. Equal offsets denote an empty range.",
+            "description": "Half-open byte range in the UTF-8 string named by the enclosing field, counted as sent without normalization. Offsets must be Unicode scalar boundaries in ascending order within the source. Equal offsets denote an empty range.",
             "properties": {
                 "end": {
                     "description": "Zero-based exclusive byte offset.",
@@ -103,15 +103,53 @@
             "type": "object"
         },
         "ValidationError": {
-            "description": "One finding that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message` for display.\n\nA supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.",
+            "description": "One error that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message` for display.\n\nA supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.",
+            "else": {
+                "if": {
+                    "properties": {
+                        "kind": {
+                            "description": "A submitted value could not be accepted.",
+                            "enum": [
+                                "invalid-assertion-value",
+                                "missing-assertion-value"
+                            ]
+                        }
+                    }
+                },
+                "not": { "required": ["ruleId"] },
+                "then": {
+                    "properties": {
+                        "affectedConcepts": {
+                            "description": "The single rejected fact.",
+                            "maxItems": 1,
+                            "minItems": 1
+                        }
+                    },
+                    "required": ["affectedConcepts"]
+                }
+            },
+            "if": {
+                "properties": {
+                    "kind": {
+                        "const": "rule",
+                        "description": "An authored rule."
+                    }
+                },
+                "required": ["kind"]
+            },
             "properties": {
                 "affectedConcepts": {
-                    "description": "Facts involved, qualified by category and by value where applicable.",
+                    "description": "Facts involved, qualified by category and value. An `invalid-assertion-value` or `missing-assertion-value` error identifies exactly one submitted fact. Its value is the exact string supplied, even if empty. Omit the value only when the caller omitted it.",
                     "items": { "$ref": "#/definitions/AssertionReference" },
                     "type": "array"
                 },
+                "assertionIndex": {
+                    "description": "Zero-based position in the request's `assertions` array for a rejected supplied value. Counts every submitted entry before filtering or deduplication. Omitted for errors in text or a different input.",
+                    "minimum": 0,
+                    "type": "integer"
+                },
                 "categoryId": {
-                    "description": "Category the finding concerns, when it has a single category.",
+                    "description": "Category the error concerns, when it has a single category.",
                     "type": "string"
                 },
                 "didYouMean": {
@@ -126,7 +164,7 @@
                     "type": "string"
                 },
                 "kind": {
-                    "description": "Open set of stable names. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. Handle unfamiliar kinds by displaying the message.",
+                    "description": "Classifies the error. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
                     "minLength": 1,
                     "type": "string"
                 },
@@ -135,16 +173,17 @@
                     "type": "string"
                 },
                 "partIndex": {
-                    "description": "Zero-based position in the supplied parts when the finding concerns one part in particular. Empty parts retain their positions.",
+                    "description": "Zero-based position in the supplied parts when the error concerns one part in particular. Empty parts retain their positions.",
                     "minimum": 0,
                     "type": "integer"
                 },
                 "ruleId": {
-                    "description": "The authored rule's id, present only for a `rule` finding.",
+                    "description": "The authored rule's id, present only for a `rule` error.",
                     "type": "string"
                 }
             },
             "required": ["id", "kind", "message"],
+            "then": { "required": ["ruleId"] },
             "type": "object"
         }
     },
@@ -169,11 +208,11 @@
             "type": "string"
         },
         "leading": {
-            "description": "Whether the mark stands where a part mark goes: at the start of its paragraph. Both of these hold for a leading mark.\n\nIts line starts a paragraph. The line starts at the beginning of the text or just after the last line feed before `span.start`. It starts a paragraph when it is the first line, when the line before it is blank or ends in `.`, `!`, `?`, `:` or `;`, or when the line before it holds nothing but a marking read in the whole role, such as a banner. A line following one that opens with a recognized part (optionally after outline labels) also starts a paragraph.\n\nOnly whitespace and outline labels come before it on its line: at most three labels, each followed by whitespace, in no more than 64 UTF-16 code units after the line's leading whitespace. A line feed is not whitespace here. An outline label is one or more groups of one to four letters or digits, each closed by `.` or `)` and optionally opened by `(` (`1.`, `a)`, `(1)`, `iv.`, `1.a.`, `(a)(1)`); a dotted numeral (`1.2`, `1.2.3.`); one bullet (`-`, `*`, `•`, `‣`, `⁃`, `◦`, `▪` or `–`); or one to six `#`. So the mark in `(QQ) text`, `1. (QQ) text` and `a) 2. (QQ) text` leads, and the one in `See (QQ) text` does not.\n\nA mark that follows another mark on its line does not lead, whether the earlier mark was read or not: in `(S)(QQ)` and in `(S) (QQ)` only `(S)` leads. Wrapped text before a mark is a label rather than a mark when its text is one lowercase letter, that letter two or three times, one to three digits, or a lowercase roman numeral, so the mark in `(a) (QQ) text` leads.",
+            "description": "Whether the mark stands where a part mark goes: at the start of its paragraph. Both of these hold for a leading mark.\n\nIts line starts a paragraph. The line starts at the beginning of the text or just after the last line feed before `span.start`. It starts a paragraph when it is the first line, when the line before it is blank or ends in `.`, `!`, `?`, `:` or `;`, or when the line before it holds only a marking read in the whole role. A line following one that opens with a recognized part (optionally after outline labels) also starts a paragraph.\n\nOnly whitespace and outline labels come before it on its line: at most three labels, each followed by whitespace, in no more than 64 UTF-16 code units after the line's leading whitespace. A line feed is not whitespace here. An outline label is one or more groups of one to four letters or digits, each closed by `.` or `)` and optionally opened by `(` (`1.`, `a)`, `(1)`, `iv.`, `1.a.`, `(a)(1)`); a dotted numeral (`1.2`, `1.2.3.`); one bullet (`-`, `*`, `•`, `‣`, `⁃`, `◦`, `▪` or `–`); or one to six `#`. So the mark in `(QQ) text`, `1. (QQ) text` and `a) 2. (QQ) text` leads, and the one in `See (QQ) text` does not.\n\nA mark that follows another mark on its line does not lead, whether the earlier mark was read or not: in `(S)(QQ)` and in `(S) (QQ)` only `(S)` leads. Wrapped text before a mark is a label rather than a mark when its text is one lowercase letter, that letter two or three times, one to three digits, or a lowercase roman numeral, so the mark in `(a) (QQ) text` leads.",
             "type": "boolean"
         },
         "proposedFixes": {
-            "description": "A verified correction to a spelling or a missing separator in the inner marking, when available. Preserve the wrapper. The mark remains unread. Every fix refers to ids in this mark's errors. Without completed evaluation there are no fixes.",
+            "description": "Fixes for the inner text. Keep the wrapper when applying a fix. Each fix names ids in this mark's `errors`. Empty when `errors` is omitted or no fix was proven.",
             "items": { "$ref": "#/definitions/Fix" },
             "type": "array"
         },

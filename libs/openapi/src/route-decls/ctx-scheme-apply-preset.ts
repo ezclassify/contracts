@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
-    ApplyPresetRequest,
+    ContextSchemeApplyPresetRequest,
     ContextSchemeValidateResult,
 } from '../wire.js';
 
@@ -10,7 +10,7 @@ import type {
  * POST /v1/ctx/:ctxId/:version/scheme/apply-preset: expand a named label preset
  * against the context's composed scheme.
  */
-export const decl: RouteDecl<ApplyPresetRequest, ContextSchemeValidateResult> =
+export const decl: RouteDecl<ContextSchemeApplyPresetRequest, ContextSchemeValidateResult> =
     {
         operationId: 'ctxSchemeApplyPreset',
         method: 'POST',
@@ -32,7 +32,7 @@ export const decl: RouteDecl<ApplyPresetRequest, ContextSchemeValidateResult> =
             payloadTooLarge,
             { status: 500, ref: 'InternalError' },
         ],
-        requestSchema: { ref: 'ApplyPresetRequest' },
+        requestSchema: { ref: 'ContextSchemeApplyPresetRequest' },
         requestExample: { presetId: 'default-label' },
         responseDescription: 'Preset expansion result',
         responseSchema: { ref: 'ContextSchemeValidateResult' },

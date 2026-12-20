@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextGuideEvaluationResult,
-    CtxGuideEvaluateRequest,
+    ContextGuideEvaluateRequest,
 } from '../wire.js';
 
 /**
@@ -10,7 +10,7 @@ import type {
  * rules, or roll up a selection that spans the context's guides.
  */
 export const decl: RouteDecl<
-    CtxGuideEvaluateRequest,
+    ContextGuideEvaluateRequest,
     ContextGuideEvaluationResult
 > = {
     operationId: 'ctxGuideEvaluate',
@@ -37,12 +37,12 @@ export const decl: RouteDecl<
         {
             status: 422,
             ref: 'UnprocessableEntity',
-            description: 'Context has no guides attached.',
+            description: '`MISSING_COMPONENT` means a selection names a guide and the Context has no guides.',
         },
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxGuideEvaluateRequest' },
+    requestSchema: { ref: 'ContextGuideEvaluateRequest' },
     requestExample: {
         selections: [
             { guideId: 'my-guide', ruleIds: ['rule-001', 'rule-003'] },

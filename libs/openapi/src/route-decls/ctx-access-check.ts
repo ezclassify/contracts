@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextAccessDecisionResult,
-    CtxAccessCheckRequest,
+    ContextAccessCheckRequest,
 } from '../wire.js';
 
 /**
@@ -10,7 +10,7 @@ import type {
  * context.
  */
 export const decl: RouteDecl<
-    CtxAccessCheckRequest,
+    ContextAccessCheckRequest,
     ContextAccessDecisionResult
 > = {
     operationId: 'ctxAccessCheck',
@@ -27,12 +27,12 @@ export const decl: RouteDecl<
         {
             status: 422,
             ref: 'UnprocessableEntity',
-            description: 'Context has no access policy attached.',
+            description: '`MISSING_COMPONENT` means the Context has no access policy.',
         },
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxAccessCheckRequest' },
+    requestSchema: { ref: 'ContextAccessCheckRequest' },
     requestExample: {
         marking: 'LEVEL-HIGH',
         userAttributes: { clearance: 'high' },

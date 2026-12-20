@@ -77,7 +77,7 @@ describe('the published contract keeps responses open', () => {
         const requestOnly = Object.keys(schemas).filter(
             (name) => !reachable.has(name),
         );
-        expect(requestOnly).toContain('CtxSchemeProcessRequest');
+        expect(requestOnly).toContain('ContextSchemeProcessRequest');
         const open = requestOnly.filter(
             (name) =>
                 (schemas[name] as Record<string, unknown>)['type'] ===

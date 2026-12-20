@@ -30,8 +30,8 @@ components:
 
 
         Returned by `AccessEngineAdapter.check()`. `granted` is `true` only when every applicable rule granted access.
-        Inspect `rules` to surface per-category denial reasons in an authorization UI: each `AccessRuleResult` can carry
-        a human-readable `reason`. A check that reaches its work ceiling is refused rather than answered, so `granted:
+        Inspect `rules` to surface per-category denial reasons in an authorization UI: every denial carries a
+        human-readable `reason`. A check that reaches its work ceiling is refused rather than answered, so `granted:
         false` always means a rule denied.
     AccessRequirementsDescription:
       type: object
@@ -136,24 +136,26 @@ components:
         `requirementText` directly or walk `attributesNeeded` to know which `userAttributes` values a caller has to
         provide.
     AccessRuleResult:
+      description: What a single qualified access rule decided about the marking.
       type: object
       properties:
+        outcome:
+          type: string
+          enum:
+            - granted
+            - not-applicable
+            - denied
+          description: Granted or denied when the rule applied, not-applicable when it did not match the marking.
+        reason:
+          type: string
+          description: Why the rule reached its decision. Required for a denial.
+          minLength: 1
         rule:
           $ref: "#/components/schemas/RuleReference"
           description: Qualified rule identity and semantic digest.
         name:
           type: string
           description: Name to show in a decision explanation.
-        outcome:
-          type: string
-          enum:
-            - granted
-            - denied
-            - not-applicable
-          description: A rule that does not apply contributes neither a grant nor a denial.
-        reason:
-          type: string
-          description: Human-readable reason for the outcome, when supplied.
         modernizedFrom:
           type: array
           items:
@@ -168,10 +170,20 @@ components:
             showing why access was granted or denied should surface it, so the verdict is never reported against a
             concept the reader never saw.
       required:
-        - rule
         - name
         - outcome
-      description: What a single qualified access rule decided about the marking.
+        - rule
+      if:
+        required:
+          - outcome
+        properties:
+          outcome:
+            type: string
+            const: denied
+            description: The rule applied and denied access.
+      then:
+        required:
+          - reason
     AccessRules:
       type: object
       properties:
@@ -203,14 +215,11 @@ components:
           type: array
           items:
             type: string
-          description: Resulting concepts in that category, when applicable.
-        schemeId:
-          type: string
-          description: Target scheme when a guide evaluation combines several schemes.
+          description: Concept ids in the final result for `categoryId`, when applicable.
       required:
         - categoryId
         - reason
-      description: A rollup outcome explained for a reader of the resulting marking.
+      description: Why the combined marking holds what it does in one category.
     AggregateResult:
       type: object
       properties:
@@ -271,21 +280,6 @@ components:
       description: >-
         The combined whole produced by rolling up several markings. The engine applies changes during the rollup and
         reports the verdict on that whole. Every shared field has the meaning in `ValidateResult`.
-    ApplyPresetRequest:
-      type: object
-      properties:
-        presetId:
-          type: string
-          description: ID of the label preset to expand.
-        outputFormat:
-          type: string
-          description: >-
-            The format the expanded marking is rendered in. Omitted or empty, the scheme's default format. For a scheme
-            that declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
-      required:
-        - presetId
-      additionalProperties: false
-      description: Context scheme apply-preset request.
     ArtifactKind:
       type: string
       enum:
@@ -337,11 +331,11 @@ components:
             may label the facts it hands in however it likes.
 
 
-            Four labels mean the engine derived the fact, so it derives the fact again each time it settles a marking:
-            `infer`, and `repair` with a `sourceRule`, a fact a scheme rule adds; `default`, a category's default
-            concept; and `context`, a value a part took from its whole. When validate, process or explain settles a
-            marking, a fact handed in under one of them is set aside and comes back only if the engine derives it again,
-            so no label can make a removal silent.
+            Four labels mean the engine derived the fact, so it derives the fact again each time it settles a marking.
+            These are `infer`, `repair` with either `sourceRule` or `sourceCode`, `default` for a category default, and
+            `whole` for a value a part took from its whole. When validate, process or explain settles a marking, a fact
+            handed in under one of them is set aside and comes back only if the engine derives it again, so no label can
+            make a removal silent.
 
 
             Every other label is the author's statement and is kept as given: `parse` (read from text), `user` (handed
@@ -350,11 +344,13 @@ components:
             such as `stated`.
         sourceRule:
           type: string
+          description: The authored rule that produced this assertion, when one did.
+        sourceCode:
+          type: string
           description: >-
-            The id of the scheme rule that produced this assertion, when one did. Otherwise an engine-owned id beginning
-            with `_`, set when the scheme's structure, not a rule, added the assertion. The engine writes two:
-            `_tier_child_requires_parent` (a tier parent required by a stated child) and `_header_of_stated_member` (a
-            header filled in for a stated member). A scheme rule id never begins with `_`.
+            Engine cause of a derived fact when no authored rule produced it. Examples include
+            `tier-child-requires-parent` and `header-of-stated-member`. The set is open. An assertion cannot have both
+            `sourceCode` and `sourceRule`.
         value:
           type: string
           description: >-
@@ -391,6 +387,10 @@ components:
         was produced: `'certain'` when read or handed in as stated, `'inferred'` when an inference rule added it, and
         `'repaired'` when the engine added or rewrote it while repairing the marking. `source` says where the assertion
         came from.
+      not:
+        required:
+          - sourceRule
+          - sourceCode
     AssertionConfidence:
       type: string
       enum:
@@ -536,7 +536,7 @@ components:
           description: Resolved human-readable label (always a plain string).
         required:
           type: boolean
-          description: Whether this category requires a concept on its own validation surface.
+          description: Whether this category requires a concept when its scope is judged.
         single:
           type: boolean
           description: Whether only one concept can be selected in this category.
@@ -585,14 +585,16 @@ components:
     Change:
       type: object
       properties:
-        ruleId:
+        kind:
           type: string
           description: >-
-            Rule that made this change: a scheme rule's id, or an id the engine keeps for a change no scheme rule names.
-
-
-            `_recognition_role` is one of them: the text was read as a view of one role, for a request that names the
-            other. See `ValidateResult.inputWasValid`, and `ValidateResult.appliedFixes` for how it is shown.
+            Cause of the change. `rule` identifies an authored rule. Other causes include `deprecation`,
+            `recognition-role`, `recognition-case`, `recognition-alias`, `recognition-order` and
+            `recognition-separator`. Display `message` for an unfamiliar kind.
+          minLength: 1
+        ruleId:
+          type: string
+          description: The authored rule id. Present exactly when `kind` is `rule`.
         action:
           $ref: "#/components/schemas/ChangeAction"
           description: >-
@@ -612,17 +614,31 @@ components:
           type: array
           items:
             type: string
-          description: Concept IDs whose presence triggered the rule that made this change.
+          description: Concepts that prompted this change, independent of category and value.
         message:
           type: string
           description: What the change did, in words.
       required:
-        - ruleId
+        - kind
         - action
         - message
       description: >-
         A change the engine actually made while processing. Lives in `appliedFixes`; a declined addition is not a
         change.
+      if:
+        required:
+          - kind
+        properties:
+          kind:
+            const: rule
+            description: An authored rule.
+      then:
+        required:
+          - ruleId
+      else:
+        not:
+          required:
+            - ruleId
     ChangeAction:
       type: string
       enum:
@@ -993,8 +1009,8 @@ components:
         order:
           type: integer
           description: >-
-            Zero-based dense ordinal of the concept's resolved position. Equal positions share an ordinal, including
-            fractional positions.
+            Zero-based dense ordinal of the concept's resolved position. Concepts at the same authored position share an
+            ordinal. Authored positions may be fractional. This value is always a whole number.
           minimum: 0
         depth:
           type: integer
@@ -1204,6 +1220,39 @@ components:
         - rule
         - start
       description: Evidence in the submitted document. Encoding participates in its identity.
+    ContextAccessCheckRequest:
+      type: object
+      properties:
+        marking:
+          type: string
+          description: Marking text to read using the Context's scheme.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: Facts to include with any facts read from `marking`.
+        userAttributes:
+          type: object
+          additionalProperties: {}
+          description: Attributes of the subject as defined by the access policy.
+        environment:
+          type: object
+          additionalProperties: {}
+          description: >-
+            Additional values the policy reads by path. When decision audit is enabled, configured JSON Pointers select
+            the required user and resource identifiers from this object.
+      required:
+        - userAttributes
+      additionalProperties: false
+      description: >-
+        Check access to a marking. Supply text, assertions or both. Additional assertions join the facts read from the
+        text. Nonblank text must read as one complete valid marking on its own.
+      if:
+        required:
+          - marking
+      else:
+        required:
+          - assertions
     ContextAccessDecisionResult:
       type: object
       properties:
@@ -1217,6 +1266,25 @@ components:
         - resolution
         - result
       description: Context envelope returned by trusted-target access checks.
+    ContextAccessDescribeRequirementsRequest:
+      type: object
+      properties:
+        marking:
+          type: string
+          description: Marking text to read using the Context's scheme.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: Facts to include with any facts read from `marking`.
+      additionalProperties: false
+      description: Describe requirements for text, assertions or both, as on access check.
+      if:
+        required:
+          - marking
+      else:
+        required:
+          - assertions
     ContextAccessRequirementsResult:
       type: object
       properties:
@@ -1230,6 +1298,28 @@ components:
         - resolution
         - result
       description: Context envelope returned by immutable-policy requirement description.
+    ContextComponentDescriptor:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Component id from the context declaration.
+        version:
+          type: string
+          description: Requested version literal (concrete semver or 'latest').
+        resolvedVersion:
+          type: string
+          description: Concrete version after `latest` resolution.
+        layers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContextComponentDescriptor"
+          description: Layers nested beneath this component, in composition order.
+      required:
+        - id
+        - version
+        - resolvedVersion
+      description: Component reference echoed in a `ContextDescription`.
     ContextCrosswalkCandidate:
       type: object
       properties:
@@ -1365,6 +1455,38 @@ components:
       description: >-
         One cross-field decision a Context's crosswalk applies, as its handbook prints it, with every candidate's
         treatment written out.
+    ContextCrosswalkTranslateRequest:
+      type: object
+      properties:
+        crosswalkId:
+          type: string
+          description: Crosswalk artifact id declared by the context.
+        marking:
+          type: string
+          description: >-
+            SOURCE marking text, parsed against the crosswalk's source scheme before translation. Provide this OR
+            `assertions`, never both.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: >-
+            SOURCE as structured assertions, for callers that already hold the parsed form. Provide this OR `marking`,
+            never both.
+      required:
+        - crosswalkId
+      additionalProperties: false
+      description: Translate one source through a crosswalk. Supply exactly one of `marking` and `assertions`.
+      if:
+        required:
+          - marking
+      then:
+        not:
+          required:
+            - assertions
+      else:
+        required:
+          - assertions
     ContextCrosswalkTranslationResult:
       type: object
       properties:
@@ -1391,7 +1513,7 @@ components:
           type: string
           description: Optional human-readable description copied from the declaration.
         scheme:
-          $ref: "#/components/schemas/CtxComponentDescriptor"
+          $ref: "#/components/schemas/ContextComponentDescriptor"
           description: The composed scheme (base of the layer stack).
         schemes:
           type: array
@@ -1407,15 +1529,15 @@ components:
         guides:
           type: array
           items:
-            $ref: "#/components/schemas/CtxComponentDescriptor"
+            $ref: "#/components/schemas/ContextComponentDescriptor"
           description: Guide components in precedence order, or omitted when none.
         access:
-          $ref: "#/components/schemas/CtxComponentDescriptor"
+          $ref: "#/components/schemas/ContextComponentDescriptor"
           description: Access policy component, or omitted when the context defines no access doc.
         crosswalks:
           type: array
           items:
-            $ref: "#/components/schemas/CtxComponentDescriptor"
+            $ref: "#/components/schemas/ContextComponentDescriptor"
           description: >-
             Crosswalk components in declaration order, or omitted when the context declares none. A crosswalk the
             context follows at `latest` reports here the concrete version that answered. This is provenance; the source
@@ -1426,6 +1548,35 @@ components:
         - scheme
         - schemes
       description: "Response body for GET /v1/ctx/{ctxId}/{version}: decomposed context."
+    ContextDocumentAuditRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Full document text to scan for markings.
+        guideDeterminations:
+          $ref: "#/components/schemas/GuideDeterminationInput"
+          description: Optional analyst decisions applied to nominations for this document.
+        responseProfile:
+          $ref: "#/components/schemas/DocumentResponseProfile"
+          description: Detail projection applied after the complete audit is evaluated.
+        documentDate:
+          type: string
+          description: >-
+            The document's date, a real calendar date as YYYY-MM-DD, which a duration in years counts from. Absent, such
+            a duration is not resolved. A date that is not a real calendar date is refused with 400 `INVALID_INPUT` and
+            `detail.reason` set to `invalid-document-date`.
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        actor:
+          $ref: "#/components/schemas/GuideActor"
+          description: >-
+            The person applying guidance. Absent, no marking names them. An actor with an `id` or `name` that is empty
+            after trimming, or that contains a control character or a line break, is refused with 400 `INVALID_INPUT`
+            and `detail.reason` set to `invalid-actor`.
+      required:
+        - text
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/document/audit
     ContextDocumentAuditResult:
       type: object
       properties:
@@ -1443,6 +1594,39 @@ components:
         - responseProjection
         - result
       description: Resolved Context envelope returned by document audit operations.
+    ContextDocumentDecisionRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Full document text to scan for markings.
+        guideDeterminations:
+          $ref: "#/components/schemas/GuideDeterminationInput"
+          description: Optional analyst decisions applied to nominations for this document.
+        responseProfile:
+          $ref: "#/components/schemas/DocumentResponseProfile"
+          description: Detail projection applied after the complete audit is evaluated.
+        documentDate:
+          type: string
+          description: >-
+            The document's date, a real calendar date as YYYY-MM-DD, which a duration in years counts from. Absent, such
+            a duration is not resolved. A date that is not a real calendar date is refused with 400 `INVALID_INPUT` and
+            `detail.reason` set to `invalid-document-date`.
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        actor:
+          $ref: "#/components/schemas/GuideActor"
+          description: The person deciding, as the host identified them. The runtime does not verify it.
+        determination:
+          $ref: "#/components/schemas/GuideFindingDetermination"
+          description: The determination. It replaces any determination on the same finding.
+      required:
+        - actor
+        - determination
+        - text
+      additionalProperties: false
+      description: >-
+        POST /v1/ctx/{ctxId}/{version?}/document/decision. The audit's members, with the person deciding required, and
+        the determination to record.
     ContextDocumentDecisionResult:
       type: object
       properties:
@@ -1460,6 +1644,20 @@ components:
         - responseProjection
         - result
       description: Resolved Context envelope returned by the document decision operation.
+    ContextGuideEvaluateRequest:
+      type: object
+      properties:
+        selections:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuideSelection"
+          description: Selections grouped by guide. Use an empty `ruleIds` list to evaluate a named guide with no rules selected.
+      required:
+        - selections
+      additionalProperties: false
+      description: >-
+        Evaluate each guide's rules with its own dependencies and overrides, then roll up their contributions separately
+        for each target scheme.
     ContextGuideEvaluationResult:
       type: object
       properties:
@@ -1473,6 +1671,21 @@ components:
         - resolution
         - result
       description: Context envelope returned by guide evaluation.
+    ContextGuideScanRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Text to scan against the context's guides.
+        guideId:
+          type: string
+          description: >-
+            Optional guide id to scope scanning to a single guide. An id the Context does not hold, a blank one
+            included, answers 404 with code `NOT_FOUND` and `detail.resource.kind` set to `guide`.
+      required:
+        - text
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/guide/scan
     ContextGuideScanResult:
       type: object
       properties:
@@ -1495,7 +1708,7 @@ components:
           $ref: "#/components/schemas/ContextResolution"
           description: Single resolved composition used throughout the operation.
         result:
-          $ref: "#/components/schemas/GuideViewResponse"
+          $ref: "#/components/schemas/GuideStructuralView"
           description: Typed operation result.
       required:
         - resolution
@@ -1537,6 +1750,71 @@ components:
         - resolvedVersion
         - artifacts
       description: Resolution identity shared by every branch of one Context operation.
+    ContextSchemeAggregateRequest:
+      type: object
+      properties:
+        markings:
+          type: array
+          items:
+            type: string
+          description: "Array of marking strings to aggregate. Mutually exclusive with `assertionSets`: supply exactly one."
+        assertionSets:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: "#/components/schemas/Assertion"
+          description: >-
+            Already-parsed assertion sets to aggregate, one inner array per marking. Skips the string-parse stage; the
+            rest of the aggregate pipeline runs identically to `markings`. Transports marking state losslessly
+            (scope-only assertions and capture values survive). Mutually exclusive with `markings`.
+        inputFormat:
+          type: string
+          description: >-
+            The format the strings in `markings` are written in. For a scheme that declares `render.surfaces`, the view
+            they are read as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or
+            empty, recognition works it out. Refused with `assertionSets`, which carries no text to read.
+        outputFormat:
+          type: string
+          description: >-
+            The format the combined marking is rendered in. Omitted or empty, the scheme's default format. It selects
+            output only. For a scheme that declares `render.surfaces`, an output as the scheme document's
+            `render.surfaces` defines it.
+        role:
+          $ref: "#/components/schemas/ProcessingRole"
+          description: >-
+            Contributor role. Defaults to `whole` for a collection of wholes. Specify `part` for the parts of one
+            document. The rollup is a whole in either case.
+        document:
+          type: object
+          properties:
+            whole:
+              $ref: "#/components/schemas/MarkingInput"
+              description: >-
+                The containing whole. If assertions accompany its rendered text, the assertions supply the complete
+                facts.
+          additionalProperties: false
+          description: The rest of the document when the contributors are parts.
+        scope:
+          type: string
+          description: >-
+            Scheme scope of the combined marking. Omit to judge every required category of the whole. The scope applies
+            to the rollup only.
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/scheme/aggregate
+      if:
+        required:
+          - markings
+      then:
+        not:
+          required:
+            - assertionSets
+      else:
+        required:
+          - assertionSets
+      dependentRequired:
+        inputFormat:
+          - markings
     ContextSchemeAggregateResult:
       type: object
       properties:
@@ -1550,6 +1828,49 @@ components:
         - resolution
         - result
       description: Context envelope returned by scheme aggregation.
+    ContextSchemeApplyPresetRequest:
+      type: object
+      properties:
+        presetId:
+          type: string
+          description: ID of the label preset to expand.
+        outputFormat:
+          type: string
+          description: >-
+            The format the expanded marking is rendered in. Omitted or empty, the scheme's default format. For a scheme
+            that declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
+      required:
+        - presetId
+      additionalProperties: false
+      description: Context scheme apply-preset request.
+    ContextSchemeCheckCoverageRequest:
+      type: object
+      properties:
+        whole:
+          type: string
+          description: >-
+            Whole marking to check. It must cover the facts the parts require without adding anything the rollup cannot
+            account for.
+        parts:
+          type: array
+          items:
+            type: string
+          description: Markings of the parts the whole must cover.
+        inputFormat:
+          type: string
+          description: >-
+            Format of `whole` and `parts`. A scheme with render surfaces accepts a view or one of its formats. Omit to
+            recognize the format.
+        outputFormat:
+          type: string
+          description: >-
+            The format `rendered` is written in. Omitted or empty, the scheme's default format. For a scheme that
+            declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
+      required:
+        - whole
+        - parts
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/scheme/check-coverage
     ContextSchemeConceptDescriptionResult:
       type: object
       properties:
@@ -1609,6 +1930,29 @@ components:
         `selector` is the whole point. A Context keys its schemes locally, and a caller reaches a scheme by its key: an
         adapter's `schemes.get` takes it, and so does `?scheme=` on the REST surface. A caller that cannot enumerate the
         keys cannot reach anything but the primary.
+    ContextSchemeDiffRequest:
+      type: object
+      properties:
+        a:
+          type: string
+          description: First marking string.
+        b:
+          type: string
+          description: Second marking string.
+        inputFormat:
+          type: string
+          description: >-
+            The format `a` and `b` are written in. For a scheme that declares `render.surfaces`, the view they are read
+            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
+            recognition works it out.
+
+
+            There is no output format: the response is three assertion arrays and no string, so nothing here renders.
+      required:
+        - a
+        - b
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/scheme/diff
     ContextSchemeDiffResult:
       type: object
       properties:
@@ -1622,6 +1966,59 @@ components:
         - resolution
         - result
       description: Context envelope returned by scheme diff.
+    ContextSchemeExplainRequest:
+      type: object
+      properties:
+        marking:
+          type: string
+          description: Typed text. Supply this, `assertions` or both.
+        inputFormat:
+          type: string
+          description: >-
+            The format of the supplied `marking` text. For a scheme that declares `render.surfaces`, the view it is read
+            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
+            recognition works it out.
+        outputFormat:
+          type: string
+          description: >-
+            The output the trace's `rendered` is written in. For a scheme that declares `render.surfaces`, an output as
+            the scheme document's `render.surfaces` defines it. Omitted or empty, the scheme's default format, or with
+            `render.surfaces`, the written surfaces' defaults for the marking's role, one alone when it writes the
+            others' scopes, by the rule `render.surfaces` states for a request that names no output.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: The facts already chosen, settled together with what `marking` states as one marking.
+        role:
+          $ref: "#/components/schemas/ProcessingRole"
+          description: The role of this marking. Defaults to `whole`.
+        document:
+          $ref: "#/components/schemas/MarkingDocument"
+          description: >-
+            The containing whole for a part or the parts a whole must cover. Omitting `parts` judges a whole on its own.
+            An empty `parts` list still applies the scheme's document-level requirements.
+        scope:
+          type: string
+          description: >-
+            Scheme scope to judge. If omitted, the marking must cover all required categories for its role. With a
+            scope, document requirements apply to that scope and the scopes of the supplied facts.
+      additionalProperties: false
+      description: >-
+        POST /v1/ctx/{ctxId}/{version?}/scheme/explain: the trace of a process call.
+
+
+        Supply `marking` text, chosen `assertions` or both, as on process. Output lists, suggestions and named condition
+        results belong to process.
+      if:
+        required:
+          - marking
+      else:
+        required:
+          - assertions
+      dependentRequired:
+        inputFormat:
+          - marking
     ContextSchemeExplainResult:
       type: object
       properties:
@@ -1635,6 +2032,18 @@ components:
         - resolution
         - result
       description: Context envelope returned by a scheme explanation.
+    ContextSchemeNoticesRequest:
+      type: object
+      properties:
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: Assertions from a prior process() call whose concept notices should be collected.
+      required:
+        - assertions
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/scheme/notices
     ContextSchemeNoticesResult:
       type: object
       properties:
@@ -1650,6 +2059,82 @@ components:
         - resolution
         - result
       description: Context envelope returned by scheme notice collection.
+    ContextSchemeProcessRequest:
+      type: object
+      properties:
+        marking:
+          type: string
+          description: Typed text. Supply this, `assertions` or both.
+        inputFormat:
+          type: string
+          description: >-
+            The format of the supplied `marking` text. For a scheme that declares `render.surfaces`, the view it is read
+            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
+            recognition works it out and reports what the text was read as on `recognition.inputFormat`.
+        outputFormat:
+          type: string
+          description: >-
+            The output the result is rendered in. It selects output only: it never narrows what may be read. For a
+            scheme that declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
+
+
+            Omitted or empty, the scheme's default format, or with `render.surfaces`, the written surfaces' defaults for
+            the marking's role, one alone when it writes the others' scopes, by the rule `render.surfaces` states for a
+            request that names no output.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: The facts already chosen, settled together with what `marking` states as one marking.
+        role:
+          $ref: "#/components/schemas/ProcessingRole"
+          description: The role of this marking. Defaults to `whole`.
+        document:
+          $ref: "#/components/schemas/MarkingDocument"
+          description: >-
+            The containing whole for a part or the parts a whole must cover. Omitting `parts` judges a whole on its own.
+            An empty `parts` list still applies the scheme's document-level requirements.
+        scope:
+          type: string
+          description: >-
+            Scheme scope to judge. If omitted, the marking must cover all required categories for its role. With a
+            scope, document requirements apply to that scope and the scopes of the supplied facts.
+        outputs:
+          type: array
+          items:
+            type: string
+          description: >-
+            The outputs to write into `renders`, each an output address spelled exactly as a key of `renders` is:
+            `surface/view` for a scheme that declares `render.surfaces`, a format id otherwise. Omitted or empty,
+            `renders` is empty. An address the scheme does not declare is refused.
+        suggestFor:
+          type: array
+          items:
+            type: string
+          description: >-
+            Category ids to answer picker options for, against the settled facts, in `suggestionsFor`. Omitted, nothing
+            is suggested and the field is absent from the result. An id the scheme does not declare is refused.
+        evaluateConditions:
+          type: array
+          items:
+            type: string
+          description: Named conditions to evaluate on the settled marking, in order. Unknown names are refused.
+      additionalProperties: false
+      description: >-
+        POST /v1/ctx/{ctxId}/{version?}/scheme/process: the author's call.
+
+
+        Supply typed `marking` text, `assertions` already chosen, or both. The engine settles them together as one
+        marking. An empty string with assertions processes only those chosen facts.
+      if:
+        required:
+          - marking
+      else:
+        required:
+          - assertions
+      dependentRequired:
+        inputFormat:
+          - marking
     ContextSchemeProcessResult:
       type: object
       properties:
@@ -1663,6 +2148,29 @@ components:
         - resolution
         - result
       description: Context envelope returned by scheme processing.
+    ContextSchemeRenderRequest:
+      type: object
+      properties:
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: Assertions to render into a marking string.
+        outputFormat:
+          type: string
+          description: >-
+            The format the assertions are rendered in. Omitted or empty, the scheme's default format. For a scheme that
+            declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
+        preservation:
+          $ref: "#/components/schemas/RenderPreservation"
+          description: >-
+            What this render is being asked for. `projection` (default) renders what the format writes and reports the
+            rest on `assessment`. `full` fails rather than answering when facts were omitted, conflicting, or
+            unrepresentable, so a caller transporting state cannot receive a plausible string instead.
+      required:
+        - assertions
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/scheme/render
     ContextSchemeRenderResult:
       type: object
       properties:
@@ -1691,6 +2199,34 @@ components:
         its source, so that scheme is `primary` and `crosswalk-source` together. `additional` is for a scheme a
         composition loaded without naming it as either, and it is the only entry that says nothing beyond "this Context
         holds it".
+    ContextSchemeScanRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Text to scan for embedded markings.
+        inputFormat:
+          type: string
+          description: >-
+            The format the markings in `text` are written in. For a scheme that declares `render.surfaces`, the view
+            they are read as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or
+            empty, recognition works it out.
+        outputFormat:
+          type: string
+          description: >-
+            The output each found marking is rendered back in. For a scheme that declares `render.surfaces`, an output
+            as the scheme document's `render.surfaces` defines it. Omitted or empty, each marking is written as
+            `ScanResult.defaultOutputFormat` describes.
+        document:
+          $ref: "#/components/schemas/ScanDocumentMarkings"
+          description: >-
+            The markings the document carries outside `text`, for text that is one piece of a larger document, such as
+            one field of a form. Whether the scheme requires a part marking, and so what `unmarked` reports, is judged
+            for the document `text` and these markings form together. Absent, `text` is the whole document.
+      required:
+        - text
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/scheme/scan
     ContextSchemeScanResult:
       type: object
       properties:
@@ -1704,6 +2240,37 @@ components:
         - resolution
         - result
       description: Context envelope returned by scheme text scanning.
+    ContextSchemeSuggestForCategoriesRequest:
+      type: object
+      properties:
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: >-
+            The caller's full committed assertion set. Each category is answered as if its own assertions were not
+            present.
+        categoryIds:
+          type: array
+          items:
+            type: string
+          description: Category ids to produce suggestions for.
+        outputFormat:
+          type: string
+          description: >-
+            The format suggestion previews are rendered in. For a scheme that declares `render.surfaces`, an output as
+            the scheme document's `render.surfaces` defines it. An empty one is the same as none.
+
+
+            There is no input format: this takes a committed assertion set, never text.
+        scope:
+          type: string
+          description: Scheme scope to restrict suggestions to its concepts and categories.
+      required:
+        - assertions
+        - categoryIds
+      additionalProperties: false
+      description: POST /v1/ctx/{ctxId}/{version?}/scheme/suggest-for-categories
     ContextSchemeSuggestForCategoriesResult:
       type: object
       properties:
@@ -1719,6 +2286,62 @@ components:
       description: >-
         Context envelope returned by per-category scheme suggestions: the options keyed by category id, the same map a
         process call returns in `suggestionsFor`.
+    ContextSchemeSuggestRequest:
+      type: object
+      properties:
+        marking:
+          type: string
+          description: The marking as text, which may be empty to ask for every option. Provide this or `assertions`, never both.
+        inputFormat:
+          type: string
+          description: >-
+            The format `marking` is written in, when it is a marking string. For a scheme that declares
+            `render.surfaces`, the view it is read as, or one of its forms, as the scheme document's `render.surfaces`
+            defines them. Omitted or empty, recognition works it out. Refused with `assertions`, which carries no text
+            to read.
+        outputFormat:
+          type: string
+          description: >-
+            The format suggestion previews are rendered in. For a scheme that declares `render.surfaces`, an output as
+            the scheme document's `render.surfaces` defines it. An empty one is the same as none.
+        filter:
+          type: string
+          description: Filter string to narrow suggestions.
+        scope:
+          type: string
+          description: Scheme scope to restrict suggestions to its concepts and categories.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: The marking as facts already chosen. Provide this or `marking`, never both.
+        includeGated:
+          type: boolean
+          description: >-
+            Include concepts the active filter matches but a conflict with the marking forbids. Each comes back with
+            `gated: true`.
+      additionalProperties: false
+      description: >-
+        POST /v1/ctx/{ctxId}/{version?}/scheme/suggest: the options a picker may offer.
+
+
+        The marking arrives as text in `marking` or as facts in `assertions`, exactly one of the two; neither or both is
+        a 400. Presence decides, as on validate: an empty `marking` is text with nothing typed yet, and an empty
+        `assertions` is facts with none chosen. Text typed beside facts already chosen is what process answers, with
+        `suggestFor`.
+      if:
+        required:
+          - marking
+      then:
+        not:
+          required:
+            - assertions
+      else:
+        required:
+          - assertions
+      dependentRequired:
+        inputFormat:
+          - marking
     ContextSchemeSuggestResult:
       type: object
       properties:
@@ -1732,6 +2355,70 @@ components:
         - resolution
         - result
       description: Context envelope returned by scheme suggestions.
+    ContextSchemeValidateRequest:
+      type: object
+      properties:
+        marking:
+          type: string
+          description: The marking as text. Provide this or `assertions`, never both.
+        assertions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Assertion"
+          description: >-
+            The marking as facts as stated: what a document or an author states, before any engine settled them. Never
+            the `assertions` of an earlier result, which are settled already and can read valid where the text they came
+            from did not. Provide this or `marking`, never both.
+        inputFormat:
+          type: string
+          description: >-
+            The format of the supplied `marking` text. For a scheme that declares `render.surfaces`, the view it is read
+            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
+            recognition works it out and reports what the text was read as on `recognition.inputFormat`. Refused with
+            `assertions`, which carries no text to read.
+        outputFormat:
+          type: string
+          description: >-
+            The output the result is rendered in. It selects output only: it never narrows what may be read. For a
+            scheme that declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
+
+
+            Omitted or empty, the scheme's default format, or with `render.surfaces`, the written surfaces' defaults for
+            the marking's role, one alone when it writes the others' scopes, by the rule `render.surfaces` states for a
+            request that names no output.
+        role:
+          $ref: "#/components/schemas/ProcessingRole"
+          description: The role of this marking. Defaults to `whole`.
+        document:
+          $ref: "#/components/schemas/MarkingDocument"
+          description: >-
+            The containing whole for a part or the parts a whole must cover. Omitting `parts` judges a whole on its own.
+            An empty `parts` list still applies the scheme's document-level requirements.
+        scope:
+          type: string
+          description: >-
+            Scheme scope to judge. If omitted, the marking must cover all required categories for its role. With a
+            scope, document requirements apply to that scope and the scopes of the supplied facts.
+      additionalProperties: false
+      description: >-
+        POST /v1/ctx/{ctxId}/{version?}/scheme/validate: the reader's call.
+
+
+        Supply exactly one of `marking` and `assertions`. The engine settles the marking as it does on process. Both
+        operations use the same `scope`, `role` and `document` semantics and return the same verdicts.
+      if:
+        required:
+          - marking
+      then:
+        not:
+          required:
+            - assertions
+      else:
+        required:
+          - assertions
+      dependentRequired:
+        inputFormat:
+          - marking
     ContextSchemeValidateResult:
       type: object
       properties:
@@ -1752,7 +2439,7 @@ components:
           $ref: "#/components/schemas/ContextResolution"
           description: Single resolved composition used throughout the operation.
         result:
-          $ref: "#/components/schemas/SchemeViewResponse"
+          $ref: "#/components/schemas/SchemeStructuralView"
           description: Typed operation result.
       required:
         - resolution
@@ -2138,638 +2825,6 @@ components:
           partial: "#/components/schemas/CrosswalkCompletedTranslationResult"
           invalid-source: "#/components/schemas/CrosswalkCompletedTranslationResult"
           forbidden: "#/components/schemas/CrosswalkForbiddenTranslationResult"
-    CtxAccessCheckRequest:
-      type: object
-      properties:
-        marking:
-          type: string
-          description: Marking text to read using the Context's scheme.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: Facts to include with any facts read from `marking`.
-        userAttributes:
-          type: object
-          additionalProperties: {}
-          description: Attributes of the subject as defined by the access policy.
-        environment:
-          type: object
-          additionalProperties: {}
-          description: >-
-            Additional values the policy reads by path. When decision audit is enabled, configured JSON Pointers select
-            the required user and resource identifiers from this object.
-      required:
-        - userAttributes
-      additionalProperties: false
-      description: >-
-        Check access to a marking. Supply text, assertions or both. Additional assertions join the facts read from the
-        text. Nonblank text must read as one complete valid marking on its own.
-      anyOf:
-        - required:
-            - marking
-        - required:
-            - assertions
-    CtxAccessDescribeRequirementsRequest:
-      type: object
-      properties:
-        marking:
-          type: string
-          description: Marking text to read using the Context's scheme.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: Facts to include with any facts read from `marking`.
-      additionalProperties: false
-      description: Describe requirements for text, assertions or both, as on access check.
-      anyOf:
-        - required:
-            - marking
-        - required:
-            - assertions
-    CtxComponentDescriptor:
-      type: object
-      properties:
-        id:
-          type: string
-          description: Component id from the context declaration.
-        version:
-          type: string
-          description: Requested version literal (concrete semver or 'latest').
-        resolvedVersion:
-          type: string
-          description: Concrete version after `latest` resolution.
-        layers:
-          type: array
-          items:
-            $ref: "#/components/schemas/CtxComponentDescriptor"
-          description: Layers nested beneath this component, in composition order.
-      required:
-        - id
-        - version
-        - resolvedVersion
-      description: Component reference echoed in a `ContextDescription`.
-    CtxCrosswalkTranslateRequest:
-      type: object
-      properties:
-        crosswalkId:
-          type: string
-          description: Crosswalk artifact id declared by the context.
-        marking:
-          type: string
-          description: >-
-            SOURCE marking text, parsed against the crosswalk's source scheme before translation. Provide this OR
-            `assertions`, never both.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: >-
-            SOURCE as structured assertions, for callers that already hold the parsed form. Provide this OR `marking`,
-            never both.
-      required:
-        - crosswalkId
-      additionalProperties: false
-      description: Translate one source through a crosswalk. Supply exactly one of `marking` and `assertions`.
-      oneOf:
-        - required:
-            - marking
-        - required:
-            - assertions
-    CtxDocumentAuditRequest:
-      type: object
-      properties:
-        text:
-          type: string
-          description: Full document text to scan for markings.
-        guideDeterminations:
-          $ref: "#/components/schemas/GuideDeterminationInput"
-          description: Optional analyst decisions applied to nominations for this document.
-        responseProfile:
-          $ref: "#/components/schemas/DocumentResponseProfile"
-          description: Detail projection applied after the complete audit is evaluated.
-        documentDate:
-          type: string
-          description: >-
-            The document's date, a real calendar date as YYYY-MM-DD, which a duration in years counts from. Absent, such
-            a duration is not resolved. A date that is not a real calendar date is refused with 400 `INVALID_INPUT` and
-            `detail.reason` set to `invalid-document-date`.
-          pattern: ^\d{4}-\d{2}-\d{2}$
-        actor:
-          $ref: "#/components/schemas/GuideActor"
-          description: >-
-            The person applying guidance. Absent, no marking names them. An actor with an `id` or `name` that is empty
-            after trimming, or that contains a control character or a line break, is refused with 400 `INVALID_INPUT`
-            and `detail.reason` set to `invalid-actor`.
-      required:
-        - text
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/document/audit
-    CtxDocumentDecisionRequest:
-      type: object
-      properties:
-        text:
-          type: string
-          description: Full document text to scan for markings.
-        guideDeterminations:
-          $ref: "#/components/schemas/GuideDeterminationInput"
-          description: Optional analyst decisions applied to nominations for this document.
-        responseProfile:
-          $ref: "#/components/schemas/DocumentResponseProfile"
-          description: Detail projection applied after the complete audit is evaluated.
-        documentDate:
-          type: string
-          description: >-
-            The document's date, a real calendar date as YYYY-MM-DD, which a duration in years counts from. Absent, such
-            a duration is not resolved. A date that is not a real calendar date is refused with 400 `INVALID_INPUT` and
-            `detail.reason` set to `invalid-document-date`.
-          pattern: ^\d{4}-\d{2}-\d{2}$
-        actor:
-          $ref: "#/components/schemas/GuideActor"
-          description: The person deciding, as the host identified them. The runtime does not verify it.
-        determination:
-          $ref: "#/components/schemas/GuideFindingDetermination"
-          description: The determination. It replaces any determination on the same finding.
-      required:
-        - actor
-        - determination
-        - text
-      additionalProperties: false
-      description: >-
-        POST /v1/ctx/{ctxId}/{version?}/document/decision. The audit's members, with the person deciding required, and
-        the determination to record.
-    CtxGuideEvaluateRequest:
-      type: object
-      properties:
-        selections:
-          type: array
-          items:
-            $ref: "#/components/schemas/GuideSelection"
-          description: Selections grouped by guide. Use an empty `ruleIds` list to evaluate a named guide with no rules selected.
-      required:
-        - selections
-      additionalProperties: false
-      description: >-
-        Evaluate each guide's rules with its own dependencies and overrides, then roll up their contributions separately
-        for each target scheme.
-    CtxGuideScanRequest:
-      type: object
-      properties:
-        text:
-          type: string
-          description: Text to scan against the context's guides.
-        guideId:
-          type: string
-          description: >-
-            Optional guide id to scope scanning to a single guide. An id the Context does not hold, a blank one
-            included, answers 404 with code `NOT_FOUND` and `detail.resource.kind` set to `guide`.
-      required:
-        - text
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/guide/scan
-    CtxSchemeAggregateRequest:
-      type: object
-      properties:
-        markings:
-          type: array
-          items:
-            type: string
-          description: "Array of marking strings to aggregate. Mutually exclusive with `assertionSets`: supply exactly one."
-        assertionSets:
-          type: array
-          items:
-            type: array
-            items:
-              $ref: "#/components/schemas/Assertion"
-          description: >-
-            Already-parsed assertion sets to aggregate, one inner array per marking. Skips the string-parse stage; the
-            rest of the aggregate pipeline runs identically to `markings`. Transports marking state losslessly
-            (scope-only assertions and capture values survive). Mutually exclusive with `markings`.
-        inputFormat:
-          type: string
-          description: >-
-            The format the strings in `markings` are written in. For a scheme that declares `render.surfaces`, the view
-            they are read as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or
-            empty, recognition works it out. Refused with `assertionSets`, which carries no text to read.
-        outputFormat:
-          type: string
-          description: >-
-            The format the combined marking is rendered in. Omitted or empty, the scheme's default format. It selects
-            output only. For a scheme that declares `render.surfaces`, an output as the scheme document's
-            `render.surfaces` defines it.
-        role:
-          $ref: "#/components/schemas/ProcessingRole"
-          description: >-
-            Contributor role. Defaults to `whole` for a collection of wholes. Specify `part` for the parts of one
-            document. The rollup is a whole in either case.
-        document:
-          type: object
-          properties:
-            whole:
-              $ref: "#/components/schemas/MarkingInput"
-              description: >-
-                The containing whole. If assertions accompany its rendered text, the assertions supply the complete
-                facts.
-          additionalProperties: false
-          description: The rest of the document when the contributors are parts.
-        scope:
-          type: string
-          description: >-
-            Scheme scope of the combined marking. Omit to judge every required category of the whole. The scope applies
-            to the rollup only.
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/aggregate
-      oneOf:
-        - required:
-            - markings
-        - required:
-            - assertionSets
-      dependentRequired:
-        inputFormat:
-          - markings
-    CtxSchemeCheckCoverageRequest:
-      type: object
-      properties:
-        whole:
-          type: string
-          description: >-
-            Whole marking to check. It must cover the facts the parts require without adding anything the rollup cannot
-            account for.
-        parts:
-          type: array
-          items:
-            type: string
-          description: Markings of the parts the whole must cover.
-        inputFormat:
-          type: string
-          description: >-
-            Format of `whole` and `parts`. A scheme with render surfaces accepts a view or one of its formats. Omit to
-            recognize the format.
-        outputFormat:
-          type: string
-          description: >-
-            The format `rendered` is written in. Omitted or empty, the scheme's default format. For a scheme that
-            declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
-      required:
-        - whole
-        - parts
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/check-coverage
-    CtxSchemeDiffRequest:
-      type: object
-      properties:
-        a:
-          type: string
-          description: First marking string.
-        b:
-          type: string
-          description: Second marking string.
-        inputFormat:
-          type: string
-          description: >-
-            The format `a` and `b` are written in. For a scheme that declares `render.surfaces`, the view they are read
-            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
-            recognition works it out.
-
-
-            There is no output format: the response is three assertion arrays and no string, so nothing here renders.
-      required:
-        - a
-        - b
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/diff
-    CtxSchemeExplainRequest:
-      type: object
-      properties:
-        marking:
-          type: string
-          description: Typed text. Supply this, `assertions` or both.
-        inputFormat:
-          type: string
-          description: >-
-            The format of the supplied `marking` text. For a scheme that declares `render.surfaces`, the view it is read
-            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
-            recognition works it out.
-        outputFormat:
-          type: string
-          description: >-
-            The output the trace's `rendered` is written in. For a scheme that declares `render.surfaces`, an output as
-            the scheme document's `render.surfaces` defines it. Omitted or empty, the scheme's default format, or with
-            `render.surfaces`, the written surfaces' defaults for the marking's role, one alone when it writes the
-            others' scopes, by the rule `render.surfaces` states for a request that names no output.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: The facts already chosen, settled together with what `marking` states as one marking.
-        role:
-          $ref: "#/components/schemas/ProcessingRole"
-          description: The role of this marking. Defaults to `whole`.
-        document:
-          $ref: "#/components/schemas/MarkingDocument"
-          description: >-
-            The containing whole for a part or the parts a whole must cover. Omitting `parts` judges a whole on its own.
-            Even an empty `parts` list invokes the requirements for the whole of a document.
-        scope:
-          type: string
-          description: >-
-            Scheme scope to judge. If omitted, the marking must cover all required categories for its role. With a
-            scope, document requirements apply to that scope and the scopes of the supplied facts.
-      additionalProperties: false
-      description: >-
-        POST /v1/ctx/{ctxId}/{version?}/scheme/explain: the trace of a process call.
-
-
-        Supply `marking` text, chosen `assertions` or both, as on process. Output lists, suggestions and named condition
-        results belong to process.
-      anyOf:
-        - required:
-            - marking
-        - required:
-            - assertions
-      dependentRequired:
-        inputFormat:
-          - marking
-    CtxSchemeNoticesRequest:
-      type: object
-      properties:
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: Assertions from a prior process() call whose concept notices should be collected.
-      required:
-        - assertions
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/notices
-    CtxSchemeProcessRequest:
-      type: object
-      properties:
-        marking:
-          type: string
-          description: Typed text. Supply this, `assertions` or both.
-        inputFormat:
-          type: string
-          description: >-
-            The format of the supplied `marking` text. For a scheme that declares `render.surfaces`, the view it is read
-            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
-            recognition works it out and reports what the text was read as on `recognition.inputFormat`.
-        outputFormat:
-          type: string
-          description: >-
-            The output the result is rendered in. It selects output only: it never narrows what may be read. For a
-            scheme that declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
-
-
-            Omitted or empty, the scheme's default format, or with `render.surfaces`, the written surfaces' defaults for
-            the marking's role, one alone when it writes the others' scopes, by the rule `render.surfaces` states for a
-            request that names no output.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: The facts already chosen, settled together with what `marking` states as one marking.
-        role:
-          $ref: "#/components/schemas/ProcessingRole"
-          description: The role of this marking. Defaults to `whole`.
-        document:
-          $ref: "#/components/schemas/MarkingDocument"
-          description: >-
-            The containing whole for a part or the parts a whole must cover. Omitting `parts` judges a whole on its own.
-            Even an empty `parts` list invokes the requirements for the whole of a document.
-        scope:
-          type: string
-          description: >-
-            Scheme scope to judge. If omitted, the marking must cover all required categories for its role. With a
-            scope, document requirements apply to that scope and the scopes of the supplied facts.
-        outputs:
-          type: array
-          items:
-            type: string
-          description: >-
-            The outputs to write into `renders`, each an output address spelled exactly as a key of `renders` is:
-            `surface/view` for a scheme that declares `render.surfaces`, a format id otherwise. Omitted or empty,
-            `renders` is empty. An address the scheme does not declare is refused.
-        suggestFor:
-          type: array
-          items:
-            type: string
-          description: >-
-            Category ids to answer picker options for, against the settled facts, in `suggestionsFor`. Omitted, nothing
-            is suggested and the field is absent from the result. An id the scheme does not declare is refused.
-        evaluateConditions:
-          type: array
-          items:
-            type: string
-          description: Named conditions to evaluate on the settled marking, in order. Unknown names are refused.
-      additionalProperties: false
-      description: >-
-        POST /v1/ctx/{ctxId}/{version?}/scheme/process: the author's call.
-
-
-        Supply typed `marking` text, `assertions` already chosen, or both. The engine settles them together as one
-        marking. An empty string with assertions processes only those chosen facts.
-      anyOf:
-        - required:
-            - marking
-        - required:
-            - assertions
-      dependentRequired:
-        inputFormat:
-          - marking
-    CtxSchemeRenderRequest:
-      type: object
-      properties:
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: Assertions to render into a marking string.
-        outputFormat:
-          type: string
-          description: >-
-            The format the assertions are rendered in. Omitted or empty, the scheme's default format. For a scheme that
-            declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
-        preservation:
-          $ref: "#/components/schemas/RenderPreservation"
-          description: >-
-            What this render is being asked for. `projection` (default) renders what the format writes and reports the
-            rest on `assessment`. `full` fails rather than answering when facts were omitted, conflicting, or
-            unrepresentable, so a caller transporting state cannot receive a plausible string instead.
-      required:
-        - assertions
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/render
-    CtxSchemeScanRequest:
-      type: object
-      properties:
-        text:
-          type: string
-          description: Text to scan for embedded markings.
-        inputFormat:
-          type: string
-          description: >-
-            The format the markings in `text` are written in. For a scheme that declares `render.surfaces`, the view
-            they are read as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or
-            empty, recognition works it out.
-        outputFormat:
-          type: string
-          description: >-
-            The output each found marking is rendered back in. For a scheme that declares `render.surfaces`, an output
-            as the scheme document's `render.surfaces` defines it. Omitted or empty, each marking is written as
-            `ScanResult.defaultOutputFormat` describes.
-        document:
-          $ref: "#/components/schemas/ScanDocumentMarkings"
-          description: >-
-            The markings the document carries outside `text`, for text that is one piece of a larger document, such as
-            one field of a form. Whether the scheme requires a part marking, and so what `unmarked` reports, is judged
-            for the document `text` and these markings form together. Absent, `text` is the whole document.
-      required:
-        - text
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/scan
-    CtxSchemeSuggestForCategoriesRequest:
-      type: object
-      properties:
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: >-
-            The caller's full committed assertion set. Each category is answered as if its own assertions were not
-            present.
-        categoryIds:
-          type: array
-          items:
-            type: string
-          description: Category ids to produce suggestions for.
-        outputFormat:
-          type: string
-          description: >-
-            The format suggestion previews are rendered in. For a scheme that declares `render.surfaces`, an output as
-            the scheme document's `render.surfaces` defines it. An empty one is the same as none.
-
-
-            There is no input format: this takes a committed assertion set, never text.
-        scope:
-          type: string
-          description: Scheme scope to restrict suggestions to its concepts and categories.
-      required:
-        - assertions
-        - categoryIds
-      additionalProperties: false
-      description: POST /v1/ctx/{ctxId}/{version?}/scheme/suggest-for-categories
-    CtxSchemeSuggestRequest:
-      type: object
-      properties:
-        marking:
-          type: string
-          description: The marking as text, which may be empty to ask for every option. Provide this or `assertions`, never both.
-        inputFormat:
-          type: string
-          description: >-
-            The format `marking` is written in, when it is a marking string. For a scheme that declares
-            `render.surfaces`, the view it is read as, or one of its forms, as the scheme document's `render.surfaces`
-            defines them. Omitted or empty, recognition works it out. Refused with `assertions`, which carries no text
-            to read.
-        outputFormat:
-          type: string
-          description: >-
-            The format suggestion previews are rendered in. For a scheme that declares `render.surfaces`, an output as
-            the scheme document's `render.surfaces` defines it. An empty one is the same as none.
-        filter:
-          type: string
-          description: Filter string to narrow suggestions.
-        scope:
-          type: string
-          description: Scheme scope to restrict suggestions to its concepts and categories.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: The marking as facts already chosen. Provide this or `marking`, never both.
-        includeGated:
-          type: boolean
-          description: >-
-            Include concepts the active filter matches but a conflict with the marking forbids. Each comes back with
-            `gated: true`.
-      additionalProperties: false
-      description: >-
-        POST /v1/ctx/{ctxId}/{version?}/scheme/suggest: the options a picker may offer.
-
-
-        The marking arrives as text in `marking` or as facts in `assertions`, exactly one of the two; neither or both is
-        a 400. Presence decides, as on validate: an empty `marking` is text with nothing typed yet, and an empty
-        `assertions` is facts with none chosen. Text typed beside facts already chosen is what process answers, with
-        `suggestFor`.
-      oneOf:
-        - required:
-            - marking
-        - required:
-            - assertions
-      dependentRequired:
-        inputFormat:
-          - marking
-    CtxSchemeValidateRequest:
-      type: object
-      properties:
-        marking:
-          type: string
-          description: The marking as text. Provide this or `assertions`, never both.
-        assertions:
-          type: array
-          items:
-            $ref: "#/components/schemas/Assertion"
-          description: >-
-            The marking as facts as stated: what a document or an author states, before any engine settled them. Never
-            the `assertions` of an earlier result, which are settled already and can read valid where the text they came
-            from did not. Provide this or `marking`, never both.
-        inputFormat:
-          type: string
-          description: >-
-            The format of the supplied `marking` text. For a scheme that declares `render.surfaces`, the view it is read
-            as, or one of its forms, as the scheme document's `render.surfaces` defines them. Omitted or empty,
-            recognition works it out and reports what the text was read as on `recognition.inputFormat`. Refused with
-            `assertions`, which carries no text to read.
-        outputFormat:
-          type: string
-          description: >-
-            The output the result is rendered in. It selects output only: it never narrows what may be read. For a
-            scheme that declares `render.surfaces`, an output as the scheme document's `render.surfaces` defines it.
-
-
-            Omitted or empty, the scheme's default format, or with `render.surfaces`, the written surfaces' defaults for
-            the marking's role, one alone when it writes the others' scopes, by the rule `render.surfaces` states for a
-            request that names no output.
-        role:
-          $ref: "#/components/schemas/ProcessingRole"
-          description: The role of this marking. Defaults to `whole`.
-        document:
-          $ref: "#/components/schemas/MarkingDocument"
-          description: >-
-            The containing whole for a part or the parts a whole must cover. Omitting `parts` judges a whole on its own.
-            Even an empty `parts` list invokes the requirements for the whole of a document.
-        scope:
-          type: string
-          description: >-
-            Scheme scope to judge. If omitted, the marking must cover all required categories for its role. With a
-            scope, document requirements apply to that scope and the scopes of the supplied facts.
-      additionalProperties: false
-      description: >-
-        POST /v1/ctx/{ctxId}/{version?}/scheme/validate: the reader's call.
-
-
-        Supply exactly one of `marking` and `assertions`. The engine settles the marking as it does on process. Both
-        operations use the same `scope`, `role` and `document` semantics and return the same verdicts.
-      oneOf:
-        - required:
-            - marking
-        - required:
-            - assertions
-      dependentRequired:
-        inputFormat:
-          - marking
     DecisionProposalOrigin:
       type: string
       enum:
@@ -3294,9 +3349,16 @@ components:
         reason:
           type: string
           description: >-
-            Machine-readable reason within the error code. For example, `required` identifies an omitted member.
-            Document decisions use `unknown-finding` with `INVALID_INPUT`. A stale manual selection has
-            `stale-manual-selection` with `CONFLICT`.
+            Open set of reasons within a code. For an unfamiliar reason, use the code. A missing request member has
+            reason `required` (400). An undeclared member or parameter has reason `undeclared-field`. A repeated JSON
+            key or query parameter has reason `duplicate-key`. Both return 400. Use `field` for a body member and
+            `parameter` for a query or path parameter.
+
+
+            Both document operations can return 400 `INVALID_INPUT` with `empty-document`, `invalid-document-date`,
+            `invalid-actor`, `invalid-reason`, `conflicting-guide-determination`, `conflicting-manual-selection` or
+            `manual-selection-duplicates-finding`. Only a decision can return `unknown-finding` (400). Both operations
+            return `stale-manual-selection` with 409 `CONFLICT`.
         field:
           type: string
           description: JSON Pointer into the request body. For a missing member, the pointer names where that member was required.
@@ -3362,16 +3424,6 @@ components:
     EvaluationResult:
       type: object
       properties:
-        explanations:
-          type: array
-          items:
-            $ref: "#/components/schemas/AggregateExplanation"
-          description: >-
-            Explanations of the combined marking within each target scheme. A compiled result carries its explanations
-            directly.
-        guideId:
-          type: string
-          description: The id of the guide evaluated. Absent when the result combines several guides.
         selectedRules:
           type: array
           items:
@@ -3384,11 +3436,6 @@ components:
           items:
             $ref: "#/components/schemas/GuideRule"
           description: The computed rules whose `when` condition the selection satisfied.
-        effectiveMarkings:
-          type: array
-          items:
-            type: string
-          description: Markings contributed by the rules that survived overrides.
         targets:
           type: array
           items:
@@ -3409,7 +3456,6 @@ components:
       required:
         - selectedRules
         - activeComputedRules
-        - effectiveMarkings
         - targets
         - breakdown
         - contributingBreakdown
@@ -3514,9 +3560,9 @@ components:
           items:
             type: string
           description: >-
-            The `ValidationError.id` of each error this step clears, in report order. Read these ids against the
+            The `ValidationError.id` of each error this fix clears, in report order. Read these ids against the
             originating report. For a scan match that is its nested validation, and for an unread mark it is the mark
-            itself. A finding left standing by this step can still have a fix of its own.
+            itself. An error left standing by this fix can still have a fix of its own.
           minItems: 1
           uniqueItems: true
       required:
@@ -3527,14 +3573,9 @@ components:
         - removes
         - resolves
       description: >-
-        A proven step toward a valid marking. Every change in it answers an error.
-
-
-        A fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The
-        engine proves each one before offering it: it reads the marking back and judges it the way it judges any input.
-        A fix clears at least one error, the ones `resolves` names, and brings no error the marking did not already
-        have. A fix that clears every error makes the marking valid; one that leaves an error standing is still offered,
-        so an error nothing can fix, such as a value only the author can supply, never hides the fixes for the others.
+        A whole marking the engine has proven clears the errors in `resolves` and adds none. The engine reads the
+        replacement back and judges it the same way as the original. The marking becomes valid when the fix clears every
+        error. A fix may leave errors for the author to address.
     FormatHeaderAssociation:
       type: object
       properties:
@@ -3606,11 +3647,9 @@ components:
             `RenderConfigDoc.surfaces` says which forms that reads. Recognition reports the view it read the text as in
             `recognition.inputFormat`, the same address. These entries describe views; a view's forms are not entries of
             their own, and `roleFormats` lists them by role.
-        scope:
+        surface:
           type: string
-          description: >-
-            The semantic part of a marking this entry writes, a scheme scope id: the format's surface, or for a scheme
-            with `render.surfaces`, the surface this output writes.
+          description: Render surface this output writes. Its id names the corresponding scheme scope.
         outputView:
           type: string
           description: >-
@@ -3627,7 +3666,7 @@ components:
             lists both roles on that view. A surface with a default per role lists `whole` on the whole's view and
             `part` on the part's, both on one view when they are the same. Empty on the surface's other views, so a
             picker filling a part field finds the part default on any surface. Absent for a scheme whose formats are its
-            outputs, which has one default, `defaultRenderFormat`.
+            outputs, which has one default, `defaultOutputFormat`.
         role:
           $ref: "#/components/schemas/ProcessingRole"
           description: >-
@@ -3719,7 +3758,7 @@ components:
         - categoryOrder
         - id
         - mode
-        - scope
+        - surface
       description: >-
         A format as the server describes it: what it writes and how it lays a marking out, not how it is built.
 
@@ -4297,15 +4336,9 @@ components:
     GuideRule:
       type: object
       properties:
-        artifact:
-          $ref: "#/components/schemas/ArtifactReference"
-          description: Artifact that owns the rule.
-        ruleId:
-          type: string
-          description: Rule identifier within the owning artifact.
-        ruleDigest:
-          type: string
-          description: RFC 8785/SHA-256 digest of the canonical resolved rule content.
+        rule:
+          $ref: "#/components/schemas/RuleReference"
+          description: Identity of the rule in the guide or layer that supplied it.
         reference:
           type: string
           description: >-
@@ -4335,11 +4368,9 @@ components:
             $ref: "#/components/schemas/RuleReference"
           description: Qualified rules whose outcomes this rule replaces when active.
       required:
-        - artifact
+        - rule
         - name
         - outcome
-        - ruleDigest
-        - ruleId
       description: >-
         A rule in a marking guide as a client sees it: what the rule covers and what it contributes to the marking when
         active.
@@ -4382,9 +4413,11 @@ components:
     GuideRuleView:
       type: object
       properties:
-        id:
-          type: string
-          description: The rule id.
+        rule:
+          $ref: "#/components/schemas/RuleReference"
+          description: >-
+            Identity of the rule in the guide or layer that supplied it. A selection pairs its ruleId with the enclosing
+            guide's id.
         name:
           type: string
           description: The rule's display name.
@@ -4409,7 +4442,9 @@ components:
           type: array
           items:
             type: string
-          description: Labels like "IPv4 address", "CIDR block", already resolved via getMatcher.
+          description: >-
+            Labels the author supplied for the rule's top-level match entries, in declaration order. Skip entries with
+            no label. Empty when none have a label.
         dependsOn:
           type: array
           items:
@@ -4427,7 +4462,7 @@ components:
           $ref: "#/components/schemas/GuideDuration"
           description: How long the rule's outcome lasts, as the guide states it.
       required:
-        - id
+        - rule
         - name
         - outcomeText
         - isComputed
@@ -4439,8 +4474,36 @@ components:
       type: object
       properties:
         rule:
-          $ref: "#/components/schemas/GuideRule"
-          description: The guide rule that matched.
+          $ref: "#/components/schemas/RuleReference"
+          description: Identity of the rule in the guide or layer that supplied it.
+        reference:
+          type: string
+          description: >-
+            The rule's own reference in its guide, such as an item number. Shown with the guide's name when the rule may
+            apply.
+        name:
+          type: string
+          description: Human-readable display name.
+        description:
+          type: string
+          description: Description of the data element this rule covers.
+        category:
+          type: string
+          description: Guide category ID for grouping in the UI.
+        outcome:
+          $ref: "#/components/schemas/GuideRuleOutcome"
+          description: What this rule contributes when active. At least one of rendered or concepts must be set.
+        rationale:
+          type: string
+          description: Explanation of why this outcome applies.
+        duration:
+          $ref: "#/components/schemas/GuideDuration"
+          description: How long the rule's outcome lasts, as the guide states it.
+        overrides:
+          type: array
+          items:
+            $ref: "#/components/schemas/RuleReference"
+          description: Qualified rules whose outcomes this rule replaces when active.
         guideId:
           type: string
           description: >-
@@ -4457,9 +4520,11 @@ components:
             $ref: "#/components/schemas/GuideScanSpan"
           description: Every place in the text where the rule fired, in the order found.
       required:
-        - rule
         - guideId
         - matchedKeywords
+        - name
+        - outcome
+        - rule
         - spans
       description: >-
         A guide rule matched by text scanning, with every span where the rule's keywords or matchers fired. Returned by
@@ -4499,6 +4564,63 @@ components:
       description: >-
         The rules a caller selected within one guide. A guide may appear once in a request. An empty list explicitly
         evaluates that guide with no selected rules. The same rule id in another guide names a different rule.
+    GuideStructuralView:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The guide id.
+        name:
+          type: string
+          description: The guide's display name.
+        description:
+          type: string
+          description: The guide's description. Empty when the guide declares none.
+        marking:
+          type: string
+          description: >-
+            The guide document's own overall marking, exactly as its `guide.marking` writes it. Display only: never
+            interpreted. Absent when the document declares none.
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: The category id, or `_compound` for the compound rules.
+              label:
+                type: string
+                description: The category's display label.
+              items:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GuideRuleView"
+                description: The category's rules, in declared order.
+            required:
+              - id
+              - label
+              - items
+          description: >-
+            The guide's categories in declared order, each with its checkable rules, followed by the `_compound`
+            category that holds every rule with a `when` condition. A category with no rules is left out.
+        uncategorized:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuideRuleView"
+          description: Checkable rules that name no category, or a category the guide does not declare.
+        vocabulary:
+          $ref: "#/components/schemas/Vocabulary"
+          description: Display-term overrides the guide declares, unresolved.
+      required:
+        - id
+        - name
+        - description
+        - categories
+        - uncategorized
+      description: >-
+        Render-ready Guidebook tree for a guide: its rules grouped under the guide's categories, with every compound
+        rule in one `_compound` category at the end.
     GuideSummary:
       type: object
       properties:
@@ -4542,14 +4664,27 @@ components:
         scheme:
           $ref: "#/components/schemas/ArtifactReference"
           description: The exact scheme that combined the contributions.
+        effectiveMarkings:
+          type: array
+          items:
+            type: string
+          description: >-
+            Nonempty markings contributed to this scheme by rules that survived overrides. Preserve evaluation order and
+            repeated contributions.
         rendered:
           type: string
-          description: The marking rendered by this scheme.
+          description: The marking rendered by this scheme, possibly empty.
         displayColor:
           $ref: "#/components/schemas/ConceptColor"
           description: Resolved color when the scheme supplies one.
+        explanations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregateExplanation"
+          description: Explanations of this scheme's combined marking. A compiled result carries its explanations directly.
       required:
         - scheme
+        - effectiveMarkings
         - rendered
       description: Marking contributed by all active guide rules targeting one scheme.
     GuideUnitCoverage:
@@ -4611,64 +4746,7 @@ components:
         - start
         - unitId
       description: Determined and projected compilation for one document unit.
-    GuideViewResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          description: The guide id.
-        name:
-          type: string
-          description: The guide's display name.
-        description:
-          type: string
-          description: The guide's description. Empty when the guide declares none.
-        marking:
-          type: string
-          description: >-
-            The guide document's own overall marking, exactly as its `guide.marking` writes it. Display only: never
-            interpreted. Absent when the document declares none.
-        categories:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-                description: The category id, or `_compound` for the compound rules.
-              label:
-                type: string
-                description: The category's display label.
-              items:
-                type: array
-                items:
-                  $ref: "#/components/schemas/GuideRuleView"
-                description: The category's rules, in declared order.
-            required:
-              - id
-              - label
-              - items
-          description: >-
-            The guide's categories in declared order, each with its checkable rules, followed by the `_compound`
-            category that holds every rule with a `when` condition. A category with no rules is left out.
-        uncategorized:
-          type: array
-          items:
-            $ref: "#/components/schemas/GuideRuleView"
-          description: Checkable rules that name no category, or a category the guide does not declare.
-        vocabulary:
-          $ref: "#/components/schemas/Vocabulary"
-          description: Display-term overrides the guide declares, unresolved.
-      required:
-        - id
-        - name
-        - description
-        - categories
-        - uncategorized
-      description: >-
-        Render-ready Guidebook tree for a guide: its rules grouped under the guide's categories, with every compound
-        rule in one `_compound` category at the end.
-    HealthResponse:
+    Health:
       type: object
       properties:
         status:
@@ -4855,8 +4933,8 @@ components:
             parts. Omit the field to judge a standalone whole.
       additionalProperties: false
       description: >-
-        Other markings in the same document. The request's role describes the marking under judgment. A whole can have
-        parts and a part can have a containing whole. A scheme without parts refuses either relationship.
+        Other markings in the same document. The request's role describes the marking under judgment. A scheme without
+        parts refuses these relationships.
     MarkingInput:
       type: object
       properties:
@@ -4873,11 +4951,7 @@ components:
         One marking supplied as text, assertions or both. Supply at least one source. Each operation specifies whether
         its text and facts may coexist. A containing whole uses the assertions as its complete state whenever supplied,
         even when the text shows just one scope.
-      anyOf:
-        - required:
-            - marking
-        - required:
-            - assertions
+      minProperties: 1
     MarkingValidation:
       type: object
       properties:
@@ -5093,7 +5167,7 @@ components:
 
             Text is also not right as written when the request names a role and recognition decided the text is a view
             of the other role, as `recognition.role` reports. The result carries that departure in `appliedFixes` under
-            `_recognition_role`, and `valid` is judged as it would be without it. A request that names its input format
+            `recognition-role`, and `valid` is judged as it would be without it. A request that names its input format
             has said which view the text is: the text is judged as that view, and no role departure is raised. On a scan
             region and on a marking a document audit judges, the role the marking's place gives it stands for the
             request's role: a region found inside a wrapper is a part, and an audit judges each marking in the role it
@@ -5124,7 +5198,7 @@ components:
 
             A departure from spelling or order is reported here without a position. On a process result,
             `recognition.corrections` reports the same departure with the span of the text it covers. They are one
-            change seen two ways, so a display shows one of them, not both. The role departure, `_recognition_role`, is
+            change seen two ways, so a display shows one of them, not both. The role departure, `recognition-role`, is
             about the whole text: it has no span and no entry in `recognition.corrections`, so it is reported only here,
             and a display that shows corrections in place of this list still shows it.
         rendered:
@@ -5254,6 +5328,23 @@ components:
         - whole
         - part
       description: Structural role of a marking within a processing operation.
+    Readiness:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/ReadyStatus"
+          description: Replica readiness state; see `ReadyStatus`.
+        warnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReadinessWarning"
+          description: >-
+            Degraded conditions an operator should act on, in a stable order. Absent when there are none. A warning
+            never changes `status`: a ready replica that carries one stays ready. Present only for an authenticated
+            caller.
+      required:
+        - status
+      description: Response body for GET /v1/ready
     ReadinessWarning:
       type: string
       enum:
@@ -5292,23 +5383,6 @@ components:
         `content-refused`: at start the runtime refused one or more content files, or a Context names a document that
         did not load, so that Context is not served. Every other Context is served. The audit log and the start log name
         each refused file and the reason.
-    ReadyResponse:
-      type: object
-      properties:
-        status:
-          $ref: "#/components/schemas/ReadyStatus"
-          description: Replica readiness state; see `ReadyStatus`.
-        warnings:
-          type: array
-          items:
-            $ref: "#/components/schemas/ReadinessWarning"
-          description: >-
-            Degraded conditions an operator should act on, in a stable order. Absent when there are none. A warning
-            never changes `status`: a ready replica that carries one stays ready. Present only for an authenticated
-            caller.
-      required:
-        - status
-      description: Response body for GET /v1/ready
     ReadyStatus:
       type: string
       enum:
@@ -5825,13 +5899,13 @@ components:
 
 
             Without `render.surfaces`, the format id that read it, or when no single format read it, the scheme's
-            default output, the `defaultRenderFormat` its metadata reports. With them, the view it was read as, the
+            default output, the `defaultOutputFormat` its metadata reports. With them, the view it was read as, the
             address `validation.recognition.inputFormat` reports, when the form it was read in is one that view writes:
             its `format` or a case's format. A marking read in one form that carries more than one surface, such as an
             attribute list, is read as no one view; when the views that name that form all write it under one view id,
             it is written in them, and the default is that bare view id, the output format that writes each surface in
             its view by that id. Any other marking, one read in a form its view is only read in or read as no one view,
-            is written in the default for its `role`, the `defaultWholeRenderFormat` or `defaultPartRenderFormat` its
+            is written in the default for its `role`, the `defaultWholeOutputFormat` or `defaultPartOutputFormat` its
             metadata reports, as appropriate.
         wrapped:
           type: boolean
@@ -5895,7 +5969,7 @@ components:
         - id
         - label
       description: One scope a scheme declares, as the scopes resource lists it.
-    SchemeScopesResponse:
+    SchemeScopes:
       type: array
       items:
         $ref: "#/components/schemas/SchemeScope"
@@ -5905,6 +5979,61 @@ components:
 
         An array rather than a map, because the order is the order a selector offers them in and a JSON object does not
         carry order. Which scope is the default is the summary's `defaultScope`; no entry here marks it.
+    SchemeStructuralView:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The scheme id.
+        name:
+          type: string
+          description: The scheme's display name.
+        description:
+          type: string
+          description: The scheme's description. Empty when the scheme declares none.
+        marking:
+          type: string
+          description: >-
+            The scheme document's own overall marking, exactly as its `scheme.marking` writes it. Display only: never
+            interpreted. Absent when the document declares none.
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: The category id.
+              label:
+                type: string
+                description: The category's display label.
+              items:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConceptView"
+                description: The category's concepts, in declared order.
+            required:
+              - id
+              - label
+              - items
+          description: >-
+            The scheme's categories in declared order, each with the concepts that belong to it. A category with no
+            concepts is left out.
+        uncategorized:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConceptView"
+          description: Concepts that belong to none of the scheme's loaded categories. Usually empty.
+        vocabulary:
+          $ref: "#/components/schemas/Vocabulary"
+          description: Display-term overrides the scheme declares, unresolved.
+      required:
+        - id
+        - name
+        - description
+        - categories
+        - uncategorized
+      description: "Render-ready Handbook tree for a scheme: its concepts grouped under the scheme's categories."
     SchemeSummary:
       type: object
       properties:
@@ -5999,15 +6128,15 @@ components:
             Display label for the scope selector shown in UIs. Omitted when the scheme declares none. Carried here so
             `getSchemeMeta` answers the same for a remote adapter as it does for a local one; without it the selector is
             labeled from the scheme document in one mode and left unlabeled in the other.
-        defaultRenderFormat:
+        defaultOutputFormat:
           type: string
           description: The resolved output when the caller specifies neither a role nor a format.
-        defaultPartRenderFormat:
+        defaultPartOutputFormat:
           type: string
           description: >-
             Resolved default output for a part. Absent if the scheme has no parts. A scheme with render surfaces returns
             a `surface/view` address.
-        defaultWholeRenderFormat:
+        defaultWholeOutputFormat:
           type: string
           description: >-
             Resolved default output for a whole. A scheme with render surfaces returns a `surface/view` address.
@@ -6020,61 +6149,6 @@ components:
         - hasWholeCategoryRequirements
         - referenceSurfaceLabel
       description: Context scheme summary response.
-    SchemeViewResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          description: The scheme id.
-        name:
-          type: string
-          description: The scheme's display name.
-        description:
-          type: string
-          description: The scheme's description. Empty when the scheme declares none.
-        marking:
-          type: string
-          description: >-
-            The scheme document's own overall marking, exactly as its `scheme.marking` writes it. Display only: never
-            interpreted. Absent when the document declares none.
-        categories:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-                description: The category id.
-              label:
-                type: string
-                description: The category's display label.
-              items:
-                type: array
-                items:
-                  $ref: "#/components/schemas/ConceptView"
-                description: The category's concepts, in declared order.
-            required:
-              - id
-              - label
-              - items
-          description: >-
-            The scheme's categories in declared order, each with the concepts that belong to it. A category with no
-            concepts is left out.
-        uncategorized:
-          type: array
-          items:
-            $ref: "#/components/schemas/ConceptView"
-          description: Concepts that belong to none of the scheme's loaded categories. Usually empty.
-        vocabulary:
-          $ref: "#/components/schemas/Vocabulary"
-          description: Display-term overrides the scheme declares, unresolved.
-      required:
-        - id
-        - name
-        - description
-        - categories
-        - uncategorized
-      description: "Render-ready Handbook tree for a scheme: its concepts grouped under the scheme's categories."
     SortType:
       type: string
       enum:
@@ -6165,8 +6239,8 @@ components:
         - start
         - end
       description: >-
-        Half-open UTF-8 byte range in the exact string identified at the use site. Count without normalization. Both
-        offsets must be Unicode scalar boundaries in ascending order within the source. Equal offsets denote an empty
+        Half-open byte range in the UTF-8 string named by the enclosing field, counted as sent without normalization.
+        Offsets must be Unicode scalar boundaries in ascending order within the source. Equal offsets denote an empty
         range.
     TextValueEncoding:
       type: object
@@ -6215,7 +6289,7 @@ components:
           type: string
           description: >-
             The pipeline stage that acted, such as `parse`, `normalize`, `repair`, `infer`, `validate`, `render`,
-            `aggregate` or `context`. An open string.
+            `aggregate` or `whole`. The latter records a value a part took from its whole. The set is open.
         action:
           type: string
           description: >-
@@ -6347,9 +6421,8 @@ components:
           items:
             $ref: "#/components/schemas/Fix"
           description: >-
-            A verified correction to a spelling or a missing separator in the inner marking, when available. Preserve
-            the wrapper. The mark remains unread. Every fix refers to ids in this mark's errors. Without completed
-            evaluation there are no fixes.
+            Fixes for the inner text. Keep the wrapper when applying a fix. Each fix names ids in this mark's `errors`.
+            Empty when `errors` is omitted or no fix was proven.
         leading:
           type: boolean
           description: >-
@@ -6359,9 +6432,9 @@ components:
 
             Its line starts a paragraph. The line starts at the beginning of the text or just after the last line feed
             before `span.start`. It starts a paragraph when it is the first line, when the line before it is blank or
-            ends in `.`, `!`, `?`, `:` or `;`, or when the line before it holds nothing but a marking read in the whole
-            role, such as a banner. A line following one that opens with a recognized part (optionally after outline
-            labels) also starts a paragraph.
+            ends in `.`, `!`, `?`, `:` or `;`, or when the line before it holds only a marking read in the whole role. A
+            line following one that opens with a recognized part (optionally after outline labels) also starts a
+            paragraph.
 
 
             Only whitespace and outline labels come before it on its line: at most three labels, each followed by
@@ -6548,7 +6621,7 @@ components:
 
             Text is also not right as written when the request names a role and recognition decided the text is a view
             of the other role, as `recognition.role` reports. The result carries that departure in `appliedFixes` under
-            `_recognition_role`, and `valid` is judged as it would be without it. A request that names its input format
+            `recognition-role`, and `valid` is judged as it would be without it. A request that names its input format
             has said which view the text is: the text is judged as that view, and no role departure is raised. On a scan
             region and on a marking a document audit judges, the role the marking's place gives it stands for the
             request's role: a region found inside a wrapper is a part, and an audit judges each marking in the role it
@@ -6579,7 +6652,7 @@ components:
 
             A departure from spelling or order is reported here without a position. On a process result,
             `recognition.corrections` reports the same departure with the span of the text it covers. They are one
-            change seen two ways, so a display shows one of them, not both. The role departure, `_recognition_role`, is
+            change seen two ways, so a display shows one of them, not both. The role departure, `recognition-role`, is
             about the whole text: it has no span and no entry in `recognition.corrections`, so it is reported only here,
             and a display that shows corrections in place of this list still shows it.
         rendered:
@@ -6668,31 +6741,40 @@ components:
         kind:
           type: string
           description: >-
-            Open set of stable names. `rule` identifies an authored rule failure. Engine findings include
+            Classifies the error. `rule` identifies an authored rule failure. Engine findings include
             `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`,
-            `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`.
-            Handle unfamiliar kinds by displaying the message.
+            `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The
+            set is open. Display `message` for an unfamiliar kind.
           minLength: 1
         ruleId:
           type: string
-          description: The authored rule's id, present only for a `rule` finding.
+          description: The authored rule's id, present only for a `rule` error.
         partIndex:
           type: integer
           description: >-
-            Zero-based position in the supplied parts when the finding concerns one part in particular. Empty parts
-            retain their positions.
+            Zero-based position in the supplied parts when the error concerns one part in particular. Empty parts retain
+            their positions.
+          minimum: 0
+        assertionIndex:
+          type: integer
+          description: >-
+            Zero-based position in the request's `assertions` array for a rejected supplied value. Counts every
+            submitted entry before filtering or deduplication. Omitted for errors in text or a different input.
           minimum: 0
         message:
           type: string
           description: What is wrong, in words a person can act on.
         categoryId:
           type: string
-          description: Category the finding concerns, when it has a single category.
+          description: Category the error concerns, when it has a single category.
         affectedConcepts:
           type: array
           items:
             $ref: "#/components/schemas/AssertionReference"
-          description: Facts involved, qualified by category and by value where applicable.
+          description: >-
+            Facts involved, qualified by category and value. An `invalid-assertion-value` or `missing-assertion-value`
+            error identifies exactly one submitted fact. Its value is the exact string supplied, even if empty. Omit the
+            value only when the caller omitted it.
         didYouMean:
           type: array
           items:
@@ -6721,13 +6803,42 @@ components:
         - kind
         - message
       description: >-
-        One finding that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message`
+        One error that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message`
         for display.
 
 
         A supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the
         fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that
         needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.
+      if:
+        required:
+          - kind
+        properties:
+          kind:
+            const: rule
+            description: An authored rule.
+      then:
+        required:
+          - ruleId
+      else:
+        not:
+          required:
+            - ruleId
+        if:
+          properties:
+            kind:
+              enum:
+                - invalid-assertion-value
+                - missing-assertion-value
+              description: A submitted value could not be accepted.
+        then:
+          required:
+            - affectedConcepts
+          properties:
+            affectedConcepts:
+              minItems: 1
+              maxItems: 1
+              description: The single rejected fact.
     ValueEncoding:
       description: >-
         How a free-text value is spelled and stored: the resolved codec.

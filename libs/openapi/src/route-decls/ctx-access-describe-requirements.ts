@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextAccessRequirementsResult,
-    CtxAccessDescribeRequirementsRequest,
+    ContextAccessDescribeRequirementsRequest,
 } from '../wire.js';
 
 /**
@@ -10,7 +10,7 @@ import type {
  * requirements for a marking in a context.
  */
 export const decl: RouteDecl<
-    CtxAccessDescribeRequirementsRequest,
+    ContextAccessDescribeRequirementsRequest,
     ContextAccessRequirementsResult
 > = {
     operationId: 'ctxAccessDescribeRequirements',
@@ -27,12 +27,12 @@ export const decl: RouteDecl<
         {
             status: 422,
             ref: 'UnprocessableEntity',
-            description: 'Context has no access policy attached.',
+            description: '`MISSING_COMPONENT` means the Context has no access policy.',
         },
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxAccessDescribeRequirementsRequest' },
+    requestSchema: { ref: 'ContextAccessDescribeRequirementsRequest' },
     requestExample: { marking: 'LEVEL-HIGH' },
     responseDescription: 'Resolved Context access requirements',
     responseSchema: { ref: 'ContextAccessRequirementsResult' },

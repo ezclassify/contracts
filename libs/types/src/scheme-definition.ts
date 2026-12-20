@@ -402,9 +402,7 @@ export interface ChildrenOfSelectorDoc extends Documented {
  */
 export interface SchemeRuleDoc extends Documented {
     /**
-     * Unique rule identifier within the scheme. The engine reserves the
-     * `_` prefix for its own ids, such as the `sourceRule` it writes on
-     * assertions added by the scheme's structure.
+     * Unique rule identifier within the scheme. The prefix `_` is reserved.
      *
      * @minLength 1
      * @pattern ^[^_]
@@ -1907,7 +1905,7 @@ export interface RenderConfigDoc extends Documented {
      * reads. This is the one rule for an unnamed output, and every operation
      * follows it but a scan, which keeps a marking it finds in the view it was
      * read as when that view writes the form it was read in, and writes each
-     * one in the output its `ScanResult.type` names. Wherever the list below
+     * one in the output its `ScanResult.defaultOutputFormat` names. Wherever the list below
      * says a surface writes its default, it is this default for the marking's
      * role.
      *
@@ -1968,7 +1966,7 @@ export interface RenderConfigDoc extends Documented {
      * decoded, and one with more than one literal `/` or a malformed escape is
      * refused. Every field that carries an output address (the keys of
      * `renders`, `RenderFormatLayout.id`, `FormatView.id`,
-     * `defaultRenderFormat` and the role defaults, `ScanResult.type`,
+     * `defaultOutputFormat` and the role defaults, `ScanResult.defaultOutputFormat`,
      * `recognition.inputFormat`, `UnrepresentableOutput.output`) holds the
      * same encoded string.
      *

@@ -425,7 +425,9 @@ export type GuideWhenNode = GuideWhenHas | GuideWhenTest | GuideWhen;
  * A guide document authors its rules as `GuideRuleDoc` entries in
  * `guide.rules`.
  */
-export interface GuideRule extends RuleReference {
+export interface GuideRule {
+    /** Identity of the rule in the guide or layer that supplied it. */
+    rule: RuleReference;
     /**
      * The rule's own reference in its guide, such as an item number. Shown
      * with the guide's name when the rule may apply.
@@ -458,7 +460,7 @@ export interface GuideRule extends RuleReference {
  * @internal
  */
 export interface LoadedGuideRule
-    extends Omit<GuideRule, keyof RuleReference | 'overrides'> {
+    extends Omit<GuideRule, 'rule' | 'overrides'> {
     /** Local rule identifier within the guide. */
     id: string;
     /** Local rule identifiers whose outcomes this entry replaces. */
@@ -572,24 +574,24 @@ export interface GuideSelection {
 export interface GuideTargetResult {
     /** The exact scheme that combined the contributions. */
     scheme: ArtifactReference;
-    /** The marking rendered by this scheme. */
+    /**
+     * Nonempty markings contributed to this scheme by rules that survived
+     * overrides. Preserve evaluation order and repeated contributions.
+     */
+    effectiveMarkings: string[];
+    /** The marking rendered by this scheme, possibly empty. */
     rendered: string;
     /** Resolved color when the scheme supplies one. */
     displayColor?: ConceptColor;
+    /**
+     * Explanations of this scheme's combined marking. A compiled result
+     * carries its explanations directly.
+     */
+    explanations?: AggregateExplanation[];
 }
 
 /** Evaluation of the caller's selections across the named guides. */
 export interface EvaluationResult {
-    /**
-     * Explanations of the combined marking within each target scheme. A
-     * compiled result carries its explanations directly.
-     */
-    explanations?: AggregateExplanation[];
-    /**
-     * The id of the guide evaluated. Absent when the result combines several
-     * guides.
-     */
-    guideId?: string;
     /**
      * The selected rules that were evaluated. Rules with a `when` condition are
      * computed, not selected, and are not listed here.
@@ -597,8 +599,6 @@ export interface EvaluationResult {
     selectedRules: GuideRule[];
     /** The computed rules whose `when` condition the selection satisfied. */
     activeComputedRules: GuideRule[];
-    /** Markings contributed by the rules that survived overrides. */
-    effectiveMarkings: string[];
     /**
      * One result per target scheme with contributions, in the order each
      * scheme first contributes. Empty when no rule contributed a marking.
@@ -614,9 +614,7 @@ export interface EvaluationResult {
 }
 
 /** A guide rule matched by keyword search. */
-export interface GuideSearchResult {
-    /** The rule that matched. */
-    rule: GuideRule;
+export interface GuideSearchResult extends GuideRule {
     /** Id of the guide that holds the rule, when the search spans guides. */
     guideId?: string;
     /** Query keywords that matched the rule. */
@@ -647,9 +645,7 @@ export interface GuideScanSpan {
  * Parallels the scheme-side scan result: one entry per rule hit, with offsets
  * into the scanned text.
  */
-export interface GuideScanResult {
-    /** The guide rule that matched. */
-    rule: GuideRule;
+export interface GuideScanResult extends GuideRule {
     /**
      * The guide to name in a selection built from this hit. A rule may
      * originate in a layer, so the guide id can differ from `rule.artifact.id`.

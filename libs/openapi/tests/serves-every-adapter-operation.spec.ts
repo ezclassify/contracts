@@ -79,7 +79,7 @@ const responseRef = (route: string, method: string): string | undefined =>
 
 describe('the wire serves what the adapter contract promises', () => {
     it('lets a caller ask for gated suggestions', () => {
-        for (const name of ['CtxSchemeSuggestRequest']) {
+        for (const name of ['ContextSchemeSuggestRequest']) {
             const body = schema(name);
             expect(body.properties?.['includeGated']).toMatchObject({
                 type: 'boolean',
@@ -96,7 +96,7 @@ describe('the wire serves what the adapter contract promises', () => {
     it.each([
         [
             '/v1/ctx/{ctxId}/{version}/scheme/suggest-for-categories',
-            'CtxSchemeSuggestForCategoriesRequest',
+            'ContextSchemeSuggestForCategoriesRequest',
         ],
     ])('collapses the per-category suggest fan-out at %s', (route, body) => {
         expect(requestRef(route, 'post')).toBe(`#/components/schemas/${body}`);
@@ -149,16 +149,17 @@ describe('the wire serves what the adapter contract promises', () => {
     it('translates a marking through a context crosswalk', () => {
         const route = '/v1/ctx/{ctxId}/{version}/crosswalk/translate';
         expect(requestRef(route, 'post')).toBe(
-            '#/components/schemas/CtxCrosswalkTranslateRequest',
+            '#/components/schemas/ContextCrosswalkTranslateRequest',
         );
 
         // The source of a translation has exactly one representation.
-        const request = schema('CtxCrosswalkTranslateRequest');
+        const request = schema('ContextCrosswalkTranslateRequest');
         expect(request.required).toEqual(['crosswalkId']);
-        expect(request.oneOf).toEqual([
-            { required: ['marking'] },
-            { required: ['assertions'] },
-        ]);
+        expect(request).toMatchObject({
+            if: { required: ['marking'] },
+            then: { not: { required: ['assertions'] } },
+            else: { required: ['assertions'] },
+        });
         expect(request.properties?.['marking']).toMatchObject({
             type: 'string',
         });
@@ -318,14 +319,14 @@ describe('the wire serves what the adapter contract promises', () => {
         // dedicated read.
         const describe = schema('ContextDescription');
         expect(describe.properties?.['crosswalks']).toMatchObject({
-            items: { $ref: '#/components/schemas/CtxComponentDescriptor' },
+            items: { $ref: '#/components/schemas/ContextComponentDescriptor' },
         });
     });
 
     it('reports each document whole on its summary and keeps the parts off the wire', () => {
         for (const summary of [
-            'GuideViewResponse',
-            'SchemeViewResponse',
+            'GuideStructuralView',
+            'SchemeStructuralView',
             'ContextCrosswalkDescriptor',
             'AccessRules',
         ]) {
@@ -359,9 +360,9 @@ describe('the wire serves what the adapter contract promises', () => {
     it('requires the access-check subject the REST handler refuses to omit', () => {
         const route = '/v1/ctx/{ctxId}/{version}/access/check';
         expect(requestRef(route, 'post')).toBe(
-            '#/components/schemas/CtxAccessCheckRequest',
+            '#/components/schemas/ContextAccessCheckRequest',
         );
-        const request = schema('CtxAccessCheckRequest');
+        const request = schema('ContextAccessCheckRequest');
         expect(request.required ?? []).toContain('userAttributes');
         expect(request.properties?.['userAttributes']).toMatchObject({
             type: 'object',
@@ -451,7 +452,7 @@ describe('the deployment bounds every request', () => {
         expect(
             envelope('NotReady').content['application/json'].schema.oneOf,
         ).toEqual([
-            { $ref: '#/components/schemas/ReadyResponse' },
+            { $ref: '#/components/schemas/Readiness' },
             { $ref: '#/components/schemas/ErrorResponse' },
         ]);
         for (const name of [
@@ -528,9 +529,8 @@ describe('the deployment bounds every request', () => {
         // The deployment sets its limits, so a schema that stated one would
         // be wrong somewhere. `TextValueEncoding.maxLength` is a property a
         // scheme author sets, not a facet, so only numeric facets count. A node
-        // that states one count as both `minProperties` and `maxProperties` is
-        // a shape ("exactly one member"), not a bound on size, so its maximum
-        // does not count.
+        // requiring exactly one member or exactly one rejected fact
+        // describes a shape independent of deployment limits.
         const facets: string[] = [];
         const walk = (node: unknown, at: string): void => {
             if (Array.isArray(node)) {
@@ -540,9 +540,14 @@ describe('the deployment bounds every request', () => {
             if (!node || typeof node !== 'object') return;
             for (const [key, value] of Object.entries(node)) {
                 const exactlyOne =
-                    key === 'maxProperties' &&
-                    (node as { minProperties?: unknown }).minProperties ===
-                        value;
+                    (key === 'maxProperties' &&
+                        (node as { minProperties?: unknown }).minProperties ===
+                            value) ||
+                    (key === 'maxItems' &&
+                        value === 1 &&
+                        (node as { minItems?: unknown }).minItems === 1 &&
+                        at ===
+                            'schemas/ValidationError/else/then/properties/affectedConcepts');
                 if (
                     ['maxItems', 'maxLength', 'maxProperties'].includes(key) &&
                     typeof value === 'number' &&

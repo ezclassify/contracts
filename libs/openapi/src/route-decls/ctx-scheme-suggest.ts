@@ -3,7 +3,7 @@ import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeSuggestResult,
-    CtxSchemeSuggestRequest,
+    ContextSchemeSuggestRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * a partial marking.
  */
 export const decl: RouteDecl<
-    CtxSchemeSuggestRequest,
+    ContextSchemeSuggestRequest,
     ContextSchemeSuggestResult
 > = {
     operationId: 'ctxSchemeSuggest',
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeSuggestRequest' },
+    requestSchema: { ref: 'ContextSchemeSuggestRequest' },
     requestExample: { marking: '' },
     responseDescription: 'Suggestion result',
     responseSchema: { ref: 'ContextSchemeSuggestResult' },

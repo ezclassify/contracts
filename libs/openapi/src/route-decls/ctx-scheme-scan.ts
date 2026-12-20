@@ -3,7 +3,7 @@ import { payloadTooLarge, scanBounds } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeScanResult,
-    CtxSchemeScanRequest,
+    ContextSchemeScanRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * the context's scheme.
  */
 export const decl: RouteDecl<
-    CtxSchemeScanRequest,
+    ContextSchemeScanRequest,
     ContextSchemeScanResult
 > = {
     operationId: 'ctxSchemeScan',
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeScanRequest' },
+    requestSchema: { ref: 'ContextSchemeScanRequest' },
     requestExample: {
         text: 'This document is LEVEL-HIGH and contains sensitive data.',
     },

@@ -299,9 +299,9 @@ export interface Assertion extends Selectable {
      * however it likes.
      *
      * Four labels mean the engine derived the fact, so it derives the fact
-     * again each time it settles a marking: `infer`, and `repair` with a
-     * `sourceRule`, a fact a scheme rule adds; `default`, a category's default
-     * concept; and `context`, a value a part took from its whole. When
+     * again each time it settles a marking. These are `infer`, `repair` with
+     * either `sourceRule` or `sourceCode`, `default` for a category default,
+     * and `whole` for a value a part took from its whole. When
      * validate, process or explain settles a marking, a fact handed in under
      * one of them is set aside and comes back only if the engine derives it
      * again, so no label can make a removal silent.
@@ -313,15 +313,14 @@ export interface Assertion extends Selectable {
      * on a result, and any label a caller or host chooses, such as `stated`.
      */
     source: string;
-    /**
-     * The id of the scheme rule that produced this assertion, when one did.
-     * Otherwise an engine-owned id beginning with `_`, set when the scheme's
-     * structure, not a rule, added the assertion. The engine writes two:
-     * `_tier_child_requires_parent` (a tier parent required by a stated
-     * child) and `_header_of_stated_member` (a header filled in for a stated
-     * member). A scheme rule id never begins with `_`.
-     */
+    /** The authored rule that produced this assertion, when one did. */
     sourceRule?: string;
+    /**
+     * Engine cause of a derived fact when no authored rule produced it.
+     * Examples include `tier-child-requires-parent` and `header-of-stated-member`.
+     * The set is open. An assertion cannot have both `sourceCode` and `sourceRule`.
+     */
+    sourceCode?: string;
     /**
      * The value of a concept that takes one (`text_input`).
      *
@@ -350,7 +349,7 @@ export interface Assertion extends Selectable {
 }
 
 /**
- * One finding that makes the marking invalid. Use `kind` to classify it,
+ * One error that makes the marking invalid. Use `kind` to classify it,
  * `id` to relate it to fixes and `message` for display.
  *
  * A supplied fact with a missing or invalid value is excluded from the
@@ -368,31 +367,45 @@ export interface ValidationError {
      */
     id: string;
     /**
-     * Open set of stable names. `rule` identifies an authored rule failure.
+     * Classifies the error. `rule` identifies an authored rule failure.
      * Engine findings include `required-category`, `single-category`,
      * `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`,
      * `stand-in-requires-whole`, `unmatched-token`,
      * `missing-assertion-value` and `invalid-assertion-value`.
-     * Handle unfamiliar kinds by displaying the message.
+     * The set is open. Display `message` for an unfamiliar kind.
      *
      * @minLength 1
      */
     kind: string;
-    /** The authored rule's id, present only for a `rule` finding. */
+    /** The authored rule's id, present only for a `rule` error. */
     ruleId?: string;
     /**
-     * Zero-based position in the supplied parts when the finding concerns
+     * Zero-based position in the supplied parts when the error concerns
      * one part in particular. Empty parts retain their positions.
      *
      * @asType integer
      * @minimum 0
      */
     partIndex?: number;
+    /**
+     * Zero-based position in the request's `assertions` array for a rejected
+     * supplied value. Counts every submitted entry before filtering or
+     * deduplication. Omitted for errors in text or a different input.
+     *
+     * @asType integer
+     * @minimum 0
+     */
+    assertionIndex?: number;
     /** What is wrong, in words a person can act on. */
     message: string;
-    /** Category the finding concerns, when it has a single category. */
+    /** Category the error concerns, when it has a single category. */
     categoryId?: string;
-    /** Facts involved, qualified by category and by value where applicable. */
+    /**
+     * Facts involved, qualified by category and value. An `invalid-assertion-value`
+     * or `missing-assertion-value` error identifies exactly one submitted fact.
+     * Its value is the exact string supplied, even if empty. Omit the value
+     * only when the caller omitted it.
+     */
     affectedConcepts?: AssertionReference[];
     /**
      * The concepts the unread token was likely meant as. Never empty.
@@ -421,16 +434,10 @@ export interface ValidationError {
 }
 
 /**
- * A proven step toward a valid marking. Every change in it answers an error.
- *
- * A fix is a whole marking, not a patch: `rendered` is the complete marking the
- * author would end up with. The engine proves each one before offering it: it
- * reads the marking back and judges it the way it judges any input. A fix
- * clears at least one error, the ones `resolves` names, and brings no error
- * the marking did not already have. A fix that clears every error makes the
- * marking valid; one that leaves an error standing is still offered, so an
- * error nothing can fix, such as a value only the author can supply, never
- * hides the fixes for the others.
+ * A whole marking the engine has proven clears the errors in `resolves`
+ * and adds none. The engine reads the replacement back and judges it
+ * the same way as the original. The marking becomes valid when the fix
+ * clears every error. A fix may leave errors for the author to address.
  */
 export interface Fix {
     /** What this fix does, in words. */
@@ -452,10 +459,10 @@ export interface Fix {
      */
     removes: AssertionReference[];
     /**
-     * The `ValidationError.id` of each error this step clears, in report order.
+     * The `ValidationError.id` of each error this fix clears, in report order.
      * Read these ids against the originating report. For a scan match that is
      * its nested validation, and for an unread mark it is the mark itself.
-     * A finding left standing by this step can still have a fix of its own.
+     * An error left standing by this fix can still have a fix of its own.
      *
      * @minItems 1
      * @uniqueItems true
@@ -466,15 +473,16 @@ export interface Fix {
 /** A change the engine actually made while processing. Lives in `appliedFixes`; a declined addition is not a change. */
 export interface Change {
     /**
-     * Rule that made this change: a scheme rule's id, or an id the engine
-     * keeps for a change no scheme rule names.
+     * Cause of the change. `rule` identifies an authored rule. Other causes
+     * include `deprecation`, `recognition-role`, `recognition-case`,
+     * `recognition-alias`, `recognition-order` and `recognition-separator`.
+     * Display `message` for an unfamiliar kind.
      *
-     * `_recognition_role` is one of them: the text was read as a view of one
-     * role, for a request that names the other. See
-     * `ValidateResult.inputWasValid`, and `ValidateResult.appliedFixes` for
-     * how it is shown.
+     * @minLength 1
      */
-    ruleId: string;
+    kind: string;
+    /** The authored rule id. Present exactly when `kind` is `rule`. */
+    ruleId?: string;
     /**
      * 'add' (only `adds` set), 'remove' (only `removes` set), 'replace' (both),
      * 'reorder' (neither: the input parsed via a tolerant rule; the canonical
@@ -485,7 +493,7 @@ export interface Change {
     adds?: AssertionReference[];
     /** Concepts the change removed. Set for `remove` and `replace`. */
     removes?: AssertionReference[];
-    /** Concept IDs whose presence triggered the rule that made this change. */
+    /** Concepts that prompted this change, independent of category and value. */
     triggerConceptIds?: string[];
     /** What the change did, in words. */
     message: string;
@@ -553,7 +561,7 @@ export interface Warning {
 export interface TraceEntry {
     /**
      * The pipeline stage that acted, such as `parse`, `normalize`, `repair`,
-     * `infer`, `validate`, `render`, `aggregate` or `context`. An open string.
+     * `infer`, `validate`, `render`, `aggregate` or `whole`. The latter records a value a part took from its whole. The set is open.
      */
     stage: string;
     /**
@@ -718,7 +726,8 @@ export interface ConceptSuggestion {
     selected: boolean;
     /**
      * Zero-based dense ordinal of the concept's resolved position.
-     * Equal positions share an ordinal, including fractional positions.
+     * Concepts at the same authored position share an ordinal. Authored
+     * positions may be fractional. This value is always a whole number.
      *
      * @minimum 0
      * @asType integer
@@ -1991,7 +2000,7 @@ export type RenderFormat = RenderFormatCommon &
  */
 export interface RenderFormatCommon {
     /**
-     * Format identifier, referenced by `defaultRenderFormat`, by
+     * Format identifier, referenced by `defaultOutputFormat`, by
      * `surfaceOutputs` and by callers.
      */
     id: string;
@@ -2149,8 +2158,7 @@ export type MarkingInput =
 
 /**
  * Other markings in the same document. The request's role describes the
- * marking under judgment. A whole can have parts and a part can have a
- * containing whole. A scheme without parts refuses either relationship.
+ * marking under judgment. A scheme without parts refuses these relationships.
  */
 export interface MarkingDocument {
     /**
@@ -2414,7 +2422,7 @@ export interface Scheme {
      * Absent for a scheme that declares `render.surfaces`, which names a
      * default per surface, by role, in {@link Scheme.surfaceOutputs} instead.
      */
-    defaultRenderFormat?: string;
+    defaultOutputFormat?: string;
     /**
      * The outputs per surface, from `render.surfaces`. When present these are
      * the scheme's outputs and `formats` is the library of their forms,
@@ -2575,7 +2583,7 @@ export interface ValidateResult {
      * Text is also not right as written when the request names a
      * role and recognition decided the text is a view of the other role, as
      * `recognition.role` reports. The result carries that departure in
-     * `appliedFixes` under `_recognition_role`, and `valid` is judged as it
+     * `appliedFixes` under `recognition-role`, and `valid` is judged as it
      * would be without it. A request that names its input format has said
      * which view the text is: the text is judged as that view, and no role
      * departure is raised. On a scan region and on a marking a document audit
@@ -2609,7 +2617,7 @@ export interface ValidateResult {
      * On a process result, `recognition.corrections` reports the same
      * departure with the span of the text it covers. They are one change seen
      * two ways, so a display shows one of them, not both. The role departure,
-     * `_recognition_role`, is about the whole text: it has no span and no
+     * `recognition-role`, is about the whole text: it has no span and no
      * entry in `recognition.corrections`, so it is reported only here, and a
      * display that shows corrections in place of this list still shows it.
      */
@@ -3043,16 +3051,14 @@ export interface RenderResult {
  */
 export type RenderResultsByFormat = Record<string, RenderResult>;
 
-/** A rollup outcome explained for a reader of the resulting marking. */
+/** Why the combined marking holds what it does in one category. */
 export interface AggregateExplanation {
     /** Category the explanation concerns. */
     categoryId: string;
     /** Why these markings produced this outcome. */
     reason: string;
-    /** Resulting concepts in that category, when applicable. */
+    /** Concept ids in the final result for `categoryId`, when applicable. */
     concepts?: string[];
-    /** Target scheme when a guide evaluation combines several schemes. */
-    schemeId?: string;
 }
 
 /**

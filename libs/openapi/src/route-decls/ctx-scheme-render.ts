@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
-    CtxSchemeRenderRequest,
+    ContextSchemeRenderRequest,
     ContextSchemeRenderResult,
 } from '../wire.js';
 
@@ -11,7 +11,7 @@ import type {
  * string using the context's composed scheme.
  */
 export const decl: RouteDecl<
-    CtxSchemeRenderRequest,
+    ContextSchemeRenderRequest,
     ContextSchemeRenderResult
 > = {
     operationId: 'ctxSchemeRender',
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeRenderRequest' },
+    requestSchema: { ref: 'ContextSchemeRenderRequest' },
     responseDescription: 'Rendered marking',
     responseSchema: { ref: 'ContextSchemeRenderResult' },
 } as const;

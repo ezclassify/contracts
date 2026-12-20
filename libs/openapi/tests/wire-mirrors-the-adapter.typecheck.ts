@@ -10,13 +10,13 @@ import type {
 } from '@ezclassify/types';
 import type {
     CrosswalkDescription,
-    CtxCrosswalkTranslateRequest,
+    ContextCrosswalkTranslateRequest,
     ContextDescription,
-    CtxComponentDescriptor,
-    CtxSchemeExplainRequest,
-    CtxSchemeProcessRequest,
-    CtxSchemeScanRequest,
-    CtxSchemeValidateRequest,
+    ContextComponentDescriptor,
+    ContextSchemeExplainRequest,
+    ContextSchemeProcessRequest,
+    ContextSchemeScanRequest,
+    ContextSchemeValidateRequest,
     ContextSchemeRenderResult,
     ContextSchemeScanResult,
 } from '../src/wire.js';
@@ -31,9 +31,9 @@ expectTypeOf<
 
 // Both boundaries accept one textual or structured crosswalk source.
 expectTypeOf<keyof CrosswalkTranslationInput>().toEqualTypeOf<
-    keyof CtxCrosswalkTranslateRequest
+    keyof ContextCrosswalkTranslateRequest
 >();
-expectTypeOf<CrosswalkTranslationInput>().toExtend<CtxCrosswalkTranslateRequest>();
+expectTypeOf<CrosswalkTranslationInput>().toExtend<ContextCrosswalkTranslateRequest>();
 /**
  * The process option bag and the process request body, pinned key for key.
  *
@@ -57,7 +57,7 @@ type ProcessOptionBag<Process> = Process extends (
 ) => unknown
     ? Options
     : never;
-type WireProcessFields = Exclude<keyof CtxSchemeProcessRequest, 'marking'>;
+type WireProcessFields = Exclude<keyof ContextSchemeProcessRequest, 'marking'>;
 
 expectTypeOf<
     ProcessOptions<SchemeEngineAdapter>
@@ -80,7 +80,7 @@ expectTypeOf<
         >,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeProcessRequest, 'marking'>>();
+>().toEqualTypeOf<Omit<ContextSchemeProcessRequest, 'marking'>>();
 
 /**
  * The validate option bag and the validate request body.
@@ -104,12 +104,16 @@ expectTypeOf<
         >,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeValidateRequest, 'marking' | 'assertions'>>();
-expectTypeOf<NonNullable<CtxSchemeValidateRequest['marking']>>().toEqualTypeOf<
+>().toEqualTypeOf<
+    Omit<ContextSchemeValidateRequest, 'marking' | 'assertions'>
+>();
+expectTypeOf<
+    NonNullable<ContextSchemeValidateRequest['marking']>
+>().toEqualTypeOf<
     Extract<Parameters<RemoteContextSchemeEngineAdapter['validate']>[0], string>
 >();
 expectTypeOf<
-    NonNullable<CtxSchemeValidateRequest['assertions']>
+    NonNullable<ContextSchemeValidateRequest['assertions']>
 >().toEqualTypeOf<
     Extract<
         Parameters<RemoteContextSchemeEngineAdapter['validate']>[0],
@@ -128,10 +132,10 @@ expectTypeOf<
         >,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeExplainRequest, 'marking'>>();
-expectTypeOf<Omit<CtxSchemeExplainRequest, 'marking'>>().toEqualTypeOf<
+>().toEqualTypeOf<Omit<ContextSchemeExplainRequest, 'marking'>>();
+expectTypeOf<Omit<ContextSchemeExplainRequest, 'marking'>>().toEqualTypeOf<
     Omit<
-        CtxSchemeProcessRequest,
+        ContextSchemeProcessRequest,
         'marking' | 'outputs' | 'suggestFor' | 'evaluateConditions'
     >
 >();
@@ -154,7 +158,7 @@ expectTypeOf<
         NonNullable<ScanOptionBag<RemoteContextSchemeEngineAdapter['scan']>>,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeScanRequest, 'text'>>();
+>().toEqualTypeOf<Omit<ContextSchemeScanRequest, 'text'>>();
 expectTypeOf<
     Awaited<ReturnType<RemoteContextSchemeEngineAdapter['scan']>>
 >().toEqualTypeOf<ContextSchemeScanResult['result']>();
@@ -173,9 +177,9 @@ expectTypeOf<keyof ContextDescription>().toEqualTypeOf<
 expectTypeOf<ContextDescription['version']>().toEqualTypeOf<string>();
 expectTypeOf<
     ContextDescription['scheme']
->().toEqualTypeOf<CtxComponentDescriptor>();
-expectTypeOf<CtxComponentDescriptor['layers']>().toEqualTypeOf<
-    CtxComponentDescriptor[] | undefined
+>().toEqualTypeOf<ContextComponentDescriptor>();
+expectTypeOf<ContextComponentDescriptor['layers']>().toEqualTypeOf<
+    ContextComponentDescriptor[] | undefined
 >();
 
 // The crosswalk read carries exactly what describeCrosswalks answers, wrapped

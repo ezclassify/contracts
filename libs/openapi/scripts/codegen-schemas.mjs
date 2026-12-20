@@ -36,13 +36,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_TYPES = [
     // Wire-types shared by Context routes
     'SchemeScope',
-    'SchemeScopesResponse',
-    'ApplyPresetRequest',
+    'SchemeScopes',
+    'ContextSchemeApplyPresetRequest',
     // Wire-types: response bodies
     'RenderResult',
     'SchemeSummary',
-    'HealthResponse',
-    'ReadyResponse',
+    'Health',
+    'Readiness',
     'ReadyStatus',
     'ReadinessWarning',
     // Engine types: response bodies
@@ -88,8 +88,8 @@ const ROOT_TYPES = [
     'TraceRepair',
     'TraceValidationIssue',
     'WarningKind',
-    'SchemeViewResponse',
-    'GuideViewResponse',
+    'SchemeStructuralView',
+    'GuideStructuralView',
     'ConceptView',
     'CategoryView',
     'FormatView',
@@ -97,29 +97,29 @@ const ROOT_TYPES = [
     'GuideRuleView',
     'ErrorResponse',
     // Context-scoped (path-based) bodies and responses
-    'CtxDocumentAuditRequest',
-    'CtxDocumentDecisionRequest',
-    'CtxSchemeProcessRequest',
-    'CtxSchemeValidateRequest',
-    'CtxSchemeExplainRequest',
-    'CtxSchemeRenderRequest',
-    'CtxSchemeDiffRequest',
-    'CtxSchemeNoticesRequest',
-    'CtxSchemeScanRequest',
-    'CtxSchemeAggregateRequest',
-    'CtxSchemeSuggestRequest',
-    'CtxSchemeSuggestForCategoriesRequest',
-    'CtxSchemeCheckCoverageRequest',
-    'CtxAccessCheckRequest',
-    'CtxAccessDescribeRequirementsRequest',
+    'ContextDocumentAuditRequest',
+    'ContextDocumentDecisionRequest',
+    'ContextSchemeProcessRequest',
+    'ContextSchemeValidateRequest',
+    'ContextSchemeExplainRequest',
+    'ContextSchemeRenderRequest',
+    'ContextSchemeDiffRequest',
+    'ContextSchemeNoticesRequest',
+    'ContextSchemeScanRequest',
+    'ContextSchemeAggregateRequest',
+    'ContextSchemeSuggestRequest',
+    'ContextSchemeSuggestForCategoriesRequest',
+    'ContextSchemeCheckCoverageRequest',
+    'ContextAccessCheckRequest',
+    'ContextAccessDescribeRequirementsRequest',
     'AccessRules',
-    'CtxCrosswalkTranslateRequest',
+    'ContextCrosswalkTranslateRequest',
     'CrosswalkDescription',
-    'CtxGuideScanRequest',
-    'CtxGuideEvaluateRequest',
+    'ContextGuideScanRequest',
+    'ContextGuideEvaluateRequest',
     'ContextList',
     'ContextVersions',
-    'CtxComponentDescriptor',
+    'ContextComponentDescriptor',
     'ContextCrosswalkDescriptor',
     'ContextSchemeDescriptor',
     'ContextSchemeRole',
@@ -245,10 +245,10 @@ function promoteNamedContractRefs(schemas) {
         ['Change', 'action', 'ChangeAction'],
         ['GuideFactReference', 'kind', 'GuideFactKind'],
         ['GuideFindingDetermination', 'decision', 'GuideFindingDecision'],
-        ['CtxSchemeValidateRequest', 'role', 'ProcessingRole'],
-        ['CtxSchemeProcessRequest', 'role', 'ProcessingRole'],
-        ['CtxSchemeExplainRequest', 'role', 'ProcessingRole'],
-        ['CtxSchemeAggregateRequest', 'role', 'ProcessingRole'],
+        ['ContextSchemeValidateRequest', 'role', 'ProcessingRole'],
+        ['ContextSchemeProcessRequest', 'role', 'ProcessingRole'],
+        ['ContextSchemeExplainRequest', 'role', 'ProcessingRole'],
+        ['ContextSchemeAggregateRequest', 'role', 'ProcessingRole'],
         ['ScanResult', 'role', 'ProcessingRole'],
         ['Warning', 'kind', 'WarningKind'],
         ['ValidateResult', 'recognition', 'RecognitionResult'],
@@ -405,20 +405,29 @@ function constrainMarkingSources(schemas) {
     );
     if (!record) throw new Error('Missing text and facts in MarkingInput');
     const { required, ...fields } = record;
-    schemas.MarkingInput = { ...fields, description: input.description };
+    if (
+        Object.keys(record.properties).length !== 2 ||
+        record.additionalProperties !== false
+    ) {
+        throw new Error('MarkingInput must be closed over its two sources');
+    }
+    schemas.MarkingInput = {
+        ...fields,
+        description: input.description,
+        minProperties: 1,
+    };
     for (const name of [
-        'MarkingInput',
-        'CtxSchemeValidateRequest',
-        'CtxSchemeSuggestRequest',
-        'CtxSchemeProcessRequest',
-        'CtxSchemeExplainRequest',
-        'CtxSchemeAggregateRequest',
-        'CtxCrosswalkTranslateRequest',
-        'CtxAccessCheckRequest',
-        'CtxAccessDescribeRequirementsRequest',
+        'ContextSchemeValidateRequest',
+        'ContextSchemeSuggestRequest',
+        'ContextSchemeProcessRequest',
+        'ContextSchemeExplainRequest',
+        'ContextSchemeAggregateRequest',
+        'ContextCrosswalkTranslateRequest',
+        'ContextAccessCheckRequest',
+        'ContextAccessDescribeRequirementsRequest',
     ]) {
         const schema = schemas[name];
-        const bulk = name === 'CtxSchemeAggregateRequest';
+        const bulk = name === 'ContextSchemeAggregateRequest';
         const text = bulk ? 'markings' : 'marking';
         const facts = bulk ? 'assertionSets' : 'assertions';
         if (!schema?.properties?.[text] || !schema.properties[facts]) {
@@ -427,14 +436,15 @@ function constrainMarkingSources(schemas) {
         const exclusive =
             bulk ||
             [
-                'CtxSchemeValidateRequest',
-                'CtxSchemeSuggestRequest',
-                'CtxCrosswalkTranslateRequest',
+                'ContextSchemeValidateRequest',
+                'ContextSchemeSuggestRequest',
+                'ContextCrosswalkTranslateRequest',
             ].includes(name);
-        schema[exclusive ? 'oneOf' : 'anyOf'] = [
-            { required: [text] },
-            { required: [facts] },
-        ];
+        // Keep one SDK record. Presence rules constrain that record without
+        // turning lists of required keys into anonymous model alternatives.
+        schema.if = { required: [text] };
+        if (exclusive) schema.then = { not: { required: [facts] } };
+        schema.else = { required: [facts] };
         if (schema.properties.inputFormat) {
             schema.dependentRequired = { inputFormat: [text] };
         }

@@ -21,15 +21,50 @@
             "type": "object"
         }
     },
-    "description": "One finding that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message` for display.\n\nA supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.",
+    "description": "One error that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message` for display.\n\nA supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.",
+    "else": {
+        "if": {
+            "properties": {
+                "kind": {
+                    "description": "A submitted value could not be accepted.",
+                    "enum": [
+                        "invalid-assertion-value",
+                        "missing-assertion-value"
+                    ]
+                }
+            }
+        },
+        "not": { "required": ["ruleId"] },
+        "then": {
+            "properties": {
+                "affectedConcepts": {
+                    "description": "The single rejected fact.",
+                    "maxItems": 1,
+                    "minItems": 1
+                }
+            },
+            "required": ["affectedConcepts"]
+        }
+    },
+    "if": {
+        "properties": {
+            "kind": { "const": "rule", "description": "An authored rule." }
+        },
+        "required": ["kind"]
+    },
     "properties": {
         "affectedConcepts": {
-            "description": "Facts involved, qualified by category and by value where applicable.",
+            "description": "Facts involved, qualified by category and value. An `invalid-assertion-value` or `missing-assertion-value` error identifies exactly one submitted fact. Its value is the exact string supplied, even if empty. Omit the value only when the caller omitted it.",
             "items": { "$ref": "#/definitions/AssertionReference" },
             "type": "array"
         },
+        "assertionIndex": {
+            "description": "Zero-based position in the request's `assertions` array for a rejected supplied value. Counts every submitted entry before filtering or deduplication. Omitted for errors in text or a different input.",
+            "minimum": 0,
+            "type": "integer"
+        },
         "categoryId": {
-            "description": "Category the finding concerns, when it has a single category.",
+            "description": "Category the error concerns, when it has a single category.",
             "type": "string"
         },
         "didYouMean": {
@@ -44,7 +79,7 @@
             "type": "string"
         },
         "kind": {
-            "description": "Open set of stable names. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. Handle unfamiliar kinds by displaying the message.",
+            "description": "Classifies the error. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
             "minLength": 1,
             "type": "string"
         },
@@ -53,15 +88,16 @@
             "type": "string"
         },
         "partIndex": {
-            "description": "Zero-based position in the supplied parts when the finding concerns one part in particular. Empty parts retain their positions.",
+            "description": "Zero-based position in the supplied parts when the error concerns one part in particular. Empty parts retain their positions.",
             "minimum": 0,
             "type": "integer"
         },
         "ruleId": {
-            "description": "The authored rule's id, present only for a `rule` finding.",
+            "description": "The authored rule's id, present only for a `rule` error.",
             "type": "string"
         }
     },
     "required": ["id", "kind", "message"],
+    "then": { "required": ["ruleId"] },
     "type": "object"
 }

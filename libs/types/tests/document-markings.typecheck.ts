@@ -17,7 +17,7 @@ import type {
     GuideMetaView,
     GuideRule,
     GuideRuleDoc,
-    GuideViewResponse,
+    GuideStructuralView,
     MarkingSchemeRefDoc,
 } from '../src/index';
 
@@ -104,7 +104,7 @@ expectTypeOf<
 
 type Whole = string | undefined;
 expectTypeOf<GuideMetaView['marking']>().toEqualTypeOf<Whole>();
-expectTypeOf<GuideViewResponse['marking']>().toEqualTypeOf<Whole>();
+expectTypeOf<GuideStructuralView['marking']>().toEqualTypeOf<Whole>();
 expectTypeOf<ContextCrosswalkDescriptor['marking']>().toEqualTypeOf<Whole>();
 
 /**

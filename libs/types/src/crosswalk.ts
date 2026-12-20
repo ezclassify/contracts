@@ -302,7 +302,7 @@ export type CrosswalkTranslationInput = {
     crosswalkId: string;
 } & (
     | {
-          /** Source marking text. Supply this or assertions, exclusively. */
+          /** Source marking text. Do not send assertions with it. */
           marking: string;
           /** This source carries only marking text. */
           assertions?: never;

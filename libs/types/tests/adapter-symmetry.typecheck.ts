@@ -39,7 +39,7 @@ import type {
     RenderOptions,
     RenderResult,
     SchemeEngineAdapter,
-    SchemeViewResponse,
+    SchemeStructuralView,
     SuggestResult,
     ValidateResult,
 } from '../src';
@@ -66,7 +66,7 @@ declare const assertions: Assertion[];
 expectTypeOf(base.validate('X')).toEqualTypeOf<MaybePromise<ValidateResult>>();
 expectTypeOf(base.diff('A', 'B')).toEqualTypeOf<MaybePromise<DiffResult>>();
 expectTypeOf(base.buildSchemeView()).toEqualTypeOf<
-    MaybePromise<SchemeViewResponse>
+    MaybePromise<SchemeStructuralView>
 >();
 expectTypeOf(base.suggestForCategories(assertions, ['cat'])).toEqualTypeOf<
     MaybePromise<Record<string, SuggestResult>>
@@ -165,7 +165,7 @@ async function pickAMarking(engine: SchemeEngineAdapter): Promise<string> {
     await engine.validate('SECRET', { signal: abort });
     await engine.aggregate(['SECRET', 'OFFICIAL'], { signal: abort });
     await engine.aggregateAssertions([processed.assertions], { signal: abort });
-    await engine.checkCoverage(['OFFICIAL'], 'SECRET', { signal: abort });
+    await engine.checkCoverage('SECRET', ['OFFICIAL'], { signal: abort });
     await engine.render(processed.assertions, 'banner', undefined, {
         preservation: 'full',
         signal: abort,

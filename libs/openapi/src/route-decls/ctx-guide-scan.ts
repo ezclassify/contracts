@@ -2,14 +2,14 @@ import type { RouteDecl } from './types.js';
 import { deploymentBounds, payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextGuideScanResult,
-    CtxGuideScanRequest,
+    ContextGuideScanRequest,
 } from '../wire.js';
 
 /**
  * POST /v1/ctx/:ctxId/:version/guide/scan: scan text against the context's
  * guides.
  */
-export const decl: RouteDecl<CtxGuideScanRequest, ContextGuideScanResult> =
+export const decl: RouteDecl<ContextGuideScanRequest, ContextGuideScanResult> =
     {
         operationId: 'ctxGuideScan',
         method: 'POST',
@@ -30,12 +30,12 @@ export const decl: RouteDecl<CtxGuideScanRequest, ContextGuideScanResult> =
             {
                 status: 422,
                 ref: 'UnprocessableEntity',
-                description: 'Context has no guides attached.',
+                description: '`MISSING_COMPONENT` means the Context has no guides.',
             },
             payloadTooLarge,
             { status: 500, ref: 'InternalError' },
         ],
-        requestSchema: { ref: 'CtxGuideScanRequest' },
+        requestSchema: { ref: 'ContextGuideScanRequest' },
         requestExample: {
             text: 'This document is LEVEL-HIGH and cites the district handbook.',
         },

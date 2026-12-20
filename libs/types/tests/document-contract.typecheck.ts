@@ -51,7 +51,9 @@ import type {
     GuideNomination,
     GuideRule,
     GuideRuleOutcome,
+    GuideScanResult,
     GuideScanSpan,
+    GuideSearchResult,
     GuideSelection,
     GuideSummary,
     GuideTargetResult,
@@ -220,7 +222,10 @@ expectTypeOf<GuideSelection>().toEqualTypeOf<{
     guideId: string;
     ruleIds: string[];
 }>();
-expectTypeOf<GuideRule>().toMatchTypeOf<RuleReference>();
+expectTypeOf<GuideRule['rule']>().toEqualTypeOf<RuleReference>();
+expectTypeOf<GuideRule>().not.toHaveProperty('ruleId');
+expectTypeOf<GuideScanResult>().toMatchTypeOf<GuideRule>();
+expectTypeOf<GuideSearchResult>().toMatchTypeOf<GuideRule>();
 expectTypeOf<GuideRuleOutcome['concepts']>().toEqualTypeOf<
     AssertionReference[] | undefined
 >();
@@ -230,12 +235,18 @@ expectTypeOf<GuideScanSpan>().toEqualTypeOf<{
 }>();
 expectTypeOf<GuideTargetResult>().toEqualTypeOf<{
     scheme: ArtifactReference;
+    effectiveMarkings: string[];
     rendered: string;
     displayColor?: ConceptColor;
+    explanations?: AggregateExplanation[];
 }>();
-expectTypeOf<EvaluationResult['targets']>().toEqualTypeOf<
-    GuideTargetResult[]
->();
+expectTypeOf<EvaluationResult>().toEqualTypeOf<{
+    selectedRules: GuideRule[];
+    activeComputedRules: GuideRule[];
+    targets: GuideTargetResult[];
+    breakdown: GuideBreakdownEntry[];
+    contributingBreakdown: GuideBreakdownEntry[];
+}>();
 expectTypeOf<GuideBreakdownEntry>().toEqualTypeOf<{
     rule: RuleReference;
     outcome: GuideRuleOutcome;
@@ -322,13 +333,24 @@ expectTypeOf<DocumentGuideAssessment>().toEqualTypeOf<{
     projectedWholeCoverage: CheckCoverageResult | null;
 }>();
 
-expectTypeOf<AccessRuleResult>().toEqualTypeOf<{
-    rule: RuleReference;
-    name: string;
-    outcome: 'granted' | 'denied' | 'not-applicable';
-    reason?: string;
-    modernizedFrom?: ConceptModernization[];
-}>();
+expectTypeOf<AccessRuleResult>().toEqualTypeOf<
+    {
+        rule: RuleReference;
+        name: string;
+        modernizedFrom?: ConceptModernization[];
+    } & (
+        | { outcome: 'denied'; reason: string }
+        | { outcome: 'granted' | 'not-applicable'; reason?: string }
+    )
+>();
+declare const accessRule: RuleReference;
+// @ts-expect-error A denial must explain why access was refused.
+const unexplained: AccessRuleResult = {
+    rule: accessRule,
+    name: 'Check',
+    outcome: 'denied',
+};
+void unexplained;
 expectTypeOf<AccessDecision>().toEqualTypeOf<{
     granted: boolean;
     rules: AccessRuleResult[];

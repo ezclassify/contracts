@@ -1,9 +1,5 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "anyOf": [
-        { "$ref": "#/definitions/ConceptSuggestion" },
-        { "$ref": "#/definitions/PresetSuggestion" }
-    ],
     "definitions": {
         "ConceptColor": {
             "description": "Portable scheme-default display colors, carried as a text/background pair so contrast is authored together. In category mode they are declared only on concepts in the category named by `render.color_from`; consuming hosts may override them.\n\nBoth values are CSS hex (`#rgb` or `#rrggbb`). The pair travels together so a host never composes one authored color against an unknown surface (the white-on-white failure mode).",
@@ -65,7 +61,7 @@
                     "type": "string"
                 },
                 "order": {
-                    "description": "Zero-based dense ordinal of the concept's resolved position. Equal positions share an ordinal, including fractional positions.",
+                    "description": "Zero-based dense ordinal of the concept's resolved position. Concepts at the same authored position share an ordinal. Authored positions may be fractional. This value is always a whole number.",
                     "minimum": 0,
                     "type": "integer"
                 },
@@ -166,5 +162,89 @@
             "type": "object"
         }
     },
-    "description": "A picker row. Its kind identifies the operation that applies the choice."
+    "description": "A picker row. Its kind identifies the operation that applies the choice.",
+    "else": { "$ref": "#/definitions/PresetSuggestion" },
+    "if": {
+        "properties": {
+            "kind": {
+                "const": "concept",
+                "description": "A concept in one category.",
+                "type": "string"
+            }
+        }
+    },
+    "properties": {
+        "categoryId": {
+            "description": "The category the concept belongs to.",
+            "type": "string"
+        },
+        "conceptId": {
+            "description": "The id of the suggested concept.",
+            "type": "string"
+        },
+        "depth": {
+            "description": "Zero-based indentation level in the returned browse order. Omitted when the result supplies no hierarchy for the suggestion.",
+            "minimum": 0,
+            "type": "integer"
+        },
+        "description": {
+            "description": "Supplementary text for the picker.",
+            "type": "string"
+        },
+        "displayColor": {
+            "$ref": "#/definitions/ConceptColor",
+            "description": "Resolved color of the preset marking, when available."
+        },
+        "gated": {
+            "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. A requirement never gates a concept; see `requires`.",
+            "type": "boolean"
+        },
+        "group": {
+            "description": "Display label of the group in which the shortcut appears.",
+            "type": "string"
+        },
+        "kind": {
+            "description": "Which kind of choice the picker offers.",
+            "enum": ["concept", "preset"],
+            "type": "string"
+        },
+        "label": {
+            "description": "The preset marking as displayed in the picker.",
+            "type": "string"
+        },
+        "name": {
+            "description": "Human-readable preset name.",
+            "type": "string"
+        },
+        "order": {
+            "description": "Zero-based dense ordinal of the concept's resolved position. Concepts at the same authored position share an ordinal. Authored positions may be fractional. This value is always a whole number.",
+            "minimum": 0,
+            "type": "integer"
+        },
+        "presetId": {
+            "description": "The id assigned by the scheme.",
+            "type": "string"
+        },
+        "requires": {
+            "description": "Concepts this choice would newly require. The option stays selectable. Once chosen, each unmet requirement is an ordinary validation error. Omitted when the choice creates no new requirements.",
+            "items": { "$ref": "#/definitions/SuggestionRequirement" },
+            "type": "array"
+        },
+        "selected": {
+            "description": "True if this concept is already in the current marking.",
+            "type": "boolean"
+        },
+        "source": {
+            "description": "How the concept matched the input, when reported.",
+            "enum": ["parse", "alias"],
+            "type": "string"
+        },
+        "views": {
+            "$ref": "#/definitions/Record%3Cstring%2Cstring%3E",
+            "description": "All views for this concept."
+        }
+    },
+    "required": ["kind", "label", "description", "name", "group"],
+    "then": { "$ref": "#/definitions/ConceptSuggestion" },
+    "type": "object"
 }

@@ -41,6 +41,25 @@ dependencies run one way:
   runtime and committed as recorded; this repository does not generate them.
 - **[`openapi-surface.txt`](openapi-surface.txt)** is the frozen list of public operations.
 
+## Public names and model generation
+
+TypeScript declarations supply the OpenAPI component names. Spell out
+`Context` in component names and keep operation ids stable. Request bodies
+end in `Request`. Name a payload for the thing it contains, such as `Health`,
+`SchemeScopes` or `GuideStructuralView`. Context operation envelopes end in
+`Result`. `ErrorResponse` is the shared HTTP error body.
+
+Use `outputFormat` for an output choice and `defaultOutputFormat` for its
+default. The role-specific defaults are `defaultWholeOutputFormat` and
+`defaultPartOutputFormat`. A scheme `scope` selects the categories to judge.
+A render layout's `surface` identifies the output that writes them.
+
+Keep request fields on one object. Presence constraints specify which
+combinations the route accepts, including empty text and empty assertion
+arrays. For tagged results, OpenAPI names each variant in its discriminator.
+Standalone JSON Schemas expose the fields that record generators read
+directly and enforce the same alternatives. Tests exercise both forms.
+
 ## Generated code
 
 | Output                                                                                                                                                                                                                 | Generator                                                                                          | Freshness check                                                                                                   |

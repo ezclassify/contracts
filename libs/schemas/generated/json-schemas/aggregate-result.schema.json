@@ -2,23 +2,19 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "definitions": {
         "AggregateExplanation": {
-            "description": "A rollup outcome explained for a reader of the resulting marking.",
+            "description": "Why the combined marking holds what it does in one category.",
             "properties": {
                 "categoryId": {
                     "description": "Category the explanation concerns.",
                     "type": "string"
                 },
                 "concepts": {
-                    "description": "Resulting concepts in that category, when applicable.",
+                    "description": "Concept ids in the final result for `categoryId`, when applicable.",
                     "items": { "type": "string" },
                     "type": "array"
                 },
                 "reason": {
                     "description": "Why these markings produced this outcome.",
-                    "type": "string"
-                },
-                "schemeId": {
-                    "description": "Target scheme when a guide evaluation combines several schemes.",
                     "type": "string"
                 }
             },
@@ -27,6 +23,7 @@
         },
         "Assertion": {
             "description": "A concept asserted in a category during processing, with how it was produced and where it came from.\n\nAssertions are the core data unit flowing through the engine pipeline. `confidence` records how the assertion was produced: `'certain'` when read or handed in as stated, `'inferred'` when an inference rule added it, and `'repaired'` when the engine added or rewrote it while repairing the marking. `source` says where the assertion came from.",
+            "not": { "required": ["sourceRule", "sourceCode"] },
             "properties": {
                 "categoryId": {
                     "description": "The id of the category the concept is asserted in.",
@@ -45,11 +42,15 @@
                     "type": "string"
                 },
                 "source": {
-                    "description": "Where this assertion came from. An open string: the engine labels the facts it adds, and a caller or a host may label the facts it hands in however it likes.\n\nFour labels mean the engine derived the fact, so it derives the fact again each time it settles a marking: `infer`, and `repair` with a `sourceRule`, a fact a scheme rule adds; `default`, a category's default concept; and `context`, a value a part took from its whole. When validate, process or explain settles a marking, a fact handed in under one of them is set aside and comes back only if the engine derives it again, so no label can make a removal silent.\n\nEvery other label is the author's statement and is kept as given: `parse` (read from text), `user` (handed in by a caller), `aggregate` (a value a rollup states as its own, even one a contributor derived or took from its whole), every other label the engine writes on a result, and any label a caller or host chooses, such as `stated`.",
+                    "description": "Where this assertion came from. An open string: the engine labels the facts it adds, and a caller or a host may label the facts it hands in however it likes.\n\nFour labels mean the engine derived the fact, so it derives the fact again each time it settles a marking. These are `infer`, `repair` with either `sourceRule` or `sourceCode`, `default` for a category default, and `whole` for a value a part took from its whole. When validate, process or explain settles a marking, a fact handed in under one of them is set aside and comes back only if the engine derives it again, so no label can make a removal silent.\n\nEvery other label is the author's statement and is kept as given: `parse` (read from text), `user` (handed in by a caller), `aggregate` (a value a rollup states as its own, even one a contributor derived or took from its whole), every other label the engine writes on a result, and any label a caller or host chooses, such as `stated`.",
+                    "type": "string"
+                },
+                "sourceCode": {
+                    "description": "Engine cause of a derived fact when no authored rule produced it. Examples include `tier-child-requires-parent` and `header-of-stated-member`. The set is open. An assertion cannot have both `sourceCode` and `sourceRule`.",
                     "type": "string"
                 },
                 "sourceRule": {
-                    "description": "The id of the scheme rule that produced this assertion, when one did. Otherwise an engine-owned id beginning with `_`, set when the scheme's structure, not a rule, added the assertion. The engine writes two: `_tier_child_requires_parent` (a tier parent required by a stated child) and `_header_of_stated_member` (a header filled in for a stated member). A scheme rule id never begins with `_`.",
+                    "description": "The authored rule that produced this assertion, when one did.",
                     "type": "string"
                 },
                 "value": {
@@ -86,6 +87,16 @@
         },
         "Change": {
             "description": "A change the engine actually made while processing. Lives in `appliedFixes`; a declined addition is not a change.",
+            "else": { "not": { "required": ["ruleId"] } },
+            "if": {
+                "properties": {
+                    "kind": {
+                        "const": "rule",
+                        "description": "An authored rule."
+                    }
+                },
+                "required": ["kind"]
+            },
             "properties": {
                 "action": {
                     "$ref": "#/definitions/ChangeAction",
@@ -95,6 +106,11 @@
                     "description": "Concepts the change added. Set for `add` and `replace`.",
                     "items": { "$ref": "#/definitions/AssertionReference" },
                     "type": "array"
+                },
+                "kind": {
+                    "description": "Cause of the change. `rule` identifies an authored rule. Other causes include `deprecation`, `recognition-role`, `recognition-case`, `recognition-alias`, `recognition-order` and `recognition-separator`. Display `message` for an unfamiliar kind.",
+                    "minLength": 1,
+                    "type": "string"
                 },
                 "message": {
                     "description": "What the change did, in words.",
@@ -106,16 +122,17 @@
                     "type": "array"
                 },
                 "ruleId": {
-                    "description": "Rule that made this change: a scheme rule's id, or an id the engine keeps for a change no scheme rule names.\n\n`_recognition_role` is one of them: the text was read as a view of one role, for a request that names the other. See `ValidateResult.inputWasValid`, and `ValidateResult.appliedFixes` for how it is shown.",
+                    "description": "The authored rule id. Present exactly when `kind` is `rule`.",
                     "type": "string"
                 },
                 "triggerConceptIds": {
-                    "description": "Concept IDs whose presence triggered the rule that made this change.",
+                    "description": "Concepts that prompted this change, independent of category and value.",
                     "items": { "type": "string" },
                     "type": "array"
                 }
             },
-            "required": ["ruleId", "action", "message"],
+            "required": ["kind", "action", "message"],
+            "then": { "required": ["ruleId"] },
             "type": "object"
         },
         "ChangeAction": {
@@ -191,15 +208,53 @@
             "type": "object"
         },
         "ValidationError": {
-            "description": "One finding that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message` for display.\n\nA supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.",
+            "description": "One error that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message` for display.\n\nA supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.",
+            "else": {
+                "if": {
+                    "properties": {
+                        "kind": {
+                            "description": "A submitted value could not be accepted.",
+                            "enum": [
+                                "invalid-assertion-value",
+                                "missing-assertion-value"
+                            ]
+                        }
+                    }
+                },
+                "not": { "required": ["ruleId"] },
+                "then": {
+                    "properties": {
+                        "affectedConcepts": {
+                            "description": "The single rejected fact.",
+                            "maxItems": 1,
+                            "minItems": 1
+                        }
+                    },
+                    "required": ["affectedConcepts"]
+                }
+            },
+            "if": {
+                "properties": {
+                    "kind": {
+                        "const": "rule",
+                        "description": "An authored rule."
+                    }
+                },
+                "required": ["kind"]
+            },
             "properties": {
                 "affectedConcepts": {
-                    "description": "Facts involved, qualified by category and by value where applicable.",
+                    "description": "Facts involved, qualified by category and value. An `invalid-assertion-value` or `missing-assertion-value` error identifies exactly one submitted fact. Its value is the exact string supplied, even if empty. Omit the value only when the caller omitted it.",
                     "items": { "$ref": "#/definitions/AssertionReference" },
                     "type": "array"
                 },
+                "assertionIndex": {
+                    "description": "Zero-based position in the request's `assertions` array for a rejected supplied value. Counts every submitted entry before filtering or deduplication. Omitted for errors in text or a different input.",
+                    "minimum": 0,
+                    "type": "integer"
+                },
                 "categoryId": {
-                    "description": "Category the finding concerns, when it has a single category.",
+                    "description": "Category the error concerns, when it has a single category.",
                     "type": "string"
                 },
                 "didYouMean": {
@@ -214,7 +269,7 @@
                     "type": "string"
                 },
                 "kind": {
-                    "description": "Open set of stable names. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. Handle unfamiliar kinds by displaying the message.",
+                    "description": "Classifies the error. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
                     "minLength": 1,
                     "type": "string"
                 },
@@ -223,16 +278,17 @@
                     "type": "string"
                 },
                 "partIndex": {
-                    "description": "Zero-based position in the supplied parts when the finding concerns one part in particular. Empty parts retain their positions.",
+                    "description": "Zero-based position in the supplied parts when the error concerns one part in particular. Empty parts retain their positions.",
                     "minimum": 0,
                     "type": "integer"
                 },
                 "ruleId": {
-                    "description": "The authored rule's id, present only for a `rule` finding.",
+                    "description": "The authored rule's id, present only for a `rule` error.",
                     "type": "string"
                 }
             },
             "required": ["id", "kind", "message"],
+            "then": { "required": ["ruleId"] },
             "type": "object"
         },
         "Warning": {

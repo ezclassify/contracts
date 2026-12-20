@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { deploymentBounds, payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
-    CtxSchemeValidateRequest,
+    ContextSchemeValidateRequest,
     ContextSchemeValidateResult,
 } from '../wire.js';
 
@@ -11,7 +11,7 @@ import type {
  * context's composed scheme, for someone reading it.
  */
 export const decl: RouteDecl<
-    CtxSchemeValidateRequest,
+    ContextSchemeValidateRequest,
     ContextSchemeValidateResult
 > = {
     operationId: 'ctxSchemeValidate',
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeValidateRequest' },
+    requestSchema: { ref: 'ContextSchemeValidateRequest' },
     requestExample: { marking: 'EXAMPLE-HIGH' },
     responseDescription: 'Validation result',
     responseSchema: { ref: 'ContextSchemeValidateResult' },

@@ -3,6 +3,16 @@
     "definitions": {
         "AccessRuleResult": {
             "description": "What a single qualified access rule decided about the marking.",
+            "if": {
+                "properties": {
+                    "outcome": {
+                        "const": "denied",
+                        "description": "The rule applied and denied access.",
+                        "type": "string"
+                    }
+                },
+                "required": ["outcome"]
+            },
             "properties": {
                 "modernizedFrom": {
                     "description": "Deprecated-to-current concept substitutions that processing applied to the data before this rule was evaluated.\n\nPresent only when the data carried a deprecated concept. It completes the explanation of the decision: the marking the document bears, the current concept it resolved to, and the outcome for that concept. A consumer showing why access was granted or denied should surface it, so the verdict is never reported against a concept the reader never saw.",
@@ -14,12 +24,13 @@
                     "type": "string"
                 },
                 "outcome": {
-                    "description": "A rule that does not apply contributes neither a grant nor a denial.",
-                    "enum": ["granted", "denied", "not-applicable"],
+                    "description": "Granted or denied when the rule applied, not-applicable when it did not match the marking.",
+                    "enum": ["granted", "not-applicable", "denied"],
                     "type": "string"
                 },
                 "reason": {
-                    "description": "Human-readable reason for the outcome, when supplied.",
+                    "description": "Why the rule reached its decision. Required for a denial.",
+                    "minLength": 1,
                     "type": "string"
                 },
                 "rule": {
@@ -27,7 +38,8 @@
                     "description": "Qualified rule identity and semantic digest."
                 }
             },
-            "required": ["rule", "name", "outcome"],
+            "required": ["name", "outcome", "rule"],
+            "then": { "required": ["reason"] },
             "type": "object"
         },
         "ArtifactKind": {
@@ -161,7 +173,7 @@
             "type": "string"
         }
     },
-    "description": "Overall access decision with per-rule breakdown.\n\nReturned by `AccessEngineAdapter.check()`. `granted` is `true` only when every applicable rule granted access. Inspect `rules` to surface per-category denial reasons in an authorization UI: each `AccessRuleResult` can carry a human-readable `reason`. A check that reaches its work ceiling is refused rather than answered, so `granted: false` always means a rule denied.",
+    "description": "Overall access decision with per-rule breakdown.\n\nReturned by `AccessEngineAdapter.check()`. `granted` is `true` only when every applicable rule granted access. Inspect `rules` to surface per-category denial reasons in an authorization UI: every denial carries a human-readable `reason`. A check that reaches its work ceiling is refused rather than answered, so `granted: false` always means a rule denied.",
     "properties": {
         "granted": {
             "description": "True when all applicable rules granted access.",

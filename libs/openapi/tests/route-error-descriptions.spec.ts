@@ -98,9 +98,9 @@ describe('route error descriptions', () => {
             }
         ).components.schemas;
         for (const body of [
-            'CtxSchemeProcessRequest',
-            'CtxSchemeValidateRequest',
-            'CtxSchemeExplainRequest',
+            'ContextSchemeProcessRequest',
+            'ContextSchemeValidateRequest',
+            'ContextSchemeExplainRequest',
         ]) {
             expect(bodies[body].properties.document.$ref).toBe(
                 '#/components/schemas/MarkingDocument',

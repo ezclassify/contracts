@@ -1,8 +1,8 @@
 import type { RouteDecl } from './types.js';
-import type { HealthResponse } from '../wire.js';
+import type { Health } from '../wire.js';
 
 /** GET /v1/health: liveness probe. */
-export const decl: RouteDecl<unknown, HealthResponse> = {
+export const decl: RouteDecl<unknown, Health> = {
     operationId: 'getHealth',
     method: 'GET',
     path: '/v1/health',
@@ -13,7 +13,7 @@ export const decl: RouteDecl<unknown, HealthResponse> = {
     anonymous: true,
     errorResponses: [],
     responseDescription: 'Server is healthy',
-    responseSchema: { ref: 'HealthResponse' },
+    responseSchema: { ref: 'Health' },
     // Every field here is an illustrative literal, so an engine release never
     // rewrites the published spec to change one documentation string. The
     // handler reports the running version; the example only has to look like

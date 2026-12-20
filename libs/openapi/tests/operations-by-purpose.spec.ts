@@ -326,14 +326,16 @@ describe('suggest returns options only', () => {
         expect(body.description).toMatch(
             /exactly\s+one of the two; neither or both is a 400/,
         );
-        const sources = [
-            { required: ['marking'] },
-            { required: ['assertions'] },
-        ];
-        expect(body.oneOf).toEqual(sources);
-        expect(schema(requestOf('validate')).oneOf).toEqual(sources);
-        // Process can read facts and text together.
-        expect(schema(requestOf('process')).anyOf).toEqual(sources);
+        const sources = {
+            if: { required: ['marking'] },
+            then: { not: { required: ['assertions'] } },
+            else: { required: ['assertions'] },
+        };
+        expect(body).toMatchObject(sources);
+        expect(schema(requestOf('validate'))).toMatchObject(sources);
+        const process = schema(requestOf('process'));
+        expect(process).toMatchObject({ if: sources.if, else: sources.else });
+        expect(process).not.toHaveProperty('then');
     });
 
     it('refuses an input format beside facts, as validate does', () => {
@@ -467,7 +469,7 @@ describe('operations that cannot name outputs answer as a reader', () => {
             'ExplanationTrace',
             'CheckCoverageResult',
             'GuideCompiledResult',
-            'EvaluationResult',
+            'GuideTargetResult',
         ]) {
             expect(schema(name).properties?.explanations, name).toMatchObject({
                 type: 'array',
@@ -477,6 +479,12 @@ describe('operations that cannot name outputs answer as a reader', () => {
         expect(reaches('DocumentAuditReport').has('AggregateExplanation')).toBe(
             true,
         );
+        expect(schema('EvaluationResult').properties?.targets).toMatchObject({
+            items: { $ref: REF + 'GuideTargetResult' },
+        });
+        expect(keys('EvaluationResult')).not.toContain('effectiveMarkings');
+        expect(keys('EvaluationResult')).not.toContain('guideId');
+        expect(keys('GuideTargetResult')).toContain('effectiveMarkings');
         const decision = schema('AggregateExplanation');
         expect(decision.required?.slice().sort()).toEqual([
             'categoryId',
@@ -487,7 +495,6 @@ describe('operations that cannot name outputs answer as a reader', () => {
             'categoryId',
             'concepts',
             'reason',
-            'schemeId',
         ]);
         expect(decision.properties?.concepts).toMatchObject({
             type: 'array',

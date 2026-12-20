@@ -27,6 +27,13 @@
         }
     },
     "description": "A change the engine actually made while processing. Lives in `appliedFixes`; a declined addition is not a change.",
+    "else": { "not": { "required": ["ruleId"] } },
+    "if": {
+        "properties": {
+            "kind": { "const": "rule", "description": "An authored rule." }
+        },
+        "required": ["kind"]
+    },
     "properties": {
         "action": {
             "$ref": "#/definitions/ChangeAction",
@@ -36,6 +43,11 @@
             "description": "Concepts the change added. Set for `add` and `replace`.",
             "items": { "$ref": "#/definitions/AssertionReference" },
             "type": "array"
+        },
+        "kind": {
+            "description": "Cause of the change. `rule` identifies an authored rule. Other causes include `deprecation`, `recognition-role`, `recognition-case`, `recognition-alias`, `recognition-order` and `recognition-separator`. Display `message` for an unfamiliar kind.",
+            "minLength": 1,
+            "type": "string"
         },
         "message": {
             "description": "What the change did, in words.",
@@ -47,15 +59,16 @@
             "type": "array"
         },
         "ruleId": {
-            "description": "Rule that made this change: a scheme rule's id, or an id the engine keeps for a change no scheme rule names.\n\n`_recognition_role` is one of them: the text was read as a view of one role, for a request that names the other. See `ValidateResult.inputWasValid`, and `ValidateResult.appliedFixes` for how it is shown.",
+            "description": "The authored rule id. Present exactly when `kind` is `rule`.",
             "type": "string"
         },
         "triggerConceptIds": {
-            "description": "Concept IDs whose presence triggered the rule that made this change.",
+            "description": "Concepts that prompted this change, independent of category and value.",
             "items": { "type": "string" },
             "type": "array"
         }
     },
-    "required": ["ruleId", "action", "message"],
+    "required": ["kind", "action", "message"],
+    "then": { "required": ["ruleId"] },
     "type": "object"
 }

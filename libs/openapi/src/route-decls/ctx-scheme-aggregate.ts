@@ -3,7 +3,7 @@ import { deploymentBounds, payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeAggregateResult,
-    CtxSchemeAggregateRequest,
+    ContextSchemeAggregateRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * using the context's scheme.
  */
 export const decl: RouteDecl<
-    CtxSchemeAggregateRequest,
+    ContextSchemeAggregateRequest,
     ContextSchemeAggregateResult
 > = {
     operationId: 'ctxSchemeAggregate',
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeAggregateRequest' },
+    requestSchema: { ref: 'ContextSchemeAggregateRequest' },
     requestExample: { markings: ['LEVEL-A', 'LEVEL-B'] },
     responseDescription: 'Aggregation result',
     responseSchema: { ref: 'ContextSchemeAggregateResult' },

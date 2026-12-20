@@ -40,14 +40,14 @@ import type {
     GuideEvaluationUnitInput,
 } from './document';
 import type {
-    SchemeViewResponse,
+    SchemeStructuralView,
     FormatView,
     SchemeMetaView,
     CategoryView,
     ConceptView,
     SchemePublicView,
     GuideMetaView,
-    GuideViewResponse,
+    GuideStructuralView,
 } from './views';
 import type {
     AccessDecision,
@@ -215,7 +215,7 @@ export interface ScanResult {
      *
      * Without `render.surfaces`, the format id that read it, or when no
      * single format read it, the scheme's default output, the
-     * `defaultRenderFormat` its metadata reports. With them, the view it was
+     * `defaultOutputFormat` its metadata reports. With them, the view it was
      * read as, the address `validation.recognition.inputFormat` reports, when the
      * form it was read in is one that view writes: its `format` or a case's
      * format. A marking read in one form that carries more than one surface,
@@ -224,8 +224,8 @@ export interface ScanResult {
      * and the default is that bare view id, the output format that writes each
      * surface in its view by that id. Any other marking, one read in a form
      * its view is only read in or read as no one view, is written in the
-     * default for its `role`, the `defaultWholeRenderFormat` or
-     * `defaultPartRenderFormat` its metadata reports, as appropriate.
+     * default for its `role`, the `defaultWholeOutputFormat` or
+     * `defaultPartOutputFormat` its metadata reports, as appropriate.
      */
     defaultOutputFormat: string;
     /**
@@ -283,10 +283,9 @@ export interface UnreadMark {
      */
     errors?: ValidationError[];
     /**
-     * A verified correction to a spelling or a missing separator in the
-     * inner marking, when available.
-     * Preserve the wrapper. The mark remains unread. Every fix refers to ids
-     * in this mark's errors. Without completed evaluation there are no fixes.
+     * Fixes for the inner text. Keep the wrapper when applying a fix.
+     * Each fix names ids in this mark's `errors`. Empty when `errors`
+     * is omitted or no fix was proven.
      */
     proposedFixes: Fix[];
     /**
@@ -297,7 +296,7 @@ export interface UnreadMark {
      * text or just after the last line feed before `span.start`. It starts a
      * paragraph when it is the first line, when the line before it is blank
      * or ends in `.`, `!`, `?`, `:` or `;`, or when the line before it holds
-     * nothing but a marking read in the whole role, such as a banner.
+     * only a marking read in the whole role.
      * A line following one that opens with a recognized part (optionally
      * after outline labels) also starts a paragraph.
      *
@@ -457,7 +456,7 @@ export interface GuideEngineAdapter {
      * Guidebook-style components to display guide rules grouped by category.
      * One view per loaded guide, in load order.
      */
-    buildGuideViews(): MaybePromise<GuideViewResponse[]>;
+    buildGuideViews(): MaybePromise<GuideStructuralView[]>;
 }
 
 /**
@@ -523,7 +522,7 @@ export interface LocalGuideEngineAdapter extends GuideEngineAdapter {
             guideId?: string;
         },
     ): GuideContentEvaluation;
-    buildGuideViews(): GuideViewResponse[];
+    buildGuideViews(): GuideStructuralView[];
 }
 
 /** A {@link GuideEngineAdapter} whose operations complete asynchronously. */
@@ -534,7 +533,7 @@ export interface RemoteGuideEngineAdapter extends GuideEngineAdapter {
         options?: { signal?: AbortSignal },
     ): Promise<GuideScanResult[]>;
     evaluate(selections: GuideSelection[]): Promise<EvaluationResult>;
-    buildGuideViews(): Promise<GuideViewResponse[]>;
+    buildGuideViews(): Promise<GuideStructuralView[]>;
 }
 
 /**
@@ -719,12 +718,12 @@ export interface SchemeEngineAdapter {
      * `options.outputs` and, when `options.suggestFor` names categories, the
      * picker options for them. See {@link ProcessResult}.
      *
-     * `options.scope` names the validation surface the input is. See
+     * `options.scope` names the scheme scope to judge. See
      * {@link SchemeEngineAdapter.validate} for what each mode demands.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to process against.
-     * @param options - Formats, chosen facts, role, document, scope, parts,
+     * @param options - Formats, chosen facts, role, document, scope,
      *   requested outputs and picker categories.
      */
     process(
@@ -757,8 +756,8 @@ export interface SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             /**
@@ -783,7 +782,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, role, document, scope, parts,
+     * @param options - Formats, chosen facts, role, document, scope,
      *   requested outputs and picker categories.
      */
     process(
@@ -815,8 +814,8 @@ export interface SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             /**
@@ -857,14 +856,13 @@ export interface SchemeEngineAdapter {
      * {@link process}.
      *
      * `options.scope` selects which categories marked `required: true`
-     * must be covered. Omit it to check the default surface. A whole also
+     * must be covered. Omit it to check all categories required for the role. A whole also
      * needs every category required by a matching `whole.required_categories`
-     * condition, regardless of the selected surface.
+     * condition, regardless of the selected scope.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to validate against.
-     * @param options - Formats, role, document, scope and the parts the whole must
-     *   cover.
+     * @param options - Formats, role, document and scope.
      */
     validate(
         input: string | Assertion[],
@@ -892,8 +890,8 @@ export interface SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -903,8 +901,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, role, document, scope and the parts the whole must
-     *   cover.
+     * @param options - Formats, role, document and scope.
      */
     validate(
         input: string | Assertion[],
@@ -931,8 +928,8 @@ export interface SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -950,7 +947,7 @@ export interface SchemeEngineAdapter {
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to explain against.
-     * @param options - Formats, chosen facts, role, document, scope and parts.
+     * @param options - Formats, chosen facts, role, document and scope.
      */
     explain(
         input: string | Assertion[],
@@ -982,8 +979,8 @@ export interface SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -993,7 +990,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, role, document, scope and parts.
+     * @param options - Formats, chosen facts, role, document and scope.
      */
     explain(
         input: string | Assertion[],
@@ -1024,8 +1021,8 @@ export interface SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -1123,7 +1120,7 @@ export interface SchemeEngineAdapter {
      * (coverage is computed against the composed category set).
      *
      * @param formatId - Render-format id to inspect; defaults to the scheme's
-     *   `defaultRenderFormat`.
+     *   `defaultOutputFormat`.
      * @param schemeId - Scheme to inspect; defaults to the loaded default slot.
      */
     getFormatCoverage?(formatId?: string, schemeId?: string): FormatCoverage;
@@ -1146,7 +1143,7 @@ export interface SchemeEngineAdapter {
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to suggest from.
-     * @param options - Formats, a filter, the surface, whether to include gated
+     * @param options - Formats, a filter, the scope, whether to include gated
      *   concepts, and a cancellation signal.
      */
     suggest(
@@ -1168,7 +1165,7 @@ export interface SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
+            /** Scheme scope in which to suggest concepts. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -1178,7 +1175,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, a filter, the surface, whether to include gated
+     * @param options - Formats, a filter, the scope, whether to include gated
      *   concepts, and a cancellation signal.
      */
     suggest(
@@ -1199,7 +1196,7 @@ export interface SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
+            /** Scheme scope in which to suggest concepts. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -1258,7 +1255,7 @@ export interface SchemeEngineAdapter {
      *
      * The rollup itself is a whole marking, whatever role its inputs were read
      * in. `valid` on the result describes the rollup, so `options.scope`
-     * names the rollup's validation surface rather than any one contributor's:
+     * names the scheme scope for the combined whole.
      *
      * - Omitted, the whole-marking required set is asked of the combined
      *   result. A contributor that omits a required category is not faulted
@@ -1319,7 +1316,7 @@ export interface SchemeEngineAdapter {
      * string round-trip fallback.
      *
      * `options.role` names the role the inputs played and
-     * `options.scope` the rollup's validation surface, exactly as they do on
+     * `options.scope` the scheme scope for the combined whole, exactly as they do on
      * {@link SchemeEngineAdapter.aggregate}: an omitted role means the inputs are
      * wholes.
      *
@@ -1480,7 +1477,7 @@ export interface SchemeEngineAdapter {
      *
      * @param schemeId - Scheme to use. Omit it for the default scheme.
      */
-    buildSchemeView(schemeId?: string): MaybePromise<SchemeViewResponse>;
+    buildSchemeView(schemeId?: string): MaybePromise<SchemeStructuralView>;
 
     /**
      * Return concepts in a category as resolved `ConceptView` objects.
@@ -1517,14 +1514,14 @@ export interface SchemeEngineAdapter {
      * MaybePromise because remote clients must reach the server for parsing /
      * aggregation.
      *
-     * @param parts - Part markings, as text.
      * @param whole - The whole marking, as text.
+     * @param parts - Part markings, as text.
      * @param schemeId - Scheme to check coverage in.
      * @param options - Input and output formats and a cancellation signal.
      */
     checkCoverage(
-        parts: string[],
         whole: string,
+        parts: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
@@ -1535,13 +1532,13 @@ export interface SchemeEngineAdapter {
     /**
      * Same as the overload above, against the default scheme.
      *
-     * @param parts - Part markings, as text.
      * @param whole - The whole marking, as text.
+     * @param parts - Part markings, as text.
      * @param options - Input and output formats and a cancellation signal.
      */
     checkCoverage(
-        parts: string[],
         whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
@@ -1589,8 +1586,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -1621,8 +1618,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -1658,8 +1655,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             /**
@@ -1709,8 +1706,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             /**
@@ -1761,8 +1758,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -1797,8 +1794,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -1830,7 +1827,7 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
+            /** Scheme scope in which to suggest concepts. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -1854,7 +1851,7 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
+            /** Scheme scope in which to suggest concepts. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -1951,8 +1948,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
     getSchemeMeta(schemeId?: string): SchemeMetaView;
     listCategories(schemeId?: string): CategoryView[];
     checkCoverage(
-        parts: string[],
         whole: string,
+        parts: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
@@ -1961,8 +1958,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
         },
     ): CheckCoverageResult;
     checkCoverage(
-        parts: string[],
         whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
@@ -1986,13 +1983,13 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
             signal?: AbortSignal;
         },
     ): DiffResult;
-    buildSchemeView(schemeId?: string): SchemeViewResponse;
+    buildSchemeView(schemeId?: string): SchemeStructuralView;
     /**
      * Populated by the caller when a guide engine is available alongside this
      * scheme engine. Guidebook-style components call this fallback when no
      * explicit guide views are supplied.
      */
-    buildGuideViews?: () => GuideViewResponse[];
+    buildGuideViews?: () => GuideStructuralView[];
 }
 
 /**
@@ -2039,8 +2036,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             /**
@@ -2090,8 +2087,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             /**
@@ -2142,8 +2139,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -2178,8 +2175,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -2217,8 +2214,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -2249,8 +2246,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -2275,7 +2272,7 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
+            /** Scheme scope in which to suggest concepts. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -2299,7 +2296,7 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
+            /** Scheme scope in which to suggest concepts. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -2402,8 +2399,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
         options?: { view?: string },
     ): Promise<ConceptDescription>;
     checkCoverage(
-        parts: string[],
         whole: string,
+        parts: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
@@ -2412,8 +2409,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
         },
     ): Promise<CheckCoverageResult>;
     checkCoverage(
-        parts: string[],
         whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
@@ -2437,7 +2434,7 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
             signal?: AbortSignal;
         },
     ): Promise<DiffResult>;
-    buildSchemeView(schemeId?: string): Promise<SchemeViewResponse>;
+    buildSchemeView(schemeId?: string): Promise<SchemeStructuralView>;
 }
 
 /**
@@ -2877,7 +2874,7 @@ export interface RemoteContextSchemeEngineAdapter
      * SchemeEngineAdapter.process}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, role, document, scope, parts,
+     * @param options - Formats, chosen facts, role, document, scope,
      *   requested outputs and picker categories.
      */
     process(
@@ -2909,8 +2906,8 @@ export interface RemoteContextSchemeEngineAdapter
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             /**
@@ -2936,8 +2933,7 @@ export interface RemoteContextSchemeEngineAdapter
      * SchemeEngineAdapter.validate}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, role, document, scope and the parts the whole must
-     *   cover.
+     * @param options - Formats, role, document and scope.
      */
     validate(
         input: string | Assertion[],
@@ -2964,8 +2960,8 @@ export interface RemoteContextSchemeEngineAdapter
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -2975,7 +2971,7 @@ export interface RemoteContextSchemeEngineAdapter
      * Explains a marking step by step. See {@link SchemeEngineAdapter.explain}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, role, document, scope and parts.
+     * @param options - Formats, chosen facts, role, document and scope.
      */
     explain(
         input: string | Assertion[],
@@ -3006,8 +3002,8 @@ export interface RemoteContextSchemeEngineAdapter
             role?: ProcessingRole;
             document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
             scope?: string;
             signal?: AbortSignal;
@@ -3052,7 +3048,7 @@ export interface RemoteContextSchemeEngineAdapter
      * Suggests concepts for a marking. See {@link SchemeEngineAdapter.suggest}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, a filter, the surface, whether to include gated
+     * @param options - Formats, a filter, the scope, whether to include gated
      *   concepts, and a cancellation signal.
      */
     suggest(
@@ -3073,7 +3069,7 @@ export interface RemoteContextSchemeEngineAdapter
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
+            /** Scheme scope in which to suggest concepts. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -3171,7 +3167,7 @@ export interface RemoteContextSchemeEngineAdapter
      * Builds the Handbook tree. See {@link
      * SchemeEngineAdapter.buildSchemeView}.
      */
-    buildSchemeView(): Promise<SchemeViewResponse>;
+    buildSchemeView(): Promise<SchemeStructuralView>;
     /**
      * Returns a category's concepts. See {@link
      * SchemeEngineAdapter.getConceptsInCategory}.
@@ -3193,13 +3189,13 @@ export interface RemoteContextSchemeEngineAdapter
      * Checks part markings against a whole. See {@link
      * SchemeEngineAdapter.checkCoverage}.
      *
-     * @param parts - Part markings, as text.
      * @param whole - The whole marking, as text.
+     * @param parts - Part markings, as text.
      * @param options - Input and output formats and a cancellation signal.
      */
     checkCoverage(
-        parts: string[],
         whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;

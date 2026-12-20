@@ -3,7 +3,7 @@ import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeNoticesResult,
-    CtxSchemeNoticesRequest,
+    ContextSchemeNoticesRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * given assertions using the context's composed scheme.
  */
 export const decl: RouteDecl<
-    CtxSchemeNoticesRequest,
+    ContextSchemeNoticesRequest,
     ContextSchemeNoticesResult
 > = {
     operationId: 'ctxSchemeNotices',
@@ -29,7 +29,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeNoticesRequest' },
+    requestSchema: { ref: 'ContextSchemeNoticesRequest' },
     responseDescription: 'Array of collected notices',
     responseSchema: { ref: 'ContextSchemeNoticesResult' },
 } as const;

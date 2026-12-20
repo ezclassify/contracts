@@ -4934,6 +4934,9 @@
                     "source": {
                         "type": "string"
                     },
+                    "sourceCode": {
+                        "type": "string"
+                    },
                     "sourceRule": {
                         "type": "string"
                     },

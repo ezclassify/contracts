@@ -16,15 +16,11 @@ import type { ArtifactReference, RuleReference } from './provenance';
 export type AccessRule = 'gte' | 'superset' | 'includes' | 'exact';
 
 /** What a single qualified access rule decided about the marking. */
-export interface AccessRuleResult {
+export type AccessRuleResult = {
     /** Qualified rule identity and semantic digest. */
     rule: RuleReference;
     /** Name to show in a decision explanation. */
     name: string;
-    /** A rule that does not apply contributes neither a grant nor a denial. */
-    outcome: 'granted' | 'denied' | 'not-applicable';
-    /** Human-readable reason for the outcome, when supplied. */
-    reason?: string;
     /**
      * Deprecated-to-current concept substitutions that processing applied to
      * the data before this rule was evaluated.
@@ -36,15 +32,30 @@ export interface AccessRuleResult {
      * the verdict is never reported against a concept the reader never saw.
      */
     modernizedFrom?: ConceptModernization[];
-}
+} & (
+    | {
+          /** The rule applied and denied access. */
+          outcome: 'denied';
+          /**
+           * Why the rule denied access.
+           * @minLength 1
+           */
+          reason: string;
+      }
+    | {
+          /** The rule granted access or did not match the marking. */
+          outcome: 'granted' | 'not-applicable';
+          /** Explanation when provided. */
+          reason?: string;
+      }
+);
 
 /**
  * Overall access decision with per-rule breakdown.
  *
  * Returned by `AccessEngineAdapter.check()`. `granted` is `true` only when
  * every applicable rule granted access. Inspect `rules` to surface
- * per-category denial reasons in an authorization UI: each `AccessRuleResult`
- * can carry a human-readable `reason`. A check that reaches its work
+ * per-category denial reasons in an authorization UI: every denial carries a human-readable `reason`. A check that reaches its work
  * ceiling is refused rather than answered, so `granted: false` always means a
  * rule denied.
  */

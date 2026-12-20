@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import Ajv from 'ajv';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 
@@ -13,14 +14,28 @@ function accepts(name: string) {
 }
 
 describe('marking sources', () => {
+    it('keeps the tool catalog and SDK request models flat', () => {
+        for (const [name, schema] of Object.entries(components.schemas)) {
+            if (!name.endsWith('Request') && name !== 'MarkingInput') continue;
+            expect(schema, name).not.toHaveProperty('oneOf');
+            expect(schema, name).not.toHaveProperty('anyOf');
+        }
+        const check = accepts('MarkingInput');
+        expect(check({})).toBe(false);
+        expect(check({ extra: true })).toBe(false);
+        expect(check({ marking: '' })).toBe(true);
+        expect(check({ assertions: [] })).toBe(true);
+        expect(check({ marking: '', assertions: [] })).toBe(true);
+    });
+
     it.each([
-        'CtxSchemeValidateRequest',
-        'CtxSchemeSuggestRequest',
-        'CtxCrosswalkTranslateRequest',
+        'ContextSchemeValidateRequest',
+        'ContextSchemeSuggestRequest',
+        'ContextCrosswalkTranslateRequest',
     ])('%s reads precisely one source', (name) => {
         const check = accepts(name);
         const base =
-            name === 'CtxCrosswalkTranslateRequest'
+            name === 'ContextCrosswalkTranslateRequest'
                 ? { crosswalkId: 'test' }
                 : {};
         expect(check({ ...base, marking: '' })).toBe(true);
@@ -33,21 +48,21 @@ describe('marking sources', () => {
     });
 
     it.each([
-        'CtxSchemeProcessRequest',
-        'CtxSchemeExplainRequest',
-        'CtxAccessCheckRequest',
-        'CtxAccessDescribeRequirementsRequest',
+        'ContextSchemeProcessRequest',
+        'ContextSchemeExplainRequest',
+        'ContextAccessCheckRequest',
+        'ContextAccessDescribeRequirementsRequest',
     ])('%s accepts facts alongside text', (name) => {
         const check = accepts(name);
         const base =
-            name === 'CtxAccessCheckRequest' ? { userAttributes: {} } : {};
+            name === 'ContextAccessCheckRequest' ? { userAttributes: {} } : {};
         expect(check({ ...base, marking: '', assertions: [] })).toBe(true);
         expect(check({ ...base, assertions: [] })).toBe(true);
         expect(check(base)).toBe(false);
     });
 
     it('uses the whole including facts outside a scanned field', () => {
-        const check = accepts('CtxSchemeScanRequest');
+        const check = accepts('ContextSchemeScanRequest');
         const scan = (whole: unknown) =>
             check({ text: 'body', document: { whole } });
         expect(scan({ marking: '', assertions: [] })).toBe(true);
@@ -57,7 +72,7 @@ describe('marking sources', () => {
     });
 
     it('keeps the whole available to parts read from assertion sets', () => {
-        const check = accepts('CtxSchemeAggregateRequest');
+        const check = accepts('ContextSchemeAggregateRequest');
         const facts = { assertionSets: [[]], role: 'part' };
         expect(
             check({ ...facts, document: { whole: { assertions: [] } } }),
@@ -70,6 +85,95 @@ describe('marking sources', () => {
 });
 
 describe('report identities and alternatives', () => {
+    it('preserves both picker identities in SDK records and validates each variant', () => {
+        const standalone = JSON.parse(
+            readFileSync(
+                new URL(
+                    '../../schemas/generated/json-schemas/suggestion.schema.json',
+                    import.meta.url,
+                ),
+                'utf8',
+            ),
+        );
+        expect(standalone.properties).toMatchObject({
+            conceptId: { type: 'string' },
+            presetId: { type: 'string' },
+            kind: { type: 'string' },
+            order: { type: 'integer' },
+        });
+        expect(standalone.required).toContain('kind');
+        expect(standalone.required).not.toContain('conceptId');
+        expect(standalone.required).not.toContain('presetId');
+        const base = { label: 'A', name: 'A', description: 'A', group: 'G' };
+        const concept = {
+            ...base,
+            kind: 'concept',
+            categoryId: 'C',
+            conceptId: 'A',
+            views: {},
+            selected: false,
+            order: 1,
+        };
+        const preset = { ...base, kind: 'preset', presetId: 'A' };
+        for (const check of [
+            accepts('Suggestion'),
+            new Ajv({ strict: false }).compile(standalone),
+        ]) {
+            expect(check(concept)).toBe(true);
+            expect(check(preset)).toBe(true);
+            expect(check({ ...concept, order: 1.25 })).toBe(false);
+            expect(check({ ...concept, presetId: 'other' })).toBe(false);
+            expect(check({ ...preset, conceptId: 'A' })).toBe(false);
+            expect(check({ ...base, kind: 'preset' })).toBe(false);
+        }
+    });
+
+    it('requires an explanation for each access denial', () => {
+        const check = accepts('AccessRuleResult');
+        const rule = {
+            artifact: { kind: 'access', id: 'policy', version: '1' },
+            ruleId: 'permission',
+            ruleDigest: 'd',
+        };
+        const denied = { rule, name: 'Permission', outcome: 'denied' };
+        expect(check(denied)).toBe(false);
+        expect(check({ ...denied, reason: '' })).toBe(false);
+        expect(check({ ...denied, reason: 'Missing attribute' })).toBe(true);
+        expect(check({ ...denied, outcome: 'granted' })).toBe(true);
+        expect(check({ ...denied, outcome: 'not-applicable' })).toBe(true);
+    });
+
+    it.each(['Change', 'ValidationError'])(
+        'reserves ruleId for authored rules in %s',
+        (name) => {
+            const check = accepts(name);
+            const base =
+                name === 'Change' ? { action: 'replace' } : { id: 'e1' };
+            const item = { ...base, kind: 'rule', message: 'Explanation' };
+            expect(check(item)).toBe(false);
+            expect(check({ ...item, ruleId: 'r' })).toBe(true);
+            expect(check({ ...item, kind: 'future', ruleId: 'r' })).toBe(false);
+            expect(check({ ...item, kind: 'future' })).toBe(true);
+        },
+    );
+
+    it('locates a rejected value without altering the submitted spelling', () => {
+        const check = accepts('ValidationError');
+        const error = {
+            id: 'e',
+            kind: 'invalid-assertion-value',
+            message: 'Invalid',
+            assertionIndex: 2,
+        };
+        const fact = { categoryId: 'group', conceptId: 'item', value: '  ' };
+        expect(check(error)).toBe(false);
+        expect(check({ ...error, affectedConcepts: [fact] })).toBe(true);
+        expect(check({ ...error, affectedConcepts: [fact, fact] })).toBe(false);
+        expect(
+            check({ ...error, affectedConcepts: [fact], assertionIndex: -1 }),
+        ).toBe(false);
+    });
+
     it('requires completed evaluation before an unread mark can offer a fix', () => {
         const check = accepts('UnreadMark');
         const mark = {

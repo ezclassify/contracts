@@ -1,9 +1,9 @@
 import type { RouteDecl } from './types.js';
 import { schemeSelector } from './scheme-selector.js';
-import type { SchemeScopesResponse } from '../wire.js';
+import type { SchemeScopes } from '../wire.js';
 
 /** GET /v1/ctx/:ctxId/:version/scheme/scopes: the context's scope definitions. */
-export const decl: RouteDecl<undefined, SchemeScopesResponse> = {
+export const decl: RouteDecl<undefined, SchemeScopes> = {
     operationId: 'ctxSchemeScopes',
     method: 'GET',
     path: '/v1/ctx/:ctxId/:version/scheme/scopes',
@@ -20,5 +20,5 @@ export const decl: RouteDecl<undefined, SchemeScopesResponse> = {
         { status: 500, ref: 'InternalError' },
     ],
     responseDescription: 'Scope definitions, empty when none are declared',
-    responseSchema: { ref: 'SchemeScopesResponse' },
+    responseSchema: { ref: 'SchemeScopes' },
 } as const;

@@ -35,7 +35,7 @@ export const decl: RouteDecl<undefined, ContextGuideViewResult> =
             {
                 status: 422,
                 ref: 'UnprocessableEntity',
-                description: 'Context has no guides attached.',
+                description: '`MISSING_COMPONENT` means the Context has no guides.',
             },
             { status: 500, ref: 'InternalError' },
         ],

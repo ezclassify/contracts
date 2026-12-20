@@ -28,7 +28,10 @@ import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import { constrainResults } from './result-constraints.mjs';
+import {
+    constrainResults,
+    projectSuggestionRecord,
+} from './result-constraints.mjs';
 import { createGeneratedJsonWriter } from './generated-json-writer.mjs';
 import { validationSchema } from './validation-schema.mjs';
 
@@ -124,7 +127,9 @@ for (const { type, path: srcPath } of types) {
             stdio: ['pipe', 'pipe', 'pipe'],
         });
         const result = JSON.parse(json);
-        constrainResults({ ...result.definitions, [type]: result });
+        const definitions = { ...result.definitions, [type]: result };
+        constrainResults(definitions);
+        projectSuggestionRecord(definitions);
         await writeGeneratedJson(outFile, JSON.stringify(result));
         console.log(`✓ ${type} → ${path.relative(engineRoot, outFile)}`);
         ok++;

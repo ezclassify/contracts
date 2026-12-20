@@ -40,8 +40,8 @@ export interface AssertionReference {
 }
 
 /**
- * Half-open UTF-8 byte range in the exact string identified at the use site.
- * Count without normalization. Both offsets must be Unicode scalar boundaries
+ * Half-open byte range in the UTF-8 string named by the enclosing field,
+ * counted as sent without normalization. Offsets must be Unicode scalar boundaries
  * in ascending order within the source. Equal offsets denote an empty range.
  */
 export interface TextSpan {

@@ -3,7 +3,7 @@ import { deploymentBounds, payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeCoverageResult,
-    CtxSchemeCheckCoverageRequest,
+    ContextSchemeCheckCoverageRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * covers its parts.
  */
 export const decl: RouteDecl<
-    CtxSchemeCheckCoverageRequest,
+    ContextSchemeCheckCoverageRequest,
     ContextSchemeCoverageResult
 > = {
     operationId: 'ctxSchemeCheckCoverage',
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeCheckCoverageRequest' },
+    requestSchema: { ref: 'ContextSchemeCheckCoverageRequest' },
     requestExample: {
         parts: ['LEVEL-LOW', 'LEVEL-MEDIUM'],
         whole: 'LEVEL-HIGH',

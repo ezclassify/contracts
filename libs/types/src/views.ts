@@ -44,7 +44,7 @@ export interface StructuralViewCategory {
  * Render-ready tree produced by buildSchemeView / buildGuideView(s). Same shape
  * for both, only the item type changes. Components render categories in
  * declared order, items inside, with an uncategorized fallback bucket.
- * `SchemeViewResponse` and `GuideViewResponse` are this shape for each
+ * `SchemeStructuralView` and `GuideStructuralView` are this shape for each
  * kind, declared on their own so each documents what it holds.
  */
 export interface StructuralView<Item> {
@@ -156,11 +156,9 @@ export interface RenderFormatLayout {
      */
     id: string;
     /**
-     * The semantic part of a marking this entry writes, a scheme scope id: the
-     * format's surface, or for a scheme with `render.surfaces`, the surface
-     * this output writes.
+     * Render surface this output writes. Its id names the corresponding scheme scope.
      */
-    scope: string;
+    surface: string;
     /**
      * The view part of `id`, for a scheme that declares `render.surfaces`. It
      * holds the plain view id, not the percent-encoded form `id` carries. Not
@@ -177,7 +175,7 @@ export interface RenderFormatLayout {
      * when they are the same. Empty on the surface's other views, so a picker
      * filling a part field finds the part default on any surface. Absent for a
      * scheme whose formats are its outputs, which has one default,
-     * `defaultRenderFormat`.
+     * `defaultOutputFormat`.
      */
     defaultFor?: ProcessingRole[];
     /**
@@ -344,29 +342,29 @@ export interface SchemeMetaView {
      * the view the default scope's surface writes a marking with no role in,
      * which is its default for a whole.
      */
-    defaultRenderFormat?: string;
+    defaultOutputFormat?: string;
     /**
      * Resolved default render-format ID for part markings (the `part` role).
      * Taken from `roleFormats.part[0]`, falling back to
-     * `defaultRenderFormat`. Absent when the scheme has no parts.
+     * `defaultOutputFormat`. Absent when the scheme has no parts.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
      * of the default scope's surface's default for a part, from that
      * surface's `default`. It does not depend on `roleFormats`, which lists
      * the formats each role is read in and says nothing about output.
      */
-    defaultPartRenderFormat?: string;
+    defaultPartOutputFormat?: string;
     /**
      * Resolved default render-format ID for whole-document markings (the
      * `whole` role). Derived from `roleFormats.whole[0]`; falls back to
-     * `defaultRenderFormat`.
+     * `defaultOutputFormat`.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
      * of the default scope's surface's default for a whole, from that
-     * surface's `default`, the same way `defaultPartRenderFormat` is resolved
+     * surface's `default`, the same way `defaultPartOutputFormat` is resolved
      * for a part.
      */
-    defaultWholeRenderFormat?: string;
+    defaultWholeOutputFormat?: string;
     /** Named label presets: shorthand marking strings with display labels. */
     labelPresets?: Array<{
         /** Preset id, which `applyPreset` takes. */
@@ -493,17 +491,17 @@ export interface SchemePublicView {
      * address of the view the default scope's surface writes a marking with
      * no role in, which is its default for a whole.
      */
-    defaultRenderFormat?: string;
+    defaultOutputFormat?: string;
     /**
      * The default output for a part, absent without parts. Resolved as
-     * {@link SchemeMetaView.defaultPartRenderFormat} describes.
+     * {@link SchemeMetaView.defaultPartOutputFormat} describes.
      */
-    defaultPartRenderFormat?: string;
+    defaultPartOutputFormat?: string;
     /**
      * The default output for a whole. Resolved as
-     * {@link SchemeMetaView.defaultWholeRenderFormat} describes.
+     * {@link SchemeMetaView.defaultWholeOutputFormat} describes.
      */
-    defaultWholeRenderFormat?: string;
+    defaultWholeOutputFormat?: string;
     /** Every concept in the scheme, as display views. */
     concepts: ConceptView[];
     /** Every category in the scheme, in declared order. */
@@ -575,7 +573,7 @@ export interface CategoryView {
     id: string;
     /** Resolved human-readable label (always a plain string). */
     label: string;
-    /** Whether this category requires a concept on its own validation surface. */
+    /** Whether this category requires a concept when its scope is judged. */
     required?: boolean;
     /** Whether only one concept can be selected in this category. */
     single?: boolean;
@@ -704,8 +702,11 @@ export interface GuideRuleLink {
  * guide).
  */
 export interface GuideRuleView {
-    /** The rule id. */
-    id: string;
+    /**
+     * Identity of the rule in the guide or layer that supplied it. A selection
+     * pairs its ruleId with the enclosing guide's id.
+     */
+    rule: RuleReference;
     /** The rule's display name. */
     name: string;
     /** The rule's own reference in its guide, such as an item number. */
@@ -722,8 +723,9 @@ export interface GuideRuleView {
     /** True when the rule has a `when` condition and is activated by it. */
     isComputed: boolean;
     /**
-     * Labels like "IPv4 address", "CIDR block", already resolved via
-     * getMatcher.
+     * Labels the author supplied for the rule's top-level match entries,
+     * in declaration order. Skip entries with no label. Empty when none
+     * have a label.
      */
     matcherLabels: string[];
     /** Rules this compound rule references, in display order. */
@@ -774,7 +776,7 @@ export interface GuideMetaView {
  * Render-ready Handbook tree for a scheme: its concepts grouped under the
  * scheme's categories.
  */
-export interface SchemeViewResponse {
+export interface SchemeStructuralView {
     /** The scheme id. */
     id: string;
     /** The scheme's display name. */
@@ -812,7 +814,7 @@ export interface SchemeViewResponse {
  * Render-ready Guidebook tree for a guide: its rules grouped under the guide's
  * categories, with every compound rule in one `_compound` category at the end.
  */
-export interface GuideViewResponse {
+export interface GuideStructuralView {
     /** The guide id. */
     id: string;
     /** The guide's display name. */

@@ -38,7 +38,7 @@
             "type": "object"
         }
     },
-    "description": "A proven step toward a valid marking. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back and judges it the way it judges any input. A fix clears at least one error, the ones `resolves` names, and brings no error the marking did not already have. A fix that clears every error makes the marking valid; one that leaves an error standing is still offered, so an error nothing can fix, such as a value only the author can supply, never hides the fixes for the others.",
+    "description": "A whole marking the engine has proven clears the errors in `resolves` and adds none. The engine reads the replacement back and judges it the same way as the original. The marking becomes valid when the fix clears every error. A fix may leave errors for the author to address.",
     "properties": {
         "adds": {
             "description": "Concepts introduced by the correction.",
@@ -68,7 +68,7 @@
             "type": "string"
         },
         "resolves": {
-            "description": "The `ValidationError.id` of each error this step clears, in report order. Read these ids against the originating report. For a scan match that is its nested validation, and for an unread mark it is the mark itself. A finding left standing by this step can still have a fix of its own.",
+            "description": "The `ValidationError.id` of each error this fix clears, in report order. Read these ids against the originating report. For a scan match that is its nested validation, and for an unread mark it is the mark itself. An error left standing by this fix can still have a fix of its own.",
             "items": { "type": "string" },
             "minItems": 1,
             "type": "array",

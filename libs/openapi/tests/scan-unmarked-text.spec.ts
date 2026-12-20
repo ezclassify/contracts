@@ -27,7 +27,7 @@ ajv.addSchema({ ...spec, $id: specUri });
 
 const validator = (name: string) =>
     ajv.compile({ $ref: `${specUri}#/components/schemas/${name}` });
-const request = validator('CtxSchemeScanRequest');
+const request = validator('ContextSchemeScanRequest');
 const response = validator('ScanOutcome');
 
 const limits = { status: 'complete', regionsFound: 1 };

@@ -38,7 +38,7 @@ import type {
     GuideDeterminationInput,
     GuideSelection,
     GuideScanResult,
-    GuideViewResponse,
+    GuideStructuralView,
     ProcessResult,
     MarkingDocument,
     MarkingInput,
@@ -50,7 +50,7 @@ import type {
     ScanDocumentMarkings,
     ScanOutcome,
     Vocabulary,
-    SchemeViewResponse,
+    SchemeStructuralView,
     SuggestResult,
     SuggestResultsByCategory,
     ValidateResult,
@@ -77,10 +77,10 @@ export interface SchemeScope {
  * them in and a JSON object does not carry order. Which scope is the default
  * is the summary's `defaultScope`; no entry here marks it.
  */
-export type SchemeScopesResponse = SchemeScope[];
+export type SchemeScopes = SchemeScope[];
 
 /** Context scheme apply-preset request. */
-export interface ApplyPresetRequest {
+export interface ContextSchemeApplyPresetRequest {
     /** ID of the label preset to expand. */
     presetId: string;
     /**
@@ -178,17 +178,17 @@ export interface SchemeSummary {
      */
     scopeLabel?: string;
     /** The resolved output when the caller specifies neither a role nor a format. */
-    defaultRenderFormat?: string;
+    defaultOutputFormat?: string;
     /**
      * Resolved default output for a part. Absent if the scheme has no parts.
      * A scheme with render surfaces returns a `surface/view` address.
      */
-    defaultPartRenderFormat?: string;
+    defaultPartOutputFormat?: string;
     /**
      * Resolved default output for a whole. A scheme with render surfaces
      * returns a `surface/view` address. `roleFormats` lists readable formats.
      */
-    defaultWholeRenderFormat?: string;
+    defaultWholeOutputFormat?: string;
 }
 
 /**
@@ -199,7 +199,7 @@ export interface SchemeSummary {
 export type ReadyStatus = 'ready' | 'starting';
 
 /** Response body for GET /v1/ready */
-export interface ReadyResponse {
+export interface Readiness {
     /** Replica readiness state; see `ReadyStatus`. */
     status: ReadyStatus;
     /**
@@ -211,7 +211,7 @@ export interface ReadyResponse {
 }
 
 /** Response body for GET /v1/health */
-export interface HealthResponse {
+export interface Health {
     /** Always `"ok"` while the server is running. */
     status: 'ok';
     /** Engine package version exposed to clients. */
@@ -231,10 +231,19 @@ export interface HealthResponse {
 /** A request location, resource or operation-specific reason for a refusal. */
 export interface ErrorDetail {
     /**
-     * Machine-readable reason within the error code. For example, `required`
-     * identifies an omitted member. Document decisions use `unknown-finding`
-     * with `INVALID_INPUT`. A stale manual selection has
-     * `stale-manual-selection` with `CONFLICT`.
+     * Open set of reasons within a code. For an unfamiliar reason, use
+     * the code. A missing request member has reason `required` (400).
+     * An undeclared member or parameter has reason `undeclared-field`.
+     * A repeated JSON key or query parameter has reason `duplicate-key`.
+     * Both return 400. Use `field` for a body member and `parameter` for
+     * a query or path parameter.
+     *
+     * Both document operations can return 400 `INVALID_INPUT` with
+     * `empty-document`, `invalid-document-date`, `invalid-actor`,
+     * `invalid-reason`, `conflicting-guide-determination`,
+     * `conflicting-manual-selection` or `manual-selection-duplicates-finding`.
+     * Only a decision can return `unknown-finding` (400). Both operations
+     * return `stale-manual-selection` with 409 `CONFLICT`.
      */
     reason?: string;
     /**
@@ -286,7 +295,7 @@ export interface ErrorResponse {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/document/audit */
-export interface CtxDocumentAuditRequest {
+export interface ContextDocumentAuditRequest {
     /** Full document text to scan for markings. */
     text: string;
     /** Optional analyst decisions applied to nominations for this document. */
@@ -315,8 +324,8 @@ export interface CtxDocumentAuditRequest {
  * POST /v1/ctx/{ctxId}/{version?}/document/decision. The audit's members, with
  * the person deciding required, and the determination to record.
  */
-export interface CtxDocumentDecisionRequest
-    extends CtxDocumentAuditRequest {
+export interface ContextDocumentDecisionRequest
+    extends ContextDocumentAuditRequest {
     /**
      * The person deciding, as the host identified them. The runtime does not
      * verify it.
@@ -334,7 +343,7 @@ export interface CtxDocumentDecisionRequest
  * engine settles them together as one marking. An empty string with
  * assertions processes only those chosen facts.
  */
-export interface CtxSchemeProcessRequest {
+export interface ContextSchemeProcessRequest {
     /** Typed text. Supply this, `assertions` or both. */
     marking?: string;
     /**
@@ -365,8 +374,8 @@ export interface CtxSchemeProcessRequest {
     role?: ProcessingRole;
     /**
      * The containing whole for a part or the parts a whole must cover.
-     * Omitting `parts` judges a whole on its own. Even an empty `parts`
-     * list invokes the requirements for the whole of a document.
+     * Omitting `parts` judges a whole on its own. An empty `parts` list
+     * still applies the scheme's document-level requirements.
      */
     document?: MarkingDocument;
     /**
@@ -398,7 +407,7 @@ export interface CtxSchemeProcessRequest {
  * Supply `marking` text, chosen `assertions` or both, as on process.
  * Output lists, suggestions and named condition results belong to process.
  */
-export interface CtxSchemeExplainRequest {
+export interface ContextSchemeExplainRequest {
     /** Typed text. Supply this, `assertions` or both. */
     marking?: string;
     /**
@@ -426,8 +435,8 @@ export interface CtxSchemeExplainRequest {
     role?: ProcessingRole;
     /**
      * The containing whole for a part or the parts a whole must cover.
-     * Omitting `parts` judges a whole on its own. Even an empty `parts`
-     * list invokes the requirements for the whole of a document.
+     * Omitting `parts` judges a whole on its own. An empty `parts` list
+     * still applies the scheme's document-level requirements.
      */
     document?: MarkingDocument;
     /**
@@ -439,7 +448,7 @@ export interface CtxSchemeExplainRequest {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/scan */
-export interface CtxSchemeScanRequest {
+export interface ContextSchemeScanRequest {
     /** Text to scan for embedded markings. */
     text: string;
     /**
@@ -467,7 +476,7 @@ export interface CtxSchemeScanRequest {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/aggregate */
-export interface CtxSchemeAggregateRequest {
+export interface ContextSchemeAggregateRequest {
     /**
      * Array of marking strings to aggregate. Mutually exclusive with
      * `assertionSets`: supply exactly one.
@@ -518,7 +527,7 @@ export interface CtxSchemeAggregateRequest {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/check-coverage */
-export interface CtxSchemeCheckCoverageRequest {
+export interface ContextSchemeCheckCoverageRequest {
     /**
      * Whole marking to check. It must cover the facts the parts require
      * without adding anything the rollup cannot account for.
@@ -546,7 +555,7 @@ export interface CtxSchemeCheckCoverageRequest {
  * the marking as it does on process. Both operations use the same `scope`,
  * `role` and `document` semantics and return the same verdicts.
  */
-export interface CtxSchemeValidateRequest {
+export interface ContextSchemeValidateRequest {
     /** The marking as text. Provide this or `assertions`, never both. */
     marking?: string;
     /**
@@ -580,8 +589,8 @@ export interface CtxSchemeValidateRequest {
     role?: ProcessingRole;
     /**
      * The containing whole for a part or the parts a whole must cover.
-     * Omitting `parts` judges a whole on its own. Even an empty `parts`
-     * list invokes the requirements for the whole of a document.
+     * Omitting `parts` judges a whole on its own. An empty `parts` list
+     * still applies the scheme's document-level requirements.
      */
     document?: MarkingDocument;
     /**
@@ -593,7 +602,7 @@ export interface CtxSchemeValidateRequest {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/render */
-export interface CtxSchemeRenderRequest {
+export interface ContextSchemeRenderRequest {
     /** Assertions to render into a marking string. */
     assertions: Assertion[];
     /**
@@ -613,7 +622,7 @@ export interface CtxSchemeRenderRequest {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/diff */
-export interface CtxSchemeDiffRequest {
+export interface ContextSchemeDiffRequest {
     /** First marking string. */
     a: string;
     /** Second marking string. */
@@ -631,7 +640,7 @@ export interface CtxSchemeDiffRequest {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/notices */
-export interface CtxSchemeNoticesRequest {
+export interface ContextSchemeNoticesRequest {
     /**
      * Assertions from a prior process() call whose concept notices should be
      * collected.
@@ -649,7 +658,7 @@ export interface CtxSchemeNoticesRequest {
  * is facts with none chosen. Text typed beside facts already chosen is what
  * process answers, with `suggestFor`.
  */
-export interface CtxSchemeSuggestRequest {
+export interface ContextSchemeSuggestRequest {
     /**
      * The marking as text, which may be empty to ask for every option.
      * Provide this or `assertions`, never both.
@@ -688,7 +697,7 @@ export interface CtxSchemeSuggestRequest {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/suggest-for-categories */
-export interface CtxSchemeSuggestForCategoriesRequest {
+export interface ContextSchemeSuggestForCategoriesRequest {
     /**
      * The caller's full committed assertion set. Each category is answered as
      * if its own assertions were not present.
@@ -715,7 +724,7 @@ export interface CtxSchemeSuggestForCategoriesRequest {
  * Translate one source through a crosswalk. Supply exactly one of
  * `marking` and `assertions`.
  */
-export interface CtxCrosswalkTranslateRequest {
+export interface ContextCrosswalkTranslateRequest {
     /** Crosswalk artifact id declared by the context. */
     crosswalkId: string;
     /**
@@ -735,7 +744,7 @@ export interface CtxCrosswalkTranslateRequest {
  * assertions join the facts read from the text. Nonblank text must read
  * as one complete valid marking on its own.
  */
-export interface CtxAccessCheckRequest {
+export interface ContextAccessCheckRequest {
     /** Marking text to read using the Context's scheme. */
     marking?: string;
     /** Facts to include with any facts read from `marking`. */
@@ -751,7 +760,7 @@ export interface CtxAccessCheckRequest {
 }
 
 /** Describe requirements for text, assertions or both, as on access check. */
-export interface CtxAccessDescribeRequirementsRequest {
+export interface ContextAccessDescribeRequirementsRequest {
     /** Marking text to read using the Context's scheme. */
     marking?: string;
     /** Facts to include with any facts read from `marking`. */
@@ -808,7 +817,7 @@ export type ContextSchemeDiffResult = ContextOperationResult<DiffResult>;
 
 /** Context envelope returned by scheme structural view. */
 export type ContextSchemeViewResult =
-    ContextOperationResult<SchemeViewResponse>;
+    ContextOperationResult<SchemeStructuralView>;
 
 /** Context envelope returned by scheme notice collection. */
 export type ContextSchemeNoticesResult = ContextOperationResult<
@@ -862,10 +871,10 @@ export type ContextGuideEvaluationResult =
 
 /** Context envelope returned by guide structural view. */
 export type ContextGuideViewResult =
-    ContextOperationResult<GuideViewResponse>;
+    ContextOperationResult<GuideStructuralView>;
 
 /** POST /v1/ctx/{ctxId}/{version?}/guide/scan */
-export interface CtxGuideScanRequest {
+export interface ContextGuideScanRequest {
     /** Text to scan against the context's guides. */
     text: string;
     /**
@@ -880,7 +889,7 @@ export interface CtxGuideScanRequest {
  * Evaluate each guide's rules with its own dependencies and overrides,
  * then roll up their contributions separately for each target scheme.
  */
-export interface CtxGuideEvaluateRequest {
+export interface ContextGuideEvaluateRequest {
     /**
      * Selections grouped by guide. Use an empty `ruleIds` list to evaluate
      * a named guide with no rules selected.
@@ -903,7 +912,7 @@ export interface ContextVersions {
 }
 
 /** Component reference echoed in a `ContextDescription`. */
-export interface CtxComponentDescriptor {
+export interface ContextComponentDescriptor {
     /** Component id from the context declaration. */
     id: string;
     /** Requested version literal (concrete semver or 'latest'). */
@@ -911,7 +920,7 @@ export interface CtxComponentDescriptor {
     /** Concrete version after `latest` resolution. */
     resolvedVersion: string;
     /** Layers nested beneath this component, in composition order. */
-    layers?: CtxComponentDescriptor[];
+    layers?: ContextComponentDescriptor[];
 }
 
 /** Response body for GET /v1/ctx/{ctxId}/{version}: decomposed context. */
@@ -923,7 +932,7 @@ export interface ContextDescription {
     /** Optional human-readable description copied from the declaration. */
     description?: string;
     /** The composed scheme (base of the layer stack). */
-    scheme: CtxComponentDescriptor;
+    scheme: ContextComponentDescriptor;
     /**
      * Every scheme this Context holds, primary first, each with the selector
      * that addresses it.
@@ -935,17 +944,17 @@ export interface ContextDescription {
      */
     schemes: ContextSchemeDescriptor[];
     /** Guide components in precedence order, or omitted when none. */
-    guides?: CtxComponentDescriptor[];
+    guides?: ContextComponentDescriptor[];
     /**
      * Access policy component, or omitted when the context defines no access
      * doc.
      */
-    access?: CtxComponentDescriptor;
+    access?: ContextComponentDescriptor;
     /**
      * Crosswalk components in declaration order, or omitted when the context
      * declares none. A crosswalk the context follows at `latest` reports here
      * the concrete version that answered. This is provenance; the source and
      * target schemes and the reviewed mappings are on `crosswalk/describe`.
      */
-    crosswalks?: CtxComponentDescriptor[];
+    crosswalks?: ContextComponentDescriptor[];
 }
