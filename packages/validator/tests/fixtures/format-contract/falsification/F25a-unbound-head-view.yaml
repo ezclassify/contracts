@@ -14,12 +14,14 @@ scheme:
   name: 'F25a: unbound head view'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: program-required
+      all_of: [program]
   data:
     categories:
       - id: program
         label: Programs
         rollup: union
-        required: true
     concepts:
       - { id: PROGRAM_ROOT, name: Program root, views: { default: PROGRAM ROOT, abbreviated: PR }, categories: [program] }
       - id: PROGRAM_PART

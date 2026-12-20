@@ -40,13 +40,15 @@ scheme:
       label: Retention
   named_conditions:
     shared-with-partners: PARTNERS
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: sharing
         label: Sharing
         rollup: first

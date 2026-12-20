@@ -149,7 +149,7 @@
                     "type": "integer"
                 },
                 "categoryId": {
-                    "description": "Category the error concerns, when it has a single category.",
+                    "description": "Category the error concerns. Each missing category in `all_of` has its own error. A single error for an `any_of` group omits this field and `affectedConcepts`.",
                     "type": "string"
                 },
                 "didYouMean": {
@@ -164,7 +164,7 @@
                     "type": "string"
                 },
                 "kind": {
-                    "description": "Classifies the error. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
+                    "description": "Classifies the error. A rule failure has kind `rule`. A missing category or an unmet group has kind `required-category`. Both can carry an authored id. Other kinds include `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
                     "minLength": 1,
                     "type": "string"
                 },
@@ -178,7 +178,7 @@
                     "type": "integer"
                 },
                 "ruleId": {
-                    "description": "The authored rule's id, present only for a `rule` error.",
+                    "description": "Id of the authored rule or category requirement. Use `id` to identify this error.",
                     "type": "string"
                 }
             },

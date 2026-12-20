@@ -184,7 +184,7 @@
                     "type": "string"
                 },
                 "gated": {
-                    "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. A requirement never gates a concept; see `requires`.",
+                    "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. An ordinary requirement gives a hint in `requires`. Choices withheld until the marking is established are absent.",
                     "type": "boolean"
                 },
                 "group": {
@@ -576,7 +576,7 @@
             "description": "Renders of one state, one per output, keyed by output address.\n\nFor a scheme without `render.surfaces` the outputs are its formats, keyed by format id. For a scheme with them they are the views of its surfaces, keyed `surface/view` with each id percent-encoded, surfaces in declared order and each surface's views in theirs. Every view a surface's default names is one of its views, so a default has no entry of its own, and a format no view writes has none either.\n\nOn a process result it holds exactly the outputs the request named in `outputs`. An output that was asked for and could not write the state says so in its assessment rather than being left out, because a missing key would mean nobody asked for it."
         },
         "SuggestResult": {
-            "description": "What suggest answers: the concepts a picker may offer, and nothing about the marking itself.\n\nHow the current marking reads and whether it stands are what validate and process answer, and suggest does not repeat them. A caller that wants both in one round trip asks process for them with `suggestFor`.",
+            "description": "Choices a picker may offer. Omit the scope to ask about the complete marking. A named scope limits the answer to that scope.\n\nThe engine checks establishing requirements on the settled facts before asking about replacements. Until every applicable one holds, new choices are limited to their members (including alternatives for satisfied groups) and presets that establish the marking. A scope with no applicable establishing requirement has no such restriction.\n\nIf no establishing choice is available in the underlying picker, ordinary choices remain available. The engine decides this before filtering by search text or requested categories and before paging. An incomplete answer cannot trigger this fallback. Ordinary unmet requirements never withhold a choice. Absence from a suggestion list does not remove a fact or pending value. The caller may always submit text or assertions.\n\nHow the current marking reads and whether it stands are what validate and process answer, and suggest does not repeat them. A caller that wants both in one round trip asks process for them with `suggestFor`.",
             "properties": {
                 "suggestions": {
                     "description": "The concepts and label presets on offer, in display order.",
@@ -631,7 +631,7 @@
                     "description": "Resolved color of the preset marking, when available."
                 },
                 "gated": {
-                    "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. A requirement never gates a concept; see `requires`.",
+                    "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. An ordinary requirement gives a hint in `requires`. Choices withheld until the marking is established are absent.",
                     "type": "boolean"
                 },
                 "group": {
@@ -832,7 +832,7 @@
                     "type": "integer"
                 },
                 "categoryId": {
-                    "description": "Category the error concerns, when it has a single category.",
+                    "description": "Category the error concerns. Each missing category in `all_of` has its own error. A single error for an `any_of` group omits this field and `affectedConcepts`.",
                     "type": "string"
                 },
                 "didYouMean": {
@@ -847,7 +847,7 @@
                     "type": "string"
                 },
                 "kind": {
-                    "description": "Classifies the error. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
+                    "description": "Classifies the error. A rule failure has kind `rule`. A missing category or an unmet group has kind `required-category`. Both can carry an authored id. Other kinds include `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
                     "minLength": 1,
                     "type": "string"
                 },
@@ -861,7 +861,7 @@
                     "type": "integer"
                 },
                 "ruleId": {
-                    "description": "The authored rule's id, present only for a `rule` error.",
+                    "description": "Id of the authored rule or category requirement. Use `id` to identify this error.",
                     "type": "string"
                 }
             },

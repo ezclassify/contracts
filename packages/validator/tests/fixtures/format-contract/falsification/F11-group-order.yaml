@@ -12,12 +12,14 @@ scheme:
   name: 'F11: group order'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: owner-required
+      all_of: [owner]
   data:
     categories:
       - id: owner
         label: Owner
         rollup: union
-        required: true
       - id: level
         label: Level
         rollup: max

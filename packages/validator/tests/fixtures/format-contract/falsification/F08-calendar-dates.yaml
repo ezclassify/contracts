@@ -12,13 +12,15 @@ scheme:
   name: 'F08: calendar dates'
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
+  requirements:
+    - id: declass-required
+      all_of: [declass]
   data:
     categories:
       - id: declass
         label: Declassification instruction
         rollup: first
         single: true
-        required: true
     concepts:
       - id: DECLASS_DATE
         name: Specific date

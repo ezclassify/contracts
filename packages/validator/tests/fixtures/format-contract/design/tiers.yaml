@@ -19,12 +19,14 @@ scheme:
   scopes:
     - id: banner
       label: Banner
+  requirements:
+    - id: program-required
+      all_of: [program]
   data:
     categories:
       - id: program
         label: Programs
         rollup: union
-        required: true
     concepts:
       - id: PROGRAM_ROOT
         name: Program root

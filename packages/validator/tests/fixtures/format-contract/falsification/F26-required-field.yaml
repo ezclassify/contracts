@@ -20,13 +20,15 @@ scheme:
   name: 'F26: a required field'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: authority
         label: Authority
         rollup: union

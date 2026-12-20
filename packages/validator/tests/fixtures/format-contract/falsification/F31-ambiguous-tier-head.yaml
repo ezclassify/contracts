@@ -9,12 +9,14 @@ scheme:
   scopes:
     - id: banner
       label: Banner
+  requirements:
+    - id: program-required
+      all_of: [program]
   data:
     categories:
       - id: program
         label: Programs
         rollup: union
-        required: true
       - id: taxonomy
         label: Taxonomy
         rollup: union

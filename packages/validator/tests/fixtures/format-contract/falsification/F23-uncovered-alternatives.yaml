@@ -25,6 +25,9 @@ scheme:
       has: OWNER_PARTNER
     owner-present:
       category: owner
+  requirements:
+    - id: owner-required
+      all_of: [owner]
   data:
     categories:
       - id: level
@@ -34,7 +37,6 @@ scheme:
       - id: owner
         label: Owner
         rollup: union
-        required: true
     concepts:
       - { id: LEVEL_ONE, name: Level one, views: { default: ONE }, categories: [level] }
       - { id: OWNER_HOME, name: Home owner, views: { default: HOME }, categories: [owner] }

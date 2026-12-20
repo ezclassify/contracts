@@ -15,12 +15,14 @@ scheme:
   name: 'F03: overlapping bindings'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: handling-required
+      all_of: [handling]
   data:
     categories:
       - id: handling
         label: Handling
         rollup: union
-        required: true
     concepts:
       - { id: HANDLING_HEADER, name: Handling header, views: { default: HEAD }, categories: [handling] }
       - { id: HANDLING_A, name: Handling A, views: { default: HA }, categories: [handling] }

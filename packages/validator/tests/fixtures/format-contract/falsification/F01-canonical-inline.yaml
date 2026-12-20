@@ -8,13 +8,15 @@ scheme:
   name: 'F01: canonical inline'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: handling
         label: Handling
         rollup: union

@@ -29,13 +29,15 @@ scheme:
     shared-origin:
       is: count_gt 1
       category: owner
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: owner
         label: Owner
         rollup: union

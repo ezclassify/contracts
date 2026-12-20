@@ -17,13 +17,15 @@ scheme:
   name: 'F14b: exclusivity across a parent chain'
   default_scope: marking
   scopes: [{ id: marking, label: Marking }]
+  requirements:
+    - id: kind-required
+      all_of: [kind]
   data:
     categories:
       - id: kind
         label: Kind
         rollup: first
         single: true
-        required: true
     concepts:
       - id: BROAD
         name: Broad instruction

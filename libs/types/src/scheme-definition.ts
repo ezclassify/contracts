@@ -41,6 +41,10 @@ export type LayerRemovalDoc = Documented & (
           category: string;
       }
     | {
+          /** The id of the category requirement to remove. */
+          requirement: string;
+      }
+    | {
           /** The id of the scheme rule to remove. */
           rule: string;
       }
@@ -102,6 +106,7 @@ export type LayerRemovalDoc = Documented & (
  * | `concept_import`  | `data.concept_imports`  | yes       |
  * | `scope`           | `scopes`                | no        |
  * | `named_condition` | `named_conditions`      | no        |
+ * | `requirement`     | `requirements`          | yes       |
  * | `recognizer`      | `parse.recognizers`     | yes       |
  * | `repair_rule`     | `parse.normalize`       | yes       |
  * | `rollup_pipeline` | `rollup_pipelines`      | yes       |
@@ -129,6 +134,10 @@ export type LayerRemovalDoc = Documented & (
  * none. Views of that surface the layer does not list stay where they were.
  *
  * ## What a removal does to what names it
+ *
+ * A layer replaces a requirement by id. Removing a category narrows the
+ * requirement's list. Remove the requirement itself if no alternatives in
+ * its `any_of` remain, or the stack is refused.
  *
  * The stack behaves as if the removed element never existed, so whatever names
  * it is narrowed, not dropped. A rule loses the removed member of a set (`when`,
@@ -838,12 +847,6 @@ export interface CategoryDoc extends Documented {
      * shape is its concept's `text_input.encoding`.
      */
     format_hint?: string;
-    /**
-     * Require a concept when validating the surface that owns this category.
-     * Conditional requirements for the entire whole belong in
-     * `whole.required_categories`.
-     */
-    required?: boolean;
     /** When true, only one concept can be selected. */
     single?: boolean;
     /**
@@ -2295,36 +2298,106 @@ export interface RequiredWhenDoc extends Documented {
  */
 export type RoleRequirementDoc = boolean | RequiredWhenDoc;
 
-/** Categories the whole marking must carry while a condition holds. */
-export interface WholeCategoryRequirementDoc extends Documented {
+/** A test of facts. The requirement specifies which role it applies to. */
+interface RequirementPredicateDoc extends Omit<ConditionDoc, 'role'> {
+    role?: never;
+}
+
+/** One test in a requirement's condition. */
+type RequirementTestDoc = RequirementPredicateDoc | NamedConditionRefDoc | RequirementGroupDoc;
+
+/** The same condition operators as a rule, without role tests at any depth. */
+interface RequirementGroupDoc extends Omit<WhenQuantifierDoc, 'any' | 'all' | 'none'> {
+    /** At least one test holds. */
+    any?: RequirementTestDoc[];
+    /** Every test holds. */
+    all?: RequirementTestDoc[];
+    /** No test holds. */
+    none?: RequirementTestDoc[];
+}
+
+/** A condition on the whole's facts, including its contributors when supplied. */
+type RequirementWhenDoc = string | Array<string | RequirementTestDoc> | RequirementTestDoc;
+
+/** A category requirement that a layer can replace or remove by id. */
+interface RequirementBaseDoc extends Documented {
     /**
-     * Require these fields of a document's whole, not of every whole: when a
-     * whole is judged with its document's parts, and in a document audit,
-     * where any whole occurrence of the document may carry them. Omitted, they
-     * apply to every whole.
+     * Stable id reported as `ruleId` on errors from this requirement.
+     * @minLength 1
+     * @pattern ^[^_]
      */
-    document_only?: boolean;
+    id: string;
+    /** What to tell the author when the requirement is unmet. */
+    message?: string;
+    /** Source of the requirement. */
+    citation?: string;
+}
+
+/**
+ * Each listed category needs a settled fact. Missing categories each get an error.
+ */
+interface AllCategoriesDoc {
     /**
-     * Distinct category ids. The whole needs a concept in each one.
+     * Distinct category ids.
      * @minItems 1
      * @uniqueItems true
      */
-    categories: string[];
-    /**
-     * Test the whole's facts and any contributing parts using the condition
-     * syntax of `whole.required.when`, including named conditions. A presence
-     * test belongs only on a role requirement.
-     */
-    when: WhenDoc;
+    all_of: string[];
+    any_of?: never;
 }
+
+/**
+ * A settled fact in any listed category suffices. The categories can coexist.
+ * The group is judged only when the request covers every member's scope.
+ */
+interface AlternativeCategoriesDoc {
+    /**
+     * Distinct category ids.
+     * @minItems 1
+     * @uniqueItems true
+     */
+    any_of: string[];
+    all_of?: never;
+}
+
+/**
+ * Every applicable requirement must hold. Defaults and inferences count once
+ * settled. Rejected values and unrecognized text supply no facts.
+ *
+ * A marking requirement applies in either role. Ordinary requirements are
+ * skipped on an empty set of settled facts and on aggregate contributors.
+ * An establishing requirement applies even there. While any such requirement
+ * is unmet, the picker offers only establishing choices if any are available.
+ *
+ * A whole requirement applies to a whole, including a request with no role.
+ * A document requirement applies when judging a whole with parts (even an
+ * empty list) and in a document audit, where facts from separate occurrences
+ * of the whole can together satisfy it. Neither requires a whole to exist.
+ */
+export type CategoryRequirementDoc = RequirementBaseDoc &
+    (
+        | ((AllCategoriesDoc | AlternativeCategoriesDoc) & {
+              /** The requirement must hold for an input to establish a marking. */
+              establishes?: 'marking';
+              applies_to?: never;
+              when?: never;
+          })
+        | (AllCategoriesDoc & {
+              /** Judge this requirement on a whole or on its document. */
+              applies_to: 'whole' | 'document';
+              /** Omit to apply unconditionally. Named conditions may not test role. */
+              when?: RequirementWhenDoc;
+              establishes?: never;
+          })
+    );
 
 /**
  * What a scheme says about its wholes. Every scheme has wholes: a marking
  * that is not read as a part is a whole. Leaving the block out means a whole
  * is called "whole", is read in no listed format, and is never required.
  *
- * A layer inherits omitted fields. It appends `required_categories` to the
- * inherited requirements and replaces other fields it states. Its `required` may
+ * A layer inherits omitted fields and replaces the fields it states.
+ * Its `required` may
  * stay the same or require more than the stack below it (`false`, then
  * `{ when }`, then `true`), never less.
  * Two conditional requirements are the same only when they are equal.
@@ -2349,13 +2422,6 @@ export interface WholeBlockDoc extends Documented {
      * document with no whole is flagged.
      */
     required?: RoleRequirementDoc;
-    /**
-     * Conditions that require categories on a whole across all surfaces.
-     * Every matching entry applies, even when the caller selects a single
-     * surface. These conditions do not require a document to have a whole.
-     * @minItems 1
-     */
-    required_categories?: WholeCategoryRequirementDoc[];
 }
 
 /**
@@ -2586,16 +2652,22 @@ export interface SchemeBlock extends Documented {
         /** The scope's display label. */
         label: string;
     }>;
-    /** Categories, concepts, and concept imports. */
-    data: SchemeDataDoc;
-    /** Scheme rules: conditions and the actions they trigger. */
-    rules?: SchemeRuleDoc[];
     /**
      * Reusable `when` trees referenced with `{ named_condition: <id> }`. A
      * layer may also reference definitions inherited from its base and required
      * layers.
      */
     named_conditions?: Record<string, WhenDoc>;
+    /**
+     * Required categories for markings, wholes and documents. Each entry
+     * names the categories it requires with either `all_of` or `any_of`.
+     * @minItems 1
+     */
+    requirements?: CategoryRequirementDoc[];
+    /** Categories, concepts, and concept imports. */
+    data: SchemeDataDoc;
+    /** Scheme rules: conditions and the actions they trigger. */
+    rules?: SchemeRuleDoc[];
     /** Rollup pipelines for categories with `rollup: pipeline`. */
     rollup_pipelines?: RollupPipelineDoc[];
     /** Parse configuration. */

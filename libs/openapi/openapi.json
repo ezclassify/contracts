@@ -4111,7 +4111,7 @@
           },
           "required": {
             "type": "boolean",
-            "description": "Whether this category requires a concept when its scope is judged."
+            "description": "True when an unconditional marking requirement names this category in `all_of`. Membership in `any_of` alone does not require it."
           },
           "single": {
             "type": "boolean",
@@ -4150,9 +4150,10 @@
         },
         "required": [
           "id",
-          "label"
+          "label",
+          "required"
         ],
-        "description": "Resolved view of a scheme category, suitable for display and selection UIs.\n\nReturned by `SchemeEngineAdapter.listCategories()`. Field names mirror the YAML `CategoryDoc` shape so consumers reading the source YAML and calling the API see identical names."
+        "description": "Resolved view of a scheme category, suitable for display and selection UIs.\n\nReturned by `SchemeEngineAdapter.listCategories()` with resolved labels and requirements."
       },
       "CategoryViewMap": {
         "type": "object",
@@ -4578,7 +4579,7 @@
           },
           "gated": {
             "type": "boolean",
-            "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. A requirement never gates a concept; see `requires`."
+            "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. An ordinary requirement gives a hint in `requires`. Choices withheld until the marking is established are absent."
           },
           "requires": {
             "type": "array",
@@ -5492,7 +5493,7 @@
           },
           "scope": {
             "type": "string",
-            "description": "Scheme scope of the combined marking. Omit to judge every required category of the whole. The scope applies to the rollup only."
+            "description": "Scheme scope of the combined marking. Omit to judge every required category of the whole. The scope applies to the rollup only. Each contributor must satisfy its establishing requirements, even when empty. Ordinary category requirements apply to the rollup only."
           }
         },
         "additionalProperties": false,
@@ -6015,7 +6016,7 @@
           },
           "scope": {
             "type": "string",
-            "description": "Scheme scope to restrict suggestions to its concepts and categories."
+            "description": "Omit to ask about the complete marking. A named scope limits suggestions to its concepts and categories."
           }
         },
         "required": [
@@ -6064,7 +6065,7 @@
           },
           "scope": {
             "type": "string",
-            "description": "Scheme scope to restrict suggestions to its concepts and categories."
+            "description": "Omit to ask about the complete marking. A named scope limits suggestions to its concepts and categories."
           },
           "assertions": {
             "type": "array",
@@ -7000,7 +7001,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Category ids required by the whole conditions that hold for this document. Omitted when no condition requires a category."
+            "description": "Category ids required by the whole and document requirements that apply to this document, including categories already satisfied. Omitted when none apply."
           },
           "whole": {
             "type": "boolean",
@@ -7015,7 +7016,7 @@
           "whole",
           "part"
         ],
-        "description": "Marking requirements evaluated for this document from the scheme's whole.required and part.required. A whole is required only when its block says so; part is false under a scheme with no parts."
+        "description": "Marking requirements evaluated for this document. A whole is required only when its block says so; part is false under a scheme with no parts."
       },
       "DocumentOverallVerdict": {
         "type": "string",
@@ -9964,7 +9965,7 @@
           },
           "hasWholeCategoryRequirements": {
             "type": "boolean",
-            "description": "Whether the scheme names categories a whole marking must carry, under any condition. Which categories, and when, stay with the runtime."
+            "description": "True if the scheme declares category requirements for a whole or a document. A whole's rendered text may omit facts in another scope."
           },
           "vocabulary": {
             "$ref": "#/components/schemas/Vocabulary",
@@ -10066,7 +10067,7 @@
           "suggestions",
           "warnings"
         ],
-        "description": "What suggest answers: the concepts a picker may offer, and nothing about the marking itself.\n\nHow the current marking reads and whether it stands are what validate and process answer, and suggest does not repeat them. A caller that wants both in one round trip asks process for them with `suggestFor`."
+        "description": "Choices a picker may offer. Omit the scope to ask about the complete marking. A named scope limits the answer to that scope.\n\nThe engine checks establishing requirements on the settled facts before asking about replacements. Until every applicable one holds, new choices are limited to their members (including alternatives for satisfied groups) and presets that establish the marking. A scope with no applicable establishing requirement has no such restriction.\n\nIf no establishing choice is available in the underlying picker, ordinary choices remain available. The engine decides this before filtering by search text or requested categories and before paging. An incomplete answer cannot trigger this fallback. Ordinary unmet requirements never withhold a choice. Absence from a suggestion list does not remove a fact or pending value. The caller may always submit text or assertions.\n\nHow the current marking reads and whether it stands are what validate and process answer, and suggest does not repeat them. A caller that wants both in one round trip asks process for them with `suggestFor`."
       },
       "SuggestResultsByCategory": {
         "type": "object",
@@ -10571,12 +10572,12 @@
           },
           "kind": {
             "type": "string",
-            "description": "Classifies the error. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
+            "description": "Classifies the error. A rule failure has kind `rule`. A missing category or an unmet group has kind `required-category`. Both can carry an authored id. Other kinds include `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. The set is open. Display `message` for an unfamiliar kind.",
             "minLength": 1
           },
           "ruleId": {
             "type": "string",
-            "description": "The authored rule's id, present only for a `rule` error."
+            "description": "Id of the authored rule or category requirement. Use `id` to identify this error."
           },
           "partIndex": {
             "type": "integer",
@@ -10594,7 +10595,7 @@
           },
           "categoryId": {
             "type": "string",
-            "description": "Category the error concerns, when it has a single category."
+            "description": "Category the error concerns. Each missing category in `all_of` has its own error. A single error for an `any_of` group omits this field and `affectedConcepts`."
           },
           "affectedConcepts": {
             "type": "array",

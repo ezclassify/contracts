@@ -676,6 +676,33 @@ describe('compile-only plan walker', () => {
         );
     });
 
+    it('only unconditional all_of makes a particular field mandatory in every marking', () => {
+        const doc = load('falsification', 'D-separator-spelling.yaml');
+        const emptiness = (requirements: unknown[]) => {
+            doc.scheme.requirements = requirements;
+            return compilePlan(doc).formats[0].root.children.map(
+                (field: { canBeEmpty: boolean }) => field.canBeEmpty,
+            );
+        };
+        const id = 'handling-required';
+        const all_of = ['handling'];
+        expect(emptiness([{ id, all_of }])).toEqual([false, true]);
+        expect(emptiness([{ id, all_of, establishes: 'marking' }])).toEqual([
+            false,
+            true,
+        ]);
+        expect(emptiness([{ id, any_of: ['handling', 'owner'] }])).toEqual([
+            true,
+            true,
+        ]);
+        for (const applies_to of ['whole', 'document']) {
+            expect(emptiness([{ id, all_of, applies_to }])).toEqual([
+                true,
+                true,
+            ]);
+        }
+    });
+
     it('proves a branch pair exhaustive from a required category too', () => {
         // The third form of complementarity, and the one that is not syntactic:
         // the guards are two different concept assertions, not a predicate and
@@ -687,6 +714,7 @@ describe('compile-only plan walker', () => {
                 id: 'exhaustive-by-requiredness',
                 version: '1.0.0',
                 name: 'Exhaustive by requiredness',
+                requirements: [{ id: 'origin-required', all_of: ['origin'] }],
                 default_scope: 'banner',
                 scopes: [{ id: 'banner', label: 'Banner' }],
                 data: {
@@ -696,7 +724,6 @@ describe('compile-only plan walker', () => {
                             label: 'Origin',
                             rollup: 'first',
                             single: true,
-                            required: true,
                         },
                     ],
                     concepts: [
@@ -752,11 +779,7 @@ describe('compile-only plan walker', () => {
         // Removing requiredness admits a state selecting neither branch. The
         // finite format is still valid and emits no empty-match diagnostic.
         const optional = JSON.parse(JSON.stringify(document)) as Doc;
-        (
-            optional.scheme.data as {
-                categories: Array<{ required?: boolean }>;
-            }
-        ).categories[0].required = false;
+        delete optional.scheme.requirements;
         expect(diagnosticIds(optional)).toEqual([]);
     });
 

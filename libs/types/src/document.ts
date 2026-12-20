@@ -689,14 +689,14 @@ export interface DocumentPartAssessment extends TextSpan {
 }
 
 /**
- * Marking requirements evaluated for this document from the scheme's
- * whole.required and part.required. A whole is required only when its block
+ * Marking requirements evaluated for this document. A whole is required only when its block
  * says so; part is false under a scheme with no parts.
  */
 export interface DocumentMarkingRequirements {
     /**
-     * Category ids required by the whole conditions that hold for this
-     * document. Omitted when no condition requires a category.
+     * Category ids required by the whole and document requirements that
+     * apply to this document, including categories already satisfied.
+     * Omitted when none apply.
      */
     wholeCategories?: string[];
     /** Whether an authored document-wide marking is required. */

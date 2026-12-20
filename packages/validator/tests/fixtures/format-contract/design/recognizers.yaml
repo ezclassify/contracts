@@ -30,13 +30,15 @@ scheme:
           - group: 1
             field: reference
         message: A bracketed reference number is read as the reference field.
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: reference
         label: Reference
         rollup: union

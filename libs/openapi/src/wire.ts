@@ -124,8 +124,8 @@ export interface SchemeSummary {
      */
     hasParts: boolean;
     /**
-     * Whether the scheme names categories a whole marking must carry, under
-     * any condition. Which categories, and when, stay with the runtime.
+     * True if the scheme declares category requirements for a whole or
+     * a document. A whole's rendered text may omit facts in another scope.
      */
     hasWholeCategoryRequirements: boolean;
     /**
@@ -522,6 +522,8 @@ export interface ContextSchemeAggregateRequest {
     /**
      * Scheme scope of the combined marking. Omit to judge every required
      * category of the whole. The scope applies to the rollup only.
+     * Each contributor must satisfy its establishing requirements, even
+     * when empty. Ordinary category requirements apply to the rollup only.
      */
     scope?: string;
 }
@@ -681,7 +683,8 @@ export interface ContextSchemeSuggestRequest {
     /** Filter string to narrow suggestions. */
     filter?: string;
     /**
-     * Scheme scope to restrict suggestions to its concepts and categories.
+     * Omit to ask about the complete marking. A named scope limits
+     * suggestions to its concepts and categories.
      */
     scope?: string;
     /**
@@ -715,7 +718,8 @@ export interface ContextSchemeSuggestForCategoriesRequest {
      */
     outputFormat?: string;
     /**
-     * Scheme scope to restrict suggestions to its concepts and categories.
+     * Omit to ask about the complete marking. A named scope limits
+     * suggestions to its concepts and categories.
      */
     scope?: string;
 }

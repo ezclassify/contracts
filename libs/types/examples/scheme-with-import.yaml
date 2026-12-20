@@ -10,16 +10,18 @@ scheme:
     in the caveats category.
   named_conditions:
     internal_use: { category: classification, has: internal }
-  whole:
-    required_categories:
-      - categories: [caveats]
-        when: { named_condition: internal_use }
+  requirements:
+    - id: classification-required
+      all_of: [classification]
+    - id: internal-caveats-required
+      applies_to: whole
+      all_of: [caveats]
+      when: { named_condition: internal_use }
   data:
     categories:
       - id: classification
         label: Classification
         rollup: max
-        required: true
         single: true
       - id: caveats
         label: Caveats

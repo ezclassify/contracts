@@ -175,12 +175,21 @@ function indexDocument(scheme) {
         }
     }
     const required = new Map();
-    for (const [categoryId, category] of categories) {
-        if (category?.required !== true) continue;
-        required.set(
-            categoryId,
-            new Set((byCategory.get(categoryId) ?? []).map((one) => one.id)),
-        );
+    // Only a marking's all_of guarantees that a particular category
+    // has content. A group of alternatives can be satisfied elsewhere.
+    for (const requirement of scheme?.requirements ?? []) {
+        if (requirement?.applies_to || !Array.isArray(requirement?.all_of))
+            continue;
+        for (const categoryId of requirement.all_of) {
+            if (!categories.has(categoryId) || required.has(categoryId))
+                continue;
+            required.set(
+                categoryId,
+                new Set(
+                    (byCategory.get(categoryId) ?? []).map((one) => one.id),
+                ),
+            );
+        }
     }
     return {
         categories,
@@ -2380,7 +2389,9 @@ class PlanBuilder {
         // that writes it is empty in no state. Any other category can be
         // absent whatever the state, which is an unconditional emptiness and
         // the one the original check was written for.
-        const condition = category?.required === true ? NO_STATE : everyState();
+        const condition = this.index.required.has(categoryId)
+            ? NO_STATE
+            : everyState();
         this.emptyOf.set(node, condition);
         const wrapped = this.affix(node, field, path, context);
         this.emptyOf.set(wrapped, condition);

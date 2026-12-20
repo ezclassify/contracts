@@ -25,13 +25,15 @@ scheme:
     owner-is-not-home:
       none:
         - has: OWNER_HOME
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: owner
         label: Owner
         rollup: union

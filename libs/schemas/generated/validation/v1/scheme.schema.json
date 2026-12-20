@@ -174,10 +174,6 @@
                     "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E",
                     "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity."
                 },
-                "required": {
-                    "description": "Require a concept when validating the surface that owns this category. Conditional requirements for the entire whole belong in `whole.required_categories`.",
-                    "type": "boolean"
-                },
                 "rollup": {
                     "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`.",
                     "enum": [
@@ -420,6 +416,126 @@
                 }
             ],
             "description": "Category label: either a plain string or a view-keyed map.\n\nThe map form lets a category carry alternate labels per render format (e.g. `{ default: 'Access Tier', abbr: 'tier' }`)."
+        },
+        "CategoryRequirementDoc": {
+            "anyOf": [
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "all_of": {
+                            "description": "Distinct category ids.",
+                            "items": { "minLength": 1, "type": "string" },
+                            "minItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "citation": {
+                            "description": "Source of the requirement.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "establishes": {
+                            "const": "marking",
+                            "description": "The requirement must hold for an input to establish a marking.",
+                            "type": "string"
+                        },
+                        "id": {
+                            "description": "Stable id reported as `ruleId` on errors from this requirement.",
+                            "minLength": 1,
+                            "pattern": "^[^_]",
+                            "type": "string"
+                        },
+                        "message": {
+                            "description": "What to tell the author when the requirement is unmet.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["all_of", "id"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "any_of": {
+                            "description": "Distinct category ids.",
+                            "items": { "minLength": 1, "type": "string" },
+                            "minItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "citation": {
+                            "description": "Source of the requirement.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "establishes": {
+                            "const": "marking",
+                            "description": "The requirement must hold for an input to establish a marking.",
+                            "type": "string"
+                        },
+                        "id": {
+                            "description": "Stable id reported as `ruleId` on errors from this requirement.",
+                            "minLength": 1,
+                            "pattern": "^[^_]",
+                            "type": "string"
+                        },
+                        "message": {
+                            "description": "What to tell the author when the requirement is unmet.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["any_of", "id"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "all_of": {
+                            "description": "Distinct category ids.",
+                            "items": { "minLength": 1, "type": "string" },
+                            "minItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "applies_to": {
+                            "description": "Judge this requirement on a whole or on its document.",
+                            "enum": ["whole", "document"],
+                            "type": "string"
+                        },
+                        "citation": {
+                            "description": "Source of the requirement.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "id": {
+                            "description": "Stable id reported as `ruleId` on errors from this requirement.",
+                            "minLength": 1,
+                            "pattern": "^[^_]",
+                            "type": "string"
+                        },
+                        "message": {
+                            "description": "What to tell the author when the requirement is unmet.",
+                            "type": "string"
+                        },
+                        "when": {
+                            "$ref": "#/definitions/RequirementWhenDoc",
+                            "description": "Omit to apply unconditionally. Named conditions may not test role."
+                        }
+                    },
+                    "required": ["all_of", "applies_to", "id"],
+                    "type": "object"
+                }
+            ],
+            "description": "Every applicable requirement must hold. Defaults and inferences count once settled. Rejected values and unrecognized text supply no facts.\n\nA marking requirement applies in either role. Ordinary requirements are skipped on an empty set of settled facts and on aggregate contributors. An establishing requirement applies even there. While any such requirement is unmet, the picker offers only establishing choices if any are available.\n\nA whole requirement applies to a whole, including a request with no role. A document requirement applies when judging a whole with parts (even an empty list) and in a document audit, where facts from separate occurrences of the whole can together satisfy it. Neither requires a whole to exist."
         },
         "ChildrenOfSelectorDoc": {
             "additionalProperties": false,
@@ -1310,7 +1426,7 @@
         },
         "LayerBlockDoc": {
             "additionalProperties": false,
-            "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise, so layer-ness is never inferred from a combination of fields.\n\nBinding and ordering are the cross-family rules: see `LayerBinding`.\n\n## Three operations, the same for every element kind\n\n- Add: declare an element whose id the stack below does not hold, in the section it normally lives in.\n- Override: declare an element whose id the stack below already holds, complete. It replaces the one below in the same position.\n- Remove: name it in `removes`. It stays gone until a later layer names it in `restores`, which brings back the definition it had below.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA render surface and each of its views are separate elements. A layer that states a surface the stack below holds overrides what belongs to the surface itself, its `default`, which it replaces whole, a view id or a map by role, and treats every view it lists as an element of its own: the view is added, or it overrides the view below with the same `surface/view`, complete, `role`, `format`, `cases` and `also_read_in` together, so a case list is replaced and never extended, and a view restated without a role has none. Views of that surface the layer does not list stay where they were.\n\n## What a removal does to what names it\n\nThe stack behaves as if the removed element never existed, so whatever names it is narrowed, not dropped. A rule loses the removed member of a set (`when`, `target`, `rank`, `exclude`, `from`, a `with` table) and keeps the rest. A condition reads a removed concept as never present and a removed category as empty, and the surrounding `any`, `all` and `none` simplify around that. A concept that loses every category, or every parent, is removed. A rule is dropped only when its trigger can never hold, its target set is empty (an `exclusive` needs two members left), or the category it acts on is gone. Three actions keep a rule whose targets are gone. A `restrict` left with no targets stays and allows nothing in its category. A `require` or `require_any` that can no longer be met is never dropped: the stack takes its trigger away, or the stack is refused. A render format field bound to a removed element goes, along with any group or `joins` entry left with nothing to write. A view whose format is removed goes, as does a case or an `also_read_in` entry whose format is removed, and a surface left with no views goes too. A view takes its forms with it: when it goes, so does each format it names, as its `format`, in a case or in `also_read_in`, that no view left in the stack names. A restated view is not a removal: a format it stops naming that no other view in the stack names is refused at load, as any format no view names is, so the same layer removes that format or names it on a view. A surface that keeps some views but loses a view its default names, removed directly or with its format, is refused at load unless the same layer restates the surface with a default it still declares. A condition the removal leaves undecidable is refused at load with the element named; restate that element in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
+            "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise, so layer-ness is never inferred from a combination of fields.\n\nBinding and ordering are the cross-family rules: see `LayerBinding`.\n\n## Three operations, the same for every element kind\n\n- Add: declare an element whose id the stack below does not hold, in the section it normally lives in.\n- Override: declare an element whose id the stack below already holds, complete. It replaces the one below in the same position.\n- Remove: name it in `removes`. It stays gone until a later layer names it in `restores`, which brings back the definition it had below.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `requirement`     | `requirements`          | yes       | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA render surface and each of its views are separate elements. A layer that states a surface the stack below holds overrides what belongs to the surface itself, its `default`, which it replaces whole, a view id or a map by role, and treats every view it lists as an element of its own: the view is added, or it overrides the view below with the same `surface/view`, complete, `role`, `format`, `cases` and `also_read_in` together, so a case list is replaced and never extended, and a view restated without a role has none. Views of that surface the layer does not list stay where they were.\n\n## What a removal does to what names it\n\nA layer replaces a requirement by id. Removing a category narrows the requirement's list. Remove the requirement itself if no alternatives in its `any_of` remain, or the stack is refused.\n\nThe stack behaves as if the removed element never existed, so whatever names it is narrowed, not dropped. A rule loses the removed member of a set (`when`, `target`, `rank`, `exclude`, `from`, a `with` table) and keeps the rest. A condition reads a removed concept as never present and a removed category as empty, and the surrounding `any`, `all` and `none` simplify around that. A concept that loses every category, or every parent, is removed. A rule is dropped only when its trigger can never hold, its target set is empty (an `exclusive` needs two members left), or the category it acts on is gone. Three actions keep a rule whose targets are gone. A `restrict` left with no targets stays and allows nothing in its category. A `require` or `require_any` that can no longer be met is never dropped: the stack takes its trigger away, or the stack is refused. A render format field bound to a removed element goes, along with any group or `joins` entry left with nothing to write. A view whose format is removed goes, as does a case or an `also_read_in` entry whose format is removed, and a surface left with no views goes too. A view takes its forms with it: when it goes, so does each format it names, as its `format`, in a case or in `also_read_in`, that no view left in the stack names. A restated view is not a removal: a format it stops naming that no other view in the stack names is refused at load, as any format no view names is, so the same layer removes that format or names it on a view. A surface that keeps some views but loses a view its default names, removed directly or with its format, is refused at load unless the same layer restates the surface with a default it still declares. A condition the removal leaves undecidable is refused at load with the element named; restate that element in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
             "properties": {
                 "base": {
                     "$ref": "#/definitions/LayerDependency",
@@ -1375,6 +1491,21 @@
                         }
                     },
                     "required": ["category"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "requirement": {
+                            "description": "The id of the category requirement to remove.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["requirement"],
                     "type": "object"
                 },
                 {
@@ -1974,6 +2105,109 @@
             "required": ["when"],
             "type": "object"
         },
+        "RequirementGroupDoc": {
+            "additionalProperties": false,
+            "description": "The same condition operators as a rule, without role tests at any depth.",
+            "properties": {
+                "all": {
+                    "description": "Every test holds.",
+                    "items": { "$ref": "#/definitions/RequirementTestDoc" },
+                    "type": "array"
+                },
+                "any": {
+                    "description": "At least one test holds.",
+                    "items": { "$ref": "#/definitions/RequirementTestDoc" },
+                    "type": "array"
+                },
+                "category": {
+                    "description": "Category-shorthand: any concept in this category triggers the rule.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "none": {
+                    "description": "No test holds.",
+                    "items": { "$ref": "#/definitions/RequirementTestDoc" },
+                    "type": "array"
+                },
+                "quantifier": {
+                    "$ref": "#/definitions/RuleContributorQuantifier",
+                    "description": "Combine contributor results using any, all (default), or none. Valid only with target: contributors. A missing or empty contributor set never satisfies the block, including when quantifier is all or none."
+                },
+                "scope": {
+                    "description": "Restrict the contexts in which this `when` block applies. Recognized context names include `'render'` and `'suggest'`. Omit (or use the array form of `when:`) to apply in every context.",
+                    "items": { "type": "string" },
+                    "type": "array"
+                },
+                "target": {
+                    "const": "contributors",
+                    "description": "Evaluate the complete boolean expression separately for each contributor.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "RequirementPredicateDoc": {
+            "additionalProperties": false,
+            "description": "A test of facts. The requirement specifies which role it applies to.",
+            "properties": {
+                "category": {
+                    "description": "Category ID to evaluate against.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "has": {
+                    "description": "Shorthand: equivalent to `operator: has_concept, value: <concept-id>`.",
+                    "type": "string"
+                },
+                "is": {
+                    "description": "Combined operator+value shorthand (e.g. `'has_content'`, `'count_eq 1'`).",
+                    "type": "string"
+                },
+                "operator": {
+                    "$ref": "#/definitions/ConditionOperator",
+                    "description": "Explicit operator (used when `is`/`has` is not a fit)."
+                },
+                "target": {
+                    "$ref": "#/definitions/RuleConditionTarget",
+                    "description": "Which assertion set to evaluate: 'self' (default), 'whole' (the whole a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)."
+                },
+                "value": {
+                    "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.",
+                    "type": ["string", "number"]
+                }
+            },
+            "type": "object"
+        },
+        "RequirementTestDoc": {
+            "anyOf": [
+                { "$ref": "#/definitions/RequirementPredicateDoc" },
+                { "$ref": "#/definitions/NamedConditionRefDoc" },
+                { "$ref": "#/definitions/RequirementGroupDoc" }
+            ],
+            "description": "One test in a requirement's condition."
+        },
+        "RequirementWhenDoc": {
+            "anyOf": [
+                { "type": "string" },
+                {
+                    "items": {
+                        "anyOf": [
+                            { "type": "string" },
+                            { "$ref": "#/definitions/RequirementTestDoc" }
+                        ]
+                    },
+                    "type": "array"
+                },
+                { "$ref": "#/definitions/RequirementTestDoc" }
+            ],
+            "description": "A condition on the whole's facts, including its contributors when supplied."
+        },
         "RoleRequirementDoc": {
             "anyOf": [
                 { "type": "boolean" },
@@ -2324,6 +2558,12 @@
                 "render": {
                     "$ref": "#/definitions/RenderConfigDoc",
                     "description": "Render configuration."
+                },
+                "requirements": {
+                    "description": "Required categories for markings, wholes and documents. Each entry names the categories it requires with either `all_of` or `any_of`.",
+                    "items": { "$ref": "#/definitions/CategoryRequirementDoc" },
+                    "minItems": 1,
+                    "type": "array"
                 },
                 "rollup_pipelines": {
                     "description": "Rollup pipelines for categories with `rollup: pipeline`.",
@@ -2959,7 +3199,7 @@
         },
         "WholeBlockDoc": {
             "additionalProperties": false,
-            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer inherits omitted fields. It appends `required_categories` to the inherited requirements and replaces other fields it states. Its `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal.",
+            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer inherits omitted fields and replaces the fields it states. Its `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal.",
             "properties": {
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",
@@ -2978,43 +3218,8 @@
                 "required": {
                     "$ref": "#/definitions/RoleRequirementDoc",
                     "description": "Whether a document needs a whole marking: `true`, `false` (the default) or `{ when }`, which may test `{ present: part }`. While it holds, a document with no whole is flagged."
-                },
-                "required_categories": {
-                    "description": "Conditions that require categories on a whole across all surfaces. Every matching entry applies, even when the caller selects a single surface. These conditions do not require a document to have a whole.",
-                    "items": {
-                        "$ref": "#/definitions/WholeCategoryRequirementDoc"
-                    },
-                    "minItems": 1,
-                    "type": "array"
                 }
             },
-            "type": "object"
-        },
-        "WholeCategoryRequirementDoc": {
-            "additionalProperties": false,
-            "description": "Categories the whole marking must carry while a condition holds.",
-            "properties": {
-                "categories": {
-                    "description": "Distinct category ids. The whole needs a concept in each one.",
-                    "items": { "minLength": 1, "type": "string" },
-                    "minItems": 1,
-                    "type": "array",
-                    "uniqueItems": true
-                },
-                "document_only": {
-                    "description": "Require these fields of a document's whole, not of every whole: when a whole is judged with its document's parts, and in a document audit, where any whole occurrence of the document may carry them. Omitted, they apply to every whole.",
-                    "type": "boolean"
-                },
-                "documentation": {
-                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
-                    "type": "string"
-                },
-                "when": {
-                    "$ref": "#/definitions/WhenDoc",
-                    "description": "Test the whole's facts and any contributing parts using the condition syntax of `whole.required.when`, including named conditions. A presence test belongs only on a role requirement."
-                }
-            },
-            "required": ["categories", "when"],
             "type": "object"
         }
     },

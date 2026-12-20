@@ -16,13 +16,15 @@ scheme:
   name: 'F21: reserved literal collision'
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
+  requirements:
+    - id: source-required
+      all_of: [source]
   data:
     categories:
       - id: source
         label: Source
         rollup: first
         single: true
-        required: true
       - id: source_instruction
         label: Source instruction
         rollup: first

@@ -11,12 +11,14 @@ scheme:
   name: 'F18: tiers and groups'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: program-required
+      all_of: [program]
   data:
     categories:
       - id: program
         label: Programs
         rollup: union
-        required: true
       - id: handling
         label: Handling
         rollup: union

@@ -23,13 +23,15 @@ scheme:
         pattern: '\[alt ([0-9]{4})\]'
         format: banner
         binds: [{ group: 1, field: citation }]
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: reference
         label: Reference
         rollup: union

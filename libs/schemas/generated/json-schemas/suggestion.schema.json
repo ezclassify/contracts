@@ -40,7 +40,7 @@
                     "type": "string"
                 },
                 "gated": {
-                    "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. A requirement never gates a concept; see `requires`.",
+                    "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. An ordinary requirement gives a hint in `requires`. Choices withheld until the marking is established are absent.",
                     "type": "boolean"
                 },
                 "group": {
@@ -196,7 +196,7 @@
             "description": "Resolved color of the preset marking, when available."
         },
         "gated": {
-            "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. A requirement never gates a concept; see `requires`.",
+            "description": "True when this concept matches the active filter but cannot sit with what the marking holds: a forbidden combination or an exclusive choice. Gated suggestions are surfaced as non-selectable, explanatory rows so the user can see why the concept is unavailable. Only populated when the caller passes `includeGated: true` and a filter is active. An ordinary requirement gives a hint in `requires`. Choices withheld until the marking is established are absent.",
             "type": "boolean"
         },
         "group": {

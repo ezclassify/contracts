@@ -12,12 +12,14 @@ scheme:
   name: 'F17: deprecation'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: handling-required
+      all_of: [handling]
   data:
     categories:
       - id: handling
         label: Handling
         rollup: union
-        required: true
     concepts:
       - id: RETIRED_NO_REPLACEMENT
         name: Retired instruction

@@ -15,13 +15,15 @@ scheme:
   name: 'F04: unknown tail'
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
+  requirements:
+    - id: source-required
+      all_of: [source]
   data:
     categories:
       - id: source
         label: Source
         rollup: first
         single: true
-        required: true
     concepts:
       - id: SOURCE_CITATION
         name: A named source

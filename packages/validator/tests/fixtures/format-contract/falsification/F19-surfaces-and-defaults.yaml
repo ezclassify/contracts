@@ -18,13 +18,15 @@ scheme:
     read_in: [portion]
     read_with_whole: true
     required: true
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
         default_concept: LEVEL_OPEN
       - id: source
         label: Source

@@ -855,10 +855,9 @@ export interface SchemeEngineAdapter {
      * carries no fix paths and no corrections; an author's editor calls
      * {@link process}.
      *
-     * `options.scope` selects which categories marked `required: true`
-     * must be covered. Omit it to check all categories required for the role. A whole also
-     * needs every category required by a matching `whole.required_categories`
-     * condition, regardless of the selected scope.
+     * Omit `options.scope` to judge the complete marking for its role.
+     * A scoped request states that scope and, for document requirements,
+     * the scopes of any supplementary facts.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to validate against.
@@ -1134,12 +1133,11 @@ export interface SchemeEngineAdapter {
      * is typed beside facts already chosen is what process answers, with the
      * categories to offer options for named in `suggestFor`.
      *
-     * Every option a conflict does not forbid is offered. One that would
-     * bring a requirement carries the concepts it would newly require in
-     * `requires`, as a hint rather than a lock. `includeGated` asks for the
-     * concepts a filter matches but a conflict with the marking forbids: each
-     * comes back marked `gated`, so a picker can show why instead of an
-     * unexplained absence.
+     * Until the marking is established, the picker offers establishing
+     * choices when available. See {@link SuggestResult} for the scope and
+     * fallback behavior. Ordinary requirements give hints in `requires`.
+     * With a filter, `includeGated` also asks for matching concepts
+     * forbidden by conflicts. Those rows carry `gated`.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to suggest from.
@@ -1165,7 +1163,7 @@ export interface SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** Scheme scope in which to suggest concepts. */
+            /** Omit for suggestions across the complete marking, or name one scope. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -1196,7 +1194,7 @@ export interface SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** Scheme scope in which to suggest concepts. */
+            /** Omit for suggestions across the complete marking, or name one scope. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -1218,7 +1216,7 @@ export interface SchemeEngineAdapter {
      *
      * @param assertions - The committed assertions.
      * @param categoryIds - Ids of the categories to suggest for.
-     * @param options - Output format, surface and a cancellation signal.
+     * @param options - Output format, scope and a cancellation signal. Omit the scope for the complete marking.
      */
     suggestForCategories(
         assertions: Assertion[],
@@ -1257,12 +1255,10 @@ export interface SchemeEngineAdapter {
      * in. `valid` on the result describes the rollup, so `options.scope`
      * names the scheme scope for the combined whole.
      *
-     * - Omitted, the whole-marking required set is asked of the combined
-     *   result. A contributor that omits a required category is not faulted
-     *   for it; the rollup is faulted only when no contributor supplied it.
-     * - Given a scheme scope id, the rollup is judged against that surface's
-     *   required categories. Matching `whole.required_categories` conditions
-     *   apply to the rollup regardless of surface.
+     * Each contributor must satisfy its establishing requirements, even
+     * when empty. Ordinary category requirements are judged on the combined
+     * marking only. Omit the scope to judge the complete result, or name a
+     * scope for the rollup.
      *
      * @param markings - Marking texts to roll up.
      * @param schemeId - Scheme to aggregate in.
@@ -1827,7 +1823,7 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** Scheme scope in which to suggest concepts. */
+            /** Omit for suggestions across the complete marking, or name one scope. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -1851,7 +1847,7 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** Scheme scope in which to suggest concepts. */
+            /** Omit for suggestions across the complete marking, or name one scope. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -2272,7 +2268,7 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** Scheme scope in which to suggest concepts. */
+            /** Omit for suggestions across the complete marking, or name one scope. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -2296,7 +2292,7 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** Scheme scope in which to suggest concepts. */
+            /** Omit for suggestions across the complete marking, or name one scope. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
@@ -3069,7 +3065,7 @@ export interface RemoteContextSchemeEngineAdapter
              */
             outputFormat?: string;
             filter?: string;
-            /** Scheme scope in which to suggest concepts. */
+            /** Omit for suggestions across the complete marking, or name one scope. */
             scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;

@@ -19,13 +19,15 @@ scheme:
         type: case
         explanation: This grammar is written in upper case.
         correction: upper
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: handling
         label: Handling
         rollup: union

@@ -15,13 +15,15 @@ scheme:
   scopes:
     - id: marking
       label: Marking
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
     concepts:
       - { id: LEVEL_ONE, name: Level one, views: { default: ONE, structured: ONE }, categories: [level] }
   render:

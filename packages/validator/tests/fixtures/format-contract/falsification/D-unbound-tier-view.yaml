@@ -14,12 +14,14 @@ scheme:
   name: 'diagnostic: unbound tier view'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: program-required
+      all_of: [program]
   data:
     categories:
       - id: program
         label: Programs
         rollup: union
-        required: true
     concepts:
       - { id: PROGRAM_ROOT, name: Program root, views: { default: ROOT }, categories: [program] }
       - id: PROGRAM_PART

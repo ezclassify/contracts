@@ -2009,9 +2009,6 @@
                     "position_overrides": {
                         "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E"
                     },
-                    "required": {
-                        "type": "boolean"
-                    },
                     "rollup": {
                         "enum": [
                             "max",
@@ -2250,6 +2247,128 @@
                         },
                         "required": [
                             "default"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            },
+            "CategoryRequirementDoc": {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "all_of": {
+                                "items": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array",
+                                "uniqueItems": true
+                            },
+                            "citation": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "establishes": {
+                                "const": "marking",
+                                "type": "string"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "pattern": "^[^_]",
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "all_of",
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "any_of": {
+                                "items": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array",
+                                "uniqueItems": true
+                            },
+                            "citation": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "establishes": {
+                                "const": "marking",
+                                "type": "string"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "pattern": "^[^_]",
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "any_of",
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "all_of": {
+                                "items": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array",
+                                "uniqueItems": true
+                            },
+                            "applies_to": {
+                                "enum": [
+                                    "whole",
+                                    "document"
+                                ],
+                                "type": "string"
+                            },
+                            "citation": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "pattern": "^[^_]",
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "when": {
+                                "$ref": "#/definitions/RequirementWhenDoc"
+                            }
+                        },
+                        "required": [
+                            "all_of",
+                            "applies_to",
+                            "id"
                         ],
                         "type": "object"
                     }
@@ -3190,6 +3309,21 @@
                             "documentation": {
                                 "type": "string"
                             },
+                            "requirement": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "requirement"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
                             "rule": {
                                 "type": "string"
                             }
@@ -3797,6 +3931,115 @@
                 ],
                 "type": "object"
             },
+            "RequirementGroupDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "all": {
+                        "items": {
+                            "$ref": "#/definitions/RequirementTestDoc"
+                        },
+                        "type": "array"
+                    },
+                    "any": {
+                        "items": {
+                            "$ref": "#/definitions/RequirementTestDoc"
+                        },
+                        "type": "array"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "none": {
+                        "items": {
+                            "$ref": "#/definitions/RequirementTestDoc"
+                        },
+                        "type": "array"
+                    },
+                    "quantifier": {
+                        "$ref": "#/definitions/RuleContributorQuantifier"
+                    },
+                    "scope": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "target": {
+                        "const": "contributors",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RequirementPredicateDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "has": {
+                        "type": "string"
+                    },
+                    "is": {
+                        "type": "string"
+                    },
+                    "operator": {
+                        "$ref": "#/definitions/ConditionOperator"
+                    },
+                    "target": {
+                        "$ref": "#/definitions/RuleConditionTarget"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "number"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "RequirementTestDoc": {
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/RequirementPredicateDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/NamedConditionRefDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/RequirementGroupDoc"
+                    }
+                ]
+            },
+            "RequirementWhenDoc": {
+                "anyOf": [
+                    {
+                        "type": "string"
+                    },
+                    {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/definitions/RequirementTestDoc"
+                                }
+                            ]
+                        },
+                        "type": "array"
+                    },
+                    {
+                        "$ref": "#/definitions/RequirementTestDoc"
+                    }
+                ]
+            },
             "RoleRequirementDoc": {
                 "anyOf": [
                     {
@@ -4154,6 +4397,13 @@
                     },
                     "render": {
                         "$ref": "#/definitions/RenderConfigDoc"
+                    },
+                    "requirements": {
+                        "items": {
+                            "$ref": "#/definitions/CategoryRequirementDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
                     },
                     "rollup_pipelines": {
                         "items": {
@@ -4828,43 +5078,8 @@
                     },
                     "required": {
                         "$ref": "#/definitions/RoleRequirementDoc"
-                    },
-                    "required_categories": {
-                        "items": {
-                            "$ref": "#/definitions/WholeCategoryRequirementDoc"
-                        },
-                        "minItems": 1,
-                        "type": "array"
                     }
                 },
-                "type": "object"
-            },
-            "WholeCategoryRequirementDoc": {
-                "additionalProperties": false,
-                "properties": {
-                    "categories": {
-                        "items": {
-                            "minLength": 1,
-                            "type": "string"
-                        },
-                        "minItems": 1,
-                        "type": "array",
-                        "uniqueItems": true
-                    },
-                    "document_only": {
-                        "type": "boolean"
-                    },
-                    "documentation": {
-                        "type": "string"
-                    },
-                    "when": {
-                        "$ref": "#/definitions/WhenDoc"
-                    }
-                },
-                "required": [
-                    "categories",
-                    "when"
-                ],
                 "type": "object"
             }
         },

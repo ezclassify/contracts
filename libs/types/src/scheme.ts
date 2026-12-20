@@ -367,8 +367,9 @@ export interface ValidationError {
      */
     id: string;
     /**
-     * Classifies the error. `rule` identifies an authored rule failure.
-     * Engine findings include `required-category`, `single-category`,
+     * Classifies the error. A rule failure has kind `rule`. A missing
+     * category or an unmet group has kind `required-category`. Both can
+     * carry an authored id. Other kinds include `single-category`,
      * `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`,
      * `stand-in-requires-whole`, `unmatched-token`,
      * `missing-assertion-value` and `invalid-assertion-value`.
@@ -377,7 +378,7 @@ export interface ValidationError {
      * @minLength 1
      */
     kind: string;
-    /** The authored rule's id, present only for a `rule` error. */
+    /** Id of the authored rule or category requirement. Use `id` to identify this error. */
     ruleId?: string;
     /**
      * Zero-based position in the supplied parts when the error concerns
@@ -398,7 +399,11 @@ export interface ValidationError {
     assertionIndex?: number;
     /** What is wrong, in words a person can act on. */
     message: string;
-    /** Category the error concerns, when it has a single category. */
+    /**
+     * Category the error concerns. Each missing category in `all_of` has
+     * its own error. A single error for an `any_of` group omits this field
+     * and `affectedConcepts`.
+     */
     categoryId?: string;
     /**
      * Facts involved, qualified by category and value. An `invalid-assertion-value`
@@ -747,8 +752,9 @@ export interface ConceptSuggestion {
      * what the marking holds: a forbidden combination or an exclusive choice.
      * Gated suggestions are surfaced as non-selectable, explanatory rows so the
      * user can see why the concept is unavailable. Only populated when the
-     * caller passes `includeGated: true` and a filter is active. A requirement
-     * never gates a concept; see `requires`.
+     * caller passes `includeGated: true` and a filter is active. An ordinary
+     * requirement gives a hint in `requires`. Choices withheld until the
+     * marking is established are absent.
      */
     gated?: boolean;
     /**
@@ -768,8 +774,21 @@ export interface SuggestionRequirement {
 }
 
 /**
- * What suggest answers: the concepts a picker may offer, and nothing about the
- * marking itself.
+ * Choices a picker may offer. Omit the scope to ask about the complete
+ * marking. A named scope limits the answer to that scope.
+ *
+ * The engine checks establishing requirements on the settled facts before
+ * asking about replacements. Until every applicable one holds, new choices
+ * are limited to their members (including alternatives for satisfied groups)
+ * and presets that establish the marking. A scope with no applicable
+ * establishing requirement has no such restriction.
+ *
+ * If no establishing choice is available in the underlying picker, ordinary
+ * choices remain available. The engine decides this before filtering by
+ * search text or requested categories and before paging. An incomplete
+ * answer cannot trigger this fallback. Ordinary unmet requirements never
+ * withhold a choice. Absence from a suggestion list does not remove a fact
+ * or pending value. The caller may always submit text or assertions.
  *
  * How the current marking reads and whether it stands are what validate and
  * process answer, and suggest does not repeat them. A caller that wants both in
@@ -1271,8 +1290,7 @@ export interface ConditionalDefaultConcept {
  * A dimension of a marking (e.g., classification level, dissemination control,
  * or country code) that groups related concepts.
  *
- * Categories define the structural skeleton of a scheme. `required: true` makes
- * the category mandatory for a valid marking. `single: false` allows multiple
+ * The scheme declares its requirements separately. `single: false` allows multiple
  * concepts per category (e.g., country flags). `rollup` controls how multiple
  * parts are aggregated into a whole marking. `hierarchyRoot: true` grades the
  * category's concepts by severity `rank` when coverage is compared.
@@ -1289,13 +1307,7 @@ export interface Category {
     label: string;
     /** Additional display views (e.g. export format labels) keyed by view name */
     views?: ViewLabels;
-    /**
-     * Whether at least one concept must be selected in this category for a
-     * valid marking on the surface that owns the category.
-     *
-     * The caller selects that surface with `surface`. The scheme also checks
-     * `whole.required_categories` on every whole, regardless of surface.
-     */
+    /** True for a category named in an unconditional marking requirement's `all_of`. */
     required: boolean;
     /**
      * When true, only one concept can be selected in this category. When false,

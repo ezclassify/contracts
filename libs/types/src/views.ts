@@ -554,9 +554,8 @@ export interface SchemePublicView {
      */
     hasParts: boolean;
     /**
-     * Whether the scheme names categories a whole marking must carry, under
-     * any condition. It says nothing about which categories or when, so a UI
-     * can tell an author to expect them without learning the rule.
+     * True if the scheme declares category requirements for a whole or
+     * a document. A whole's rendered text may omit facts in another scope.
      */
     hasWholeCategoryRequirements: boolean;
 }
@@ -564,17 +563,18 @@ export interface SchemePublicView {
 /**
  * Resolved view of a scheme category, suitable for display and selection UIs.
  *
- * Returned by `SchemeEngineAdapter.listCategories()`. Field names mirror the
- * YAML `CategoryDoc` shape so consumers reading the source YAML and calling the
- * API see identical names.
+ * Returned by `SchemeEngineAdapter.listCategories()` with resolved labels and requirements.
  */
 export interface CategoryView {
     /** Unique category identifier. */
     id: string;
     /** Resolved human-readable label (always a plain string). */
     label: string;
-    /** Whether this category requires a concept when its scope is judged. */
-    required?: boolean;
+    /**
+     * True when an unconditional marking requirement names this category
+     * in `all_of`. Membership in `any_of` alone does not require it.
+     */
+    required: boolean;
     /** Whether only one concept can be selected in this category. */
     single?: boolean;
     /** Sort keys for this category, in priority order. */

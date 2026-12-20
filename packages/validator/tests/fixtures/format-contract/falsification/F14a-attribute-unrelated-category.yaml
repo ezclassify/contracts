@@ -16,6 +16,9 @@ scheme:
   name: 'F14a: exclusivity from an unwritten category'
   default_scope: marking
   scopes: [{ id: marking, label: Marking }]
+  requirements:
+    - id: dates-required
+      all_of: [dates]
   data:
     categories:
       - id: kind
@@ -25,7 +28,6 @@ scheme:
       - id: dates
         label: Dates
         rollup: union
-        required: true
     concepts:
       - id: REVIEW_DATE
         name: Review date

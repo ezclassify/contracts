@@ -15,13 +15,15 @@ scheme:
   scopes:
     - { id: authority, label: Authority }
     - { id: marking, label: Marking }
+  requirements:
+    - id: declass-required
+      all_of: [declass]
   data:
     categories:
       - id: declass
         label: Declassification instruction
         rollup: first
         single: true
-        required: true
       - id: declass_event_date
         label: Companion date
         rollup: first

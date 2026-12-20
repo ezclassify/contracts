@@ -12,10 +12,12 @@ scheme:
   scopes:
     - id: authority
       label: Authority
+  requirements:
+    - id: declass-required
+      all_of: [declass]
   data:
     categories:
       - id: declass
-        required: true
         label: Declassification instruction
         rollup: first
         single: true

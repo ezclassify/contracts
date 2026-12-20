@@ -16,12 +16,14 @@ scheme:
   name: 'diagnostic: a concept spelled as its own separator'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: handling-required
+      all_of: [handling]
   data:
     categories:
       - id: handling
         label: Handling
         rollup: union
-        required: true
       - id: owner
         label: Owner
         rollup: union

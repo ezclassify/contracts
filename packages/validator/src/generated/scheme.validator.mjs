@@ -38,10 +38,10 @@ var require_ucs2length = __commonJS({
 // scheme.validator.mjs
 var validate = validate10;
 var scheme_validator_default = validate10;
-var schema12 = { "additionalProperties": false, "description": "The body inside the top-level `scheme:` envelope.", "properties": { "data": { "$ref": "#/definitions/SchemeDataDoc", "description": "Categories, concepts, and concept imports." }, "default_scope": { "description": "The scope a marking is in when nothing names one: one of `scopes`, by id.\n\nRequired whenever a scheme declares at least one scope, and the only way to name the default: the scheme names its default scope once, as a surface names its default view. A layer may leave it out and keep the default of the stack it sits on, or state it to name another; a layer that gives the stack its first scopes names one.", "type": "string" }, "definition": { "description": "Official description or definition of this scheme.", "type": "string" }, "description": { "description": "Longer description of what this scheme covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "filters": { "description": "View filters.", "items": { "$ref": "#/definitions/FilterDoc" }, "type": "array" }, "guidance": { "description": "Usage notes, restrictions, or guidelines for this scheme.", "type": "string" }, "id": { "description": "Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection').", "type": "string" }, "layer": { "$ref": "#/definitions/LayerBlockDoc", "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise." }, "marking": { "description": "The whole marking of this scheme document, written in the scheme `marking_scheme` names. Every `marking` on an element of this document is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A scheme summary reports it unchanged for display.", "type": "string" }, "marking_scheme": { "anyOf": [{ "$ref": "#/definitions/MarkingSchemeRefDoc" }, { "const": "self", "type": "string" }], "description": "The scheme this document's markings are written in: a reference to another scheme, or `self` when this scheme marks itself.\n\nWith `self`, the markings are read against this scheme at this document's own version, so the id and version are not repeated and a version bump needs no edit here.\n\nAuthoring data only. Loading and compiling the scheme never read it, and no engine resolves the scheme it names." }, "name": { "description": "Human-readable scheme name.", "type": "string" }, "named_conditions": { "$ref": "#/definitions/Record%3Cstring%2CWhenDoc%3E", "description": "Reusable `when` trees referenced with `{ named_condition: <id> }`. A layer may also reference definitions inherited from its base and required layers." }, "parse": { "$ref": "#/definitions/ParseConfigDoc", "description": "Parse configuration." }, "part": { "$ref": "#/definitions/PartBlockDoc", "description": "Parts. Absent: this scheme has no parts." }, "provenance": { "$ref": "#/definitions/SchemeProvenanceDoc", "description": "Where this scheme records what guidance supplies." }, "render": { "$ref": "#/definitions/RenderConfigDoc", "description": "Render configuration." }, "rollup_pipelines": { "description": "Rollup pipelines for categories with `rollup: pipeline`.", "items": { "$ref": "#/definitions/RollupPipelineDoc" }, "type": "array" }, "rules": { "description": "Scheme rules: conditions and the actions they trigger.", "items": { "$ref": "#/definitions/SchemeRuleDoc" }, "type": "array" }, "scope_label": { "description": "Display label for the scope selector.", "type": "string" }, "scopes": { "description": "Scope definitions, in the order a selector offers them.", "items": { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scope id.", "type": "string" }, "label": { "description": "The scope's display label.", "type": "string" } }, "required": ["id", "label"], "type": "object" }, "type": "array" }, "tier": { "description": "Distribution tier this document belongs to. Names which catalog carries it; it grants nothing and is read by packaging, not by the engine.", "type": "string" }, "type": { "description": "What kind of document this is. Absent means `'scheme'`.\n\nThe single discriminator for layer-ness: `type: 'layer'` requires the `layer` block and `type: 'scheme'` forbids it, both enforced at load.\n\nEvery layerable family wears this same envelope; see `LayerBinding`.", "enum": ["scheme", "layer"], "type": "string" }, "ui": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E", "description": "UI metadata: the engine knows `label_presets`; other keys are opaque. `vocabulary` is a top-level SchemeBlock field, not a `ui` sub-key, so it is schema-validated the same way as guide's and access's." }, "version": { "description": "Semantic version (e.g. `3.0.0`, `20161231.0.0`).", "type": "string" }, "vocabulary": { "$ref": "#/definitions/VocabularyDoc", "description": 'Display words consulted by runtime UI components. Same shape and chokepoint as guide\'s and access\'s own top-level `vocabulary` block: an open map from a term key to a `{ singular, plural }` pair; a term with only `singular` takes `singular` with an `s` as its plural. Reserved scheme keys are `handbook`, which renames the scheme\'s reference surface, and `marking`, the word a document written in this scheme labels its `marking` fields with (a host shows "Marking" when the marking scheme declares none). A role\'s words are its block\'s `called`, so `whole` and `part` are not vocabulary keys. For example: `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.' }, "whole": { "$ref": "#/definitions/WholeBlockDoc", "description": "Wholes: what they are called, how they are read, and when one is required." } }, "required": ["id", "version", "name", "data"], "type": "object" };
+var schema12 = { "additionalProperties": false, "description": "The body inside the top-level `scheme:` envelope.", "properties": { "data": { "$ref": "#/definitions/SchemeDataDoc", "description": "Categories, concepts, and concept imports." }, "default_scope": { "description": "The scope a marking is in when nothing names one: one of `scopes`, by id.\n\nRequired whenever a scheme declares at least one scope, and the only way to name the default: the scheme names its default scope once, as a surface names its default view. A layer may leave it out and keep the default of the stack it sits on, or state it to name another; a layer that gives the stack its first scopes names one.", "type": "string" }, "definition": { "description": "Official description or definition of this scheme.", "type": "string" }, "description": { "description": "Longer description of what this scheme covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "filters": { "description": "View filters.", "items": { "$ref": "#/definitions/FilterDoc" }, "type": "array" }, "guidance": { "description": "Usage notes, restrictions, or guidelines for this scheme.", "type": "string" }, "id": { "description": "Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection').", "type": "string" }, "layer": { "$ref": "#/definitions/LayerBlockDoc", "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise." }, "marking": { "description": "The whole marking of this scheme document, written in the scheme `marking_scheme` names. Every `marking` on an element of this document is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A scheme summary reports it unchanged for display.", "type": "string" }, "marking_scheme": { "anyOf": [{ "$ref": "#/definitions/MarkingSchemeRefDoc" }, { "const": "self", "type": "string" }], "description": "The scheme this document's markings are written in: a reference to another scheme, or `self` when this scheme marks itself.\n\nWith `self`, the markings are read against this scheme at this document's own version, so the id and version are not repeated and a version bump needs no edit here.\n\nAuthoring data only. Loading and compiling the scheme never read it, and no engine resolves the scheme it names." }, "name": { "description": "Human-readable scheme name.", "type": "string" }, "named_conditions": { "$ref": "#/definitions/Record%3Cstring%2CWhenDoc%3E", "description": "Reusable `when` trees referenced with `{ named_condition: <id> }`. A layer may also reference definitions inherited from its base and required layers." }, "parse": { "$ref": "#/definitions/ParseConfigDoc", "description": "Parse configuration." }, "part": { "$ref": "#/definitions/PartBlockDoc", "description": "Parts. Absent: this scheme has no parts." }, "provenance": { "$ref": "#/definitions/SchemeProvenanceDoc", "description": "Where this scheme records what guidance supplies." }, "render": { "$ref": "#/definitions/RenderConfigDoc", "description": "Render configuration." }, "requirements": { "description": "Required categories for markings, wholes and documents. Each entry names the categories it requires with either `all_of` or `any_of`.", "items": { "$ref": "#/definitions/CategoryRequirementDoc" }, "minItems": 1, "type": "array" }, "rollup_pipelines": { "description": "Rollup pipelines for categories with `rollup: pipeline`.", "items": { "$ref": "#/definitions/RollupPipelineDoc" }, "type": "array" }, "rules": { "description": "Scheme rules: conditions and the actions they trigger.", "items": { "$ref": "#/definitions/SchemeRuleDoc" }, "type": "array" }, "scope_label": { "description": "Display label for the scope selector.", "type": "string" }, "scopes": { "description": "Scope definitions, in the order a selector offers them.", "items": { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scope id.", "type": "string" }, "label": { "description": "The scope's display label.", "type": "string" } }, "required": ["id", "label"], "type": "object" }, "type": "array" }, "tier": { "description": "Distribution tier this document belongs to. Names which catalog carries it; it grants nothing and is read by packaging, not by the engine.", "type": "string" }, "type": { "description": "What kind of document this is. Absent means `'scheme'`.\n\nThe single discriminator for layer-ness: `type: 'layer'` requires the `layer` block and `type: 'scheme'` forbids it, both enforced at load.\n\nEvery layerable family wears this same envelope; see `LayerBinding`.", "enum": ["scheme", "layer"], "type": "string" }, "ui": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E", "description": "UI metadata: the engine knows `label_presets`; other keys are opaque. `vocabulary` is a top-level SchemeBlock field, not a `ui` sub-key, so it is schema-validated the same way as guide's and access's." }, "version": { "description": "Semantic version (e.g. `3.0.0`, `20161231.0.0`).", "type": "string" }, "vocabulary": { "$ref": "#/definitions/VocabularyDoc", "description": 'Display words consulted by runtime UI components. Same shape and chokepoint as guide\'s and access\'s own top-level `vocabulary` block: an open map from a term key to a `{ singular, plural }` pair; a term with only `singular` takes `singular` with an `s` as its plural. Reserved scheme keys are `handbook`, which renames the scheme\'s reference surface, and `marking`, the word a document written in this scheme labels its `marking` fields with (a host shows "Marking" when the marking scheme declares none). A role\'s words are its block\'s `called`, so `whole` and `part` are not vocabulary keys. For example: `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.' }, "whole": { "$ref": "#/definitions/WholeBlockDoc", "description": "Wholes: what they are called, how they are read, and when one is required." } }, "required": ["id", "version", "name", "data"], "type": "object" };
 var func2 = Object.prototype.hasOwnProperty;
 var func4 = require_ucs2length().default;
-var schema14 = { "additionalProperties": false, "description": "A category: a dimension of a marking that groups related concepts.", "properties": { "citation": { "description": "Where in the governing document this category was read from. Free text, e.g. `2016 IC Markings Register, Table 3 row 24`.\n\nProvenance only: nothing parses it, matches on it, or renders it.", "type": "string" }, "collapse_groups": { "description": "When true, a group concept present together with every one of its members is rendered alone, with the members folded into it. A member named by `group_exclude` does not count toward that check. A group missing any member is rendered as stated, beside whichever members are present.", "type": "boolean" }, "default_concept": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/ConditionalDefaultConceptDoc" }], "description": "Default concept when this category is empty; a string is unconditional." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "format_hint": { "description": "Advisory shape of this category's free-text values, for a host that wants to hint at the expected form in an input box. Provenance and UI only: nothing parses it, matches on it, or validates against it. A value's real shape is its concept's `text_input.encoding`.", "type": "string" }, "group_exclude": { "description": 'Concept ID excluded from the "all members present" check for collapse.', "type": "string" }, "hierarchy_root": { "description": "When true, the category grades its concepts by severity `rank`: every concept it grades must declare one or the scheme fails to load, and a coverage comparison counts a whole-marking concept here as covering a part's concept of equal or lower rank. It does not change rendering.", "type": "boolean" }, "id": { "description": "Unique category identifier.", "type": "string" }, "label": { "$ref": "#/definitions/CategoryLabelDoc", "description": "Human-readable label for UI display." }, "marking": { "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "position": { "description": "Position of the category within the rendered output (lower = earlier).\n\nAny number, not only a whole one: a fraction is how a category is slotted between two others without renumbering the rest.", "type": "number" }, "position_overrides": { "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E", "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity." }, "required": { "description": "Require a concept when validating the surface that owns this category. Conditional requirements for the entire whole belong in `whole.required_categories`.", "type": "boolean" }, "rollup": { "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`.", "enum": ["max", "min", "union", "intersection", "first", "pipeline"], "type": "string" }, "scopes": { "description": "Scope IDs this category is visible in.", "items": { "type": "string" }, "type": "array" }, "single": { "description": "When true, only one concept can be selected.", "type": "boolean" }, "sort": { "anyOf": [{ "const": "position", "type": "string" }, { "const": "alphabetical", "type": "string" }, { "items": { "enum": ["position", "alphabetical"], "type": "string" }, "type": "array" }], "description": "Sort order for concepts within this category during rendering." } }, "required": ["id", "label", "rollup"], "type": "object" };
+var schema14 = { "additionalProperties": false, "description": "A category: a dimension of a marking that groups related concepts.", "properties": { "citation": { "description": "Where in the governing document this category was read from. Free text, e.g. `2016 IC Markings Register, Table 3 row 24`.\n\nProvenance only: nothing parses it, matches on it, or renders it.", "type": "string" }, "collapse_groups": { "description": "When true, a group concept present together with every one of its members is rendered alone, with the members folded into it. A member named by `group_exclude` does not count toward that check. A group missing any member is rendered as stated, beside whichever members are present.", "type": "boolean" }, "default_concept": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/ConditionalDefaultConceptDoc" }], "description": "Default concept when this category is empty; a string is unconditional." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "format_hint": { "description": "Advisory shape of this category's free-text values, for a host that wants to hint at the expected form in an input box. Provenance and UI only: nothing parses it, matches on it, or validates against it. A value's real shape is its concept's `text_input.encoding`.", "type": "string" }, "group_exclude": { "description": 'Concept ID excluded from the "all members present" check for collapse.', "type": "string" }, "hierarchy_root": { "description": "When true, the category grades its concepts by severity `rank`: every concept it grades must declare one or the scheme fails to load, and a coverage comparison counts a whole-marking concept here as covering a part's concept of equal or lower rank. It does not change rendering.", "type": "boolean" }, "id": { "description": "Unique category identifier.", "type": "string" }, "label": { "$ref": "#/definitions/CategoryLabelDoc", "description": "Human-readable label for UI display." }, "marking": { "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "position": { "description": "Position of the category within the rendered output (lower = earlier).\n\nAny number, not only a whole one: a fraction is how a category is slotted between two others without renumbering the rest.", "type": "number" }, "position_overrides": { "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E", "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity." }, "rollup": { "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`.", "enum": ["max", "min", "union", "intersection", "first", "pipeline"], "type": "string" }, "scopes": { "description": "Scope IDs this category is visible in.", "items": { "type": "string" }, "type": "array" }, "single": { "description": "When true, only one concept can be selected.", "type": "boolean" }, "sort": { "anyOf": [{ "const": "position", "type": "string" }, { "const": "alphabetical", "type": "string" }, { "items": { "enum": ["position", "alphabetical"], "type": "string" }, "type": "array" }], "description": "Sort order for concepts within this category during rendering." } }, "required": ["id", "label", "rollup"], "type": "object" };
 var schema17 = { "additionalProperties": false, "description": "A single condition in a `when:` block.\n\nEvery condition names its category with `category`, wherever the `when:` sits: a rule, a category default, a render format, a rollup pipeline or a filter. The shorthand `is:` packs an operator+value into one string (e.g. `'has_content'`, `'count_eq 1'`). `has:` is shorthand for `operator: has_concept, value: <id>`.", "properties": { "category": { "description": "Category ID to evaluate against.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "has": { "description": "Shorthand: equivalent to `operator: has_concept, value: <concept-id>`.", "type": "string" }, "is": { "description": "Combined operator+value shorthand (e.g. `'has_content'`, `'count_eq 1'`).", "type": "string" }, "operator": { "$ref": "#/definitions/ConditionOperator", "description": "Explicit operator (used when `is`/`has` is not a fit)." }, "role": { "$ref": "#/definitions/ProcessingRole", "description": "Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block." }, "target": { "$ref": "#/definitions/RuleConditionTarget", "description": "Which assertion set to evaluate: 'self' (default), 'whole' (the whole a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)." }, "value": { "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.", "type": ["string", "number"] } }, "type": "object" };
 var schema18 = { "description": "Comparison operator for a structured `when:` condition.", "enum": ["has_content", "has_concept", "not_has_concept", "every_has_concept", "any_lacks_concept", "count_gt", "count_gte", "count_eq", "count_lt", "count_lte", "min_rank", "subset_of", "shares_concept_with"], "type": "string" };
 var schema19 = { "description": "Structural role of a marking within a processing operation.", "enum": ["whole", "part"], "type": "string" };
@@ -1244,9 +1244,10 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.required !== void 0) {
-      if (typeof data.required !== "boolean") {
-        const err23 = { instancePath: instancePath + "/required", schemaPath: "#/properties/required/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+    if (data.rollup !== void 0) {
+      let data15 = data.rollup;
+      if (typeof data15 !== "string") {
+        const err23 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err23];
         } else {
@@ -1254,11 +1255,8 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-    }
-    if (data.rollup !== void 0) {
-      let data16 = data.rollup;
-      if (typeof data16 !== "string") {
-        const err24 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      if (!(data15 === "max" || data15 === "min" || data15 === "union" || data15 === "intersection" || data15 === "first" || data15 === "pipeline")) {
+        const err24 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/enum", keyword: "enum", params: { allowedValues: schema14.properties.rollup.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err24];
         } else {
@@ -1266,33 +1264,35 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      if (!(data16 === "max" || data16 === "min" || data16 === "union" || data16 === "intersection" || data16 === "first" || data16 === "pipeline")) {
-        const err25 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/enum", keyword: "enum", params: { allowedValues: schema14.properties.rollup.enum }, message: "must be equal to one of the allowed values" };
-        if (vErrors === null) {
-          vErrors = [err25];
-        } else {
-          vErrors.push(err25);
-        }
-        errors++;
-      }
     }
     if (data.scopes !== void 0) {
-      let data17 = data.scopes;
-      if (Array.isArray(data17)) {
-        const len0 = data17.length;
+      let data16 = data.scopes;
+      if (Array.isArray(data16)) {
+        const len0 = data16.length;
         for (let i0 = 0; i0 < len0; i0++) {
-          if (typeof data17[i0] !== "string") {
-            const err26 = { instancePath: instancePath + "/scopes/" + i0, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (typeof data16[i0] !== "string") {
+            const err25 = { instancePath: instancePath + "/scopes/" + i0, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err26];
+              vErrors = [err25];
             } else {
-              vErrors.push(err26);
+              vErrors.push(err25);
             }
             errors++;
           }
         }
       } else {
-        const err27 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err26 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err26];
+        } else {
+          vErrors.push(err26);
+        }
+        errors++;
+      }
+    }
+    if (data.single !== void 0) {
+      if (typeof data.single !== "boolean") {
+        const err27 = { instancePath: instancePath + "/single", schemaPath: "#/properties/single/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
         if (vErrors === null) {
           vErrors = [err27];
         } else {
@@ -1301,9 +1301,13 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.single !== void 0) {
-      if (typeof data.single !== "boolean") {
-        const err28 = { instancePath: instancePath + "/single", schemaPath: "#/properties/single/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+    if (data.sort !== void 0) {
+      let data19 = data.sort;
+      const _errs52 = errors;
+      let valid10 = false;
+      const _errs53 = errors;
+      if (typeof data19 !== "string") {
+        const err28 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err28];
         } else {
@@ -1311,14 +1315,8 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-    }
-    if (data.sort !== void 0) {
-      let data20 = data.sort;
-      const _errs54 = errors;
-      let valid10 = false;
-      const _errs55 = errors;
-      if (typeof data20 !== "string") {
-        const err29 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      if ("position" !== data19) {
+        const err29 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/const", keyword: "const", params: { allowedValue: "position" }, message: "must be equal to constant" };
         if (vErrors === null) {
           vErrors = [err29];
         } else {
@@ -1326,21 +1324,21 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      if ("position" !== data20) {
-        const err30 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/const", keyword: "const", params: { allowedValue: "position" }, message: "must be equal to constant" };
-        if (vErrors === null) {
-          vErrors = [err30];
-        } else {
-          vErrors.push(err30);
-        }
-        errors++;
-      }
-      var _valid2 = _errs55 === errors;
+      var _valid2 = _errs53 === errors;
       valid10 = valid10 || _valid2;
       if (!valid10) {
-        const _errs57 = errors;
-        if (typeof data20 !== "string") {
-          const err31 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const _errs55 = errors;
+        if (typeof data19 !== "string") {
+          const err30 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err30];
+          } else {
+            vErrors.push(err30);
+          }
+          errors++;
+        }
+        if ("alphabetical" !== data19) {
+          const err31 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/const", keyword: "const", params: { allowedValue: "alphabetical" }, message: "must be equal to constant" };
           if (vErrors === null) {
             vErrors = [err31];
           } else {
@@ -1348,25 +1346,25 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
-        if ("alphabetical" !== data20) {
-          const err32 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/const", keyword: "const", params: { allowedValue: "alphabetical" }, message: "must be equal to constant" };
-          if (vErrors === null) {
-            vErrors = [err32];
-          } else {
-            vErrors.push(err32);
-          }
-          errors++;
-        }
-        var _valid2 = _errs57 === errors;
+        var _valid2 = _errs55 === errors;
         valid10 = valid10 || _valid2;
         if (!valid10) {
-          const _errs59 = errors;
-          if (Array.isArray(data20)) {
-            const len1 = data20.length;
+          const _errs57 = errors;
+          if (Array.isArray(data19)) {
+            const len1 = data19.length;
             for (let i1 = 0; i1 < len1; i1++) {
-              let data21 = data20[i1];
-              if (typeof data21 !== "string") {
-                const err33 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              let data20 = data19[i1];
+              if (typeof data20 !== "string") {
+                const err32 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err32];
+                } else {
+                  vErrors.push(err32);
+                }
+                errors++;
+              }
+              if (!(data20 === "position" || data20 === "alphabetical")) {
+                const err33 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/enum", keyword: "enum", params: { allowedValues: schema14.properties.sort.anyOf[2].items.enum }, message: "must be equal to one of the allowed values" };
                 if (vErrors === null) {
                   vErrors = [err33];
                 } else {
@@ -1374,42 +1372,33 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
                 }
                 errors++;
               }
-              if (!(data21 === "position" || data21 === "alphabetical")) {
-                const err34 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/enum", keyword: "enum", params: { allowedValues: schema14.properties.sort.anyOf[2].items.enum }, message: "must be equal to one of the allowed values" };
-                if (vErrors === null) {
-                  vErrors = [err34];
-                } else {
-                  vErrors.push(err34);
-                }
-                errors++;
-              }
             }
           } else {
-            const err35 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/2/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            const err34 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/2/type", keyword: "type", params: { type: "array" }, message: "must be array" };
             if (vErrors === null) {
-              vErrors = [err35];
+              vErrors = [err34];
             } else {
-              vErrors.push(err35);
+              vErrors.push(err34);
             }
             errors++;
           }
-          var _valid2 = _errs59 === errors;
+          var _valid2 = _errs57 === errors;
           valid10 = valid10 || _valid2;
         }
       }
       if (!valid10) {
-        const err36 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+        const err35 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err36];
+          vErrors = [err35];
         } else {
-          vErrors.push(err36);
+          vErrors.push(err35);
         }
         errors++;
       } else {
-        errors = _errs54;
+        errors = _errs52;
         if (vErrors !== null) {
-          if (_errs54) {
-            vErrors.length = _errs54;
+          if (_errs52) {
+            vErrors.length = _errs52;
           } else {
             vErrors = null;
           }
@@ -1417,11 +1406,11 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   } else {
-    const err37 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err36 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err37];
+      vErrors = [err36];
     } else {
-      vErrors.push(err37);
+      vErrors.push(err36);
     }
     errors++;
   }
@@ -4357,8 +4346,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
             if (!valid5) {
               const _errs26 = errors;
               if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                if (data3.rule === void 0) {
-                  const err16 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
+                if (data3.requirement === void 0) {
+                  const err16 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/required", keyword: "required", params: { missingProperty: "requirement" }, message: "must have required property 'requirement'" };
                   if (vErrors === null) {
                     vErrors = [err16];
                   } else {
@@ -4367,7 +4356,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                   errors++;
                 }
                 for (const key3 in data3) {
-                  if (!(key3 === "documentation" || key3 === "rule")) {
+                  if (!(key3 === "documentation" || key3 === "requirement")) {
                     const err17 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
                     if (vErrors === null) {
                       vErrors = [err17];
@@ -4388,9 +4377,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                     errors++;
                   }
                 }
-                if (data3.rule !== void 0) {
-                  if (typeof data3.rule !== "string") {
-                    const err19 = { instancePath: instancePath + "/removes/" + i0 + "/rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (data3.requirement !== void 0) {
+                  if (typeof data3.requirement !== "string") {
+                    const err19 = { instancePath: instancePath + "/removes/" + i0 + "/requirement", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/properties/requirement/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                     if (vErrors === null) {
                       vErrors = [err19];
                     } else {
@@ -4413,8 +4402,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
               if (!valid5) {
                 const _errs33 = errors;
                 if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                  if (data3.recognizer === void 0) {
-                    const err21 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "recognizer" }, message: "must have required property 'recognizer'" };
+                  if (data3.rule === void 0) {
+                    const err21 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
                     if (vErrors === null) {
                       vErrors = [err21];
                     } else {
@@ -4423,7 +4412,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                     errors++;
                   }
                   for (const key4 in data3) {
-                    if (!(key4 === "documentation" || key4 === "recognizer")) {
+                    if (!(key4 === "documentation" || key4 === "rule")) {
                       const err22 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
                       if (vErrors === null) {
                         vErrors = [err22];
@@ -4444,9 +4433,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                       errors++;
                     }
                   }
-                  if (data3.recognizer !== void 0) {
-                    if (typeof data3.recognizer !== "string") {
-                      const err24 = { instancePath: instancePath + "/removes/" + i0 + "/recognizer", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/properties/recognizer/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (data3.rule !== void 0) {
+                    if (typeof data3.rule !== "string") {
+                      const err24 = { instancePath: instancePath + "/removes/" + i0 + "/rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                       if (vErrors === null) {
                         vErrors = [err24];
                       } else {
@@ -4469,8 +4458,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                 if (!valid5) {
                   const _errs40 = errors;
                   if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                    if (data3.repair_rule === void 0) {
-                      const err26 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/required", keyword: "required", params: { missingProperty: "repair_rule" }, message: "must have required property 'repair_rule'" };
+                    if (data3.recognizer === void 0) {
+                      const err26 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/required", keyword: "required", params: { missingProperty: "recognizer" }, message: "must have required property 'recognizer'" };
                       if (vErrors === null) {
                         vErrors = [err26];
                       } else {
@@ -4479,7 +4468,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                       errors++;
                     }
                     for (const key5 in data3) {
-                      if (!(key5 === "documentation" || key5 === "repair_rule")) {
+                      if (!(key5 === "documentation" || key5 === "recognizer")) {
                         const err27 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key5 }, message: "must NOT have additional properties" };
                         if (vErrors === null) {
                           vErrors = [err27];
@@ -4500,9 +4489,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                         errors++;
                       }
                     }
-                    if (data3.repair_rule !== void 0) {
-                      if (typeof data3.repair_rule !== "string") {
-                        const err29 = { instancePath: instancePath + "/removes/" + i0 + "/repair_rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/properties/repair_rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                    if (data3.recognizer !== void 0) {
+                      if (typeof data3.recognizer !== "string") {
+                        const err29 = { instancePath: instancePath + "/removes/" + i0 + "/recognizer", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/properties/recognizer/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                         if (vErrors === null) {
                           vErrors = [err29];
                         } else {
@@ -4525,8 +4514,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                   if (!valid5) {
                     const _errs47 = errors;
                     if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                      if (data3.render_format === void 0) {
-                        const err31 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/required", keyword: "required", params: { missingProperty: "render_format" }, message: "must have required property 'render_format'" };
+                      if (data3.repair_rule === void 0) {
+                        const err31 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/required", keyword: "required", params: { missingProperty: "repair_rule" }, message: "must have required property 'repair_rule'" };
                         if (vErrors === null) {
                           vErrors = [err31];
                         } else {
@@ -4535,7 +4524,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                         errors++;
                       }
                       for (const key6 in data3) {
-                        if (!(key6 === "documentation" || key6 === "render_format")) {
+                        if (!(key6 === "documentation" || key6 === "repair_rule")) {
                           const err32 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key6 }, message: "must NOT have additional properties" };
                           if (vErrors === null) {
                             vErrors = [err32];
@@ -4556,9 +4545,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                           errors++;
                         }
                       }
-                      if (data3.render_format !== void 0) {
-                        if (typeof data3.render_format !== "string") {
-                          const err34 = { instancePath: instancePath + "/removes/" + i0 + "/render_format", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/properties/render_format/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                      if (data3.repair_rule !== void 0) {
+                        if (typeof data3.repair_rule !== "string") {
+                          const err34 = { instancePath: instancePath + "/removes/" + i0 + "/repair_rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/properties/repair_rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                           if (vErrors === null) {
                             vErrors = [err34];
                           } else {
@@ -4581,8 +4570,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                     if (!valid5) {
                       const _errs54 = errors;
                       if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                        if (data3.render_surface === void 0) {
-                          const err36 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/required", keyword: "required", params: { missingProperty: "render_surface" }, message: "must have required property 'render_surface'" };
+                        if (data3.render_format === void 0) {
+                          const err36 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/required", keyword: "required", params: { missingProperty: "render_format" }, message: "must have required property 'render_format'" };
                           if (vErrors === null) {
                             vErrors = [err36];
                           } else {
@@ -4591,7 +4580,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                           errors++;
                         }
                         for (const key7 in data3) {
-                          if (!(key7 === "documentation" || key7 === "render_surface")) {
+                          if (!(key7 === "documentation" || key7 === "render_format")) {
                             const err37 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key7 }, message: "must NOT have additional properties" };
                             if (vErrors === null) {
                               vErrors = [err37];
@@ -4612,9 +4601,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                             errors++;
                           }
                         }
-                        if (data3.render_surface !== void 0) {
-                          if (typeof data3.render_surface !== "string") {
-                            const err39 = { instancePath: instancePath + "/removes/" + i0 + "/render_surface", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/properties/render_surface/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                        if (data3.render_format !== void 0) {
+                          if (typeof data3.render_format !== "string") {
+                            const err39 = { instancePath: instancePath + "/removes/" + i0 + "/render_format", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/properties/render_format/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                             if (vErrors === null) {
                               vErrors = [err39];
                             } else {
@@ -4637,8 +4626,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                       if (!valid5) {
                         const _errs61 = errors;
                         if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                          if (data3.render_view === void 0) {
-                            const err41 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/required", keyword: "required", params: { missingProperty: "render_view" }, message: "must have required property 'render_view'" };
+                          if (data3.render_surface === void 0) {
+                            const err41 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/required", keyword: "required", params: { missingProperty: "render_surface" }, message: "must have required property 'render_surface'" };
                             if (vErrors === null) {
                               vErrors = [err41];
                             } else {
@@ -4647,7 +4636,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                             errors++;
                           }
                           for (const key8 in data3) {
-                            if (!(key8 === "documentation" || key8 === "render_view")) {
+                            if (!(key8 === "documentation" || key8 === "render_surface")) {
                               const err42 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key8 }, message: "must NOT have additional properties" };
                               if (vErrors === null) {
                                 vErrors = [err42];
@@ -4668,9 +4657,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                               errors++;
                             }
                           }
-                          if (data3.render_view !== void 0) {
-                            if (typeof data3.render_view !== "string") {
-                              const err44 = { instancePath: instancePath + "/removes/" + i0 + "/render_view", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/properties/render_view/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                          if (data3.render_surface !== void 0) {
+                            if (typeof data3.render_surface !== "string") {
+                              const err44 = { instancePath: instancePath + "/removes/" + i0 + "/render_surface", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/properties/render_surface/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                               if (vErrors === null) {
                                 vErrors = [err44];
                               } else {
@@ -4693,8 +4682,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                         if (!valid5) {
                           const _errs68 = errors;
                           if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                            if (data3.rollup_pipeline === void 0) {
-                              const err46 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/required", keyword: "required", params: { missingProperty: "rollup_pipeline" }, message: "must have required property 'rollup_pipeline'" };
+                            if (data3.render_view === void 0) {
+                              const err46 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/required", keyword: "required", params: { missingProperty: "render_view" }, message: "must have required property 'render_view'" };
                               if (vErrors === null) {
                                 vErrors = [err46];
                               } else {
@@ -4703,7 +4692,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                               errors++;
                             }
                             for (const key9 in data3) {
-                              if (!(key9 === "documentation" || key9 === "rollup_pipeline")) {
+                              if (!(key9 === "documentation" || key9 === "render_view")) {
                                 const err47 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key9 }, message: "must NOT have additional properties" };
                                 if (vErrors === null) {
                                   vErrors = [err47];
@@ -4724,9 +4713,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                                 errors++;
                               }
                             }
-                            if (data3.rollup_pipeline !== void 0) {
-                              if (typeof data3.rollup_pipeline !== "string") {
-                                const err49 = { instancePath: instancePath + "/removes/" + i0 + "/rollup_pipeline", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/properties/rollup_pipeline/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                            if (data3.render_view !== void 0) {
+                              if (typeof data3.render_view !== "string") {
+                                const err49 = { instancePath: instancePath + "/removes/" + i0 + "/render_view", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/properties/render_view/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                 if (vErrors === null) {
                                   vErrors = [err49];
                                 } else {
@@ -4749,8 +4738,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                           if (!valid5) {
                             const _errs75 = errors;
                             if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                              if (data3.label_preset === void 0) {
-                                const err51 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/required", keyword: "required", params: { missingProperty: "label_preset" }, message: "must have required property 'label_preset'" };
+                              if (data3.rollup_pipeline === void 0) {
+                                const err51 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/required", keyword: "required", params: { missingProperty: "rollup_pipeline" }, message: "must have required property 'rollup_pipeline'" };
                                 if (vErrors === null) {
                                   vErrors = [err51];
                                 } else {
@@ -4759,7 +4748,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                                 errors++;
                               }
                               for (const key10 in data3) {
-                                if (!(key10 === "documentation" || key10 === "label_preset")) {
+                                if (!(key10 === "documentation" || key10 === "rollup_pipeline")) {
                                   const err52 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key10 }, message: "must NOT have additional properties" };
                                   if (vErrors === null) {
                                     vErrors = [err52];
@@ -4780,9 +4769,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                                   errors++;
                                 }
                               }
-                              if (data3.label_preset !== void 0) {
-                                if (typeof data3.label_preset !== "string") {
-                                  const err54 = { instancePath: instancePath + "/removes/" + i0 + "/label_preset", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/properties/label_preset/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                              if (data3.rollup_pipeline !== void 0) {
+                                if (typeof data3.rollup_pipeline !== "string") {
+                                  const err54 = { instancePath: instancePath + "/removes/" + i0 + "/rollup_pipeline", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/properties/rollup_pipeline/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                   if (vErrors === null) {
                                     vErrors = [err54];
                                   } else {
@@ -4805,8 +4794,8 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                             if (!valid5) {
                               const _errs82 = errors;
                               if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-                                if (data3.concept_import === void 0) {
-                                  const err56 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/required", keyword: "required", params: { missingProperty: "concept_import" }, message: "must have required property 'concept_import'" };
+                                if (data3.label_preset === void 0) {
+                                  const err56 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/required", keyword: "required", params: { missingProperty: "label_preset" }, message: "must have required property 'label_preset'" };
                                   if (vErrors === null) {
                                     vErrors = [err56];
                                   } else {
@@ -4815,7 +4804,7 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                                   errors++;
                                 }
                                 for (const key11 in data3) {
-                                  if (!(key11 === "concept_import" || key11 === "documentation")) {
+                                  if (!(key11 === "documentation" || key11 === "label_preset")) {
                                     const err57 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key11 }, message: "must NOT have additional properties" };
                                     if (vErrors === null) {
                                       vErrors = [err57];
@@ -4825,9 +4814,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                                     errors++;
                                   }
                                 }
-                                if (data3.concept_import !== void 0) {
-                                  if (typeof data3.concept_import !== "string") {
-                                    const err58 = { instancePath: instancePath + "/removes/" + i0 + "/concept_import", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/concept_import/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                if (data3.documentation !== void 0) {
+                                  if (typeof data3.documentation !== "string") {
+                                    const err58 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                     if (vErrors === null) {
                                       vErrors = [err58];
                                     } else {
@@ -4836,9 +4825,9 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                                     errors++;
                                   }
                                 }
-                                if (data3.documentation !== void 0) {
-                                  if (typeof data3.documentation !== "string") {
-                                    const err59 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                if (data3.label_preset !== void 0) {
+                                  if (typeof data3.label_preset !== "string") {
+                                    const err59 = { instancePath: instancePath + "/removes/" + i0 + "/label_preset", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/label_preset/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                     if (vErrors === null) {
                                       vErrors = [err59];
                                     } else {
@@ -4858,6 +4847,63 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
                               }
                               var _valid0 = _errs82 === errors;
                               valid5 = valid5 || _valid0;
+                              if (!valid5) {
+                                const _errs89 = errors;
+                                if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
+                                  if (data3.concept_import === void 0) {
+                                    const err61 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/required", keyword: "required", params: { missingProperty: "concept_import" }, message: "must have required property 'concept_import'" };
+                                    if (vErrors === null) {
+                                      vErrors = [err61];
+                                    } else {
+                                      vErrors.push(err61);
+                                    }
+                                    errors++;
+                                  }
+                                  for (const key12 in data3) {
+                                    if (!(key12 === "concept_import" || key12 === "documentation")) {
+                                      const err62 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key12 }, message: "must NOT have additional properties" };
+                                      if (vErrors === null) {
+                                        vErrors = [err62];
+                                      } else {
+                                        vErrors.push(err62);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                  if (data3.concept_import !== void 0) {
+                                    if (typeof data3.concept_import !== "string") {
+                                      const err63 = { instancePath: instancePath + "/removes/" + i0 + "/concept_import", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/properties/concept_import/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                      if (vErrors === null) {
+                                        vErrors = [err63];
+                                      } else {
+                                        vErrors.push(err63);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                  if (data3.documentation !== void 0) {
+                                    if (typeof data3.documentation !== "string") {
+                                      const err64 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                      if (vErrors === null) {
+                                        vErrors = [err64];
+                                      } else {
+                                        vErrors.push(err64);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                } else {
+                                  const err65 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                                  if (vErrors === null) {
+                                    vErrors = [err65];
+                                  } else {
+                                    vErrors.push(err65);
+                                  }
+                                  errors++;
+                                }
+                                var _valid0 = _errs89 === errors;
+                                valid5 = valid5 || _valid0;
+                              }
                             }
                           }
                         }
@@ -4869,11 +4915,11 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
             }
           }
           if (!valid5) {
-            const err61 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+            const err66 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/definitions/LayerRemovalDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
             if (vErrors === null) {
-              vErrors = [err61];
+              vErrors = [err66];
             } else {
-              vErrors.push(err61);
+              vErrors.push(err66);
             }
             errors++;
           } else {
@@ -4888,683 +4934,740 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
           }
         }
       } else {
-        const err62 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err67 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err62];
+          vErrors = [err67];
         } else {
-          vErrors.push(err62);
+          vErrors.push(err67);
         }
         errors++;
       }
     }
     if (data.requires !== void 0) {
-      let data26 = data.requires;
-      if (Array.isArray(data26)) {
-        const len1 = data26.length;
+      let data28 = data.requires;
+      if (Array.isArray(data28)) {
+        const len1 = data28.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          let data27 = data26[i1];
-          if (typeof data27 === "string") {
-            if (func4(data27) < 3) {
-              const err63 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/definitions/LayerDependency/minLength", keyword: "minLength", params: { limit: 3 }, message: "must NOT have fewer than 3 characters" };
+          let data29 = data28[i1];
+          if (typeof data29 === "string") {
+            if (func4(data29) < 3) {
+              const err68 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/definitions/LayerDependency/minLength", keyword: "minLength", params: { limit: 3 }, message: "must NOT have fewer than 3 characters" };
               if (vErrors === null) {
-                vErrors = [err63];
+                vErrors = [err68];
               } else {
-                vErrors.push(err63);
+                vErrors.push(err68);
               }
               errors++;
             }
-            if (!pattern3.test(data27)) {
-              const err64 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/definitions/LayerDependency/pattern", keyword: "pattern", params: { pattern: "^[^@\\s]+@[^@\\s]+$" }, message: 'must match pattern "^[^@\\s]+@[^@\\s]+$"' };
+            if (!pattern3.test(data29)) {
+              const err69 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/definitions/LayerDependency/pattern", keyword: "pattern", params: { pattern: "^[^@\\s]+@[^@\\s]+$" }, message: 'must match pattern "^[^@\\s]+@[^@\\s]+$"' };
               if (vErrors === null) {
-                vErrors = [err64];
+                vErrors = [err69];
               } else {
-                vErrors.push(err64);
+                vErrors.push(err69);
               }
               errors++;
             }
           } else {
-            const err65 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/definitions/LayerDependency/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            const err70 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/definitions/LayerDependency/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err65];
+              vErrors = [err70];
             } else {
-              vErrors.push(err65);
+              vErrors.push(err70);
             }
             errors++;
           }
         }
       } else {
-        const err66 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err71 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err66];
+          vErrors = [err71];
         } else {
-          vErrors.push(err66);
+          vErrors.push(err71);
         }
         errors++;
       }
     }
     if (data.restores !== void 0) {
-      let data28 = data.restores;
-      if (Array.isArray(data28)) {
-        const len2 = data28.length;
+      let data30 = data.restores;
+      if (Array.isArray(data30)) {
+        const len2 = data30.length;
         for (let i2 = 0; i2 < len2; i2++) {
-          let data29 = data28[i2];
-          const _errs98 = errors;
-          let valid23 = false;
-          const _errs99 = errors;
-          if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-            if (data29.concept === void 0) {
-              const err67 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
+          let data31 = data30[i2];
+          const _errs105 = errors;
+          let valid24 = false;
+          const _errs106 = errors;
+          if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+            if (data31.concept === void 0) {
+              const err72 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/required", keyword: "required", params: { missingProperty: "concept" }, message: "must have required property 'concept'" };
               if (vErrors === null) {
-                vErrors = [err67];
+                vErrors = [err72];
               } else {
-                vErrors.push(err67);
+                vErrors.push(err72);
               }
               errors++;
             }
-            for (const key12 in data29) {
-              if (!(key12 === "concept" || key12 === "documentation")) {
-                const err68 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key12 }, message: "must NOT have additional properties" };
+            for (const key13 in data31) {
+              if (!(key13 === "concept" || key13 === "documentation")) {
+                const err73 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key13 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
-                  vErrors = [err68];
+                  vErrors = [err73];
                 } else {
-                  vErrors.push(err68);
+                  vErrors.push(err73);
                 }
                 errors++;
               }
             }
-            if (data29.concept !== void 0) {
-              if (typeof data29.concept !== "string") {
-                const err69 = { instancePath: instancePath + "/restores/" + i2 + "/concept", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data31.concept !== void 0) {
+              if (typeof data31.concept !== "string") {
+                const err74 = { instancePath: instancePath + "/restores/" + i2 + "/concept", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/properties/concept/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err69];
+                  vErrors = [err74];
                 } else {
-                  vErrors.push(err69);
+                  vErrors.push(err74);
                 }
                 errors++;
               }
             }
-            if (data29.documentation !== void 0) {
-              if (typeof data29.documentation !== "string") {
-                const err70 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data31.documentation !== void 0) {
+              if (typeof data31.documentation !== "string") {
+                const err75 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err70];
+                  vErrors = [err75];
                 } else {
-                  vErrors.push(err70);
+                  vErrors.push(err75);
                 }
                 errors++;
               }
             }
           } else {
-            const err71 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err76 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err71];
+              vErrors = [err76];
             } else {
-              vErrors.push(err71);
+              vErrors.push(err76);
             }
             errors++;
           }
-          var _valid1 = _errs99 === errors;
-          valid23 = valid23 || _valid1;
-          if (!valid23) {
-            const _errs106 = errors;
-            if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-              if (data29.category === void 0) {
-                const err72 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+          var _valid1 = _errs106 === errors;
+          valid24 = valid24 || _valid1;
+          if (!valid24) {
+            const _errs113 = errors;
+            if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+              if (data31.category === void 0) {
+                const err77 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
                 if (vErrors === null) {
-                  vErrors = [err72];
+                  vErrors = [err77];
                 } else {
-                  vErrors.push(err72);
+                  vErrors.push(err77);
                 }
                 errors++;
               }
-              for (const key13 in data29) {
-                if (!(key13 === "category" || key13 === "documentation")) {
-                  const err73 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key13 }, message: "must NOT have additional properties" };
+              for (const key14 in data31) {
+                if (!(key14 === "category" || key14 === "documentation")) {
+                  const err78 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key14 }, message: "must NOT have additional properties" };
                   if (vErrors === null) {
-                    vErrors = [err73];
+                    vErrors = [err78];
                   } else {
-                    vErrors.push(err73);
+                    vErrors.push(err78);
                   }
                   errors++;
                 }
               }
-              if (data29.category !== void 0) {
-                if (typeof data29.category !== "string") {
-                  const err74 = { instancePath: instancePath + "/restores/" + i2 + "/category", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (data31.category !== void 0) {
+                if (typeof data31.category !== "string") {
+                  const err79 = { instancePath: instancePath + "/restores/" + i2 + "/category", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                   if (vErrors === null) {
-                    vErrors = [err74];
+                    vErrors = [err79];
                   } else {
-                    vErrors.push(err74);
+                    vErrors.push(err79);
                   }
                   errors++;
                 }
               }
-              if (data29.documentation !== void 0) {
-                if (typeof data29.documentation !== "string") {
-                  const err75 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (data31.documentation !== void 0) {
+                if (typeof data31.documentation !== "string") {
+                  const err80 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                   if (vErrors === null) {
-                    vErrors = [err75];
+                    vErrors = [err80];
                   } else {
-                    vErrors.push(err75);
+                    vErrors.push(err80);
                   }
                   errors++;
                 }
               }
             } else {
-              const err76 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              const err81 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
               if (vErrors === null) {
-                vErrors = [err76];
+                vErrors = [err81];
               } else {
-                vErrors.push(err76);
+                vErrors.push(err81);
               }
               errors++;
             }
-            var _valid1 = _errs106 === errors;
-            valid23 = valid23 || _valid1;
-            if (!valid23) {
-              const _errs113 = errors;
-              if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                if (data29.rule === void 0) {
-                  const err77 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
+            var _valid1 = _errs113 === errors;
+            valid24 = valid24 || _valid1;
+            if (!valid24) {
+              const _errs120 = errors;
+              if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                if (data31.requirement === void 0) {
+                  const err82 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/required", keyword: "required", params: { missingProperty: "requirement" }, message: "must have required property 'requirement'" };
                   if (vErrors === null) {
-                    vErrors = [err77];
+                    vErrors = [err82];
                   } else {
-                    vErrors.push(err77);
+                    vErrors.push(err82);
                   }
                   errors++;
                 }
-                for (const key14 in data29) {
-                  if (!(key14 === "documentation" || key14 === "rule")) {
-                    const err78 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key14 }, message: "must NOT have additional properties" };
+                for (const key15 in data31) {
+                  if (!(key15 === "documentation" || key15 === "requirement")) {
+                    const err83 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key15 }, message: "must NOT have additional properties" };
                     if (vErrors === null) {
-                      vErrors = [err78];
+                      vErrors = [err83];
                     } else {
-                      vErrors.push(err78);
+                      vErrors.push(err83);
                     }
                     errors++;
                   }
                 }
-                if (data29.documentation !== void 0) {
-                  if (typeof data29.documentation !== "string") {
-                    const err79 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (data31.documentation !== void 0) {
+                  if (typeof data31.documentation !== "string") {
+                    const err84 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                     if (vErrors === null) {
-                      vErrors = [err79];
+                      vErrors = [err84];
                     } else {
-                      vErrors.push(err79);
+                      vErrors.push(err84);
                     }
                     errors++;
                   }
                 }
-                if (data29.rule !== void 0) {
-                  if (typeof data29.rule !== "string") {
-                    const err80 = { instancePath: instancePath + "/restores/" + i2 + "/rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (data31.requirement !== void 0) {
+                  if (typeof data31.requirement !== "string") {
+                    const err85 = { instancePath: instancePath + "/restores/" + i2 + "/requirement", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/properties/requirement/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                     if (vErrors === null) {
-                      vErrors = [err80];
+                      vErrors = [err85];
                     } else {
-                      vErrors.push(err80);
+                      vErrors.push(err85);
                     }
                     errors++;
                   }
                 }
               } else {
-                const err81 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                const err86 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/2/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                 if (vErrors === null) {
-                  vErrors = [err81];
+                  vErrors = [err86];
                 } else {
-                  vErrors.push(err81);
+                  vErrors.push(err86);
                 }
                 errors++;
               }
-              var _valid1 = _errs113 === errors;
-              valid23 = valid23 || _valid1;
-              if (!valid23) {
-                const _errs120 = errors;
-                if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                  if (data29.recognizer === void 0) {
-                    const err82 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "recognizer" }, message: "must have required property 'recognizer'" };
+              var _valid1 = _errs120 === errors;
+              valid24 = valid24 || _valid1;
+              if (!valid24) {
+                const _errs127 = errors;
+                if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                  if (data31.rule === void 0) {
+                    const err87 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
                     if (vErrors === null) {
-                      vErrors = [err82];
+                      vErrors = [err87];
                     } else {
-                      vErrors.push(err82);
+                      vErrors.push(err87);
                     }
                     errors++;
                   }
-                  for (const key15 in data29) {
-                    if (!(key15 === "documentation" || key15 === "recognizer")) {
-                      const err83 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key15 }, message: "must NOT have additional properties" };
+                  for (const key16 in data31) {
+                    if (!(key16 === "documentation" || key16 === "rule")) {
+                      const err88 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key16 }, message: "must NOT have additional properties" };
                       if (vErrors === null) {
-                        vErrors = [err83];
+                        vErrors = [err88];
                       } else {
-                        vErrors.push(err83);
+                        vErrors.push(err88);
                       }
                       errors++;
                     }
                   }
-                  if (data29.documentation !== void 0) {
-                    if (typeof data29.documentation !== "string") {
-                      const err84 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (data31.documentation !== void 0) {
+                    if (typeof data31.documentation !== "string") {
+                      const err89 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                       if (vErrors === null) {
-                        vErrors = [err84];
+                        vErrors = [err89];
                       } else {
-                        vErrors.push(err84);
+                        vErrors.push(err89);
                       }
                       errors++;
                     }
                   }
-                  if (data29.recognizer !== void 0) {
-                    if (typeof data29.recognizer !== "string") {
-                      const err85 = { instancePath: instancePath + "/restores/" + i2 + "/recognizer", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/properties/recognizer/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (data31.rule !== void 0) {
+                    if (typeof data31.rule !== "string") {
+                      const err90 = { instancePath: instancePath + "/restores/" + i2 + "/rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                       if (vErrors === null) {
-                        vErrors = [err85];
+                        vErrors = [err90];
                       } else {
-                        vErrors.push(err85);
+                        vErrors.push(err90);
                       }
                       errors++;
                     }
                   }
                 } else {
-                  const err86 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                  const err91 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                   if (vErrors === null) {
-                    vErrors = [err86];
+                    vErrors = [err91];
                   } else {
-                    vErrors.push(err86);
+                    vErrors.push(err91);
                   }
                   errors++;
                 }
-                var _valid1 = _errs120 === errors;
-                valid23 = valid23 || _valid1;
-                if (!valid23) {
-                  const _errs127 = errors;
-                  if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                    if (data29.repair_rule === void 0) {
-                      const err87 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/required", keyword: "required", params: { missingProperty: "repair_rule" }, message: "must have required property 'repair_rule'" };
+                var _valid1 = _errs127 === errors;
+                valid24 = valid24 || _valid1;
+                if (!valid24) {
+                  const _errs134 = errors;
+                  if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                    if (data31.recognizer === void 0) {
+                      const err92 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/required", keyword: "required", params: { missingProperty: "recognizer" }, message: "must have required property 'recognizer'" };
                       if (vErrors === null) {
-                        vErrors = [err87];
+                        vErrors = [err92];
                       } else {
-                        vErrors.push(err87);
+                        vErrors.push(err92);
                       }
                       errors++;
                     }
-                    for (const key16 in data29) {
-                      if (!(key16 === "documentation" || key16 === "repair_rule")) {
-                        const err88 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key16 }, message: "must NOT have additional properties" };
+                    for (const key17 in data31) {
+                      if (!(key17 === "documentation" || key17 === "recognizer")) {
+                        const err93 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key17 }, message: "must NOT have additional properties" };
                         if (vErrors === null) {
-                          vErrors = [err88];
+                          vErrors = [err93];
                         } else {
-                          vErrors.push(err88);
+                          vErrors.push(err93);
                         }
                         errors++;
                       }
                     }
-                    if (data29.documentation !== void 0) {
-                      if (typeof data29.documentation !== "string") {
-                        const err89 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                    if (data31.documentation !== void 0) {
+                      if (typeof data31.documentation !== "string") {
+                        const err94 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                         if (vErrors === null) {
-                          vErrors = [err89];
+                          vErrors = [err94];
                         } else {
-                          vErrors.push(err89);
+                          vErrors.push(err94);
                         }
                         errors++;
                       }
                     }
-                    if (data29.repair_rule !== void 0) {
-                      if (typeof data29.repair_rule !== "string") {
-                        const err90 = { instancePath: instancePath + "/restores/" + i2 + "/repair_rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/properties/repair_rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                    if (data31.recognizer !== void 0) {
+                      if (typeof data31.recognizer !== "string") {
+                        const err95 = { instancePath: instancePath + "/restores/" + i2 + "/recognizer", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/properties/recognizer/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                         if (vErrors === null) {
-                          vErrors = [err90];
+                          vErrors = [err95];
                         } else {
-                          vErrors.push(err90);
+                          vErrors.push(err95);
                         }
                         errors++;
                       }
                     }
                   } else {
-                    const err91 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                    const err96 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/4/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                     if (vErrors === null) {
-                      vErrors = [err91];
+                      vErrors = [err96];
                     } else {
-                      vErrors.push(err91);
+                      vErrors.push(err96);
                     }
                     errors++;
                   }
-                  var _valid1 = _errs127 === errors;
-                  valid23 = valid23 || _valid1;
-                  if (!valid23) {
-                    const _errs134 = errors;
-                    if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                      if (data29.render_format === void 0) {
-                        const err92 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/required", keyword: "required", params: { missingProperty: "render_format" }, message: "must have required property 'render_format'" };
+                  var _valid1 = _errs134 === errors;
+                  valid24 = valid24 || _valid1;
+                  if (!valid24) {
+                    const _errs141 = errors;
+                    if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                      if (data31.repair_rule === void 0) {
+                        const err97 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/required", keyword: "required", params: { missingProperty: "repair_rule" }, message: "must have required property 'repair_rule'" };
                         if (vErrors === null) {
-                          vErrors = [err92];
+                          vErrors = [err97];
                         } else {
-                          vErrors.push(err92);
+                          vErrors.push(err97);
                         }
                         errors++;
                       }
-                      for (const key17 in data29) {
-                        if (!(key17 === "documentation" || key17 === "render_format")) {
-                          const err93 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key17 }, message: "must NOT have additional properties" };
+                      for (const key18 in data31) {
+                        if (!(key18 === "documentation" || key18 === "repair_rule")) {
+                          const err98 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key18 }, message: "must NOT have additional properties" };
                           if (vErrors === null) {
-                            vErrors = [err93];
+                            vErrors = [err98];
                           } else {
-                            vErrors.push(err93);
+                            vErrors.push(err98);
                           }
                           errors++;
                         }
                       }
-                      if (data29.documentation !== void 0) {
-                        if (typeof data29.documentation !== "string") {
-                          const err94 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                      if (data31.documentation !== void 0) {
+                        if (typeof data31.documentation !== "string") {
+                          const err99 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                           if (vErrors === null) {
-                            vErrors = [err94];
+                            vErrors = [err99];
                           } else {
-                            vErrors.push(err94);
+                            vErrors.push(err99);
                           }
                           errors++;
                         }
                       }
-                      if (data29.render_format !== void 0) {
-                        if (typeof data29.render_format !== "string") {
-                          const err95 = { instancePath: instancePath + "/restores/" + i2 + "/render_format", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/properties/render_format/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                      if (data31.repair_rule !== void 0) {
+                        if (typeof data31.repair_rule !== "string") {
+                          const err100 = { instancePath: instancePath + "/restores/" + i2 + "/repair_rule", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/properties/repair_rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                           if (vErrors === null) {
-                            vErrors = [err95];
+                            vErrors = [err100];
                           } else {
-                            vErrors.push(err95);
+                            vErrors.push(err100);
                           }
                           errors++;
                         }
                       }
                     } else {
-                      const err96 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                      const err101 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/5/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                       if (vErrors === null) {
-                        vErrors = [err96];
+                        vErrors = [err101];
                       } else {
-                        vErrors.push(err96);
+                        vErrors.push(err101);
                       }
                       errors++;
                     }
-                    var _valid1 = _errs134 === errors;
-                    valid23 = valid23 || _valid1;
-                    if (!valid23) {
-                      const _errs141 = errors;
-                      if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                        if (data29.render_surface === void 0) {
-                          const err97 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/required", keyword: "required", params: { missingProperty: "render_surface" }, message: "must have required property 'render_surface'" };
+                    var _valid1 = _errs141 === errors;
+                    valid24 = valid24 || _valid1;
+                    if (!valid24) {
+                      const _errs148 = errors;
+                      if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                        if (data31.render_format === void 0) {
+                          const err102 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/required", keyword: "required", params: { missingProperty: "render_format" }, message: "must have required property 'render_format'" };
                           if (vErrors === null) {
-                            vErrors = [err97];
+                            vErrors = [err102];
                           } else {
-                            vErrors.push(err97);
+                            vErrors.push(err102);
                           }
                           errors++;
                         }
-                        for (const key18 in data29) {
-                          if (!(key18 === "documentation" || key18 === "render_surface")) {
-                            const err98 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key18 }, message: "must NOT have additional properties" };
+                        for (const key19 in data31) {
+                          if (!(key19 === "documentation" || key19 === "render_format")) {
+                            const err103 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key19 }, message: "must NOT have additional properties" };
                             if (vErrors === null) {
-                              vErrors = [err98];
+                              vErrors = [err103];
                             } else {
-                              vErrors.push(err98);
+                              vErrors.push(err103);
                             }
                             errors++;
                           }
                         }
-                        if (data29.documentation !== void 0) {
-                          if (typeof data29.documentation !== "string") {
-                            const err99 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                        if (data31.documentation !== void 0) {
+                          if (typeof data31.documentation !== "string") {
+                            const err104 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                             if (vErrors === null) {
-                              vErrors = [err99];
+                              vErrors = [err104];
                             } else {
-                              vErrors.push(err99);
+                              vErrors.push(err104);
                             }
                             errors++;
                           }
                         }
-                        if (data29.render_surface !== void 0) {
-                          if (typeof data29.render_surface !== "string") {
-                            const err100 = { instancePath: instancePath + "/restores/" + i2 + "/render_surface", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/properties/render_surface/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                        if (data31.render_format !== void 0) {
+                          if (typeof data31.render_format !== "string") {
+                            const err105 = { instancePath: instancePath + "/restores/" + i2 + "/render_format", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/properties/render_format/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                             if (vErrors === null) {
-                              vErrors = [err100];
+                              vErrors = [err105];
                             } else {
-                              vErrors.push(err100);
+                              vErrors.push(err105);
                             }
                             errors++;
                           }
                         }
                       } else {
-                        const err101 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                        const err106 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/6/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                         if (vErrors === null) {
-                          vErrors = [err101];
+                          vErrors = [err106];
                         } else {
-                          vErrors.push(err101);
+                          vErrors.push(err106);
                         }
                         errors++;
                       }
-                      var _valid1 = _errs141 === errors;
-                      valid23 = valid23 || _valid1;
-                      if (!valid23) {
-                        const _errs148 = errors;
-                        if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                          if (data29.render_view === void 0) {
-                            const err102 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/required", keyword: "required", params: { missingProperty: "render_view" }, message: "must have required property 'render_view'" };
+                      var _valid1 = _errs148 === errors;
+                      valid24 = valid24 || _valid1;
+                      if (!valid24) {
+                        const _errs155 = errors;
+                        if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                          if (data31.render_surface === void 0) {
+                            const err107 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/required", keyword: "required", params: { missingProperty: "render_surface" }, message: "must have required property 'render_surface'" };
                             if (vErrors === null) {
-                              vErrors = [err102];
+                              vErrors = [err107];
                             } else {
-                              vErrors.push(err102);
+                              vErrors.push(err107);
                             }
                             errors++;
                           }
-                          for (const key19 in data29) {
-                            if (!(key19 === "documentation" || key19 === "render_view")) {
-                              const err103 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key19 }, message: "must NOT have additional properties" };
+                          for (const key20 in data31) {
+                            if (!(key20 === "documentation" || key20 === "render_surface")) {
+                              const err108 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key20 }, message: "must NOT have additional properties" };
                               if (vErrors === null) {
-                                vErrors = [err103];
+                                vErrors = [err108];
                               } else {
-                                vErrors.push(err103);
+                                vErrors.push(err108);
                               }
                               errors++;
                             }
                           }
-                          if (data29.documentation !== void 0) {
-                            if (typeof data29.documentation !== "string") {
-                              const err104 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                          if (data31.documentation !== void 0) {
+                            if (typeof data31.documentation !== "string") {
+                              const err109 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                               if (vErrors === null) {
-                                vErrors = [err104];
+                                vErrors = [err109];
                               } else {
-                                vErrors.push(err104);
+                                vErrors.push(err109);
                               }
                               errors++;
                             }
                           }
-                          if (data29.render_view !== void 0) {
-                            if (typeof data29.render_view !== "string") {
-                              const err105 = { instancePath: instancePath + "/restores/" + i2 + "/render_view", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/properties/render_view/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                          if (data31.render_surface !== void 0) {
+                            if (typeof data31.render_surface !== "string") {
+                              const err110 = { instancePath: instancePath + "/restores/" + i2 + "/render_surface", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/properties/render_surface/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                               if (vErrors === null) {
-                                vErrors = [err105];
+                                vErrors = [err110];
                               } else {
-                                vErrors.push(err105);
+                                vErrors.push(err110);
                               }
                               errors++;
                             }
                           }
                         } else {
-                          const err106 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                          const err111 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/7/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                           if (vErrors === null) {
-                            vErrors = [err106];
+                            vErrors = [err111];
                           } else {
-                            vErrors.push(err106);
+                            vErrors.push(err111);
                           }
                           errors++;
                         }
-                        var _valid1 = _errs148 === errors;
-                        valid23 = valid23 || _valid1;
-                        if (!valid23) {
-                          const _errs155 = errors;
-                          if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                            if (data29.rollup_pipeline === void 0) {
-                              const err107 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/required", keyword: "required", params: { missingProperty: "rollup_pipeline" }, message: "must have required property 'rollup_pipeline'" };
+                        var _valid1 = _errs155 === errors;
+                        valid24 = valid24 || _valid1;
+                        if (!valid24) {
+                          const _errs162 = errors;
+                          if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                            if (data31.render_view === void 0) {
+                              const err112 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/required", keyword: "required", params: { missingProperty: "render_view" }, message: "must have required property 'render_view'" };
                               if (vErrors === null) {
-                                vErrors = [err107];
+                                vErrors = [err112];
                               } else {
-                                vErrors.push(err107);
+                                vErrors.push(err112);
                               }
                               errors++;
                             }
-                            for (const key20 in data29) {
-                              if (!(key20 === "documentation" || key20 === "rollup_pipeline")) {
-                                const err108 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key20 }, message: "must NOT have additional properties" };
+                            for (const key21 in data31) {
+                              if (!(key21 === "documentation" || key21 === "render_view")) {
+                                const err113 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key21 }, message: "must NOT have additional properties" };
                                 if (vErrors === null) {
-                                  vErrors = [err108];
+                                  vErrors = [err113];
                                 } else {
-                                  vErrors.push(err108);
+                                  vErrors.push(err113);
                                 }
                                 errors++;
                               }
                             }
-                            if (data29.documentation !== void 0) {
-                              if (typeof data29.documentation !== "string") {
-                                const err109 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                            if (data31.documentation !== void 0) {
+                              if (typeof data31.documentation !== "string") {
+                                const err114 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                 if (vErrors === null) {
-                                  vErrors = [err109];
+                                  vErrors = [err114];
                                 } else {
-                                  vErrors.push(err109);
+                                  vErrors.push(err114);
                                 }
                                 errors++;
                               }
                             }
-                            if (data29.rollup_pipeline !== void 0) {
-                              if (typeof data29.rollup_pipeline !== "string") {
-                                const err110 = { instancePath: instancePath + "/restores/" + i2 + "/rollup_pipeline", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/properties/rollup_pipeline/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                            if (data31.render_view !== void 0) {
+                              if (typeof data31.render_view !== "string") {
+                                const err115 = { instancePath: instancePath + "/restores/" + i2 + "/render_view", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/properties/render_view/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                 if (vErrors === null) {
-                                  vErrors = [err110];
+                                  vErrors = [err115];
                                 } else {
-                                  vErrors.push(err110);
+                                  vErrors.push(err115);
                                 }
                                 errors++;
                               }
                             }
                           } else {
-                            const err111 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                            const err116 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/8/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                             if (vErrors === null) {
-                              vErrors = [err111];
+                              vErrors = [err116];
                             } else {
-                              vErrors.push(err111);
+                              vErrors.push(err116);
                             }
                             errors++;
                           }
-                          var _valid1 = _errs155 === errors;
-                          valid23 = valid23 || _valid1;
-                          if (!valid23) {
-                            const _errs162 = errors;
-                            if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                              if (data29.label_preset === void 0) {
-                                const err112 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/required", keyword: "required", params: { missingProperty: "label_preset" }, message: "must have required property 'label_preset'" };
+                          var _valid1 = _errs162 === errors;
+                          valid24 = valid24 || _valid1;
+                          if (!valid24) {
+                            const _errs169 = errors;
+                            if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                              if (data31.rollup_pipeline === void 0) {
+                                const err117 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/required", keyword: "required", params: { missingProperty: "rollup_pipeline" }, message: "must have required property 'rollup_pipeline'" };
                                 if (vErrors === null) {
-                                  vErrors = [err112];
+                                  vErrors = [err117];
                                 } else {
-                                  vErrors.push(err112);
+                                  vErrors.push(err117);
                                 }
                                 errors++;
                               }
-                              for (const key21 in data29) {
-                                if (!(key21 === "documentation" || key21 === "label_preset")) {
-                                  const err113 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key21 }, message: "must NOT have additional properties" };
+                              for (const key22 in data31) {
+                                if (!(key22 === "documentation" || key22 === "rollup_pipeline")) {
+                                  const err118 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key22 }, message: "must NOT have additional properties" };
                                   if (vErrors === null) {
-                                    vErrors = [err113];
+                                    vErrors = [err118];
                                   } else {
-                                    vErrors.push(err113);
+                                    vErrors.push(err118);
                                   }
                                   errors++;
                                 }
                               }
-                              if (data29.documentation !== void 0) {
-                                if (typeof data29.documentation !== "string") {
-                                  const err114 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                              if (data31.documentation !== void 0) {
+                                if (typeof data31.documentation !== "string") {
+                                  const err119 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                   if (vErrors === null) {
-                                    vErrors = [err114];
+                                    vErrors = [err119];
                                   } else {
-                                    vErrors.push(err114);
+                                    vErrors.push(err119);
                                   }
                                   errors++;
                                 }
                               }
-                              if (data29.label_preset !== void 0) {
-                                if (typeof data29.label_preset !== "string") {
-                                  const err115 = { instancePath: instancePath + "/restores/" + i2 + "/label_preset", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/properties/label_preset/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                              if (data31.rollup_pipeline !== void 0) {
+                                if (typeof data31.rollup_pipeline !== "string") {
+                                  const err120 = { instancePath: instancePath + "/restores/" + i2 + "/rollup_pipeline", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/properties/rollup_pipeline/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                   if (vErrors === null) {
-                                    vErrors = [err115];
+                                    vErrors = [err120];
                                   } else {
-                                    vErrors.push(err115);
+                                    vErrors.push(err120);
                                   }
                                   errors++;
                                 }
                               }
                             } else {
-                              const err116 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                              const err121 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/9/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                               if (vErrors === null) {
-                                vErrors = [err116];
+                                vErrors = [err121];
                               } else {
-                                vErrors.push(err116);
+                                vErrors.push(err121);
                               }
                               errors++;
                             }
-                            var _valid1 = _errs162 === errors;
-                            valid23 = valid23 || _valid1;
-                            if (!valid23) {
-                              const _errs169 = errors;
-                              if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
-                                if (data29.concept_import === void 0) {
-                                  const err117 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/required", keyword: "required", params: { missingProperty: "concept_import" }, message: "must have required property 'concept_import'" };
+                            var _valid1 = _errs169 === errors;
+                            valid24 = valid24 || _valid1;
+                            if (!valid24) {
+                              const _errs176 = errors;
+                              if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                                if (data31.label_preset === void 0) {
+                                  const err122 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/required", keyword: "required", params: { missingProperty: "label_preset" }, message: "must have required property 'label_preset'" };
                                   if (vErrors === null) {
-                                    vErrors = [err117];
+                                    vErrors = [err122];
                                   } else {
-                                    vErrors.push(err117);
+                                    vErrors.push(err122);
                                   }
                                   errors++;
                                 }
-                                for (const key22 in data29) {
-                                  if (!(key22 === "concept_import" || key22 === "documentation")) {
-                                    const err118 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key22 }, message: "must NOT have additional properties" };
+                                for (const key23 in data31) {
+                                  if (!(key23 === "documentation" || key23 === "label_preset")) {
+                                    const err123 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key23 }, message: "must NOT have additional properties" };
                                     if (vErrors === null) {
-                                      vErrors = [err118];
+                                      vErrors = [err123];
                                     } else {
-                                      vErrors.push(err118);
+                                      vErrors.push(err123);
                                     }
                                     errors++;
                                   }
                                 }
-                                if (data29.concept_import !== void 0) {
-                                  if (typeof data29.concept_import !== "string") {
-                                    const err119 = { instancePath: instancePath + "/restores/" + i2 + "/concept_import", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/concept_import/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                if (data31.documentation !== void 0) {
+                                  if (typeof data31.documentation !== "string") {
+                                    const err124 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                     if (vErrors === null) {
-                                      vErrors = [err119];
+                                      vErrors = [err124];
                                     } else {
-                                      vErrors.push(err119);
+                                      vErrors.push(err124);
                                     }
                                     errors++;
                                   }
                                 }
-                                if (data29.documentation !== void 0) {
-                                  if (typeof data29.documentation !== "string") {
-                                    const err120 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                if (data31.label_preset !== void 0) {
+                                  if (typeof data31.label_preset !== "string") {
+                                    const err125 = { instancePath: instancePath + "/restores/" + i2 + "/label_preset", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/properties/label_preset/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                     if (vErrors === null) {
-                                      vErrors = [err120];
+                                      vErrors = [err125];
                                     } else {
-                                      vErrors.push(err120);
+                                      vErrors.push(err125);
                                     }
                                     errors++;
                                   }
                                 }
                               } else {
-                                const err121 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                                const err126 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/10/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                                 if (vErrors === null) {
-                                  vErrors = [err121];
+                                  vErrors = [err126];
                                 } else {
-                                  vErrors.push(err121);
+                                  vErrors.push(err126);
                                 }
                                 errors++;
                               }
-                              var _valid1 = _errs169 === errors;
-                              valid23 = valid23 || _valid1;
+                              var _valid1 = _errs176 === errors;
+                              valid24 = valid24 || _valid1;
+                              if (!valid24) {
+                                const _errs183 = errors;
+                                if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
+                                  if (data31.concept_import === void 0) {
+                                    const err127 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/required", keyword: "required", params: { missingProperty: "concept_import" }, message: "must have required property 'concept_import'" };
+                                    if (vErrors === null) {
+                                      vErrors = [err127];
+                                    } else {
+                                      vErrors.push(err127);
+                                    }
+                                    errors++;
+                                  }
+                                  for (const key24 in data31) {
+                                    if (!(key24 === "concept_import" || key24 === "documentation")) {
+                                      const err128 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key24 }, message: "must NOT have additional properties" };
+                                      if (vErrors === null) {
+                                        vErrors = [err128];
+                                      } else {
+                                        vErrors.push(err128);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                  if (data31.concept_import !== void 0) {
+                                    if (typeof data31.concept_import !== "string") {
+                                      const err129 = { instancePath: instancePath + "/restores/" + i2 + "/concept_import", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/properties/concept_import/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                      if (vErrors === null) {
+                                        vErrors = [err129];
+                                      } else {
+                                        vErrors.push(err129);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                  if (data31.documentation !== void 0) {
+                                    if (typeof data31.documentation !== "string") {
+                                      const err130 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                      if (vErrors === null) {
+                                        vErrors = [err130];
+                                      } else {
+                                        vErrors.push(err130);
+                                      }
+                                      errors++;
+                                    }
+                                  }
+                                } else {
+                                  const err131 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf/11/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                                  if (vErrors === null) {
+                                    vErrors = [err131];
+                                  } else {
+                                    vErrors.push(err131);
+                                  }
+                                  errors++;
+                                }
+                                var _valid1 = _errs183 === errors;
+                                valid24 = valid24 || _valid1;
+                              }
                             }
                           }
                         }
@@ -5575,19 +5678,19 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
               }
             }
           }
-          if (!valid23) {
-            const err122 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+          if (!valid24) {
+            const err132 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/definitions/LayerRemovalDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
             if (vErrors === null) {
-              vErrors = [err122];
+              vErrors = [err132];
             } else {
-              vErrors.push(err122);
+              vErrors.push(err132);
             }
             errors++;
           } else {
-            errors = _errs98;
+            errors = _errs105;
             if (vErrors !== null) {
-              if (_errs98) {
-                vErrors.length = _errs98;
+              if (_errs105) {
+                vErrors.length = _errs105;
               } else {
                 vErrors = null;
               }
@@ -5595,21 +5698,21 @@ function validate44(data, { instancePath = "", parentData, parentDataProperty, r
           }
         }
       } else {
-        const err123 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err133 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err123];
+          vErrors = [err133];
         } else {
-          vErrors.push(err123);
+          vErrors.push(err133);
         }
         errors++;
       }
     }
   } else {
-    const err124 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err134 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err124];
+      vErrors = [err134];
     } else {
-      vErrors.push(err124);
+      vErrors.push(err134);
     }
     errors++;
   }
@@ -10656,14 +10759,1155 @@ function validate63(data, { instancePath = "", parentData, parentDataProperty, r
   validate63.errors = vErrors;
   return errors === 0;
 }
-var schema97 = { "additionalProperties": false, "description": "A rollup pipeline: resolves one or more pipeline-rolled categories.", "properties": { "categories": { "description": "Category IDs resolved together by this pipeline.", "items": { "type": "string" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "explanation": { "description": "Human-readable explanation.", "type": "string" }, "id": { "description": "Unique pipeline identifier.", "type": "string" }, "mode": { "description": "`ordered` (default) or `all`; see SchemeDefinition.", "enum": ["ordered", "all"], "type": "string" }, "steps": { "description": "Pipeline steps. Evaluation order depends on `mode`.", "items": { "$ref": "#/definitions/RollupPipelineStepDoc" }, "type": "array" } }, "required": ["id", "categories", "steps"], "type": "object" };
-var schema99 = { "additionalProperties": false, "description": "What a rollup step does to the merged result when it fires.", "properties": { "add": { "description": "Add concepts to specific categories in the result, to re-home a concept into a scheme-defined category during merge.", "items": { "additionalProperties": false, "properties": { "category": { "description": "Id of the category to add them to.", "type": "string" }, "concept": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Id of the concept or concepts to add." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "type": "array" }, "clear_categories": { "description": "Also clear these categories from the result.", "items": { "type": "string" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "intersect": { "anyOf": [{ "$ref": "#/definitions/RollupIntersectDoc" }, { "items": { "$ref": "#/definitions/RollupIntersectDoc" }, "type": "array" }], "description": "Intersect a category's concepts across the inputs, with an optional fallback. A group concept is expanded to its members before a single category is intersected. A list runs in order until one intersection falls back; the intersections after it are skipped." }, "keep": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Assert these concepts in the pipeline's primary category, replacing every other concept in that category." }, "latest": { "$ref": "#/definitions/RollupLatestDoc", "description": "Decide every category of the pipeline from one contributing marking, so facts that belong together stay together.\n\nA contributor is one input's facts in the pipeline's categories; an input that holds none is skipped, and inputs with the same facts count once, where one day written in two forms its concept accepts is the same end. Contributors are compared by rank first, category by category in the pipeline's `categories` order, as a `max` rollup ranks; a contributor that holds nothing in a category ranks there as the category's lowest concept. Among contributors equal in rank, the one whose end is latest wins. A contributor's end is the day its facts of the `ends` concepts name, read in any form each concept's encoding accepts; a concept not listed in `ends` gives no end. The winner supplies all of its facts in the pipeline's categories. A winner with no end that outranks the rest wins.\n\nNothing is chosen, and every contributor's facts stay for the scheme's own checks to judge, when:\n\n- a contributor holds an end concept whose value names no day, or its   ends name different days;\n- contributors equal in rank share the latest end, or one of them has   no end;\n- the winner has an end and a contributor it outranks ends later, or   holds no end to compare.\n\nWhere the scheme lets a category hold several values, facts kept this way may still make a valid marking. Every category of the pipeline uses `rollup: pipeline`, and each ranks all of its concepts or none of them." }, "move": { "additionalProperties": false, "description": "Move concepts from one category into another in the result (copy, then remove from the source). Concepts named in `exclude` are not moved; they stay in the source category. `keep_intersection: true` also keeps in the source every concept that appears in the source category on every contributing part, but only when at least one concept named in `exclude` is among them. That shared excluded concept anchors the parts as one joint source. When no excluded concept is on every part, every concept not named in `exclude` moves, shared or not.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "exclude": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Ids of concepts that stay in the source category." }, "from": { "description": "Id of the source category.", "type": "string" }, "keep_intersection": { "description": "Also keep in the source the concepts every contributing part shares, as described above.", "type": "boolean" }, "to": { "description": "Id of the destination category.", "type": "string" } }, "required": ["from", "to"], "type": "object" }, "remove": { "description": "Remove these concepts from the result.", "items": { "type": "string" }, "type": "array" }, "union": { "description": "Union all assertions from the inputs for the primary category.", "type": "boolean" } }, "type": "object" };
-function validate116(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+var schema97 = { "anyOf": [{ "additionalProperties": false, "properties": { "all_of": { "description": "Distinct category ids.", "items": { "minLength": 1, "type": "string" }, "minItems": 1, "type": "array", "uniqueItems": true }, "citation": { "description": "Source of the requirement.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "establishes": { "const": "marking", "description": "The requirement must hold for an input to establish a marking.", "type": "string" }, "id": { "description": "Stable id reported as `ruleId` on errors from this requirement.", "minLength": 1, "pattern": "^[^_]", "type": "string" }, "message": { "description": "What to tell the author when the requirement is unmet.", "type": "string" } }, "required": ["all_of", "id"], "type": "object" }, { "additionalProperties": false, "properties": { "any_of": { "description": "Distinct category ids.", "items": { "minLength": 1, "type": "string" }, "minItems": 1, "type": "array", "uniqueItems": true }, "citation": { "description": "Source of the requirement.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "establishes": { "const": "marking", "description": "The requirement must hold for an input to establish a marking.", "type": "string" }, "id": { "description": "Stable id reported as `ruleId` on errors from this requirement.", "minLength": 1, "pattern": "^[^_]", "type": "string" }, "message": { "description": "What to tell the author when the requirement is unmet.", "type": "string" } }, "required": ["any_of", "id"], "type": "object" }, { "additionalProperties": false, "properties": { "all_of": { "description": "Distinct category ids.", "items": { "minLength": 1, "type": "string" }, "minItems": 1, "type": "array", "uniqueItems": true }, "applies_to": { "description": "Judge this requirement on a whole or on its document.", "enum": ["whole", "document"], "type": "string" }, "citation": { "description": "Source of the requirement.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Stable id reported as `ruleId` on errors from this requirement.", "minLength": 1, "pattern": "^[^_]", "type": "string" }, "message": { "description": "What to tell the author when the requirement is unmet.", "type": "string" }, "when": { "$ref": "#/definitions/RequirementWhenDoc", "description": "Omit to apply unconditionally. Named conditions may not test role." } }, "required": ["all_of", "applies_to", "id"], "type": "object" }], "description": "Every applicable requirement must hold. Defaults and inferences count once settled. Rejected values and unrecognized text supply no facts.\n\nA marking requirement applies in either role. Ordinary requirements are skipped on an empty set of settled facts and on aggregate contributors. An establishing requirement applies even there. While any such requirement is unmet, the picker offers only establishing choices if any are available.\n\nA whole requirement applies to a whole, including a request with no role. A document requirement applies when judging a whole with parts (even an empty list) and in a document audit, where facts from separate occurrences of the whole can together satisfy it. Neither requires a whole to exist." };
+var pattern7 = new RegExp("^[^_]", "u");
+var schema100 = { "additionalProperties": false, "description": "A test of facts. The requirement specifies which role it applies to.", "properties": { "category": { "description": "Category ID to evaluate against.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "has": { "description": "Shorthand: equivalent to `operator: has_concept, value: <concept-id>`.", "type": "string" }, "is": { "description": "Combined operator+value shorthand (e.g. `'has_content'`, `'count_eq 1'`).", "type": "string" }, "operator": { "$ref": "#/definitions/ConditionOperator", "description": "Explicit operator (used when `is`/`has` is not a fit)." }, "target": { "$ref": "#/definitions/RuleConditionTarget", "description": "Which assertion set to evaluate: 'self' (default), 'whole' (the whole a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)." }, "value": { "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.", "type": ["string", "number"] } }, "type": "object" };
+function validate117(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
     for (const key0 in data) {
-      if (!func2.call(schema99.properties, key0)) {
+      if (!(key0 === "category" || key0 === "documentation" || key0 === "has" || key0 === "is" || key0 === "operator" || key0 === "target" || key0 === "value")) {
+        const err0 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
+        if (vErrors === null) {
+          vErrors = [err0];
+        } else {
+          vErrors.push(err0);
+        }
+        errors++;
+      }
+    }
+    if (data.category !== void 0) {
+      if (typeof data.category !== "string") {
+        const err1 = { instancePath: instancePath + "/category", schemaPath: "#/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err1];
+        } else {
+          vErrors.push(err1);
+        }
+        errors++;
+      }
+    }
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err2 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+    }
+    if (data.has !== void 0) {
+      if (typeof data.has !== "string") {
+        const err3 = { instancePath: instancePath + "/has", schemaPath: "#/properties/has/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+    if (data.is !== void 0) {
+      if (typeof data.is !== "string") {
+        const err4 = { instancePath: instancePath + "/is", schemaPath: "#/properties/is/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+    }
+    if (data.operator !== void 0) {
+      let data4 = data.operator;
+      if (typeof data4 !== "string") {
+        const err5 = { instancePath: instancePath + "/operator", schemaPath: "#/definitions/ConditionOperator/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+      if (!(data4 === "has_content" || data4 === "has_concept" || data4 === "not_has_concept" || data4 === "every_has_concept" || data4 === "any_lacks_concept" || data4 === "count_gt" || data4 === "count_gte" || data4 === "count_eq" || data4 === "count_lt" || data4 === "count_lte" || data4 === "min_rank" || data4 === "subset_of" || data4 === "shares_concept_with")) {
+        const err6 = { instancePath: instancePath + "/operator", schemaPath: "#/definitions/ConditionOperator/enum", keyword: "enum", params: { allowedValues: schema18.enum }, message: "must be equal to one of the allowed values" };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+    }
+    if (data.target !== void 0) {
+      let data5 = data.target;
+      if (typeof data5 !== "string") {
+        const err7 = { instancePath: instancePath + "/target", schemaPath: "#/definitions/RuleConditionTarget/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err7];
+        } else {
+          vErrors.push(err7);
+        }
+        errors++;
+      }
+      if (!(data5 === "self" || data5 === "whole" || data5 === "contributors")) {
+        const err8 = { instancePath: instancePath + "/target", schemaPath: "#/definitions/RuleConditionTarget/enum", keyword: "enum", params: { allowedValues: schema20.enum }, message: "must be equal to one of the allowed values" };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
+    }
+    if (data.value !== void 0) {
+      let data6 = data.value;
+      if (typeof data6 !== "string" && !(typeof data6 == "number")) {
+        const err9 = { instancePath: instancePath + "/value", schemaPath: "#/properties/value/type", keyword: "type", params: { type: schema100.properties.value.type }, message: "must be string,number" };
+        if (vErrors === null) {
+          vErrors = [err9];
+        } else {
+          vErrors.push(err9);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err10 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (vErrors === null) {
+      vErrors = [err10];
+    } else {
+      vErrors.push(err10);
+    }
+    errors++;
+  }
+  validate117.errors = vErrors;
+  return errors === 0;
+}
+var wrapper6 = { validate: validate116 };
+function validate119(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+  let vErrors = null;
+  let errors = 0;
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    for (const key0 in data) {
+      if (!(key0 === "all" || key0 === "any" || key0 === "category" || key0 === "documentation" || key0 === "none" || key0 === "quantifier" || key0 === "scope" || key0 === "target")) {
+        const err0 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
+        if (vErrors === null) {
+          vErrors = [err0];
+        } else {
+          vErrors.push(err0);
+        }
+        errors++;
+      }
+    }
+    if (data.all !== void 0) {
+      let data0 = data.all;
+      if (Array.isArray(data0)) {
+        const len0 = data0.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          if (!wrapper6.validate(data0[i0], { instancePath: instancePath + "/all/" + i0, parentData: data0, parentDataProperty: i0, rootData })) {
+            vErrors = vErrors === null ? wrapper6.validate.errors : vErrors.concat(wrapper6.validate.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err1 = { instancePath: instancePath + "/all", schemaPath: "#/properties/all/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err1];
+        } else {
+          vErrors.push(err1);
+        }
+        errors++;
+      }
+    }
+    if (data.any !== void 0) {
+      let data2 = data.any;
+      if (Array.isArray(data2)) {
+        const len1 = data2.length;
+        for (let i1 = 0; i1 < len1; i1++) {
+          if (!wrapper6.validate(data2[i1], { instancePath: instancePath + "/any/" + i1, parentData: data2, parentDataProperty: i1, rootData })) {
+            vErrors = vErrors === null ? wrapper6.validate.errors : vErrors.concat(wrapper6.validate.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err2 = { instancePath: instancePath + "/any", schemaPath: "#/properties/any/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+    }
+    if (data.category !== void 0) {
+      if (typeof data.category !== "string") {
+        const err3 = { instancePath: instancePath + "/category", schemaPath: "#/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err4 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+    }
+    if (data.none !== void 0) {
+      let data6 = data.none;
+      if (Array.isArray(data6)) {
+        const len2 = data6.length;
+        for (let i2 = 0; i2 < len2; i2++) {
+          if (!wrapper6.validate(data6[i2], { instancePath: instancePath + "/none/" + i2, parentData: data6, parentDataProperty: i2, rootData })) {
+            vErrors = vErrors === null ? wrapper6.validate.errors : vErrors.concat(wrapper6.validate.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err5 = { instancePath: instancePath + "/none", schemaPath: "#/properties/none/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+    }
+    if (data.quantifier !== void 0) {
+      let data8 = data.quantifier;
+      if (typeof data8 !== "string") {
+        const err6 = { instancePath: instancePath + "/quantifier", schemaPath: "#/definitions/RuleContributorQuantifier/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+      if (!(data8 === "any" || data8 === "all" || data8 === "none")) {
+        const err7 = { instancePath: instancePath + "/quantifier", schemaPath: "#/definitions/RuleContributorQuantifier/enum", keyword: "enum", params: { allowedValues: schema26.enum }, message: "must be equal to one of the allowed values" };
+        if (vErrors === null) {
+          vErrors = [err7];
+        } else {
+          vErrors.push(err7);
+        }
+        errors++;
+      }
+    }
+    if (data.scope !== void 0) {
+      let data9 = data.scope;
+      if (Array.isArray(data9)) {
+        const len3 = data9.length;
+        for (let i3 = 0; i3 < len3; i3++) {
+          if (typeof data9[i3] !== "string") {
+            const err8 = { instancePath: instancePath + "/scope/" + i3, schemaPath: "#/properties/scope/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err8];
+            } else {
+              vErrors.push(err8);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err9 = { instancePath: instancePath + "/scope", schemaPath: "#/properties/scope/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err9];
+        } else {
+          vErrors.push(err9);
+        }
+        errors++;
+      }
+    }
+    if (data.target !== void 0) {
+      let data11 = data.target;
+      if (typeof data11 !== "string") {
+        const err10 = { instancePath: instancePath + "/target", schemaPath: "#/properties/target/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err10];
+        } else {
+          vErrors.push(err10);
+        }
+        errors++;
+      }
+      if ("contributors" !== data11) {
+        const err11 = { instancePath: instancePath + "/target", schemaPath: "#/properties/target/const", keyword: "const", params: { allowedValue: "contributors" }, message: "must be equal to constant" };
+        if (vErrors === null) {
+          vErrors = [err11];
+        } else {
+          vErrors.push(err11);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err12 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (vErrors === null) {
+      vErrors = [err12];
+    } else {
+      vErrors.push(err12);
+    }
+    errors++;
+  }
+  validate119.errors = vErrors;
+  return errors === 0;
+}
+function validate116(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+  let vErrors = null;
+  let errors = 0;
+  const _errs0 = errors;
+  let valid0 = false;
+  const _errs1 = errors;
+  if (!validate117(data, { instancePath, parentData, parentDataProperty, rootData })) {
+    vErrors = vErrors === null ? validate117.errors : vErrors.concat(validate117.errors);
+    errors = vErrors.length;
+  }
+  var _valid0 = _errs1 === errors;
+  valid0 = valid0 || _valid0;
+  if (!valid0) {
+    const _errs2 = errors;
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      if (data.named_condition === void 0) {
+        const err0 = { instancePath, schemaPath: "#/definitions/NamedConditionRefDoc/required", keyword: "required", params: { missingProperty: "named_condition" }, message: "must have required property 'named_condition'" };
+        if (vErrors === null) {
+          vErrors = [err0];
+        } else {
+          vErrors.push(err0);
+        }
+        errors++;
+      }
+      for (const key0 in data) {
+        if (!(key0 === "documentation" || key0 === "named_condition")) {
+          const err1 = { instancePath, schemaPath: "#/definitions/NamedConditionRefDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
+          if (vErrors === null) {
+            vErrors = [err1];
+          } else {
+            vErrors.push(err1);
+          }
+          errors++;
+        }
+      }
+      if (data.documentation !== void 0) {
+        if (typeof data.documentation !== "string") {
+          const err2 = { instancePath: instancePath + "/documentation", schemaPath: "#/definitions/NamedConditionRefDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err2];
+          } else {
+            vErrors.push(err2);
+          }
+          errors++;
+        }
+      }
+      if (data.named_condition !== void 0) {
+        if (typeof data.named_condition !== "string") {
+          const err3 = { instancePath: instancePath + "/named_condition", schemaPath: "#/definitions/NamedConditionRefDoc/properties/named_condition/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
+      }
+    } else {
+      const err4 = { instancePath, schemaPath: "#/definitions/NamedConditionRefDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+      if (vErrors === null) {
+        vErrors = [err4];
+      } else {
+        vErrors.push(err4);
+      }
+      errors++;
+    }
+    var _valid0 = _errs2 === errors;
+    valid0 = valid0 || _valid0;
+    if (!valid0) {
+      const _errs10 = errors;
+      if (!validate119(data, { instancePath, parentData, parentDataProperty, rootData })) {
+        vErrors = vErrors === null ? validate119.errors : vErrors.concat(validate119.errors);
+        errors = vErrors.length;
+      }
+      var _valid0 = _errs10 === errors;
+      valid0 = valid0 || _valid0;
+    }
+  }
+  if (!valid0) {
+    const err5 = { instancePath, schemaPath: "#/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+    if (vErrors === null) {
+      vErrors = [err5];
+    } else {
+      vErrors.push(err5);
+    }
+    errors++;
+  } else {
+    errors = _errs0;
+    if (vErrors !== null) {
+      if (_errs0) {
+        vErrors.length = _errs0;
+      } else {
+        vErrors = null;
+      }
+    }
+  }
+  validate116.errors = vErrors;
+  return errors === 0;
+}
+function validate115(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+  let vErrors = null;
+  let errors = 0;
+  const _errs0 = errors;
+  let valid0 = false;
+  const _errs1 = errors;
+  if (typeof data !== "string") {
+    const err0 = { instancePath, schemaPath: "#/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (vErrors === null) {
+      vErrors = [err0];
+    } else {
+      vErrors.push(err0);
+    }
+    errors++;
+  }
+  var _valid0 = _errs1 === errors;
+  valid0 = valid0 || _valid0;
+  if (!valid0) {
+    const _errs3 = errors;
+    if (Array.isArray(data)) {
+      const len0 = data.length;
+      for (let i0 = 0; i0 < len0; i0++) {
+        let data0 = data[i0];
+        const _errs6 = errors;
+        let valid3 = false;
+        const _errs7 = errors;
+        if (typeof data0 !== "string") {
+          const err1 = { instancePath: instancePath + "/" + i0, schemaPath: "#/anyOf/1/items/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err1];
+          } else {
+            vErrors.push(err1);
+          }
+          errors++;
+        }
+        var _valid1 = _errs7 === errors;
+        valid3 = valid3 || _valid1;
+        if (!valid3) {
+          const _errs9 = errors;
+          if (!validate116(data0, { instancePath: instancePath + "/" + i0, parentData: data, parentDataProperty: i0, rootData })) {
+            vErrors = vErrors === null ? validate116.errors : vErrors.concat(validate116.errors);
+            errors = vErrors.length;
+          }
+          var _valid1 = _errs9 === errors;
+          valid3 = valid3 || _valid1;
+        }
+        if (!valid3) {
+          const err2 = { instancePath: instancePath + "/" + i0, schemaPath: "#/anyOf/1/items/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+          if (vErrors === null) {
+            vErrors = [err2];
+          } else {
+            vErrors.push(err2);
+          }
+          errors++;
+        } else {
+          errors = _errs6;
+          if (vErrors !== null) {
+            if (_errs6) {
+              vErrors.length = _errs6;
+            } else {
+              vErrors = null;
+            }
+          }
+        }
+      }
+    } else {
+      const err3 = { instancePath, schemaPath: "#/anyOf/1/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    var _valid0 = _errs3 === errors;
+    valid0 = valid0 || _valid0;
+    if (!valid0) {
+      const _errs10 = errors;
+      if (!validate116(data, { instancePath, parentData, parentDataProperty, rootData })) {
+        vErrors = vErrors === null ? validate116.errors : vErrors.concat(validate116.errors);
+        errors = vErrors.length;
+      }
+      var _valid0 = _errs10 === errors;
+      valid0 = valid0 || _valid0;
+    }
+  }
+  if (!valid0) {
+    const err4 = { instancePath, schemaPath: "#/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+    if (vErrors === null) {
+      vErrors = [err4];
+    } else {
+      vErrors.push(err4);
+    }
+    errors++;
+  } else {
+    errors = _errs0;
+    if (vErrors !== null) {
+      if (_errs0) {
+        vErrors.length = _errs0;
+      } else {
+        vErrors = null;
+      }
+    }
+  }
+  validate115.errors = vErrors;
+  return errors === 0;
+}
+function validate114(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+  let vErrors = null;
+  let errors = 0;
+  const _errs0 = errors;
+  let valid0 = false;
+  const _errs1 = errors;
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.all_of === void 0) {
+      const err0 = { instancePath, schemaPath: "#/anyOf/0/required", keyword: "required", params: { missingProperty: "all_of" }, message: "must have required property 'all_of'" };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.id === void 0) {
+      const err1 = { instancePath, schemaPath: "#/anyOf/0/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "all_of" || key0 === "citation" || key0 === "documentation" || key0 === "establishes" || key0 === "id" || key0 === "message")) {
+        const err2 = { instancePath, schemaPath: "#/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+    }
+    if (data.all_of !== void 0) {
+      let data0 = data.all_of;
+      if (Array.isArray(data0)) {
+        if (data0.length < 1) {
+          const err3 = { instancePath: instancePath + "/all_of", schemaPath: "#/anyOf/0/properties/all_of/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
+        const len0 = data0.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          let data1 = data0[i0];
+          if (typeof data1 === "string") {
+            if (func4(data1) < 1) {
+              const err4 = { instancePath: instancePath + "/all_of/" + i0, schemaPath: "#/anyOf/0/properties/all_of/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+              if (vErrors === null) {
+                vErrors = [err4];
+              } else {
+                vErrors.push(err4);
+              }
+              errors++;
+            }
+          } else {
+            const err5 = { instancePath: instancePath + "/all_of/" + i0, schemaPath: "#/anyOf/0/properties/all_of/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err5];
+            } else {
+              vErrors.push(err5);
+            }
+            errors++;
+          }
+        }
+        let i1 = data0.length;
+        let j0;
+        if (i1 > 1) {
+          const indices0 = {};
+          for (; i1--; ) {
+            let item0 = data0[i1];
+            if (typeof item0 !== "string") {
+              continue;
+            }
+            if (typeof indices0[item0] == "number") {
+              j0 = indices0[item0];
+              const err6 = { instancePath: instancePath + "/all_of", schemaPath: "#/anyOf/0/properties/all_of/uniqueItems", keyword: "uniqueItems", params: { i: i1, j: j0 }, message: "must NOT have duplicate items (items ## " + j0 + " and " + i1 + " are identical)" };
+              if (vErrors === null) {
+                vErrors = [err6];
+              } else {
+                vErrors.push(err6);
+              }
+              errors++;
+              break;
+            }
+            indices0[item0] = i1;
+          }
+        }
+      } else {
+        const err7 = { instancePath: instancePath + "/all_of", schemaPath: "#/anyOf/0/properties/all_of/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err7];
+        } else {
+          vErrors.push(err7);
+        }
+        errors++;
+      }
+    }
+    if (data.citation !== void 0) {
+      if (typeof data.citation !== "string") {
+        const err8 = { instancePath: instancePath + "/citation", schemaPath: "#/anyOf/0/properties/citation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
+    }
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err9 = { instancePath: instancePath + "/documentation", schemaPath: "#/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err9];
+        } else {
+          vErrors.push(err9);
+        }
+        errors++;
+      }
+    }
+    if (data.establishes !== void 0) {
+      let data4 = data.establishes;
+      if (typeof data4 !== "string") {
+        const err10 = { instancePath: instancePath + "/establishes", schemaPath: "#/anyOf/0/properties/establishes/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err10];
+        } else {
+          vErrors.push(err10);
+        }
+        errors++;
+      }
+      if ("marking" !== data4) {
+        const err11 = { instancePath: instancePath + "/establishes", schemaPath: "#/anyOf/0/properties/establishes/const", keyword: "const", params: { allowedValue: "marking" }, message: "must be equal to constant" };
+        if (vErrors === null) {
+          vErrors = [err11];
+        } else {
+          vErrors.push(err11);
+        }
+        errors++;
+      }
+    }
+    if (data.id !== void 0) {
+      let data5 = data.id;
+      if (typeof data5 === "string") {
+        if (func4(data5) < 1) {
+          const err12 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/0/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+        if (!pattern7.test(data5)) {
+          const err13 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/0/properties/id/pattern", keyword: "pattern", params: { pattern: "^[^_]" }, message: 'must match pattern "^[^_]"' };
+          if (vErrors === null) {
+            vErrors = [err13];
+          } else {
+            vErrors.push(err13);
+          }
+          errors++;
+        }
+      } else {
+        const err14 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/0/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err14];
+        } else {
+          vErrors.push(err14);
+        }
+        errors++;
+      }
+    }
+    if (data.message !== void 0) {
+      if (typeof data.message !== "string") {
+        const err15 = { instancePath: instancePath + "/message", schemaPath: "#/anyOf/0/properties/message/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err15];
+        } else {
+          vErrors.push(err15);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err16 = { instancePath, schemaPath: "#/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (vErrors === null) {
+      vErrors = [err16];
+    } else {
+      vErrors.push(err16);
+    }
+    errors++;
+  }
+  var _valid0 = _errs1 === errors;
+  valid0 = valid0 || _valid0;
+  if (!valid0) {
+    const _errs18 = errors;
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      if (data.any_of === void 0) {
+        const err17 = { instancePath, schemaPath: "#/anyOf/1/required", keyword: "required", params: { missingProperty: "any_of" }, message: "must have required property 'any_of'" };
+        if (vErrors === null) {
+          vErrors = [err17];
+        } else {
+          vErrors.push(err17);
+        }
+        errors++;
+      }
+      if (data.id === void 0) {
+        const err18 = { instancePath, schemaPath: "#/anyOf/1/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+        if (vErrors === null) {
+          vErrors = [err18];
+        } else {
+          vErrors.push(err18);
+        }
+        errors++;
+      }
+      for (const key1 in data) {
+        if (!(key1 === "any_of" || key1 === "citation" || key1 === "documentation" || key1 === "establishes" || key1 === "id" || key1 === "message")) {
+          const err19 = { instancePath, schemaPath: "#/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
+          if (vErrors === null) {
+            vErrors = [err19];
+          } else {
+            vErrors.push(err19);
+          }
+          errors++;
+        }
+      }
+      if (data.any_of !== void 0) {
+        let data7 = data.any_of;
+        if (Array.isArray(data7)) {
+          if (data7.length < 1) {
+            const err20 = { instancePath: instancePath + "/any_of", schemaPath: "#/anyOf/1/properties/any_of/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+            if (vErrors === null) {
+              vErrors = [err20];
+            } else {
+              vErrors.push(err20);
+            }
+            errors++;
+          }
+          const len1 = data7.length;
+          for (let i2 = 0; i2 < len1; i2++) {
+            let data8 = data7[i2];
+            if (typeof data8 === "string") {
+              if (func4(data8) < 1) {
+                const err21 = { instancePath: instancePath + "/any_of/" + i2, schemaPath: "#/anyOf/1/properties/any_of/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                if (vErrors === null) {
+                  vErrors = [err21];
+                } else {
+                  vErrors.push(err21);
+                }
+                errors++;
+              }
+            } else {
+              const err22 = { instancePath: instancePath + "/any_of/" + i2, schemaPath: "#/anyOf/1/properties/any_of/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (vErrors === null) {
+                vErrors = [err22];
+              } else {
+                vErrors.push(err22);
+              }
+              errors++;
+            }
+          }
+          let i3 = data7.length;
+          let j1;
+          if (i3 > 1) {
+            const indices1 = {};
+            for (; i3--; ) {
+              let item1 = data7[i3];
+              if (typeof item1 !== "string") {
+                continue;
+              }
+              if (typeof indices1[item1] == "number") {
+                j1 = indices1[item1];
+                const err23 = { instancePath: instancePath + "/any_of", schemaPath: "#/anyOf/1/properties/any_of/uniqueItems", keyword: "uniqueItems", params: { i: i3, j: j1 }, message: "must NOT have duplicate items (items ## " + j1 + " and " + i3 + " are identical)" };
+                if (vErrors === null) {
+                  vErrors = [err23];
+                } else {
+                  vErrors.push(err23);
+                }
+                errors++;
+                break;
+              }
+              indices1[item1] = i3;
+            }
+          }
+        } else {
+          const err24 = { instancePath: instancePath + "/any_of", schemaPath: "#/anyOf/1/properties/any_of/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+          if (vErrors === null) {
+            vErrors = [err24];
+          } else {
+            vErrors.push(err24);
+          }
+          errors++;
+        }
+      }
+      if (data.citation !== void 0) {
+        if (typeof data.citation !== "string") {
+          const err25 = { instancePath: instancePath + "/citation", schemaPath: "#/anyOf/1/properties/citation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err25];
+          } else {
+            vErrors.push(err25);
+          }
+          errors++;
+        }
+      }
+      if (data.documentation !== void 0) {
+        if (typeof data.documentation !== "string") {
+          const err26 = { instancePath: instancePath + "/documentation", schemaPath: "#/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err26];
+          } else {
+            vErrors.push(err26);
+          }
+          errors++;
+        }
+      }
+      if (data.establishes !== void 0) {
+        let data11 = data.establishes;
+        if (typeof data11 !== "string") {
+          const err27 = { instancePath: instancePath + "/establishes", schemaPath: "#/anyOf/1/properties/establishes/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err27];
+          } else {
+            vErrors.push(err27);
+          }
+          errors++;
+        }
+        if ("marking" !== data11) {
+          const err28 = { instancePath: instancePath + "/establishes", schemaPath: "#/anyOf/1/properties/establishes/const", keyword: "const", params: { allowedValue: "marking" }, message: "must be equal to constant" };
+          if (vErrors === null) {
+            vErrors = [err28];
+          } else {
+            vErrors.push(err28);
+          }
+          errors++;
+        }
+      }
+      if (data.id !== void 0) {
+        let data12 = data.id;
+        if (typeof data12 === "string") {
+          if (func4(data12) < 1) {
+            const err29 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/1/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+            if (vErrors === null) {
+              vErrors = [err29];
+            } else {
+              vErrors.push(err29);
+            }
+            errors++;
+          }
+          if (!pattern7.test(data12)) {
+            const err30 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/1/properties/id/pattern", keyword: "pattern", params: { pattern: "^[^_]" }, message: 'must match pattern "^[^_]"' };
+            if (vErrors === null) {
+              vErrors = [err30];
+            } else {
+              vErrors.push(err30);
+            }
+            errors++;
+          }
+        } else {
+          const err31 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/1/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err31];
+          } else {
+            vErrors.push(err31);
+          }
+          errors++;
+        }
+      }
+      if (data.message !== void 0) {
+        if (typeof data.message !== "string") {
+          const err32 = { instancePath: instancePath + "/message", schemaPath: "#/anyOf/1/properties/message/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (vErrors === null) {
+            vErrors = [err32];
+          } else {
+            vErrors.push(err32);
+          }
+          errors++;
+        }
+      }
+    } else {
+      const err33 = { instancePath, schemaPath: "#/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+      if (vErrors === null) {
+        vErrors = [err33];
+      } else {
+        vErrors.push(err33);
+      }
+      errors++;
+    }
+    var _valid0 = _errs18 === errors;
+    valid0 = valid0 || _valid0;
+    if (!valid0) {
+      const _errs35 = errors;
+      if (data && typeof data == "object" && !Array.isArray(data)) {
+        if (data.all_of === void 0) {
+          const err34 = { instancePath, schemaPath: "#/anyOf/2/required", keyword: "required", params: { missingProperty: "all_of" }, message: "must have required property 'all_of'" };
+          if (vErrors === null) {
+            vErrors = [err34];
+          } else {
+            vErrors.push(err34);
+          }
+          errors++;
+        }
+        if (data.applies_to === void 0) {
+          const err35 = { instancePath, schemaPath: "#/anyOf/2/required", keyword: "required", params: { missingProperty: "applies_to" }, message: "must have required property 'applies_to'" };
+          if (vErrors === null) {
+            vErrors = [err35];
+          } else {
+            vErrors.push(err35);
+          }
+          errors++;
+        }
+        if (data.id === void 0) {
+          const err36 = { instancePath, schemaPath: "#/anyOf/2/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+          if (vErrors === null) {
+            vErrors = [err36];
+          } else {
+            vErrors.push(err36);
+          }
+          errors++;
+        }
+        for (const key2 in data) {
+          if (!(key2 === "all_of" || key2 === "applies_to" || key2 === "citation" || key2 === "documentation" || key2 === "id" || key2 === "message" || key2 === "when")) {
+            const err37 = { instancePath, schemaPath: "#/anyOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
+            if (vErrors === null) {
+              vErrors = [err37];
+            } else {
+              vErrors.push(err37);
+            }
+            errors++;
+          }
+        }
+        if (data.all_of !== void 0) {
+          let data14 = data.all_of;
+          if (Array.isArray(data14)) {
+            if (data14.length < 1) {
+              const err38 = { instancePath: instancePath + "/all_of", schemaPath: "#/anyOf/2/properties/all_of/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+              if (vErrors === null) {
+                vErrors = [err38];
+              } else {
+                vErrors.push(err38);
+              }
+              errors++;
+            }
+            const len2 = data14.length;
+            for (let i4 = 0; i4 < len2; i4++) {
+              let data15 = data14[i4];
+              if (typeof data15 === "string") {
+                if (func4(data15) < 1) {
+                  const err39 = { instancePath: instancePath + "/all_of/" + i4, schemaPath: "#/anyOf/2/properties/all_of/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  if (vErrors === null) {
+                    vErrors = [err39];
+                  } else {
+                    vErrors.push(err39);
+                  }
+                  errors++;
+                }
+              } else {
+                const err40 = { instancePath: instancePath + "/all_of/" + i4, schemaPath: "#/anyOf/2/properties/all_of/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err40];
+                } else {
+                  vErrors.push(err40);
+                }
+                errors++;
+              }
+            }
+            let i5 = data14.length;
+            let j2;
+            if (i5 > 1) {
+              const indices2 = {};
+              for (; i5--; ) {
+                let item2 = data14[i5];
+                if (typeof item2 !== "string") {
+                  continue;
+                }
+                if (typeof indices2[item2] == "number") {
+                  j2 = indices2[item2];
+                  const err41 = { instancePath: instancePath + "/all_of", schemaPath: "#/anyOf/2/properties/all_of/uniqueItems", keyword: "uniqueItems", params: { i: i5, j: j2 }, message: "must NOT have duplicate items (items ## " + j2 + " and " + i5 + " are identical)" };
+                  if (vErrors === null) {
+                    vErrors = [err41];
+                  } else {
+                    vErrors.push(err41);
+                  }
+                  errors++;
+                  break;
+                }
+                indices2[item2] = i5;
+              }
+            }
+          } else {
+            const err42 = { instancePath: instancePath + "/all_of", schemaPath: "#/anyOf/2/properties/all_of/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            if (vErrors === null) {
+              vErrors = [err42];
+            } else {
+              vErrors.push(err42);
+            }
+            errors++;
+          }
+        }
+        if (data.applies_to !== void 0) {
+          let data16 = data.applies_to;
+          if (typeof data16 !== "string") {
+            const err43 = { instancePath: instancePath + "/applies_to", schemaPath: "#/anyOf/2/properties/applies_to/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err43];
+            } else {
+              vErrors.push(err43);
+            }
+            errors++;
+          }
+          if (!(data16 === "whole" || data16 === "document")) {
+            const err44 = { instancePath: instancePath + "/applies_to", schemaPath: "#/anyOf/2/properties/applies_to/enum", keyword: "enum", params: { allowedValues: schema97.anyOf[2].properties.applies_to.enum }, message: "must be equal to one of the allowed values" };
+            if (vErrors === null) {
+              vErrors = [err44];
+            } else {
+              vErrors.push(err44);
+            }
+            errors++;
+          }
+        }
+        if (data.citation !== void 0) {
+          if (typeof data.citation !== "string") {
+            const err45 = { instancePath: instancePath + "/citation", schemaPath: "#/anyOf/2/properties/citation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err45];
+            } else {
+              vErrors.push(err45);
+            }
+            errors++;
+          }
+        }
+        if (data.documentation !== void 0) {
+          if (typeof data.documentation !== "string") {
+            const err46 = { instancePath: instancePath + "/documentation", schemaPath: "#/anyOf/2/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err46];
+            } else {
+              vErrors.push(err46);
+            }
+            errors++;
+          }
+        }
+        if (data.id !== void 0) {
+          let data19 = data.id;
+          if (typeof data19 === "string") {
+            if (func4(data19) < 1) {
+              const err47 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/2/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+              if (vErrors === null) {
+                vErrors = [err47];
+              } else {
+                vErrors.push(err47);
+              }
+              errors++;
+            }
+            if (!pattern7.test(data19)) {
+              const err48 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/2/properties/id/pattern", keyword: "pattern", params: { pattern: "^[^_]" }, message: 'must match pattern "^[^_]"' };
+              if (vErrors === null) {
+                vErrors = [err48];
+              } else {
+                vErrors.push(err48);
+              }
+              errors++;
+            }
+          } else {
+            const err49 = { instancePath: instancePath + "/id", schemaPath: "#/anyOf/2/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err49];
+            } else {
+              vErrors.push(err49);
+            }
+            errors++;
+          }
+        }
+        if (data.message !== void 0) {
+          if (typeof data.message !== "string") {
+            const err50 = { instancePath: instancePath + "/message", schemaPath: "#/anyOf/2/properties/message/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err50];
+            } else {
+              vErrors.push(err50);
+            }
+            errors++;
+          }
+        }
+        if (data.when !== void 0) {
+          if (!validate115(data.when, { instancePath: instancePath + "/when", parentData: data, parentDataProperty: "when", rootData })) {
+            vErrors = vErrors === null ? validate115.errors : vErrors.concat(validate115.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err51 = { instancePath, schemaPath: "#/anyOf/2/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        if (vErrors === null) {
+          vErrors = [err51];
+        } else {
+          vErrors.push(err51);
+        }
+        errors++;
+      }
+      var _valid0 = _errs35 === errors;
+      valid0 = valid0 || _valid0;
+    }
+  }
+  if (!valid0) {
+    const err52 = { instancePath, schemaPath: "#/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+    if (vErrors === null) {
+      vErrors = [err52];
+    } else {
+      vErrors.push(err52);
+    }
+    errors++;
+  } else {
+    errors = _errs0;
+    if (vErrors !== null) {
+      if (_errs0) {
+        vErrors.length = _errs0;
+      } else {
+        vErrors = null;
+      }
+    }
+  }
+  validate114.errors = vErrors;
+  return errors === 0;
+}
+var schema106 = { "additionalProperties": false, "description": "A rollup pipeline: resolves one or more pipeline-rolled categories.", "properties": { "categories": { "description": "Category IDs resolved together by this pipeline.", "items": { "type": "string" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "explanation": { "description": "Human-readable explanation.", "type": "string" }, "id": { "description": "Unique pipeline identifier.", "type": "string" }, "mode": { "description": "`ordered` (default) or `all`; see SchemeDefinition.", "enum": ["ordered", "all"], "type": "string" }, "steps": { "description": "Pipeline steps. Evaluation order depends on `mode`.", "items": { "$ref": "#/definitions/RollupPipelineStepDoc" }, "type": "array" } }, "required": ["id", "categories", "steps"], "type": "object" };
+var schema108 = { "additionalProperties": false, "description": "What a rollup step does to the merged result when it fires.", "properties": { "add": { "description": "Add concepts to specific categories in the result, to re-home a concept into a scheme-defined category during merge.", "items": { "additionalProperties": false, "properties": { "category": { "description": "Id of the category to add them to.", "type": "string" }, "concept": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Id of the concept or concepts to add." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "type": "array" }, "clear_categories": { "description": "Also clear these categories from the result.", "items": { "type": "string" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "intersect": { "anyOf": [{ "$ref": "#/definitions/RollupIntersectDoc" }, { "items": { "$ref": "#/definitions/RollupIntersectDoc" }, "type": "array" }], "description": "Intersect a category's concepts across the inputs, with an optional fallback. A group concept is expanded to its members before a single category is intersected. A list runs in order until one intersection falls back; the intersections after it are skipped." }, "keep": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Assert these concepts in the pipeline's primary category, replacing every other concept in that category." }, "latest": { "$ref": "#/definitions/RollupLatestDoc", "description": "Decide every category of the pipeline from one contributing marking, so facts that belong together stay together.\n\nA contributor is one input's facts in the pipeline's categories; an input that holds none is skipped, and inputs with the same facts count once, where one day written in two forms its concept accepts is the same end. Contributors are compared by rank first, category by category in the pipeline's `categories` order, as a `max` rollup ranks; a contributor that holds nothing in a category ranks there as the category's lowest concept. Among contributors equal in rank, the one whose end is latest wins. A contributor's end is the day its facts of the `ends` concepts name, read in any form each concept's encoding accepts; a concept not listed in `ends` gives no end. The winner supplies all of its facts in the pipeline's categories. A winner with no end that outranks the rest wins.\n\nNothing is chosen, and every contributor's facts stay for the scheme's own checks to judge, when:\n\n- a contributor holds an end concept whose value names no day, or its   ends name different days;\n- contributors equal in rank share the latest end, or one of them has   no end;\n- the winner has an end and a contributor it outranks ends later, or   holds no end to compare.\n\nWhere the scheme lets a category hold several values, facts kept this way may still make a valid marking. Every category of the pipeline uses `rollup: pipeline`, and each ranks all of its concepts or none of them." }, "move": { "additionalProperties": false, "description": "Move concepts from one category into another in the result (copy, then remove from the source). Concepts named in `exclude` are not moved; they stay in the source category. `keep_intersection: true` also keeps in the source every concept that appears in the source category on every contributing part, but only when at least one concept named in `exclude` is among them. That shared excluded concept anchors the parts as one joint source. When no excluded concept is on every part, every concept not named in `exclude` moves, shared or not.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "exclude": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Ids of concepts that stay in the source category." }, "from": { "description": "Id of the source category.", "type": "string" }, "keep_intersection": { "description": "Also keep in the source the concepts every contributing part shares, as described above.", "type": "boolean" }, "to": { "description": "Id of the destination category.", "type": "string" } }, "required": ["from", "to"], "type": "object" }, "remove": { "description": "Remove these concepts from the result.", "items": { "type": "string" }, "type": "array" }, "union": { "description": "Union all assertions from the inputs for the primary category.", "type": "boolean" } }, "type": "object" };
+function validate127(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+  let vErrors = null;
+  let errors = 0;
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    for (const key0 in data) {
+      if (!func2.call(schema108.properties, key0)) {
         const err0 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err0];
@@ -11573,10 +12817,10 @@ function validate116(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate116.errors = vErrors;
+  validate127.errors = vErrors;
   return errors === 0;
 }
-function validate115(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate126(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -11603,8 +12847,8 @@ function validate115(data, { instancePath = "", parentData, parentDataProperty, 
       }
     }
     if (data.then !== void 0) {
-      if (!validate116(data.then, { instancePath: instancePath + "/then", parentData: data, parentDataProperty: "then", rootData })) {
-        vErrors = vErrors === null ? validate116.errors : vErrors.concat(validate116.errors);
+      if (!validate127(data.then, { instancePath: instancePath + "/then", parentData: data, parentDataProperty: "then", rootData })) {
+        vErrors = vErrors === null ? validate127.errors : vErrors.concat(validate127.errors);
         errors = vErrors.length;
       }
     }
@@ -11623,10 +12867,10 @@ function validate115(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate115.errors = vErrors;
+  validate126.errors = vErrors;
   return errors === 0;
 }
-function validate114(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate125(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -11738,7 +12982,7 @@ function validate114(data, { instancePath = "", parentData, parentDataProperty, 
         errors++;
       }
       if (!(data5 === "ordered" || data5 === "all")) {
-        const err10 = { instancePath: instancePath + "/mode", schemaPath: "#/properties/mode/enum", keyword: "enum", params: { allowedValues: schema97.properties.mode.enum }, message: "must be equal to one of the allowed values" };
+        const err10 = { instancePath: instancePath + "/mode", schemaPath: "#/properties/mode/enum", keyword: "enum", params: { allowedValues: schema106.properties.mode.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err10];
         } else {
@@ -11752,8 +12996,8 @@ function validate114(data, { instancePath = "", parentData, parentDataProperty, 
       if (Array.isArray(data6)) {
         const len1 = data6.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate115(data6[i1], { instancePath: instancePath + "/steps/" + i1, parentData: data6, parentDataProperty: i1, rootData })) {
-            vErrors = vErrors === null ? validate115.errors : vErrors.concat(validate115.errors);
+          if (!validate126(data6[i1], { instancePath: instancePath + "/steps/" + i1, parentData: data6, parentDataProperty: i1, rootData })) {
+            vErrors = vErrors === null ? validate126.errors : vErrors.concat(validate126.errors);
             errors = vErrors.length;
           }
         }
@@ -11776,13 +13020,12 @@ function validate114(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate114.errors = vErrors;
+  validate125.errors = vErrors;
   return errors === 0;
 }
-var schema103 = { "additionalProperties": false, "description": "A scheme rule: a trigger condition, an action, and action-specific parameters.", "properties": { "action": { "$ref": "#/definitions/RuleActionDoc", "description": "What to do when the rule fires." }, "category": { "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nA `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear.", "type": "string" }, "citation": { "description": "Where in the governing document this rule was read from. Free text, e.g. `32 CFR 2002.20(b)(1)`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `explanation` (what the rule does) and `message` (what a violation tells the author).", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "exclude": { "description": "For copy: a concept that is never copied.", "type": "string" }, "explanation": { "description": "Human-readable explanation of what this rule does.", "type": "string" }, "from": { "description": "For copy: the category concepts are copied from.", "type": "string" }, "id": { "description": "Unique rule identifier within the scheme. The prefix `_` is reserved.", "minLength": 1, "pattern": "^[^_]", "type": "string" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "max": { "description": "For cardinality: maximum concept count.", "type": "integer" }, "message": { "description": "Validation error message for the constraint actions (forbid, require, require_any, restrict, exclusive, cardinality), and the warning a `warn` rule gives, which it requires.", "type": "string" }, "min": { "description": "For cardinality: minimum concept count.", "type": "integer" }, "name": { "description": "Human-readable rule name for UI and audit provenance.", "type": "string" }, "phases": { "description": "Evaluation contexts the rule runs in. Absent means every one of them.\n\nThese are the contexts the engine actually asks about, not a parallel naming of the pipeline:\n\n- `pre-merge`: each input set on its own, before rollup, and a standalone `process()` call\n- `post-merge`: the merged whole, after rollup\n- `validate`: an explicit `validate()` call\n- `render`: the render-time visibility check\n- `suggest`: suggestion generation\n\nInclusion only. A rule that names contexts runs in those and no others; there is no `!` form, because the closed list makes the complement writable and one way to say a thing keeps a scope readable.", "items": { "enum": ["pre-merge", "post-merge", "validate", "render", "suggest"], "type": "string" }, "type": "array" }, "rank": { "description": "For exclusive: priority among derived concepts during repair or rollup (first = highest priority). Repair preserves author-stated concepts.", "items": { "type": "string" }, "type": "array" }, "surfaces": { "description": "Surfaces the rule applies to, as scheme scope ids. A leading `!` excludes one. Absent means every surface.", "items": { "type": "string" }, "type": "array" }, "target": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }, { "$ref": "#/definitions/RuleTargetSelectorDoc" }], "description": "What the action acts on: a concept or category id, a list of them, or a selector such as `{ children_of: PROGRAM }` that names concepts by their place in the hierarchy. See `RuleTargetSelectorDoc`." }, "to": { "description": "For copy: the category concepts are copied into. For inherit_parents: the category an inherited parent goes in by preference.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "Trigger condition. See `WhenDoc`." }, "with": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E" }], "description": "For supersede: what replaces the target." } }, "required": ["id", "action"], "type": "object" };
-var schema104 = { "description": "Rule actions recognized by the engine.\n\nThree of them say which of the targets a marking must or may hold:\n\n- `require`: every target must be present. When the rule names `category`, the targets are added there.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.", "enum": ["forbid", "exclusive", "require", "require_any", "restrict", "copy", "inherit_parents", "expand_group", "cardinality", "supersede", "warn"], "type": "string" };
-var pattern7 = new RegExp("^[^_]", "u");
-function validate121(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+var schema112 = { "additionalProperties": false, "description": "A scheme rule: a trigger condition, an action, and action-specific parameters.", "properties": { "action": { "$ref": "#/definitions/RuleActionDoc", "description": "What to do when the rule fires." }, "category": { "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nA `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear.", "type": "string" }, "citation": { "description": "Where in the governing document this rule was read from. Free text, e.g. `32 CFR 2002.20(b)(1)`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `explanation` (what the rule does) and `message` (what a violation tells the author).", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "exclude": { "description": "For copy: a concept that is never copied.", "type": "string" }, "explanation": { "description": "Human-readable explanation of what this rule does.", "type": "string" }, "from": { "description": "For copy: the category concepts are copied from.", "type": "string" }, "id": { "description": "Unique rule identifier within the scheme. The prefix `_` is reserved.", "minLength": 1, "pattern": "^[^_]", "type": "string" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "max": { "description": "For cardinality: maximum concept count.", "type": "integer" }, "message": { "description": "Validation error message for the constraint actions (forbid, require, require_any, restrict, exclusive, cardinality), and the warning a `warn` rule gives, which it requires.", "type": "string" }, "min": { "description": "For cardinality: minimum concept count.", "type": "integer" }, "name": { "description": "Human-readable rule name for UI and audit provenance.", "type": "string" }, "phases": { "description": "Evaluation contexts the rule runs in. Absent means every one of them.\n\nThese are the contexts the engine actually asks about, not a parallel naming of the pipeline:\n\n- `pre-merge`: each input set on its own, before rollup, and a standalone `process()` call\n- `post-merge`: the merged whole, after rollup\n- `validate`: an explicit `validate()` call\n- `render`: the render-time visibility check\n- `suggest`: suggestion generation\n\nInclusion only. A rule that names contexts runs in those and no others; there is no `!` form, because the closed list makes the complement writable and one way to say a thing keeps a scope readable.", "items": { "enum": ["pre-merge", "post-merge", "validate", "render", "suggest"], "type": "string" }, "type": "array" }, "rank": { "description": "For exclusive: priority among derived concepts during repair or rollup (first = highest priority). Repair preserves author-stated concepts.", "items": { "type": "string" }, "type": "array" }, "surfaces": { "description": "Surfaces the rule applies to, as scheme scope ids. A leading `!` excludes one. Absent means every surface.", "items": { "type": "string" }, "type": "array" }, "target": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }, { "$ref": "#/definitions/RuleTargetSelectorDoc" }], "description": "What the action acts on: a concept or category id, a list of them, or a selector such as `{ children_of: PROGRAM }` that names concepts by their place in the hierarchy. See `RuleTargetSelectorDoc`." }, "to": { "description": "For copy: the category concepts are copied into. For inherit_parents: the category an inherited parent goes in by preference.", "type": "string" }, "when": { "$ref": "#/definitions/WhenDoc", "description": "Trigger condition. See `WhenDoc`." }, "with": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E" }], "description": "For supersede: what replaces the target." } }, "required": ["id", "action"], "type": "object" };
+var schema113 = { "description": "Rule actions recognized by the engine.\n\nThree of them say which of the targets a marking must or may hold:\n\n- `require`: every target must be present. When the rule names `category`, the targets are added there.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.", "enum": ["forbid", "exclusive", "require", "require_any", "restrict", "copy", "inherit_parents", "expand_group", "cardinality", "supersede", "warn"], "type": "string" };
+function validate132(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -11805,7 +13048,7 @@ function validate121(data, { instancePath = "", parentData, parentDataProperty, 
       errors++;
     }
     for (const key0 in data) {
-      if (!func2.call(schema103.properties, key0)) {
+      if (!func2.call(schema112.properties, key0)) {
         const err2 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err2];
@@ -11827,7 +13070,7 @@ function validate121(data, { instancePath = "", parentData, parentDataProperty, 
         errors++;
       }
       if (!(data0 === "forbid" || data0 === "exclusive" || data0 === "require" || data0 === "require_any" || data0 === "restrict" || data0 === "copy" || data0 === "inherit_parents" || data0 === "expand_group" || data0 === "cardinality" || data0 === "supersede" || data0 === "warn")) {
-        const err4 = { instancePath: instancePath + "/action", schemaPath: "#/definitions/RuleActionDoc/enum", keyword: "enum", params: { allowedValues: schema104.enum }, message: "must be equal to one of the allowed values" };
+        const err4 = { instancePath: instancePath + "/action", schemaPath: "#/definitions/RuleActionDoc/enum", keyword: "enum", params: { allowedValues: schema113.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err4];
         } else {
@@ -12006,7 +13249,7 @@ function validate121(data, { instancePath = "", parentData, parentDataProperty, 
             errors++;
           }
           if (!(data14 === "pre-merge" || data14 === "post-merge" || data14 === "validate" || data14 === "render" || data14 === "suggest")) {
-            const err20 = { instancePath: instancePath + "/phases/" + i0, schemaPath: "#/properties/phases/items/enum", keyword: "enum", params: { allowedValues: schema103.properties.phases.items.enum }, message: "must be equal to one of the allowed values" };
+            const err20 = { instancePath: instancePath + "/phases/" + i0, schemaPath: "#/properties/phases/items/enum", keyword: "enum", params: { allowedValues: schema112.properties.phases.items.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err20];
             } else {
@@ -12281,10 +13524,10 @@ function validate121(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate121.errors = vErrors;
+  validate132.errors = vErrors;
   return errors === 0;
 }
-function validate124(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate135(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
@@ -12354,156 +13597,15 @@ function validate124(data, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
-  validate124.errors = vErrors;
+  validate135.errors = vErrors;
   return errors === 0;
 }
-function validate128(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
-  let vErrors = null;
-  let errors = 0;
-  if (data && typeof data == "object" && !Array.isArray(data)) {
-    if (data.categories === void 0) {
-      const err0 = { instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: "categories" }, message: "must have required property 'categories'" };
-      if (vErrors === null) {
-        vErrors = [err0];
-      } else {
-        vErrors.push(err0);
-      }
-      errors++;
-    }
-    if (data.when === void 0) {
-      const err1 = { instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: "when" }, message: "must have required property 'when'" };
-      if (vErrors === null) {
-        vErrors = [err1];
-      } else {
-        vErrors.push(err1);
-      }
-      errors++;
-    }
-    for (const key0 in data) {
-      if (!(key0 === "categories" || key0 === "document_only" || key0 === "documentation" || key0 === "when")) {
-        const err2 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
-        if (vErrors === null) {
-          vErrors = [err2];
-        } else {
-          vErrors.push(err2);
-        }
-        errors++;
-      }
-    }
-    if (data.categories !== void 0) {
-      let data0 = data.categories;
-      if (Array.isArray(data0)) {
-        if (data0.length < 1) {
-          const err3 = { instancePath: instancePath + "/categories", schemaPath: "#/properties/categories/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
-          if (vErrors === null) {
-            vErrors = [err3];
-          } else {
-            vErrors.push(err3);
-          }
-          errors++;
-        }
-        const len0 = data0.length;
-        for (let i0 = 0; i0 < len0; i0++) {
-          let data1 = data0[i0];
-          if (typeof data1 === "string") {
-            if (func4(data1) < 1) {
-              const err4 = { instancePath: instancePath + "/categories/" + i0, schemaPath: "#/properties/categories/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-              if (vErrors === null) {
-                vErrors = [err4];
-              } else {
-                vErrors.push(err4);
-              }
-              errors++;
-            }
-          } else {
-            const err5 = { instancePath: instancePath + "/categories/" + i0, schemaPath: "#/properties/categories/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-            if (vErrors === null) {
-              vErrors = [err5];
-            } else {
-              vErrors.push(err5);
-            }
-            errors++;
-          }
-        }
-        let i1 = data0.length;
-        let j0;
-        if (i1 > 1) {
-          const indices0 = {};
-          for (; i1--; ) {
-            let item0 = data0[i1];
-            if (typeof item0 !== "string") {
-              continue;
-            }
-            if (typeof indices0[item0] == "number") {
-              j0 = indices0[item0];
-              const err6 = { instancePath: instancePath + "/categories", schemaPath: "#/properties/categories/uniqueItems", keyword: "uniqueItems", params: { i: i1, j: j0 }, message: "must NOT have duplicate items (items ## " + j0 + " and " + i1 + " are identical)" };
-              if (vErrors === null) {
-                vErrors = [err6];
-              } else {
-                vErrors.push(err6);
-              }
-              errors++;
-              break;
-            }
-            indices0[item0] = i1;
-          }
-        }
-      } else {
-        const err7 = { instancePath: instancePath + "/categories", schemaPath: "#/properties/categories/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err7];
-        } else {
-          vErrors.push(err7);
-        }
-        errors++;
-      }
-    }
-    if (data.document_only !== void 0) {
-      if (typeof data.document_only !== "boolean") {
-        const err8 = { instancePath: instancePath + "/document_only", schemaPath: "#/properties/document_only/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
-        if (vErrors === null) {
-          vErrors = [err8];
-        } else {
-          vErrors.push(err8);
-        }
-        errors++;
-      }
-    }
-    if (data.documentation !== void 0) {
-      if (typeof data.documentation !== "string") {
-        const err9 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err9];
-        } else {
-          vErrors.push(err9);
-        }
-        errors++;
-      }
-    }
-    if (data.when !== void 0) {
-      if (!validate15(data.when, { instancePath: instancePath + "/when", parentData: data, parentDataProperty: "when", rootData })) {
-        vErrors = vErrors === null ? validate15.errors : vErrors.concat(validate15.errors);
-        errors = vErrors.length;
-      }
-    }
-  } else {
-    const err10 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-    if (vErrors === null) {
-      vErrors = [err10];
-    } else {
-      vErrors.push(err10);
-    }
-    errors++;
-  }
-  validate128.errors = vErrors;
-  return errors === 0;
-}
-function validate126(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
+function validate137(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;
   if (data && typeof data == "object" && !Array.isArray(data)) {
     for (const key0 in data) {
-      if (!(key0 === "called" || key0 === "documentation" || key0 === "read_in" || key0 === "required" || key0 === "required_categories")) {
+      if (!(key0 === "called" || key0 === "documentation" || key0 === "read_in" || key0 === "required")) {
         const err0 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err0];
@@ -12630,45 +13732,16 @@ function validate126(data, { instancePath = "", parentData, parentDataProperty, 
         errors = vErrors.length;
       }
     }
-    if (data.required_categories !== void 0) {
-      let data8 = data.required_categories;
-      if (Array.isArray(data8)) {
-        if (data8.length < 1) {
-          const err11 = { instancePath: instancePath + "/required_categories", schemaPath: "#/properties/required_categories/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
-          if (vErrors === null) {
-            vErrors = [err11];
-          } else {
-            vErrors.push(err11);
-          }
-          errors++;
-        }
-        const len1 = data8.length;
-        for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate128(data8[i1], { instancePath: instancePath + "/required_categories/" + i1, parentData: data8, parentDataProperty: i1, rootData })) {
-            vErrors = vErrors === null ? validate128.errors : vErrors.concat(validate128.errors);
-            errors = vErrors.length;
-          }
-        }
-      } else {
-        const err12 = { instancePath: instancePath + "/required_categories", schemaPath: "#/properties/required_categories/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err12];
-        } else {
-          vErrors.push(err12);
-        }
-        errors++;
-      }
-    }
   } else {
-    const err13 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err11 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err13];
+      vErrors = [err11];
     } else {
-      vErrors.push(err13);
+      vErrors.push(err11);
     }
     errors++;
   }
-  validate126.errors = vErrors;
+  validate137.errors = vErrors;
   return errors === 0;
 }
 function validate11(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
@@ -12995,38 +14068,27 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
         errors = vErrors.length;
       }
     }
-    if (data.rollup_pipelines !== void 0) {
-      let data21 = data.rollup_pipelines;
+    if (data.requirements !== void 0) {
+      let data21 = data.requirements;
       if (Array.isArray(data21)) {
+        if (data21.length < 1) {
+          const err24 = { instancePath: instancePath + "/requirements", schemaPath: "#/properties/requirements/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" };
+          if (vErrors === null) {
+            vErrors = [err24];
+          } else {
+            vErrors.push(err24);
+          }
+          errors++;
+        }
         const len1 = data21.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (!validate114(data21[i1], { instancePath: instancePath + "/rollup_pipelines/" + i1, parentData: data21, parentDataProperty: i1, rootData })) {
+          if (!validate114(data21[i1], { instancePath: instancePath + "/requirements/" + i1, parentData: data21, parentDataProperty: i1, rootData })) {
             vErrors = vErrors === null ? validate114.errors : vErrors.concat(validate114.errors);
             errors = vErrors.length;
           }
         }
       } else {
-        const err24 = { instancePath: instancePath + "/rollup_pipelines", schemaPath: "#/properties/rollup_pipelines/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err24];
-        } else {
-          vErrors.push(err24);
-        }
-        errors++;
-      }
-    }
-    if (data.rules !== void 0) {
-      let data23 = data.rules;
-      if (Array.isArray(data23)) {
-        const len2 = data23.length;
-        for (let i2 = 0; i2 < len2; i2++) {
-          if (!validate121(data23[i2], { instancePath: instancePath + "/rules/" + i2, parentData: data23, parentDataProperty: i2, rootData })) {
-            vErrors = vErrors === null ? validate121.errors : vErrors.concat(validate121.errors);
-            errors = vErrors.length;
-          }
-        }
-      } else {
-        const err25 = { instancePath: instancePath + "/rules", schemaPath: "#/properties/rules/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err25 = { instancePath: instancePath + "/requirements", schemaPath: "#/properties/requirements/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err25];
         } else {
@@ -13035,9 +14097,18 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.scope_label !== void 0) {
-      if (typeof data.scope_label !== "string") {
-        const err26 = { instancePath: instancePath + "/scope_label", schemaPath: "#/properties/scope_label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.rollup_pipelines !== void 0) {
+      let data23 = data.rollup_pipelines;
+      if (Array.isArray(data23)) {
+        const len2 = data23.length;
+        for (let i2 = 0; i2 < len2; i2++) {
+          if (!validate125(data23[i2], { instancePath: instancePath + "/rollup_pipelines/" + i2, parentData: data23, parentDataProperty: i2, rootData })) {
+            vErrors = vErrors === null ? validate125.errors : vErrors.concat(validate125.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err26 = { instancePath: instancePath + "/rollup_pipelines", schemaPath: "#/properties/rollup_pipelines/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err26];
         } else {
@@ -13046,56 +14117,65 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.scopes !== void 0) {
-      let data26 = data.scopes;
-      if (Array.isArray(data26)) {
-        const len3 = data26.length;
+    if (data.rules !== void 0) {
+      let data25 = data.rules;
+      if (Array.isArray(data25)) {
+        const len3 = data25.length;
         for (let i3 = 0; i3 < len3; i3++) {
-          let data27 = data26[i3];
-          if (data27 && typeof data27 == "object" && !Array.isArray(data27)) {
-            if (data27.id === void 0) {
-              const err27 = { instancePath: instancePath + "/scopes/" + i3, schemaPath: "#/properties/scopes/items/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+          if (!validate132(data25[i3], { instancePath: instancePath + "/rules/" + i3, parentData: data25, parentDataProperty: i3, rootData })) {
+            vErrors = vErrors === null ? validate132.errors : vErrors.concat(validate132.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err27 = { instancePath: instancePath + "/rules", schemaPath: "#/properties/rules/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err27];
+        } else {
+          vErrors.push(err27);
+        }
+        errors++;
+      }
+    }
+    if (data.scope_label !== void 0) {
+      if (typeof data.scope_label !== "string") {
+        const err28 = { instancePath: instancePath + "/scope_label", schemaPath: "#/properties/scope_label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err28];
+        } else {
+          vErrors.push(err28);
+        }
+        errors++;
+      }
+    }
+    if (data.scopes !== void 0) {
+      let data28 = data.scopes;
+      if (Array.isArray(data28)) {
+        const len4 = data28.length;
+        for (let i4 = 0; i4 < len4; i4++) {
+          let data29 = data28[i4];
+          if (data29 && typeof data29 == "object" && !Array.isArray(data29)) {
+            if (data29.id === void 0) {
+              const err29 = { instancePath: instancePath + "/scopes/" + i4, schemaPath: "#/properties/scopes/items/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
               if (vErrors === null) {
-                vErrors = [err27];
+                vErrors = [err29];
               } else {
-                vErrors.push(err27);
+                vErrors.push(err29);
               }
               errors++;
             }
-            if (data27.label === void 0) {
-              const err28 = { instancePath: instancePath + "/scopes/" + i3, schemaPath: "#/properties/scopes/items/required", keyword: "required", params: { missingProperty: "label" }, message: "must have required property 'label'" };
+            if (data29.label === void 0) {
+              const err30 = { instancePath: instancePath + "/scopes/" + i4, schemaPath: "#/properties/scopes/items/required", keyword: "required", params: { missingProperty: "label" }, message: "must have required property 'label'" };
               if (vErrors === null) {
-                vErrors = [err28];
+                vErrors = [err30];
               } else {
-                vErrors.push(err28);
+                vErrors.push(err30);
               }
               errors++;
             }
-            for (const key2 in data27) {
+            for (const key2 in data29) {
               if (!(key2 === "documentation" || key2 === "id" || key2 === "label")) {
-                const err29 = { instancePath: instancePath + "/scopes/" + i3, schemaPath: "#/properties/scopes/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err29];
-                } else {
-                  vErrors.push(err29);
-                }
-                errors++;
-              }
-            }
-            if (data27.documentation !== void 0) {
-              if (typeof data27.documentation !== "string") {
-                const err30 = { instancePath: instancePath + "/scopes/" + i3 + "/documentation", schemaPath: "#/properties/scopes/items/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err30];
-                } else {
-                  vErrors.push(err30);
-                }
-                errors++;
-              }
-            }
-            if (data27.id !== void 0) {
-              if (typeof data27.id !== "string") {
-                const err31 = { instancePath: instancePath + "/scopes/" + i3 + "/id", schemaPath: "#/properties/scopes/items/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err31 = { instancePath: instancePath + "/scopes/" + i4, schemaPath: "#/properties/scopes/items/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err31];
                 } else {
@@ -13104,9 +14184,9 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data27.label !== void 0) {
-              if (typeof data27.label !== "string") {
-                const err32 = { instancePath: instancePath + "/scopes/" + i3 + "/label", schemaPath: "#/properties/scopes/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data29.documentation !== void 0) {
+              if (typeof data29.documentation !== "string") {
+                const err32 = { instancePath: instancePath + "/scopes/" + i4 + "/documentation", schemaPath: "#/properties/scopes/items/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err32];
                 } else {
@@ -13115,41 +14195,40 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data29.id !== void 0) {
+              if (typeof data29.id !== "string") {
+                const err33 = { instancePath: instancePath + "/scopes/" + i4 + "/id", schemaPath: "#/properties/scopes/items/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err33];
+                } else {
+                  vErrors.push(err33);
+                }
+                errors++;
+              }
+            }
+            if (data29.label !== void 0) {
+              if (typeof data29.label !== "string") {
+                const err34 = { instancePath: instancePath + "/scopes/" + i4 + "/label", schemaPath: "#/properties/scopes/items/properties/label/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err34];
+                } else {
+                  vErrors.push(err34);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err33 = { instancePath: instancePath + "/scopes/" + i3, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err35 = { instancePath: instancePath + "/scopes/" + i4, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err33];
+              vErrors = [err35];
             } else {
-              vErrors.push(err33);
+              vErrors.push(err35);
             }
             errors++;
           }
         }
       } else {
-        const err34 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err34];
-        } else {
-          vErrors.push(err34);
-        }
-        errors++;
-      }
-    }
-    if (data.tier !== void 0) {
-      if (typeof data.tier !== "string") {
-        const err35 = { instancePath: instancePath + "/tier", schemaPath: "#/properties/tier/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err35];
-        } else {
-          vErrors.push(err35);
-        }
-        errors++;
-      }
-    }
-    if (data.type !== void 0) {
-      let data32 = data.type;
-      if (typeof data32 !== "string") {
-        const err36 = { instancePath: instancePath + "/type", schemaPath: "#/properties/type/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err36 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err36];
         } else {
@@ -13157,8 +14236,10 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      if (!(data32 === "scheme" || data32 === "layer")) {
-        const err37 = { instancePath: instancePath + "/type", schemaPath: "#/properties/type/enum", keyword: "enum", params: { allowedValues: schema12.properties.type.enum }, message: "must be equal to one of the allowed values" };
+    }
+    if (data.tier !== void 0) {
+      if (typeof data.tier !== "string") {
+        const err37 = { instancePath: instancePath + "/tier", schemaPath: "#/properties/tier/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err37];
         } else {
@@ -13167,11 +14248,10 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.ui !== void 0) {
-      let data33 = data.ui;
-      if (data33 && typeof data33 == "object" && !Array.isArray(data33)) {
-      } else {
-        const err38 = { instancePath: instancePath + "/ui", schemaPath: "#/definitions/Record%3Cstring%2Cunknown%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (data.type !== void 0) {
+      let data34 = data.type;
+      if (typeof data34 !== "string") {
+        const err38 = { instancePath: instancePath + "/type", schemaPath: "#/properties/type/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err38];
         } else {
@@ -13179,10 +14259,8 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-    }
-    if (data.version !== void 0) {
-      if (typeof data.version !== "string") {
-        const err39 = { instancePath: instancePath + "/version", schemaPath: "#/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      if (!(data34 === "scheme" || data34 === "layer")) {
+        const err39 = { instancePath: instancePath + "/type", schemaPath: "#/properties/type/enum", keyword: "enum", params: { allowedValues: schema12.properties.type.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err39];
         } else {
@@ -13191,24 +14269,48 @@ function validate11(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.ui !== void 0) {
+      let data35 = data.ui;
+      if (data35 && typeof data35 == "object" && !Array.isArray(data35)) {
+      } else {
+        const err40 = { instancePath: instancePath + "/ui", schemaPath: "#/definitions/Record%3Cstring%2Cunknown%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        if (vErrors === null) {
+          vErrors = [err40];
+        } else {
+          vErrors.push(err40);
+        }
+        errors++;
+      }
+    }
+    if (data.version !== void 0) {
+      if (typeof data.version !== "string") {
+        const err41 = { instancePath: instancePath + "/version", schemaPath: "#/properties/version/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err41];
+        } else {
+          vErrors.push(err41);
+        }
+        errors++;
+      }
+    }
     if (data.vocabulary !== void 0) {
-      if (!validate124(data.vocabulary, { instancePath: instancePath + "/vocabulary", parentData: data, parentDataProperty: "vocabulary", rootData })) {
-        vErrors = vErrors === null ? validate124.errors : vErrors.concat(validate124.errors);
+      if (!validate135(data.vocabulary, { instancePath: instancePath + "/vocabulary", parentData: data, parentDataProperty: "vocabulary", rootData })) {
+        vErrors = vErrors === null ? validate135.errors : vErrors.concat(validate135.errors);
         errors = vErrors.length;
       }
     }
     if (data.whole !== void 0) {
-      if (!validate126(data.whole, { instancePath: instancePath + "/whole", parentData: data, parentDataProperty: "whole", rootData })) {
-        vErrors = vErrors === null ? validate126.errors : vErrors.concat(validate126.errors);
+      if (!validate137(data.whole, { instancePath: instancePath + "/whole", parentData: data, parentDataProperty: "whole", rootData })) {
+        vErrors = vErrors === null ? validate137.errors : vErrors.concat(validate137.errors);
         errors = vErrors.length;
       }
     }
   } else {
-    const err40 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err42 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err40];
+      vErrors = [err42];
     } else {
-      vErrors.push(err40);
+      vErrors.push(err42);
     }
     errors++;
   }

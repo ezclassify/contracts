@@ -12,13 +12,15 @@ scheme:
   name: 'F10: source and source kind'
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
+  requirements:
+    - id: derivative_source_type-required
+      all_of: [derivative_source_type]
   data:
     categories:
       - id: derivative_source_type
         label: Source
         rollup: first
         single: true
-        required: true
       - id: derivative_source_kind
         label: Source kind
         rollup: first

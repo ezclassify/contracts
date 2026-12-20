@@ -17,12 +17,14 @@ scheme:
   name: 'F14: duplicate attribute'
   default_scope: marking
   scopes: [{ id: marking, label: Marking }]
+  requirements:
+    - id: dates-required
+      all_of: [dates]
   data:
     categories:
       - id: dates
         label: Dates
         rollup: union
-        required: true
     concepts:
       - id: REVIEW_DATE
         name: Review date

@@ -226,10 +226,10 @@ function accessView(schema) {
  * intersection names exactly one of `category` and `categories`.
  */
 function schemeView(schema) {
-    nonempty(
-        schema.definitions.WholeCategoryRequirementDoc.properties.categories
-            .items,
-    );
+    for (const branch of schema.definitions.CategoryRequirementDoc.anyOf) {
+        const { all_of, any_of } = branch.properties;
+        nonempty((all_of ?? any_of).items);
+    }
     schema.definitions.SchemeProvenanceDoc.anyOf = [
         { required: ['basis'] },
         { required: ['applied_by'] },

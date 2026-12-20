@@ -73,13 +73,13 @@ const MINIMAL_VALID_SCHEME = {
         id: 'test-scheme',
         version: '1.0.0',
         name: 'Test Scheme',
+        requirements: [{ id: 'level-required', all_of: ['level'] }],
         data: {
             categories: [
                 {
                     id: 'level',
                     label: 'Level',
                     rollup: 'max',
-                    required: true,
                     single: true,
                 },
             ],
@@ -189,45 +189,65 @@ describe('schemeSchema: accept paths', () => {
         }
     });
 
-    it('accepts whole category conditions on a scheme and its layers', () => {
+    it('accepts category requirements on schemes and layers', () => {
         const when = { named_condition: 'high' };
-        const whole = {
-            required_categories: [
-                { categories: ['level'], when, document_only: true },
-                {
-                    categories: ['level'],
-                    when: { target: 'contributors', quantifier: 'any', all: [when] },
-                },
-            ],
-        };
+        const requirements = [
+            { id: 'level-required', any_of: ['level', 'alternate'], establishes: 'marking', message: 'Select a level.' },
+            { id: 'owner-required', all_of: ['owner'], citation: 'Section 2' },
+            { id: 'label-required', all_of: ['level'], establishes: 'marking' },
+            { id: 'document-owner', all_of: ['owner'], applies_to: 'document', when },
+            { id: 'whole-owner', all_of: ['owner'], applies_to: 'whole',
+                when: { target: 'contributors', quantifier: 'any', all: [when] } },
+        ];
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
         Object.assign(doc.scheme, {
             named_conditions: { high: { category: 'level', has: 'HIGH' } },
-            whole,
+            requirements,
         });
         expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
         expect(validate({ scheme: {
             id: 'additional', name: 'Additional', version: '1.0.0',
-            type: 'layer', layer: { base: 'test-scheme@1.0.0' }, data: {}, whole,
+            type: 'layer', layer: { base: 'test-scheme@1.0.0', removes: [{ requirement: 'level-required' }] },
+            data: {}, requirements: requirements.slice(1),
         } }), JSON.stringify(validate.errors)).toBe(true);
     });
 
-    it('requires distinct category ids and a condition without role presence tests', () => {
+    it('rejects conflicting or incomplete category requirements', () => {
+        const id = 'level-required';
+        const all_of = ['level'];
         const when = { named_condition: 'high' };
-        for (const required_categories of [
-            [], [{ when }], [{ categories: ['level'] }],
-            [{ categories: [], when }], [{ categories: [''], when }],
-            [{ categories: ['level', 'level'], when }],
-            [{ categories: ['level'], when: { present: 'part' } }],
-            [{ categories: ['level'], when: { all: [{ present: 'whole' }] } }],
-            [{ categories: ['level'], when: true }],
+        for (const requirements of [
+            [], [{ id }], [{ all_of }], [{ id: '', all_of }], [{ id: '_engine', all_of }],
+            [{ id, all_of, any_of: ['owner'] }], [{ id, all_of: [] }], [{ id, any_of: [] }],
+            [{ id, all_of: [''] }], [{ id, any_of: [''] }],
+            [{ id, all_of: ['a', 'a'] }], [{ id, any_of: ['a', 'a'] }],
+            [{ id, all_of, establishes: true }], [{ id, all_of, when }],
+            [{ id, any_of: all_of, establishes: 'marking', when }],
+            [{ id, all_of, applies_to: 'whole', establishes: 'marking' }],
+            [{ id, any_of: all_of, applies_to: 'document' }],
+            [{ id, any_of: all_of, applies_to: 'whole' }],
+            [{ id, all_of, applies_to: 'part' }], [{ id, all_of, role: 'part' }],
+            [{ id, all_of, scope: 'default' }], [{ id, all_of, document_only: true }],
+            ...[true, { present: 'part' }, { all: [{ present: 'whole' }] },
+                { role: 'whole' }, { none: [{ any: [{ role: 'part' }] }] },
+            ].map((invalid) => [{ id, all_of, applies_to: 'document', when: invalid }]),
         ]) {
             const doc = structuredClone(MINIMAL_VALID_SCHEME);
-            Object.assign(doc.scheme, { whole: { required_categories } });
-            expect(validate(doc), JSON.stringify(required_categories)).toBe(false);
+            Object.assign(doc.scheme, { requirements });
+            expect(validate(doc), JSON.stringify(requirements)).toBe(false);
+        }
+    });
+
+    it('rejects category flags and the old whole requirement list', () => {
+        for (const required of [true, false, { when: { named_condition: 'high' } }]) {
+            const doc = structuredClone(MINIMAL_VALID_SCHEME);
+            Object.assign(doc.scheme.data.categories[0], { required });
+            expect(validate(doc)).toBe(false);
         }
         const doc = structuredClone(MINIMAL_VALID_SCHEME);
-        Object.assign(doc.scheme.data.categories[0], { required: { when } });
+        Object.assign(doc.scheme, { whole: { required_categories: [
+            { categories: ['level'], when: { named_condition: 'high' } },
+        ] } });
         expect(validate(doc)).toBe(false);
     });
 
@@ -324,7 +344,6 @@ describe('schemeSchema: accept paths', () => {
             id: 'reach',
             label: 'Reach',
             rollup: 'intersection',
-            required: false,
             single: false,
         });
         (doc.scheme.data.concepts as Record<string, unknown>[]).push({

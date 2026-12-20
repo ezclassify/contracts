@@ -12,13 +12,15 @@ scheme:
   name: 'F07: unresolved condition'
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: owner
         label: Owner
         rollup: union
