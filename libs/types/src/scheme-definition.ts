@@ -2355,7 +2355,9 @@ export type CategoryRequirementDoc = RequirementBaseDoc &
         | ((AllCategoriesDoc | AlternativeCategoriesDoc) & {
               /** The requirement must hold for an input to establish a marking. */
               establishes?: 'marking';
+              /** An unqualified requirement applies to both marking roles. */
               applies_to?: never;
+              /** A marking requirement applies unconditionally. */
               when?: never;
           })
         | (AllCategoriesDoc & {
@@ -2363,6 +2365,7 @@ export type CategoryRequirementDoc = RequirementBaseDoc &
               applies_to: 'whole' | 'document';
               /** Omit to apply unconditionally. Named conditions may not test role. */
               when?: RequirementWhenDoc;
+              /** A whole or document requirement cannot establish a marking. */
               establishes?: never;
           })
     );

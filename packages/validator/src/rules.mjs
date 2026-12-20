@@ -17,9 +17,7 @@ export const RULE_DIAGNOSTICS = Object.freeze({
      * asks for at least one of its targets is a `require_any`.
      */
     RESTRICT_WITHOUT_CATEGORY: 'rule/restrict-without-category',
-    /**
-     * Rule ids beginning with `_` are reserved for the engine.
-     */
+    /** Rule ids beginning with `_` are reserved for the engine. */
     RESERVED_ID: 'rule/reserved-id',
 });
 

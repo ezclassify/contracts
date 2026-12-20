@@ -56,7 +56,11 @@ describe('portable test-suite contract', () => {
             { path: ['rendered'], matcher: 'exists' },
             { path: ['rendered'], matcher: 'equals', value: '' },
             { path: ['rendered'], matcher: 'notEquals', value: 'SECRET' },
-            { path: ['errors', '0', 'kind'], matcher: 'notEquals', value: 'other' },
+            {
+                path: ['errors', '0', 'kind'],
+                matcher: 'notEquals',
+                value: 'other',
+            },
             { path: ['recognition', 'status'], matcher: 'absent' },
         ];
         expect(validate(value), JSON.stringify(validate.errors)).toBe(true);
