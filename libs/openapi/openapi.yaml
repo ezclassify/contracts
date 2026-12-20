@@ -7689,12 +7689,8 @@ components:
         views:
           $ref: "#/components/schemas/NoticeViewValues"
           description: >-
-            The notice's own `ConceptNotice.views`, carried through unchanged.
-
-
-            A host that emits a notice into a structured form needs the value the form's own vocabulary registers it
-            under, and it has the collected notice rather than the concept it came from. Absent when the notice declares
-            no registration at all.
+            Registered notice types by view. For structured output, use the value registered for the selected view.
+            Absent when the notice has no registration.
       required:
         - conceptId
         - conceptName
@@ -7702,14 +7698,9 @@ components:
         - text
         - required
       description: >-
-        A notice that was resolved and collected for a specific concept in a processed marking. Notices originate from
-        the concept's `documentation.notices` definitions and may be conditional (only fire when another concept is
-        simultaneously asserted) or unconditional.
-
-
-        Returned by `SchemeEngine.collectNotices()`, and carried on every result that describes a marking, so reading
-        the notices for a processed marking does not take a second call. The `required` flag indicates whether the
-        notice represents a mandatory acknowledgment the UI must surface before the user can submit the marking.
+        A notice that applies to this marking. The scheme declares it on a concept. Processing, validation, aggregation
+        and `collectNotices` return the notices that apply to the settled assertions. Show the full text of each
+        required notice before accepting the marking.
     NoticeViewValues:
       type: object
       additionalProperties:
