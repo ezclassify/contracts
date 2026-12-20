@@ -28,7 +28,7 @@
         },
         "CrosswalkLayer": {
             "additionalProperties": false,
-            "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nA crosswalk layer is how an organization covers source assertions its base crosswalk has never seen. Concepts local to that organization arrive through its own scheme layer, and the sold crosswalk above it structurally could not have mapped them; without a layer they translate as `unmapped`, which is safe but leaves a reviewer holding the decision. The layer's own `mappings` and `selections` are the additions and overrides, written as an ordinary crosswalk document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A crosswalk layer may add, override, and remove; later wins on a colliding id. The layer's `source_scheme` and `target_scheme` must name the same pair its base does, since a mapping between one pair of schemes says nothing about another.",
+            "description": "A crosswalk layer adds or replaces mappings and selections by id. Its `source_scheme` and `target_scheme` must match the base crosswalk. The last declaration of an id wins.",
             "properties": {
                 "base": {
                     "$ref": "#/$defs/LayerDependency",
@@ -44,7 +44,7 @@
                     "type": "array"
                 },
                 "requires": {
-                    "description": "Layers that must precede this one, each as `id@version`. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
+                    "description": "Layers that must appear earlier in the stack, each as `id@version`.",
                     "items": { "$ref": "#/$defs/LayerDependency" },
                     "type": "array"
                 },
@@ -364,7 +364,7 @@
                 },
                 "layer": {
                     "$ref": "#/$defs/CrosswalkLayer",
-                    "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise."
+                    "description": "Required only for `type: layer` and forbidden otherwise."
                 },
                 "mappings": {
                     "description": "How each source concept translates into the target scheme.",
@@ -397,7 +397,7 @@
                     "description": "The scheme this crosswalk translates to."
                 },
                 "type": {
-                    "description": "What kind of document this is. Absent means `'crosswalk'`. `type: 'layer'` requires the `layer` block and `type: 'crosswalk'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.",
+                    "description": "Defaults to `crosswalk`. Set `layer` to extend a base crosswalk.",
                     "enum": ["crosswalk", "layer"],
                     "type": "string"
                 },

@@ -1,15 +1,10 @@
-# F28b: an alias of a prefix the field does not have.
-#
-# EXPECTS `plan/unresolved-reference`.
-#
-# The word says other spellings of this field's `prefix`. A field with no
-# prefix has nothing for them to be spellings of, and reading them would be the
-# engine inventing an opening the format never writes - which is the same defect
-# as an `attribute` under a syntax that has no attributes.
 scheme:
   id: p1-f28b
   version: 1.0.0
   name: 'F28b: an alias of nothing'
+  documentation: >-
+    The author line accepts Separately Written By, but the field gives no prefix for the
+    finished line.
   default_scope: block
   scopes: [{ id: block, label: Block }]
   data:

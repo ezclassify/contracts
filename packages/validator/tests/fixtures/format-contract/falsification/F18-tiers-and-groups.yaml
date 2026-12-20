@@ -1,14 +1,10 @@
-# F18: parent and tier composition, composed views, groups and lists.
-#
-# Everything the old contract spread across `categories[].separators`,
-# `composed_view` and header ownership, said once each and in the place it
-# belongs: `tiers` on the field that writes the tiered category, a named group
-# for the phrase, and `exclude_concepts` so the broad field does not write the
-# group's header a second time.
 scheme:
   id: p1-f18
   version: 1.0.0
   name: 'F18: tiers and groups'
+  documentation: >-
+    The header, tier separators and child views determine how to read and write a program
+    list.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   requirements:

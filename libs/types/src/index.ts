@@ -38,11 +38,8 @@
  *   every family that has one.
  * - Readiness (`readiness.ts`): the closed set of warning codes a runtime
  *   replica reports on its readiness probe without leaving traffic.
- * - Display helpers (`vocabulary.ts`, `display.ts`): the handful of pure
- *   functions every surface applies to the shapes above before showing them.
- *   Vocabulary resolution decides the word an artifact wears; the rest derive a
- *   display string or a category index. They live here so a UI, a client, and
- *   an engine all reach the same answer for the same input.
+ * - Display helpers (`vocabulary.ts`, `display.ts`) resolve display terms,
+ *   format labels and index categories.
  *
  * Almost every export is a type. The exceptions are functions, because a few
  * questions only runtime code can answer: `isContextAdapter` tells a composed

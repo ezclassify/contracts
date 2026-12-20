@@ -1202,17 +1202,14 @@ export interface SchemeEngineAdapter {
     ): MaybePromise<SuggestResult>;
 
     /**
-     * Suggest for several categories at once against one committed assertion
-     * set, keyed by category id.
+     * Return alternatives for each requested category, keyed by category id.
+     * Supply all committed assertions. The engine checks establishing
+     * requirements on the settled marking before computing replacements.
+     * For each category it normally sets aside that category's current choices.
+     * A part that allows multiple selections can also use its existing choices
+     * to determine what the enclosing whole permits.
      *
-     * Each category is answered as if its own assertions were not yet chosen,
-     * so a picker can offer the alternatives to the current selection in that
-     * category rather than only what is still addable beside it. The adapter
-     * owns that exclusion; the caller sends the full committed set once. A
-     * local engine loops in process, a remote one spends a single round trip:
-     * either way a form with a dozen fields stops fanning out a dozen calls per
-     * edit. An author who is also processing the marking can have the same
-     * answer from that process call by naming the categories in `suggestFor`.
+     * To get these suggestions with a process result, pass `suggestFor`.
      *
      * @param assertions - The committed assertions.
      * @param categoryIds - Ids of the categories to suggest for.

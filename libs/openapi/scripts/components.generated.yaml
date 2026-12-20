@@ -5577,11 +5577,8 @@ components:
         - singular
         - plural
       description: >-
-        Resolved display label for an artifact's reference-surface chrome noun: the name its own reference component
-        wears (a scheme's Handbook, a guide's Guidebook, an access policy's Access Handbook). Always fully populated: an
-        artifact that declares no override resolves to the engine's generic noun for that surface, using the same
-        singular/plural `Term` contract as the artifact vocabulary. Kept as its own type because this is an
-        already-resolved reference-surface value rather than the complete author-facing vocabulary.
+        Singular and plural labels for a Handbook, Guidebook or Access Handbook. The engine supplies defaults for terms
+        the artifact leaves unspecified.
     RenderAssessment:
       type: object
       properties:

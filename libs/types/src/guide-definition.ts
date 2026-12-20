@@ -31,21 +31,9 @@ export type GuideLayerRemoval = Documented & (
 );
 
 /**
- * The guide family's layer payload. Required when `type: 'layer'`, forbidden
- * otherwise.
- *
- * Layering a guide is for _tailoring_ one that arrived from above. Adding
- * guidance needs no layer at all, because a Context holds a list of guides and
- * an organization can simply add its own. What an organization cannot do is
- * edit a guide it received read-only, so a layer is how it narrows a rule that
- * does not fit its mission or drops one that does not apply. The layer's own
- * `rules` and `categories` are the additions and overrides, written as an
- * ordinary guide document; what it takes away is listed here.
- *
- * Binding and merge rules are the cross-family ones: see `LayerBinding`.
- * A guide layer may add, override, and remove; later wins on a colliding id.
- * Guidance is advisory content, so an override changes what an author is told,
- * never what the engine permits.
+ * A guide layer changes the guidance in an existing guide. Declare new or
+ * replacement rules and categories in `rules` and `categories`. The last
+ * declaration of an id wins. List independent guides separately in the Context.
  */
 export interface GuideLayer extends LayerBinding {
     /** Rules and categories inherited from below that this layer takes away. */
@@ -511,17 +499,9 @@ export interface GuideBlock extends Documented {
      * hint only.
      */
     vocabulary?: VocabularyDoc;
-    /**
-     * What kind of document this is. Absent means `'guide'`. `type: 'layer'`
-     * requires the `layer` block and `type: 'guide'` forbids it, both enforced
-     * at load. Every layerable family wears this same envelope; see
-     * `LayerBinding`.
-     */
+    /** Defaults to `guide`. Set `layer` to extend a base guide. */
     type?: 'guide' | 'layer';
-    /**
-     * The guide family's layer payload. Required when `type: 'layer'`,
-     * forbidden otherwise.
-     */
+    /** Required only for `type: layer` and forbidden otherwise. */
     layer?: GuideLayer;
     /**
      * The schemes this guide's outcomes are written in: at least one.

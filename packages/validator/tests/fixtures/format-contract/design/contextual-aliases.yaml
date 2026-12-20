@@ -1,13 +1,10 @@
-# Design section 5.6: contextual aliases.
-#
-# `NC` means this concept only when it is not the first thing in the marking
-# region. Position is measured after a recognized wrapper is stripped and
-# before anything is reordered, so a malformed input is read by where its
-# characters actually were.
 scheme:
   id: p1-contextual-aliases
   version: 1.0.0
   name: 'format fixture: contextual aliases'
+  documentation: >-
+    NC stands for NOCONTRACT only after the first token. H stands for H1 only after a
+    handling instruction.
   default_scope: banner
   scopes:
     - id: banner

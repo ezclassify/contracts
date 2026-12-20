@@ -312,11 +312,8 @@ export interface SchemeMetaView {
      */
     vocabulary?: Vocabulary;
     /**
-     * Display label for this scheme's own reference component, the Handbook:
-     * the scheme's override from `vocabulary.handbook` (e.g. "Rule Book" for a
-     * scheme whose authors call it that) or the generic "Handbook" /
-     * "Handbooks" when the scheme declares none. Always populated; resolved via
-     * the same chokepoint pattern as `vocabulary`/`roleNoun`.
+     * The scheme's `vocabulary.handbook` labels, defaulting to `Handbook`
+     * and `Handbooks`.
      */
     referenceSurfaceLabel: ReferenceSurfaceLabel;
     /**
@@ -763,11 +760,8 @@ export interface GuideMetaView {
     /** Total number of rules in the guide (including computed rules). */
     ruleCount: number;
     /**
-     * Display label for this guide's own reference component, the Guidebook:
-     * the guide's override from `vocabulary.guidebook` (e.g. "SGCs") or the
-     * generic "Guidebook" / "Guidebooks" when the guide declares none. Always
-     * populated; resolved via the same chokepoint pattern as a scheme's
-     * `referenceSurfaceLabel`.
+     * The guide's `vocabulary.guidebook` labels, defaulting to `Guidebook`
+     * and `Guidebooks`.
      */
     referenceSurfaceLabel: ReferenceSurfaceLabel;
 }

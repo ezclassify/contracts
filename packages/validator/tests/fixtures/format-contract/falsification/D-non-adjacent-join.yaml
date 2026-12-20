@@ -1,15 +1,10 @@
-# EXPECTS plan/non-adjacent-join.
-#
-# The join declares a separator between owner and level, and the handling field
-# sits between them. Nothing goes between two fields that are not adjacent, so
-# the document describes an order it does not have.
-#
-# The fix is to say the real order: move the fields together, or group the pair
-# that is really a phrase.
 scheme:
   id: p1-non-adjacent-join
   version: 1.0.0
   name: 'diagnostic: non-adjacent join'
+  documentation: >-
+    The handling field sits between the owner and the level. A join can connect only
+    adjacent fields.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   requirements:

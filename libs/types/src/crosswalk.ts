@@ -203,22 +203,9 @@ export type CrosswalkLayerRemoval = Documented & (
 );
 
 /**
- * The crosswalk family's layer payload. Required when `type: 'layer'`,
- * forbidden otherwise.
- *
- * A crosswalk layer is how an organization covers source assertions its base
- * crosswalk has never seen. Concepts local to that organization arrive through
- * its own scheme layer, and the sold crosswalk above it structurally could not
- * have mapped them; without a layer they translate as `unmapped`, which is safe
- * but leaves a reviewer holding the decision. The layer's own `mappings` and
- * `selections` are the additions and overrides, written as an ordinary
- * crosswalk document; what it takes away is listed here.
- *
- * Binding and merge rules are the cross-family ones: see `LayerBinding`.
- * A crosswalk layer may add, override, and remove; later wins on a colliding
- * id. The layer's `source_scheme` and `target_scheme` must name the same pair
- * its base does, since a mapping between one pair of schemes says nothing about
- * another.
+ * A crosswalk layer adds or replaces mappings and selections by id. Its
+ * `source_scheme` and `target_scheme` must match the base crosswalk.
+ * The last declaration of an id wins.
  */
 export interface CrosswalkLayer extends LayerBinding {
     /** Mappings and selections inherited from below that this layer takes away. */
@@ -270,17 +257,9 @@ export interface CrosswalkDefinition {
         guidance?: string;
         /** Primary citation for the crosswalk artifact. */
         citation?: string;
-        /**
-         * What kind of document this is. Absent means `'crosswalk'`.
-         * `type: 'layer'` requires the `layer` block and `type: 'crosswalk'`
-         * forbids it, both enforced at load. Every layerable family wears this
-         * same envelope; see `LayerBinding`.
-         */
+        /** Defaults to `crosswalk`. Set `layer` to extend a base crosswalk. */
         type?: 'crosswalk' | 'layer';
-        /**
-         * The crosswalk family's layer payload. Required when `type: 'layer'`,
-         * forbidden otherwise.
-         */
+        /** Required only for `type: layer` and forbidden otherwise. */
         layer?: CrosswalkLayer;
         /** The scheme this crosswalk translates from. */
         source_scheme: SchemeDependencyDoc;

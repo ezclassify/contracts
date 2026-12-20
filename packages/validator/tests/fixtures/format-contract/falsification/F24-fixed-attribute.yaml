@@ -1,26 +1,9 @@
-# F24: an attribute whose value the format fixes, written under a predicate.
-#
-# EXPECTS no diagnostics.
-#
-# Every other field carries a fact out of the state and writes it. This one
-# writes a literal the format names, and it is read back as a check that the
-# same predicate holds. That is the whole of it. It exists because a structured
-# representation can require a flag attribute that says something about the
-# representation rather than about the marking: the marking already holds the
-# fact that two owners share it, and the attribute is how that representation
-# spells it.
-#
-# Binding a concept would be the wrong answer and the shape refuses to offer
-# it: the flag would then assert something, and the same state written two ways
-# would hold different facts depending on which way it was written.
-#
-# `F24a` is the same document with the `when` taken off, which the walker
-# refuses: a fixed attribute written for every state says nothing about any of
-# them, and the read side learns nothing from finding it.
 scheme:
   id: p1-f24
   version: 1.0.0
   name: 'F24: fixed-value attribute'
+  documentation: >-
+    The XML attribute shared="true" means the marking has more than one owner.
   default_scope: marking
   scopes:
     - id: marking

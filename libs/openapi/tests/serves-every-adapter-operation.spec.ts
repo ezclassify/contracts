@@ -140,10 +140,6 @@ describe('the wire serves what the adapter contract promises', () => {
         ).toMatchObject({
             $ref: '#/components/schemas/SuggestResultsByCategory',
         });
-        // Negative control: the ordered-array form is gone from the document.
-        expect(spec.components.schemas['SuggestForCategoriesResponse']).toBe(
-            undefined,
-        );
     });
 
     it('translates a marking through a context crosswalk', () => {

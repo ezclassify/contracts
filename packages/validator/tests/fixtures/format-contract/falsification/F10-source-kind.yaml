@@ -1,15 +1,10 @@
-# F10: the same citation supplied as a document, as a guide, or untyped.
-#
-# The citation and the kind of thing cited are two facts, so they are two
-# categories. A missing kind means unknown; it does not default to document, and
-# an unknown kind is not a grant of anything.
-#
-# The plain text form writes the citation only, so a kind supplied through
-# structured input is reported as omitted rather than quietly lost.
 scheme:
   id: p1-f10
   version: 1.0.0
   name: 'F10: source and source kind'
+  documentation: >-
+    A citation identifies the source. A separate field says whether it is a document or a
+    guide. Without that field, the source type is unknown.
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
   requirements:

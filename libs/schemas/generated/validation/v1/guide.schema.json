@@ -129,7 +129,7 @@
         },
         "guide_layer": {
             "additionalProperties": false,
-            "description": "The guide family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nLayering a guide is for _tailoring_ one that arrived from above. Adding guidance needs no layer at all, because a Context holds a list of guides and an organization can simply add its own. What an organization cannot do is edit a guide it received read-only, so a layer is how it narrows a rule that does not fit its mission or drops one that does not apply. The layer's own `rules` and `categories` are the additions and overrides, written as an ordinary guide document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A guide layer may add, override, and remove; later wins on a colliding id. Guidance is advisory content, so an override changes what an author is told, never what the engine permits.",
+            "description": "A guide layer changes the guidance in an existing guide. Declare new or replacement rules and categories in `rules` and `categories`. The last declaration of an id wins. List independent guides separately in the Context.",
             "properties": {
                 "base": {
                     "$ref": "#/$defs/LayerDependency",
@@ -145,7 +145,7 @@
                     "type": "array"
                 },
                 "requires": {
-                    "description": "Layers that must precede this one, each as `id@version`. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
+                    "description": "Layers that must appear earlier in the stack, each as `id@version`.",
                     "items": { "$ref": "#/$defs/LayerDependency" },
                     "type": "array"
                 },
@@ -775,7 +775,7 @@
                 },
                 "layer": {
                     "$ref": "#/$defs/guide_layer",
-                    "description": "The guide family's layer payload. Required when `type: 'layer'`, forbidden otherwise."
+                    "description": "Required only for `type: layer` and forbidden otherwise."
                 },
                 "marking": {
                     "description": "The whole marking of this guide document, written in the scheme `marking_scheme` names. Every `marking` on one of its rules is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A guide's summary views report it unchanged for display.",
@@ -802,7 +802,7 @@
                     "type": "array"
                 },
                 "type": {
-                    "description": "What kind of document this is. Absent means `'guide'`. `type: 'layer'` requires the `layer` block and `type: 'guide'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.",
+                    "description": "Defaults to `guide`. Set `layer` to extend a base guide.",
                     "enum": ["guide", "layer"],
                     "type": "string"
                 },

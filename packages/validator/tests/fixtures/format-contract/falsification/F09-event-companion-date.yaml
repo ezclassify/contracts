@@ -1,16 +1,10 @@
-# F09: an event with and without its companion date.
-#
-# Two representations, two readiness questions. The human form has no place to
-# write the companion date and is complete without it; the structured form
-# requires it, and says so with a rule scoped to the formats that need it.
-#
-# `formats` on a rule is what makes that expressible. Rendering the human form
-# does not delete a date already in the state, and importing the human text into
-# a fresh state cannot recover one that was never written.
 scheme:
   id: p1-f09
   version: 1.0.0
   name: 'F09: event and companion date'
+  documentation: >-
+    The structured format requires a companion date for the event. The human-readable format
+    can omit it.
   default_scope: authority
   scopes:
     - { id: authority, label: Authority }

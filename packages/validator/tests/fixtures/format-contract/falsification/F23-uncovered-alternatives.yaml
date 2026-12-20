@@ -1,19 +1,9 @@
-# F23: the same shape with two guards that do not cover the state space.
-#
-# EXPECTS no diagnostics; the compiled root canBeEmpty is true.
-#
-# F22's two options are a condition and its negation, so between them they hold
-# in every state. These two are unrelated conditions: there is a state where
-# neither holds and the alternation can select no option. The finite format is
-# accepted without an empty-match warning; the compiled plan records that it
-# can be empty. Runtime rendering and detection remain separate controls.
-#
-# F22 is the negative control: its complementary guards compile with
-# canBeEmpty false. F23 has no such exhaustiveness guarantee.
 scheme:
   id: p1-f23
   version: 1.0.0
   name: 'F23: uncovered alternatives'
+  documentation: >-
+    Neither field order applies when OTHER is the only owner.
   default_scope: banner
   scopes:
     - id: banner

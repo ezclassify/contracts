@@ -1,17 +1,10 @@
-# What `line_templates['notice:<concept>']` becomes: a field that writes the
-# notice concept, in the place the notice goes.
-#
-# The old key keyed a template string by the concept it was for, which made the
-# notice's position a property of a map rather than of the format. A notice is a
-# field like any other: it names the concept it writes, it carries the lead-in
-# that introduces it, and it sits where it is written.
-#
-# Read aloud: the handling block writes the level, then the notice, introduced
-# by its own lead-in.
 scheme:
   id: p1-notice-slot
   version: 1.0.0
   name: 'format fixture: notice slot'
+  documentation: >-
+    The handling notice has its own line below the level. Other handling instructions
+    share a separate line.
   default_scope: handling_block
   scopes:
     - id: handling_block

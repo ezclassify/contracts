@@ -13,20 +13,6 @@ import {
     // @ts-expect-error: the validator is plain ESM JavaScript with no types.
 } from '../src/plan.mjs';
 
-/**
- * # The format contract, proved against the artifacts
- *
- * Two questions, asked of the artifacts rather than of a summary of them.
- *
- * 1. Does every fragment the contract proposes embed into a schema-valid document?
- *    Each one is checked in under `design/` and validated here. A fragment that
- *    only reads well in prose has not been proved to be expressible.
- * 2. Do the compile-time rules fire where they should and stay quiet where they
- *    should? Each diagnostic has a fixture that trips it, and every valid
- *    fixture is held against the whole diagnostic set, which is what stops a
- *    rule from being satisfied by refusing everything.
- */
-
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.join(here, 'fixtures', 'format-contract');
 
@@ -96,16 +82,7 @@ function tierHeadRelation(document: Doc) {
     };
 }
 
-/**
- * The exact error and warning set for every falsification fixture.
- *
- * Exact, not "contains". A fixture that picks up a second diagnostic is either
- * a rule firing where it should not or a fixture that stopped being about the
- * one thing it was written for, and `toContain` reports neither. Warnings are
- * listed separately because they do not make a document invalid: an author
- * whose block format has a free-text field is told about it and is not
- * refused.
- */
+// Compare the complete diagnostic lists, including repeated occurrences.
 const EXPECTED: Record<string, { errors: string[]; warnings: string[] }> = {
     'D-indeterminate-separator.yaml': {
         errors: [
@@ -271,11 +248,7 @@ const EXPECTED: Record<string, { errors: string[]; warnings: string[] }> = {
     },
 };
 
-// ---------------------------------------------------------------------------
-// 1. Every proposed fragment embeds into a schema-valid document
-// ---------------------------------------------------------------------------
-
-describe('design fragments embed into schema-valid fixtures', () => {
+describe('scheme format examples', () => {
     for (const file of filesIn('design')) {
         it(`${file} is schema-valid and compiles clean`, () => {
             const document = load('design', file);
@@ -285,8 +258,7 @@ describe('design fragments embed into schema-valid fixtures', () => {
         });
     }
 
-    it('covers every design example and every worked example the contract carries', () => {
-        // Listed in the order `filesIn` returns, which is the directory sorted.
+    it('includes every published format example', () => {
         expect(filesIn('design')).toEqual([
             'block-alternatives.yaml',
             'conditional-affix.yaml',
@@ -315,10 +287,6 @@ describe('design fragments embed into schema-valid fixtures', () => {
         expect(formats.map((format) => format.id)).toContain('release_banner');
     });
 });
-
-// ---------------------------------------------------------------------------
-// 2. The compile-only plan walker
-// ---------------------------------------------------------------------------
 
 describe('compile-only plan walker', () => {
     it('keeps category and concept identifiers distinct when each contains the claim separator', () => {

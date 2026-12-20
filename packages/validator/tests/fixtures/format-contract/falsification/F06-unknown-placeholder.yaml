@@ -1,18 +1,9 @@
-# F06: a value containing braces and placeholder names.
-#
-# EXPECTS plan/unknown-placeholder.
-#
-# Named captures were the other half of `text_input.pattern`: a view could write
-# `{year}-{month}-{day}` and the engine would fill them from named groups of a
-# regex. The regex is gone, so the braces are just four characters, and a view
-# that still carries them prints them literally.
-#
-# A value that has to print in more than one shape says so with an encoding.
-# The 5.5 design fixture shows the replacement.
 scheme:
   id: p1-f06
   version: 1.0.0
   name: 'F06: unknown placeholder'
+  documentation: >-
+    The view calls for a year, month and day. The date field supplies a single text value.
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
   requirements:

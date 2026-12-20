@@ -1,10 +1,10 @@
-# CHILD has two taxonomy parents, and both are values this field writes. The
-# tier relation therefore does not select one composition head. A field that
-# writes only one of these parents is valid and is covered by the positive test.
 scheme:
   id: p1-f31
   version: 1.0.0
   name: 'F31: ambiguous tier head'
+  documentation: >-
+    Both parents of CHILD appear in the field. Either parent could supply the first part
+    of the name.
   default_scope: banner
   scopes:
     - id: banner

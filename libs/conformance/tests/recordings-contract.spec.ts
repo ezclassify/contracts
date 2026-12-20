@@ -188,11 +188,11 @@ describe('recordings hold to the result contract', () => {
         expect(found).toEqual({});
     });
 
-    it('closes a schema so a removed field counts (negative control)', () => {
+    it('rejects undeclared properties in a recording', () => {
         const validate = engineValidator('suggest-result.schema.json');
         expect(validate({ suggestions: [], warnings: [] })).toBe(true);
         expect(
-            validate({ suggestions: [], warnings: [], currentValid: true }),
+            validate({ suggestions: [], warnings: [], unexpected: true }),
         ).toBe(false);
     });
 });

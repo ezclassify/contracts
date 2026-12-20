@@ -1,11 +1,10 @@
-# F01: an ordinary canonical inline marking.
-#
-# The baseline. One level, one handling list, one separator each. Everything
-# harder in this directory is this shape with one thing changed.
 scheme:
   id: p1-f01
   version: 1.0.0
   name: 'F01: canonical inline'
+  documentation: >-
+    In ONE//HA/HB, the double slash introduces the handling list and the single slash
+    separates its entries.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   requirements:

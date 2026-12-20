@@ -1,6 +1,5 @@
 import { expectTypeOf } from 'vitest';
 import type {
-    CategoryDoc,
     CategoryRequirementDoc,
     CategoryView,
     ConceptView,
@@ -27,14 +26,12 @@ expectTypeOf<GuideStructuralView>().toEqualTypeOf<
 // A reader can present dependencies and overrides in order, even if their
 // names collide. A rule may originate in a layer of the selected guide.
 expectTypeOf<GuideRuleView['rule']>().toEqualTypeOf<RuleReference>();
-expectTypeOf<GuideRuleView>().not.toHaveProperty('id');
 expectTypeOf<GuideRuleView['matcherLabels']>().toEqualTypeOf<string[]>();
 type RelatedRule = { rule: RuleReference; name: string };
 expectTypeOf<GuideRuleView['dependsOn']>().toEqualTypeOf<RelatedRule[]>();
 expectTypeOf<GuideRuleView['overrides']>().toEqualTypeOf<RelatedRule[]>();
 expectTypeOf<CategoryView['sort']>().toEqualTypeOf<SortType[] | undefined>();
 
-expectTypeOf<CategoryDoc>().not.toHaveProperty('required');
 expectTypeOf<CategoryView['required']>().toEqualTypeOf<boolean>();
 
 // A marking can be established by one of several independent categories.

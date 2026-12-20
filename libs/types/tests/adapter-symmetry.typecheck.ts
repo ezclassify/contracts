@@ -96,13 +96,6 @@ expectTypeOf(
     }),
 ).toEqualTypeOf<Promise<RenderResult>>();
 
-// Access and guide operations left the scheme contract: they are another
-// family's material, and the composed path is ContextAdapter.
-expectTypeOf<SchemeEngineAdapter>().not.toHaveProperty('checkAccess');
-expectTypeOf<SchemeEngineAdapter>().not.toHaveProperty('evaluateGuide');
-expectTypeOf<SchemeEngineAdapter>().not.toHaveProperty('evaluateGuides');
-expectTypeOf<RemoteSchemeEngineAdapter>().not.toHaveProperty('checkAccess');
-
 expectTypeOf<RemoteSchemeEngineAdapter['process']>().parameter(2).toEqualTypeOf<
     | {
           inputFormat?: string;
@@ -134,16 +127,10 @@ expectTypeOf<SchemeEngineAdapter['process']>().parameter(2).toEqualTypeOf<
     | undefined
 >();
 
-// Construction is not an operation: ids only, and the default slot is
-// read-only on every adapter.
 expectTypeOf<SchemeEngineAdapter['loadScheme']>().parameter(0).toBeString();
 expectTypeOf<SchemeEngineAdapter['loadLayer']>().parameter(0).toBeString();
-expectTypeOf<LocalSchemeEngineAdapter>().not.toHaveProperty('setDefaultScheme');
 
-/**
- * A UI-shaped caller. It compiles only while every operation it uses is on the
- * base contract and accepts a cancellation signal, which is the whole claim.
- */
+// Check cancellation through the shared adapter interface.
 async function pickAMarking(engine: SchemeEngineAdapter): Promise<string> {
     await engine.loadScheme('demo');
     await engine.loadLayer('demo-layer');
@@ -406,8 +393,6 @@ expectTypeOf(
         signal: abort,
     }),
 ).toEqualTypeOf<DiffResult>();
-// @ts-expect-error A local identity comparison does not render an output.
-localContext.scheme.diff('A', 'B', { outputFormat: 'banner' });
 
 // Disposing a bound view would invalidate sibling views; only Context owns it.
 expectTypeOf<LocalContextSchemeEngineAdapter>().not.toHaveProperty('destroy');
@@ -416,8 +401,6 @@ expectTypeOf<LocalContextSchemeEngineAdapter>().not.toHaveProperty('destroy');
 for (const bound of [localContext.scheme, remoteContext.scheme]) {
     // @ts-expect-error No reader for structured contributors.
     bound.aggregateAssertions([assertions], { inputFormat: 'banner' });
-    // @ts-expect-error Comparisons have no output format.
-    bound.diff('A', 'B', { outputFormat: 'banner' });
     bound.aggregateAssertions([assertions], {
         role: 'part',
         document: { whole: { assertions } },

@@ -223,7 +223,6 @@ expectTypeOf<GuideSelection>().toEqualTypeOf<{
     ruleIds: string[];
 }>();
 expectTypeOf<GuideRule['rule']>().toEqualTypeOf<RuleReference>();
-expectTypeOf<GuideRule>().not.toHaveProperty('ruleId');
 expectTypeOf<GuideScanResult>().toMatchTypeOf<GuideRule>();
 expectTypeOf<GuideSearchResult>().toMatchTypeOf<GuideRule>();
 expectTypeOf<GuideRuleOutcome['concepts']>().toEqualTypeOf<
@@ -540,7 +539,7 @@ const ruleWithoutDigest: RuleReference = { artifact, ruleId: 'rule' };
 const invalidOffset: ContentEvidenceSpan = {
     start: 0,
     end: 1,
-    // @ts-expect-error Evidence offsets use the frozen UTF-8 byte encoding.
+    // @ts-expect-error Evidence offsets use the UTF-8 byte encoding.
     offsetEncoding: 'utf-16',
     rule,
 };

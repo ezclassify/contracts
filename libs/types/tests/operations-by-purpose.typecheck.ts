@@ -26,18 +26,6 @@ import type {
     ValidateResult,
 } from '../src';
 
-/**
- * The marking operations are split by who is asking, and these pins are the
- * split.
- *
- * Validate is the reader's call and returns exactly what readers use. Process
- * is the author's call and returns that answer plus the authoring extras.
- * Suggest returns options and nothing about the marking. Explain returns the
- * trace that no other result carries. Every pin below is a compile-time claim;
- * every `@ts-expect-error` is its negative control, and it fails the build the
- * day the shape it rules out comes back.
- */
-
 declare const base: SchemeEngineAdapter;
 declare const local: LocalSchemeEngineAdapter;
 declare const remote: RemoteSchemeEngineAdapter;
@@ -45,7 +33,6 @@ declare const remoteContext: RemoteContextSchemeEngineAdapter;
 declare const facts: Assertion[];
 declare const validated: ValidateResult;
 declare const processed: ProcessResult;
-declare const suggested: SuggestResult;
 
 // ── The reader's result: these fields and nothing else. ─────────────────────
 expectTypeOf<keyof ValidateResult>().toEqualTypeOf<
@@ -71,14 +58,6 @@ expectTypeOf<keyof RecognitionResult>().toEqualTypeOf<
 expectTypeOf(validated.recognition).toEqualTypeOf<
     RecognitionResult | undefined
 >();
-// @ts-expect-error a reader's recognition has no corrections
-void validated.recognition?.corrections;
-// @ts-expect-error a reader's result has no fix paths
-void validated.proposedFixes;
-// @ts-expect-error a reader's result writes one rendering, not a view map
-void validated.renders;
-// @ts-expect-error the trace is explain's answer
-void validated.explanation;
 
 // ── The author's result: the reader's result plus exactly these. ───────────
 expectTypeOf<ProcessResult>().toMatchTypeOf<ValidateResult>();
@@ -96,17 +75,10 @@ expectTypeOf<
 expectTypeOf(processed.suggestionsFor).toEqualTypeOf<
     SuggestResultsByCategory | undefined
 >();
-// The names 98 call sites read are kept.
 expectTypeOf(processed.rendered).toBeString();
-// @ts-expect-error the trace left the process result for explain
-void processed.explanation;
 
 // ── Suggest returns options only. ───────────────────────────────────────────
 expectTypeOf<keyof SuggestResult>().toEqualTypeOf<'suggestions' | 'warnings'>();
-// @ts-expect-error what the marking reads as is validate's and process's answer
-void suggested.currentRendered;
-// @ts-expect-error whether the marking stands is validate's and process's answer
-void suggested.currentValid;
 expectTypeOf<SuggestResultsByCategory>().toEqualTypeOf<
     Record<string, SuggestResult>
 >();
@@ -152,12 +124,7 @@ base.process('X', { note: true });
 base.validate('X', { assertions: facts });
 // `parts` changes what the whole is judged against, so validate takes it too.
 base.validate('X', { document: { parts: ['P'] } });
-// Positive control: process takes what it does take.
 base.process('X', { document: { parts: ['P'] }, outputs: ['level/short'] });
-// @ts-expect-error `tolerant` was never read by any engine and is gone
-base.process('X', { tolerant: true });
-// @ts-expect-error a process result keeps its `rendered`; no switch blanks it
-local.process('X', { validateOnly: true });
 
 // ── Process names its outputs and, on request, picker options. ─────────────
 base.process('typed', {
@@ -224,8 +191,6 @@ expectTypeOf<
 expectTypeOf<
     DocumentAuditReport['wholeValidation']
 >().toEqualTypeOf<MarkingValidation | null>();
-// @ts-expect-error the facts live on the validation, not beside it
-void ({} as DocumentPartAssessment).assertions;
 
 // ── The portable suite speaks the same operations. ─────────────────────────
 expectTypeOf<

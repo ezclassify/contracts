@@ -1,15 +1,9 @@
-# F07: a conditional field whose predicate needs something nothing supplies.
-#
-# EXPECTS plan/unresolved-condition.
-#
-# The field is written only when `owner-is-home` holds, and the scheme declares
-# no such condition. A predicate nothing defines is never true, so the field can
-# never be written and the category it binds has no representation in this
-# format at all. The old contract would have carried this silently.
 scheme:
   id: p1-f07
   version: 1.0.0
   name: 'F07: unresolved condition'
+  documentation: >-
+    The field depends on owner-is-home, which this scheme does not define.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   requirements:

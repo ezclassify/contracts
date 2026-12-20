@@ -23,13 +23,7 @@ import type {
 } from './scheme';
 
 /**
- * One element a scheme layer takes away, named by kind and id. Exactly one target.
- *
- * A reference rather than a path: `data.concepts[3]` would bake today's
- * storage shape into every saved layer, and the collections are not uniformly
- * addressable anyway. `{ concept: 'X' }` says what it means, survives a storage
- * refactor, and validates as a closed set so a typo fails at load instead of
- * silently removing nothing.
+ * Identify one element by kind and id, for example `{ concept: 'X' }`.
  */
 export type LayerRemovalDoc = Documented & (
     | {
@@ -83,19 +77,10 @@ export type LayerRemovalDoc = Documented & (
 );
 
 /**
- * The scheme family's layer payload. Required when `type: 'layer'`, forbidden
- * otherwise, so layer-ness is never inferred from a combination of fields.
- *
- * Binding and ordering are the cross-family rules: see `LayerBinding`.
- *
- * ## Three operations, the same for every element kind
- *
- * - Add: declare an element whose id the stack below does not hold, in the
- * section it normally lives in.
- * - Override: declare an element whose id the stack below already holds,
- * complete. It replaces the one below in the same position.
- * - Remove: name it in `removes`. It stays gone until a later layer names it
- * in `restores`, which brings back the definition it had below.
+ * A scheme layer identifies the base scheme in `layer.base`.
+ * Declare new elements in their usual sections. To replace an element in
+ * place, supply its complete definition with the same id. Use `removes`
+ * to exclude inherited elements and `restores` to reinstate earlier definitions.
  *
  * The element kinds, where each lives, and whether `removes` can name it:
  *
@@ -124,45 +109,36 @@ export type LayerRemovalDoc = Documented & (
  * name, a parse or render setting, a `ui` setting) is not an element: a layer
  * overrides it by stating it.
  *
- * A render surface and each of its views are separate elements. A layer that
- * states a surface the stack below holds overrides what belongs to the
- * surface itself, its `default`, which it replaces whole, a view id or a map
- * by role, and treats every view it lists as an element of its own: the view
- * is added, or it overrides the view below with the same `surface/view`,
- * complete, `role`, `format`, `cases` and `also_read_in` together, so a case
- * list is replaced and never extended, and a view restated without a role has
- * none. Views of that surface the layer does not list stay where they were.
+ * A layer replaces a surface's entire default, whether it names one view
+ * or a view per role. Each listed view replaces all fields of the matching
+ * `surface/view`, including its role, format, cases and `also_read_in`.
+ * Unlisted views remain available.
  *
- * ## What a removal does to what names it
+ * ## Removals
  *
- * A layer replaces a requirement by id. Removing a category narrows the
- * requirement's list. Remove the requirement itself if no alternatives in
- * its `any_of` remain, or the stack is refused.
+ * Removing a category narrows the lists in requirements. If an `any_of`
+ * would lose its last member, remove the requirement in the same layer.
  *
- * The stack behaves as if the removed element never existed, so whatever names
- * it is narrowed, not dropped. A rule loses the removed member of a set (`when`,
- * `target`, `rank`, `exclude`, `from`, a `with` table) and keeps the rest. A
- * condition reads a removed concept as never present and a removed category as
- * empty, and the surrounding `any`, `all` and `none` simplify around that. A
- * concept that loses every category, or every parent, is removed. A rule is
- * dropped only when its trigger can never hold, its target set is empty (an
- * `exclusive` needs two members left), or the category it acts on is gone.
- * Three actions keep a rule whose targets are gone. A `restrict` left with no
- * targets stays and allows nothing in its category. A `require` or
- * `require_any` that can no longer be met is never dropped: the stack takes
- * its trigger away, or the stack is refused. A render format field bound to a removed element goes, along with any group
- * or `joins` entry left with nothing to write. A view whose format is removed
- * goes, as does a case or an `also_read_in` entry whose format is removed,
- * and a surface left with no views goes too. A view takes its forms with it:
- * when it goes, so does each format it names, as its `format`, in a case or
- * in `also_read_in`, that no view left in the stack names. A restated view is
- * not a removal: a format it stops naming that no other view in the stack
- * names is refused at load, as any format no view names is, so the same layer
- * removes that format or names it on a view. A surface that keeps some views
- * but loses a view its default names, removed directly or with its format, is
- * refused at load unless the same layer restates the surface with a default
- * it still declares. A condition the removal leaves undecidable is refused at
- * load with the element named; restate that element in the layer.
+ * The loader removes references to deleted elements from rules, ranks and
+ * replacement tables. Conditions treat a removed concept as absent and a
+ * removed category as empty. Restate a condition if the loader cannot resolve
+ * it after removal. Concepts that lose all categories or all parents disappear.
+ *
+ * Rules with an impossible trigger or a missing operating category disappear.
+ * An `exclusive` rule needs at least two members. Other rules with empty
+ * targets disappear with three exceptions. A `restrict` rule with no targets
+ * allows nothing. If a `require` or `require_any` rule can still trigger but
+ * cannot be satisfied, the loader rejects the stack.
+ *
+ * A removed element takes its bound format fields with it. Empty groups and
+ * joins disappear. Removing a format also removes the views, cases and
+ * `also_read_in` entries that use it. A surface disappears with its last view.
+ * If the surface survives but loses its default view, declare a new default
+ * in the same layer.
+ *
+ * Removing a view removes any formats only that view used. Replacing a view
+ * leaves those formats in place. Each must still have a view or be explicitly
+ * removed in the layer.
  *
  * A layer that states `provenance` replaces it whole. Removing a concept
  * `provenance` names is refused unless the same layer restates `provenance`.
@@ -2600,32 +2576,16 @@ export interface SchemeBlock extends Documented {
      * it; it grants nothing and is read by packaging, not by the engine.
      */
     tier?: string;
-    /**
-     * What kind of document this is. Absent means `'scheme'`.
-     *
-     * The single discriminator for layer-ness: `type: 'layer'` requires the
-     * `layer` block and `type: 'scheme'` forbids it, both enforced at load.
-     *
-     * Every layerable family wears this same envelope; see
-     * `LayerBinding`.
-     */
+    /** Defaults to `scheme`. Set `layer` to extend a base scheme. */
     type?: 'scheme' | 'layer';
-    /**
-     * The scheme family's layer payload. Required when `type: 'layer'`,
-     * forbidden otherwise.
-     */
+    /** Required only for `type: layer` and forbidden otherwise. */
     layer?: LayerBlockDoc;
     /**
-     * Display words consulted by runtime UI components. Same shape and
-     * chokepoint as guide's and access's own top-level `vocabulary` block: an
-     * open map from a term key to a `{ singular, plural }` pair; a term with
-     * only `singular` takes `singular` with an `s` as its plural. Reserved
-     * scheme keys are `handbook`, which renames the scheme's reference
-     * surface, and `marking`, the word a document written in this scheme
-     * labels its `marking` fields with (a host shows "Marking" when the
-     * marking scheme declares none). A role's words are its block's
-     * `called`, so `whole` and `part` are not vocabulary keys. For example:
-     * `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.
+     * Display terms keyed by name. Each declares `singular` and an optional
+     * `plural`, which defaults to the singular followed by `s`.
+     * `handbook` names the scheme reference and `marking` labels marking
+     * fields (default `Marking`). Use `whole.called` and `part.called` for roles.
+     * Example: `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.
      */
     vocabulary?: VocabularyDoc;
     /** Wholes: what they are called, how they are read, and when one is required. */

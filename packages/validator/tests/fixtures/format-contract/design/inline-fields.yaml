@@ -1,15 +1,10 @@
-# Design section 5.1: ordinary inline fields.
-#
-# The field list is the canonical output order. It does not require recognition
-# to see the categories in that order.
-#
-# Category ids are the design's. Concept ids are neutral: this repository is
-# public and holds no licensed scheme content, and the fragment proves a shape,
-# not a vocabulary.
 scheme:
   id: p1-inline-fields
   version: 1.0.0
   name: 'format fixture: inline fields'
+  documentation: >-
+    The level comes first, followed by handling instructions and programs. The input can
+    list them in any order.
   default_scope: banner
   scopes:
     - id: banner

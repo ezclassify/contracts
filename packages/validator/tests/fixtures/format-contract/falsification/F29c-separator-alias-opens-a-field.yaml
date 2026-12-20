@@ -1,15 +1,9 @@
-# F29c: a boundary one field reads and another field opens with.
-#
-# EXPECTS `plan/separator-alias-collision`.
-#
-# The other half of the same rule. A field's prefix says where that field
-# begins; a separator alias says those same characters end a value of another
-# field. Text carrying them is then either the second field opening or the first
-# field's list continuing, and the format has no way to say which.
 scheme:
   id: p1-f29c
   version: 1.0.0
   name: 'F29c: an alias that opens a field'
+  documentation: >-
+    Taken From can separate two controls or introduce the source line.
   default_scope: block
   scopes: [{ id: block, label: Block }]
   data:

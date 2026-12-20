@@ -1,16 +1,10 @@
-# Boundary-specific separators.
-#
-# The old contract said `between_categories: {"owner::level":
-# " "}`. That is data about one boundary, and `joins` says it as data about one
-# boundary. It changes neither child's own separator.
-#
-# The compiler refuses a join whose two names are not adjacent, so an author
-# cannot declare an order the field list does not have. Where the pair is really
-# a phrase, a named group reads better and this fixture shows both.
 scheme:
   id: p1-joins
   version: 1.0.0
   name: 'format fixture: boundary joins'
+  documentation: >-
+    A space separates the owner from the level. A double slash separates the level from
+    the handling instructions.
   default_scope: banner
   scopes:
     - id: banner

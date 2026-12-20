@@ -1,19 +1,10 @@
-# F21: a free-text value that is exactly a reserved literal.
-#
-# EXPECTS plan/reserved-literal-collision.
-#
-# The field is written either as a citation the author types or as the fixed
-# multiple-sources instruction. A citation whose whole value is the text of that
-# instruction is written out and read back as the instruction: same characters,
-# different concept identity, and no punctuation involved.
-#
-# The old contract had no way to notice. Giving the value an encoding that
-# cannot spell the literal is one answer; writing the two facts as two fields is
-# the other.
 scheme:
   id: p1-f21
   version: 1.0.0
   name: 'F21: reserved literal collision'
+  documentation: >-
+    Multiple Sources can be the text of a citation or an instruction. Both appear on the
+    Derived From line.
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
   requirements:

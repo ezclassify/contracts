@@ -1,27 +1,3 @@
-/**
- * The polymorphic layer contract, pinned at the type level.
- *
- * Two things are worth freezing here and nowhere else. The first is the nesting
- * shape: a layer binds to its base by sitting inside that base's reference in a
- * Context, and every layerable family uses the same shape, so a reader who
- * learns one has learned all four. A stray top-level `layers:` sibling, or one
- * family quietly growing a different shape from the others, is the drift these
- * pins catch.
- *
- * The second is the access family's refusal. An access layer may only add, and
- * that rule is carried by the shape rather than by prose alone: `AccessLayer`
- * has no `removes` and no `restores`. `toEqualTypeOf` is exact, so anyone who
- * later adds a removal vocabulary to the access family has to come here and
- * argue for it.
- *
- * The third is prose, and it is here because the prose is the contract.
- * `layer.ts` is the one place the composition rules are written down, and
- * `AccessLayer` points at it for how merging works. A rule stated there without
- * its access carve-out reads as universal, and a reader who implements it that
- * way builds the silent override the complete-only decision exists to prevent.
- * The same goes for the one constructor contract that accepts layers: a reader
- * has to be able to see which families it does not take yet.
- */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,7 +79,7 @@ describe('layers bind by nesting, in the same shape for every family', () => {
 });
 
 describe('the layer envelope is one envelope with per-family payloads', () => {
-    it('discriminates layer-ness on a single field in every family', () => {
+    it('uses type to distinguish each base document from its layers', () => {
         expectTypeOf<CrosswalkDefinition['crosswalk']['type']>().toEqualTypeOf<
             'crosswalk' | 'layer' | undefined
         >();
@@ -202,31 +178,22 @@ function docBlockAbove(source: string, declaration: string): string {
     return before.slice(opened, closed);
 }
 
-describe('the composition rules say where access departs from them', () => {
-    const layerSource = readFileSync(path.join(srcDir, 'layer.ts'), 'utf8');
+describe('layer composition documentation', () => {
+    const source = readFileSync(path.join(srcDir, 'layer.ts'), 'utf8');
+    const composition = docSection(source, 'Composition')
+        .replace(/\n\s*\*\s?/g, ' ')
+        .replace(/\s+/g, ' ');
 
-    it('meets the fail-closed family inside the section that states the rules', () => {
-        // Not a style preference. `AccessLayer` links here as its merge
-        // contract, so whatever this section states unqualified is what an
-        // implementer reads as the access rule too.
-        expect(docSection(layerSource, 'Composition')).toMatch(/access/i);
-    });
-
-    it('promises only what an override leaves observable', () => {
-        // The runtime keeps no record of the element an override replaced;
-        // the winner is all a result carries.
-        const prose = docSection(layerSource, 'Composition')
-            .replace(/\n\s*\*\s?/g, ' ')
-            .replace(/\s+/g, ' ');
-        expect(prose).not.toMatch(/override marker/i);
-        expect(prose).toMatch(/The composed result shows only the winner/);
-        expect(prose).toMatch(/No record names the element the layer replaced/);
-    });
-
-    it('still explains the departure in full further down', () => {
-        expect(docSection(layerSource, 'Where the families differ')).toMatch(
-            /may only add/,
+    it('identifies the access policy restriction on overrides', () => {
+        expect(composition).toMatch(/access layer may only add/i);
+        expect(composition).toMatch(
+            /rejects duplicate rule ids and condition names/i,
         );
+    });
+
+    it('explains which definition the composed result exposes', () => {
+        expect(composition).toContain('only the effective definition');
+        expect(composition).toContain('no record of the replaced element');
     });
 });
 

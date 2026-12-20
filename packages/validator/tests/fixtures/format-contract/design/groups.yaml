@@ -1,17 +1,10 @@
-# Design section 5.3: groups make structural relationships visible.
-#
-# Three fragments in one document, because they are three formats of one
-# scheme: the origin-and-level group, the conditional joint group, and the
-# release header group that pairs a header concept with its list.
-#
-# The release group is why `exclude_concepts` exists. The broad handling field
-# writes everything in its category except the concept the group already took,
-# so the two bindings are disjoint and the compiler has nothing to complain
-# about. Without it, the header concept would be written twice.
 scheme:
   id: p1-groups
   version: 1.0.0
   name: 'format fixture: groups'
+  documentation: >-
+    An origin, a joint ownership statement and a release instruction each form a phrase.
+    The words and punctuation within each phrase stay together.
   default_scope: banner
   scopes:
     - id: banner

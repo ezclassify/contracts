@@ -1,15 +1,10 @@
-# A contextual alias keyed to a category that does not exist.
-#
-# EXPECTS plan/unresolved-reference.
-#
-# `after_category` states the domain's own rule for a positional alias. A
-# misspelling makes the alias unreachable rather than unconditional, which is
-# the kind of failure that hides in a passing test run: nothing rejects the
-# document, and the two-letter spelling simply never resolves.
 scheme:
   id: p1-d-unresolved-after-category
   version: 1.0.0
   name: 'falsification fixture: unresolved after_category'
+  documentation: >-
+    The alias H depends on a preceding dissemination instruction, but the scheme has no
+    dissemination category.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   requirements:

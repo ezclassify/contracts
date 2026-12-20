@@ -197,12 +197,6 @@ describe('the guide envelope', () => {
 });
 
 describe('the reference scheme fixture', () => {
-    /**
-     * Category `rollup` fields already carry the fixture's max/union behavior.
-     * The obsolete duplicate `rollup_pipelines` entries used an unsupported
-     * shape, so the canonical fixture now validates without changing its
-     * effective aggregation semantics.
-     */
     it('accepts the reference scheme fixture', () => {
         const result = validateFile(referenceScheme);
         expect(result.kind).toBe('scheme');
@@ -581,7 +575,7 @@ describe('rule ids the engine keeps for itself', () => {
                 id: RULE_DIAGNOSTICS.RESERVED_ID,
                 path: '/scheme/rules/1',
                 message:
-                    "rule `_controls-need-a-level` has an id that begins with `_`, which is reserved for the engine. Rename the rule so its id does not begin with `_`.",
+                    'rule `_controls-need-a-level` has an id that begins with `_`, which is reserved for the engine. Rename the rule so its id does not begin with `_`.',
             },
         ]);
     });

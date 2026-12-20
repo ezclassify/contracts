@@ -1,12 +1,9 @@
-# Design section 5.2: labeled block fields and alternative instructions.
-#
-# `alternatives` means different representations of one field, not first
-# matching category wins. The declassification field is written either as a
-# type or as an exemption code, never as both.
 scheme:
   id: p1-block-alternatives
   version: 1.0.0
   name: 'format fixture: block fields and alternatives'
+  documentation: >-
+    The Declassify On line gives either a date or an exemption code.
   default_scope: authority
   scopes:
     - id: authority

@@ -34,18 +34,8 @@ expectTypeOf<keyof CrosswalkTranslationInput>().toEqualTypeOf<
     keyof ContextCrosswalkTranslateRequest
 >();
 expectTypeOf<CrosswalkTranslationInput>().toExtend<ContextCrosswalkTranslateRequest>();
-/**
- * The process option bag and the process request body, pinned key for key.
- *
- * `validateOnly` sat on every adapter's option bag for months while the request
- * body refused it: a remote adapter either dropped it silently or sent it and
- * got a 400. The adapter type is what a caller codes against, so whatever it
- * offers has to be something the route accepts. `marking` is the positional
- * argument on the adapter and a field on the wire; `signal` cancels the call on
- * the caller's side and never travels. Everything else must match both ways,
- * and `check:openapi` holds the published document to this body, so the chain
- * from adapter to schema has no link a test does not hold.
- */
+// The adapter takes the marking as a positional argument and handles
+// cancellation locally. Every other option must match the request body.
 type ProcessOptions<
     Adapter extends { process: (...args: never[]) => unknown },
 > = Exclude<keyof NonNullable<ProcessOptionBag<Adapter['process']>>, 'signal'>;

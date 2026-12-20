@@ -20,7 +20,7 @@
                 },
                 "layer": {
                     "$ref": "#/definitions/AccessLayer",
-                    "description": "The access family's layer payload. Required when `type: 'layer'`, forbidden otherwise."
+                    "description": "Required only for `type: layer` and forbidden otherwise."
                 },
                 "marking": {
                     "description": "The whole marking of this access policy document, written in the scheme `marking_scheme` names. Every `marking` on one of its rules is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. The policy's summary reports it unchanged for display.",
@@ -48,7 +48,7 @@
                     "description": "The scheme whose markings this policy decides access to."
                 },
                 "type": {
-                    "description": "What kind of document this is. Absent means `'access'`. `type: 'layer'` requires the `layer` block and `type: 'access'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.",
+                    "description": "Defaults to `access`. Set `layer` to extend a base access policy.",
                     "enum": ["access", "layer"],
                     "type": "string"
                 },
@@ -201,7 +201,7 @@
         },
         "AccessLayer": {
             "additionalProperties": false,
-            "description": "The access family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nAn access layer is complete-only, and this type is deliberately nothing but the binding. It has no `removes` and no `restores`, because there is no legitimate way for a layer to take away a mapping its base made: the two fields are absent so the refusal is in the shape, not only in the prose. The layer's own `rules` carry the additions, and a rule id that collides with one inherited from the base is a composition error the loader refuses, not an override that quietly wins. The same holds for the layer's own `named_conditions`: a name that collides with one inherited from the base is a composition error.\n\nThe reason is authority, not tidiness. An organization holds concepts its parent structurally cannot know, and those concepts arrive through its own scheme layer, so mapping them to subject attributes is its own call to make. Everything the parent mapped stays the parent's. A child may complete what its parent could not know; it may not alter what its parent decided.\n\nBinding is the cross-family one: see `LayerBinding`.",
+            "description": "An access layer adds rules for concepts the base policy leaves unmapped. Inherited rules and named conditions remain in force. The loader rejects duplicate rule ids, duplicate condition names, removals and restorations.",
             "properties": {
                 "base": {
                     "$ref": "#/definitions/LayerDependency",
@@ -212,7 +212,7 @@
                     "type": "string"
                 },
                 "requires": {
-                    "description": "Layers that must precede this one, each as `id@version`. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
+                    "description": "Layers that must appear earlier in the stack, each as `id@version`.",
                     "items": { "$ref": "#/definitions/LayerDependency" },
                     "type": "array"
                 }

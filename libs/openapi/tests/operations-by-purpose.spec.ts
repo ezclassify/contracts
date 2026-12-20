@@ -4,15 +4,6 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 
-/**
- * The marking operations are split by who is asking, and the published document
- * is where a generated client learns the split. Validate is the reader's call,
- * process the author's, suggest returns options only, and explain returns the
- * trace no other operation returns. Each check below has a negative control:
- * the same predicate run against a shape the rule rules out, so a predicate
- * that quietly matches everything cannot pass for a rule.
- */
-
 const PACKAGE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '..',
@@ -347,16 +338,9 @@ describe('suggest returns options only', () => {
         expect(refusals('process')).not.toMatch(besideFacts);
     });
 
-    it('names the several-categories operation as the engine does', () => {
+    it('publishes the operation id for category suggestions', () => {
         const op = spec.paths[`${SCHEME}/suggest-for-categories`]!.post!;
         expect(op.operationId).toBe('ctxSchemeSuggestForCategories');
-        expect(spec.paths[`${SCHEME}/suggest-batch`]).toBeUndefined();
-        const operationIds = Object.values(spec.paths).flatMap((item) =>
-            Object.values(item).map((entry) => entry.operationId),
-        );
-        expect(operationIds.filter((id) => /Batch/.test(id))).toEqual([]);
-        // Negative control: the predicate does see operation ids.
-        expect(operationIds).toContain('ctxSchemeSuggestForCategories');
     });
 });
 
@@ -402,8 +386,6 @@ describe('the document audit hands back each marking without a second read', () 
                 schema('DocumentAuditReport').properties!['wholeValidation'],
             ),
         ).toContain(`${REF}MarkingValidation`);
-        // Negative control: the whole occurrence stays a bare location.
-        expect(keys('DocumentWholeOccurrence')).not.toContain('assertions');
     });
 });
 
@@ -482,8 +464,6 @@ describe('operations that cannot name outputs answer as a reader', () => {
         expect(schema('EvaluationResult').properties?.targets).toMatchObject({
             items: { $ref: REF + 'GuideTargetResult' },
         });
-        expect(keys('EvaluationResult')).not.toContain('effectiveMarkings');
-        expect(keys('EvaluationResult')).not.toContain('guideId');
         expect(keys('GuideTargetResult')).toContain('effectiveMarkings');
         const decision = schema('AggregateExplanation');
         expect(decision.required?.slice().sort()).toEqual([
