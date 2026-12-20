@@ -35,10 +35,10 @@ const refusal = {
         headers: {},
         method: 'POST',
         path: '/v1/scheme/process',
-        body: { input: 'X' },
+        body: { marking: 'X' },
     },
     response: {
-        body: { error: 'not_found' },
+        body: { code: 'NOT_FOUND', message: 'Not found.' },
         headers: { 'content-type': 'application/json' },
         status: 404,
         statusDeclaredInContract: false,
@@ -62,7 +62,10 @@ describe('loading a corpus', () => {
     it('loads the bundled corpus and drops the recorded refusals', () => {
         const loaded = loadCorpus();
         expect(loaded.file).toBe(BUNDLED_CORPUS_PATH);
-        expect(loaded.denial.response.body).toEqual({ error: 'not_found' });
+        expect(loaded.denial.response.body).toEqual({
+            code: 'NOT_FOUND',
+            message: 'Not found.',
+        });
         expect(loaded.servable.length).toBeLessThan(loaded.cases.length);
         // Every refusal, including the one recorded on the open deployment
         // against a context route with no carrier.

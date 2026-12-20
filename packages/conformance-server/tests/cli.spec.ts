@@ -173,7 +173,8 @@ describe('the CLI', () => {
             const response = await fetch(`${url}/v1/scheme/list`);
             expect(response.status).toBe(404);
             await expect(response.json()).resolves.toEqual({
-                error: 'not_found',
+                code: 'NOT_FOUND',
+                message: 'Not found.',
             });
         } finally {
             await stop();

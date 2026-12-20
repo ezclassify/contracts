@@ -52,6 +52,42 @@ const corpus = JSON.parse(corpusText) as {
     }[];
 };
 
+/**
+ * JSON Schema cannot require a reference to an id in a sibling array. A read
+ * scan match keeps its report under validation. Unread matches and ordinary
+ * reports carry their own errors.
+ */
+function checkFixes(value: unknown, path: string): number {
+    if (value === null || typeof value !== 'object') return 0;
+    const report = value as {
+        errors?: { id: string }[];
+        validation?: { errors?: { id: string }[] };
+        proposedFixes?: { resolves: string[] }[];
+    };
+    if (Array.isArray(report.errors)) {
+        const ids = report.errors.map((issue) => issue.id);
+        expect(new Set(ids).size, path).toBe(ids.length);
+        for (const id of ids)
+            expect(id, path).toEqual(expect.stringMatching(/.+/));
+    }
+    let offers = 0;
+    for (const fix of report.proposedFixes ?? []) {
+        const errors = report.validation?.errors ?? report.errors ?? [];
+        expect(Array.isArray(fix.resolves), path).toBe(true);
+        const resolved = errors.filter(({ id }) => fix.resolves.includes(id));
+        expect(resolved.length, path).toBeGreaterThan(0);
+        expect(
+            resolved.map(({ id }) => id),
+            path,
+        ).toEqual(fix.resolves);
+        offers++;
+    }
+    for (const [key, child] of Object.entries(value)) {
+        offers += checkFixes(child, path + '/' + key);
+    }
+    return offers;
+}
+
 /** The member of `value` a JSON pointer names, or `undefined` when none. */
 function member(value: unknown, pointer: string): unknown {
     if (!pointer.startsWith('/')) return undefined;
@@ -213,6 +249,34 @@ describe('wire corpus', () => {
      * corpus is a separate recording step, so it needs a gate that goes red
      * when someone changes the contract and forgets.
      */
+    it('resolves fixes only against their own report in error order', () => {
+        let offers = 0;
+        for (const entry of corpus.cases) {
+            offers += checkFixes(entry.response.body, entry.id);
+        }
+        expect(offers).toBeGreaterThan(0);
+    });
+
+    it('distinguishes two errors of the same kind and rejects a foreign id', () => {
+        const errors = [
+            { id: 'a', kind: 'rule', ruleId: 'same' },
+            { id: 'b', kind: 'rule', ruleId: 'same' },
+        ];
+        const match = (resolves: string[]) => ({
+            validation: { errors },
+            proposedFixes: [{ resolves }],
+        });
+        expect(checkFixes(match(['b']), 'match')).toBe(1);
+        expect(() => checkFixes(match(['b', 'a']), 'match')).toThrow();
+        expect(() => checkFixes(match(['a', 'a']), 'match')).toThrow();
+        expect(() =>
+            checkFixes(
+                { results: [match(['c']), { errors: [{ id: 'c' }] }] },
+                'scan',
+            ),
+        ).toThrow();
+    });
+
     it('was recorded against the contract this repository ships', () => {
         const digest = createHash('sha256')
             .update(readFileSync(specPath))

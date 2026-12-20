@@ -23,13 +23,7 @@ import type {
 } from './scheme';
 
 /**
- * One element a scheme layer takes away, named by kind and id. Exactly one target.
- *
- * A reference rather than a path: `data.concepts[3]` would bake today's
- * storage shape into every saved layer, and the collections are not uniformly
- * addressable anyway. `{ concept: 'X' }` says what it means, survives a storage
- * refactor, and validates as a closed set so a typo fails at load instead of
- * silently removing nothing.
+ * Identify one element by kind and id, for example `{ concept: 'X' }`.
  */
 export type LayerRemovalDoc = Documented & (
     | {
@@ -39,6 +33,10 @@ export type LayerRemovalDoc = Documented & (
     | {
           /** The id of the category to remove. */
           category: string;
+      }
+    | {
+          /** The id of the category requirement to remove. */
+          requirement: string;
       }
     | {
           /** The id of the scheme rule to remove. */
@@ -79,19 +77,10 @@ export type LayerRemovalDoc = Documented & (
 );
 
 /**
- * The scheme family's layer payload. Required when `type: 'layer'`, forbidden
- * otherwise, so layer-ness is never inferred from a combination of fields.
- *
- * Binding and ordering are the cross-family rules: see `LayerBinding`.
- *
- * ## Three operations, the same for every element kind
- *
- * - Add: declare an element whose id the stack below does not hold, in the
- * section it normally lives in.
- * - Override: declare an element whose id the stack below already holds,
- * complete. It replaces the one below in the same position.
- * - Remove: name it in `removes`. It stays gone until a later layer names it
- * in `restores`, which brings back the definition it had below.
+ * A scheme layer identifies the base scheme in `layer.base`.
+ * Declare new elements in their usual sections. To replace an element in
+ * place, supply its complete definition with the same id. Use `removes`
+ * to exclude inherited elements and `restores` to reinstate earlier definitions.
  *
  * The element kinds, where each lives, and whether `removes` can name it:
  *
@@ -102,6 +91,7 @@ export type LayerRemovalDoc = Documented & (
  * | `concept_import`  | `data.concept_imports`  | yes       |
  * | `scope`           | `scopes`                | no        |
  * | `named_condition` | `named_conditions`      | no        |
+ * | `requirement`     | `requirements`          | yes       |
  * | `recognizer`      | `parse.recognizers`     | yes       |
  * | `repair_rule`     | `parse.normalize`       | yes       |
  * | `rollup_pipeline` | `rollup_pipelines`      | yes       |
@@ -119,41 +109,36 @@ export type LayerRemovalDoc = Documented & (
  * name, a parse or render setting, a `ui` setting) is not an element: a layer
  * overrides it by stating it.
  *
- * A render surface and each of its views are separate elements. A layer that
- * states a surface the stack below holds overrides what belongs to the
- * surface itself, its `default`, which it replaces whole, a view id or a map
- * by role, and treats every view it lists as an element of its own: the view
- * is added, or it overrides the view below with the same `surface/view`,
- * complete, `role`, `format`, `cases` and `also_read_in` together, so a case
- * list is replaced and never extended, and a view restated without a role has
- * none. Views of that surface the layer does not list stay where they were.
+ * A layer replaces a surface's entire default, whether it names one view
+ * or a view per role. Each listed view replaces all fields of the matching
+ * `surface/view`, including its role, format, cases and `also_read_in`.
+ * Unlisted views remain available.
  *
- * ## What a removal does to what names it
+ * ## Removals
  *
- * The stack behaves as if the removed element never existed, so whatever names
- * it is narrowed, not dropped. A rule loses the removed member of a set (`when`,
- * `target`, `rank`, `exclude`, `from`, a `with` table) and keeps the rest. A
- * condition reads a removed concept as never present and a removed category as
- * empty, and the surrounding `any`, `all` and `none` simplify around that. A
- * concept that loses every category, or every parent, is removed. A rule is
- * dropped only when its trigger can never hold, its target set is empty (an
- * `exclusive` needs two members left), or the category it acts on is gone.
- * Three actions keep a rule whose targets are gone. A `restrict` left with no
- * targets stays and allows nothing in its category. A `require` or
- * `require_any` that can no longer be met is never dropped: the stack takes
- * its trigger away, or the stack is refused. A render format field bound to a removed element goes, along with any group
- * or `joins` entry left with nothing to write. A view whose format is removed
- * goes, as does a case or an `also_read_in` entry whose format is removed,
- * and a surface left with no views goes too. A view takes its forms with it:
- * when it goes, so does each format it names, as its `format`, in a case or
- * in `also_read_in`, that no view left in the stack names. A restated view is
- * not a removal: a format it stops naming that no other view in the stack
- * names is refused at load, as any format no view names is, so the same layer
- * removes that format or names it on a view. A surface that keeps some views
- * but loses a view its default names, removed directly or with its format, is
- * refused at load unless the same layer restates the surface with a default
- * it still declares. A condition the removal leaves undecidable is refused at
- * load with the element named; restate that element in the layer.
+ * Removing a category narrows the lists in requirements. If an `any_of`
+ * would lose its last member, remove the requirement in the same layer.
+ *
+ * The loader removes references to deleted elements from rules, ranks and
+ * replacement tables. Conditions treat a removed concept as absent and a
+ * removed category as empty. Restate a condition if the loader cannot resolve
+ * it after removal. Concepts that lose all categories or all parents disappear.
+ *
+ * Rules with an impossible trigger or a missing operating category disappear.
+ * An `exclusive` rule needs at least two members. Other rules with empty
+ * targets disappear with three exceptions. A `restrict` rule with no targets
+ * allows nothing. If a `require` or `require_any` rule can still trigger but
+ * cannot be satisfied, the loader rejects the stack.
+ *
+ * A removed element takes its bound format fields with it. Empty groups and
+ * joins disappear. Removing a format also removes the views, cases and
+ * `also_read_in` entries that use it. A surface disappears with its last view.
+ * If the surface survives but loses its default view, declare a new default
+ * in the same layer.
+ *
+ * Removing a view removes any formats only that view used. Replacing a view
+ * leaves those formats in place. Each must still have a view or be explicitly
+ * removed in the layer.
  *
  * A layer that states `provenance` replaces it whole. Removing a concept
  * `provenance` names is refused unless the same layer restates `provenance`.
@@ -250,10 +235,10 @@ export interface ConditionDoc extends Documented {
      * `count_*` and `min_rank` tests.
      */
     value?: string | number;
-    /** Processing-context role filter ('whole' or 'part'). 'part' needs the scheme's part block. */
+    /** Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block. */
     role?: ProcessingRole;
     /**
-     * Which assertion set to evaluate: 'self' (default), 'context' (the whole
+     * Which assertion set to evaluate: 'self' (default), 'whole' (the whole
      * a part is read with; needs the scheme's part block), or 'contributors'
      * (every set that fed an aggregate; the condition holds only when all of
      * them satisfy it).
@@ -402,10 +387,7 @@ export interface ChildrenOfSelectorDoc extends Documented {
  */
 export interface SchemeRuleDoc extends Documented {
     /**
-     * Unique rule identifier within the scheme. An id that begins with `_` is
-     * refused: the engine keeps that prefix for its own ids, the ones it
-     * reports its own errors under as `constraintId` and writes as
-     * `sourceRule` on assertions its structure added.
+     * Unique rule identifier within the scheme. The prefix `_` is reserved.
      *
      * @minLength 1
      * @pattern ^[^_]
@@ -776,7 +758,7 @@ export interface ConceptDoc extends Documented {
      * is judged by its own facts. A part that leaves the category to the word
      * needs a verified whole, one that reads and is valid. Without one (no
      * whole given, a whole that does not read, or a whole that reads but is
-     * invalid) the part carries a `_stand_in_requires_whole` error naming the
+     * invalid) the part carries a `stand-in-requires-whole` error naming the
      * word, whatever format it was read in. A verified whole that holds nothing
      * in the category leaves the part to the scheme's own rules. Only a part is
      * judged so: a whole may hold the same concept as a value of its own. In a
@@ -841,12 +823,6 @@ export interface CategoryDoc extends Documented {
      * shape is its concept's `text_input.encoding`.
      */
     format_hint?: string;
-    /**
-     * Require a concept when validating the surface that owns this category.
-     * Conditional requirements for the entire whole belong in
-     * `whole.required_categories`.
-     */
-    required?: boolean;
     /** When true, only one concept can be selected. */
     single?: boolean;
     /**
@@ -1735,7 +1711,7 @@ export interface OutputViewDoc extends OutputTargetDoc {
      * The role of the markings this is a view of.
      *
      * Text read as this view is a marking of this role, so a request about it
-     * that names no output and no context role is written in its surface's
+     * that names no output and no role is written in its surface's
      * default for this role. Absent, the view has no role, as an attribute
      * list or a block that is neither a whole nor a part has none, and text
      * read as it has none either.
@@ -1886,12 +1862,12 @@ export interface RenderConfigDoc extends Documented {
      * corrected, and the same output writes the same text again.
      *
      * Recognition reports the view in `recognition.inputFormat`, its surface
-     * in `recognition.surface` and the role in `recognition.role`, each only
+     * in `recognition.scope` and the role in `recognition.role`, each only
      * when it is decided, and never the form the text happened to be read in.
      *
      * A result writes the surfaces its input was read on: those of the
      * categories it asserted, before or after repair, together with the
-     * surface a request's `surface` field names and the surfaces of the view
+     * surface a request's `scope` field names and the surfaces of the view
      * or format a request names as its input format. With none of those it
      * writes the default scope's surface, so the default scope is always one
      * of the surfaces listed here. A fact inferred afterwards adds no surface.
@@ -1899,16 +1875,16 @@ export interface RenderConfigDoc extends Documented {
      * When a request names no output, each surface the result writes is
      * written in its default for the marking's role: the view its `default`
      * names for that role, or the one view it names for every role. The role
-     * is the request's context role when it gives one. Otherwise it is the
+     * is the request's role when it gives one. Otherwise it is the
      * role recognition decides for the text, the one `recognition.role`
      * reports. Text whose role is not decided has no role, and neither has a
-     * marking given as facts with no context role. A marking with no role is
+     * marking given as facts with no role. A marking with no role is
      * written as a whole. An aggregate's rollup is a whole and is written as
-     * one; the context role an aggregate request gives describes the parts it
+     * one; the role an aggregate request gives describes the contributors it
      * reads. This is the one rule for an unnamed output, and every operation
      * follows it but a scan, which keeps a marking it finds in the view it was
      * read as when that view writes the form it was read in, and writes each
-     * one in the output its `ScanResult.type` names. Wherever the list below
+     * one in the output its `ScanResult.defaultOutputFormat` names. Wherever the list below
      * says a surface writes its default, it is this default for the marking's
      * role.
      *
@@ -1969,7 +1945,7 @@ export interface RenderConfigDoc extends Documented {
      * decoded, and one with more than one literal `/` or a malformed escape is
      * refused. Every field that carries an output address (the keys of
      * `renders`, `RenderFormatLayout.id`, `FormatView.id`,
-     * `defaultRenderFormat` and the role defaults, `ScanResult.type`,
+     * `defaultOutputFormat` and the role defaults, `ScanResult.defaultOutputFormat`,
      * `recognition.inputFormat`, `UnrepresentableOutput.output`) holds the
      * same encoded string.
      *
@@ -2298,36 +2274,109 @@ export interface RequiredWhenDoc extends Documented {
  */
 export type RoleRequirementDoc = boolean | RequiredWhenDoc;
 
-/** Categories the whole marking must carry while a condition holds. */
-export interface WholeCategoryRequirementDoc extends Documented {
+/** A test of facts. The requirement specifies which role it applies to. */
+interface RequirementPredicateDoc extends Omit<ConditionDoc, 'role'> {
+    role?: never;
+}
+
+/** One test in a requirement's condition. */
+type RequirementTestDoc = RequirementPredicateDoc | NamedConditionRefDoc | RequirementGroupDoc;
+
+/** The same condition operators as a rule, without role tests at any depth. */
+interface RequirementGroupDoc extends Omit<WhenQuantifierDoc, 'any' | 'all' | 'none'> {
+    /** At least one test holds. */
+    any?: RequirementTestDoc[];
+    /** Every test holds. */
+    all?: RequirementTestDoc[];
+    /** No test holds. */
+    none?: RequirementTestDoc[];
+}
+
+/** A condition on the whole's facts, including its contributors when supplied. */
+type RequirementWhenDoc = string | Array<string | RequirementTestDoc> | RequirementTestDoc;
+
+/** A category requirement that a layer can replace or remove by id. */
+interface RequirementBaseDoc extends Documented {
     /**
-     * Require these fields of a document's whole, not of every whole: when a
-     * whole is judged with its document's parts, and in a document audit,
-     * where any whole occurrence of the document may carry them. Omitted, they
-     * apply to every whole.
+     * Stable id reported as `ruleId` on errors from this requirement.
+     * @minLength 1
+     * @pattern ^[^_]
      */
-    document_only?: boolean;
+    id: string;
+    /** What to tell the author when the requirement is unmet. */
+    message?: string;
+    /** Source of the requirement. */
+    citation?: string;
+}
+
+/**
+ * Each listed category needs a settled fact. Missing categories each get an error.
+ */
+interface AllCategoriesDoc {
     /**
-     * Distinct category ids. The whole needs a concept in each one.
+     * Distinct category ids.
      * @minItems 1
      * @uniqueItems true
      */
-    categories: string[];
-    /**
-     * Test the whole's facts and any contributing parts using the condition
-     * syntax of `whole.required.when`, including named conditions. A presence
-     * test belongs only on a role requirement.
-     */
-    when: WhenDoc;
+    all_of: string[];
+    any_of?: never;
 }
+
+/**
+ * A settled fact in any listed category suffices. The categories can coexist.
+ * The group is judged only when the request covers every member's scope.
+ */
+interface AlternativeCategoriesDoc {
+    /**
+     * Distinct category ids.
+     * @minItems 1
+     * @uniqueItems true
+     */
+    any_of: string[];
+    all_of?: never;
+}
+
+/**
+ * Every applicable requirement must hold. Defaults and inferences count once
+ * settled. Rejected values and unrecognized text supply no facts.
+ *
+ * A marking requirement applies in either role. Ordinary requirements are
+ * skipped on an empty set of settled facts and on aggregate contributors.
+ * An establishing requirement applies even there. While any such requirement
+ * is unmet, the picker offers only establishing choices if any are available.
+ *
+ * A whole requirement applies to a whole, including a request with no role.
+ * A document requirement applies when judging a whole with parts (even an
+ * empty list) and in a document audit, where facts from separate occurrences
+ * of the whole can together satisfy it. Neither requires a whole to exist.
+ */
+export type CategoryRequirementDoc = RequirementBaseDoc &
+    (
+        | ((AllCategoriesDoc | AlternativeCategoriesDoc) & {
+              /** The requirement must hold for an input to establish a marking. */
+              establishes?: 'marking';
+              /** An unqualified requirement applies to both marking roles. */
+              applies_to?: never;
+              /** A marking requirement applies unconditionally. */
+              when?: never;
+          })
+        | (AllCategoriesDoc & {
+              /** Judge this requirement on a whole or on its document. */
+              applies_to: 'whole' | 'document';
+              /** Omit to apply unconditionally. Named conditions may not test role. */
+              when?: RequirementWhenDoc;
+              /** A whole or document requirement cannot establish a marking. */
+              establishes?: never;
+          })
+    );
 
 /**
  * What a scheme says about its wholes. Every scheme has wholes: a marking
  * that is not read as a part is a whole. Leaving the block out means a whole
  * is called "whole", is read in no listed format, and is never required.
  *
- * A layer inherits omitted fields. It appends `required_categories` to the
- * inherited requirements and replaces other fields it states. Its `required` may
+ * A layer inherits omitted fields and replaces the fields it states.
+ * Its `required` may
  * stay the same or require more than the stack below it (`false`, then
  * `{ when }`, then `true`), never less.
  * Two conditional requirements are the same only when they are equal.
@@ -2352,13 +2401,6 @@ export interface WholeBlockDoc extends Documented {
      * document with no whole is flagged.
      */
     required?: RoleRequirementDoc;
-    /**
-     * Conditions that require categories on a whole across all surfaces.
-     * Every matching entry applies, even when the caller selects a single
-     * surface. These conditions do not require a document to have a whole.
-     * @minItems 1
-     */
-    required_categories?: WholeCategoryRequirementDoc[];
 }
 
 /**
@@ -2537,32 +2579,16 @@ export interface SchemeBlock extends Documented {
      * it; it grants nothing and is read by packaging, not by the engine.
      */
     tier?: string;
-    /**
-     * What kind of document this is. Absent means `'scheme'`.
-     *
-     * The single discriminator for layer-ness: `type: 'layer'` requires the
-     * `layer` block and `type: 'scheme'` forbids it, both enforced at load.
-     *
-     * Every layerable family wears this same envelope; see
-     * `LayerBinding`.
-     */
+    /** Defaults to `scheme`. Set `layer` to extend a base scheme. */
     type?: 'scheme' | 'layer';
-    /**
-     * The scheme family's layer payload. Required when `type: 'layer'`,
-     * forbidden otherwise.
-     */
+    /** Required only for `type: layer` and forbidden otherwise. */
     layer?: LayerBlockDoc;
     /**
-     * Display words consulted by runtime UI components. Same shape and
-     * chokepoint as guide's and access's own top-level `vocabulary` block: an
-     * open map from a term key to a `{ singular, plural }` pair; a term with
-     * only `singular` takes `singular` with an `s` as its plural. Reserved
-     * scheme keys are `handbook`, which renames the scheme's reference
-     * surface, and `marking`, the word a document written in this scheme
-     * labels its `marking` fields with (a host shows "Marking" when the
-     * marking scheme declares none). A role's words are its block's
-     * `called`, so `whole` and `part` are not vocabulary keys. For example:
-     * `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.
+     * Display terms keyed by name. Each declares `singular` and an optional
+     * `plural`, which defaults to the singular followed by `s`.
+     * `handbook` names the scheme reference and `marking` labels marking
+     * fields (default `Marking`). Use `whole.called` and `part.called` for roles.
+     * Example: `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.
      */
     vocabulary?: VocabularyDoc;
     /** Wholes: what they are called, how they are read, and when one is required. */
@@ -2589,16 +2615,22 @@ export interface SchemeBlock extends Documented {
         /** The scope's display label. */
         label: string;
     }>;
-    /** Categories, concepts, and concept imports. */
-    data: SchemeDataDoc;
-    /** Scheme rules: conditions and the actions they trigger. */
-    rules?: SchemeRuleDoc[];
     /**
      * Reusable `when` trees referenced with `{ named_condition: <id> }`. A
      * layer may also reference definitions inherited from its base and required
      * layers.
      */
     named_conditions?: Record<string, WhenDoc>;
+    /**
+     * Required categories for markings, wholes and documents. Each entry
+     * names the categories it requires with either `all_of` or `any_of`.
+     * @minItems 1
+     */
+    requirements?: CategoryRequirementDoc[];
+    /** Categories, concepts, and concept imports. */
+    data: SchemeDataDoc;
+    /** Scheme rules: conditions and the actions they trigger. */
+    rules?: SchemeRuleDoc[];
     /** Rollup pipelines for categories with `rollup: pipeline`. */
     rollup_pipelines?: RollupPipelineDoc[];
     /** Parse configuration. */

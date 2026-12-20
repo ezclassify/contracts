@@ -59,15 +59,19 @@
                     "type": "string"
                 },
                 "source": {
-                    "description": "Where this assertion came from. An open string: the engine labels the facts it adds, and a caller or a host may label the facts it hands in however it likes.\n\nFour labels mean the engine derived the fact, so it derives the fact again each time it settles a marking: `infer`, and `repair` with a `sourceRule`, a fact a scheme rule adds; `default`, a category's default concept; and `context`, a value a part took from its whole. When validate, process or explain settles a marking, a fact handed in under one of them is set aside and comes back only if the engine derives it again, so no label can make a removal silent.\n\nEvery other label is the author's statement and is kept as given: `parse` (read from text), `user` (handed in by a caller), `aggregate` (a value a rollup states as its own, even one a contributor derived or took from its whole), every other label the engine writes on a result, and any label a caller or host chooses, such as `stated`.",
+                    "description": "Where this assertion came from. An open string: the engine labels the facts it adds, and a caller or a host may label the facts it hands in however it likes.\n\nFour labels mean the engine derived the fact, so it derives the fact again each time it settles a marking. These are `infer`, `repair` with either `sourceRule` or `sourceCode`, `default` for a category default, and `whole` for a value a part took from its whole. When validate, process or explain settles a marking, a fact handed in under one of them is set aside and comes back only if the engine derives it again, so no label can make a removal silent.\n\nEvery other label is the author's statement and is kept as given: `parse` (read from text), `user` (handed in by a caller), `aggregate` (a value a rollup states as its own, even one a contributor derived or took from its whole), every other label the engine writes on a result, and any label a caller or host chooses, such as `stated`.",
+                    "type": "string"
+                },
+                "sourceCode": {
+                    "description": "Engine cause of a derived fact when no authored rule produced it. Examples include `tier-child-requires-parent` and `header-of-stated-member`. The set is open. An assertion cannot have both `sourceCode` and `sourceRule`.",
                     "type": "string"
                 },
                 "sourceRule": {
-                    "description": "The id of the scheme rule that produced this assertion, when one did. Otherwise an engine-owned id beginning with `_`, set when the scheme's structure, not a rule, added the assertion. The engine writes two: `_tier_child_requires_parent` (a tier parent required by a stated child) and `_header_of_stated_member` (a header filled in for a stated member). A scheme rule id never begins with `_`.",
+                    "description": "The authored rule that produced this assertion, when one did.",
                     "type": "string"
                 },
                 "value": {
-                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `_invalid_assertion_value`, and a concept that takes a value, handed in with none, as `_missing_assertion_value`. See `ValidationError`.",
+                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `invalid-assertion-value`, and a concept that takes a value, handed in with none, as `missing-assertion-value`. See `ValidationError`.",
                     "type": "string"
                 }
             },
@@ -103,10 +107,11 @@
         },
         "ContentEvidenceSpan": {
             "additionalProperties": false,
-            "description": "Evidence range in the exact accepted UTF-8 document bytes.",
+            "description": "Evidence in the submitted document. Encoding participates in its identity.",
             "properties": {
                 "end": {
                     "description": "Zero-based exclusive byte offset.",
+                    "minimum": 0,
                     "type": "integer"
                 },
                 "matched": {
@@ -124,10 +129,11 @@
                 },
                 "start": {
                     "description": "Zero-based inclusive byte offset.",
+                    "minimum": 0,
                     "type": "integer"
                 }
             },
-            "required": ["start", "end", "offsetEncoding", "rule"],
+            "required": ["end", "offsetEncoding", "rule", "start"],
             "type": "object"
         },
         "ContextAccessRef": {
@@ -239,26 +245,40 @@
             "type": "object"
         },
         "CrosswalkTranslationInput": {
-            "additionalProperties": false,
-            "description": "Input to a composed Context crosswalk operation.",
-            "properties": {
-                "crosswalkId": {
-                    "description": "Crosswalk artifact id loaded into the Context.",
-                    "type": "string"
+            "anyOf": [
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "crosswalkId": {
+                            "description": "Crosswalk artifact id loaded into the Context.",
+                            "type": "string"
+                        },
+                        "marking": {
+                            "description": "Source marking text. Do not send assertions with it.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["crosswalkId", "marking"],
+                    "type": "object"
                 },
-                "marking": {
-                    "anyOf": [
-                        { "type": "string" },
-                        {
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "assertions": {
+                            "description": "Source assertions in place of marking text.",
                             "items": { "$ref": "#/definitions/Assertion" },
                             "type": "array"
+                        },
+                        "crosswalkId": {
+                            "description": "Crosswalk artifact id loaded into the Context.",
+                            "type": "string"
                         }
-                    ],
-                    "description": "Source marking text or previously parsed source assertions."
+                    },
+                    "required": ["assertions", "crosswalkId"],
+                    "type": "object"
                 }
-            },
-            "required": ["crosswalkId", "marking"],
-            "type": "object"
+            ],
+            "description": "A crosswalk and exactly one representation of its source marking."
         },
         "DecisionProposalOrigin": {
             "description": "Describes how a decision proposal entered the analyst workflow.",
@@ -314,11 +334,28 @@
                     "description": "Optional provenance for how the decision proposal was drafted."
                 },
                 "reason": {
-                    "description": "Optional note from the analyst on the decision. It may run to several lines. The runtime refuses a reason that contains a control character other than a line break or a tab, with 400 `INVALID_INPUT` and the detail `invalid-reason`. It sets no limit on its length beyond the deployment's request body limit.",
+                    "description": "Optional note from the analyst on the decision. It may run to several lines. The runtime refuses a reason that contains a control character other than a line break or a tab, with 400 `INVALID_INPUT` and `detail.reason` set to `invalid-reason`. It sets no limit on its length beyond the deployment's request body limit.",
                     "type": "string"
                 }
             },
             "required": ["findingId", "decision"],
+            "type": "object"
+        },
+        "GuideSelection": {
+            "additionalProperties": false,
+            "description": "The rules a caller selected within one guide. A guide may appear once in a request. An empty list explicitly evaluates that guide with no selected rules. The same rule id in another guide names a different rule.",
+            "properties": {
+                "guideId": {
+                    "description": "The guide to evaluate in this Context.",
+                    "type": "string"
+                },
+                "ruleIds": {
+                    "description": "Selected rule ids local to this guide.",
+                    "items": { "type": "string" },
+                    "type": "array"
+                }
+            },
+            "required": ["guideId", "ruleIds"],
             "type": "object"
         },
         "ManualGuideSelectionInput": {
@@ -350,33 +387,54 @@
             "required": ["documentDigest", "rule", "evidence", "reason"],
             "type": "object"
         },
-        "ProcessingContext": {
+        "MarkingDocument": {
             "additionalProperties": false,
-            "description": "Caller-supplied context naming the role the marking being read plays. No context, or `role: 'whole'`, means a whole: a marking that stands for everything it covers. `role: 'part'` means a part that belongs to a whole, named in `partOf` when it is known.\n\nOn a rollup the context names the contributors' role, never the rollup's: the rollup is always a whole. So no context rolls wholes up into an aggregate, and `{ role: 'part', partOf }` rolls a whole's parts up. See `SchemeEngineAdapter.aggregate`.",
+            "description": "Other markings in the same document. The request's role describes the marking under judgment. A scheme without parts refuses these relationships.",
             "properties": {
-                "partOf": {
-                    "additionalProperties": false,
-                    "description": "The whole marking this is part of (when role='part').\n\nThe whole does two jobs. In a scheme that reads parts with their whole it is the reading context for the scheme's whole-aware rules: a rule condition with `target: 'context'` is answered from it. And in every scheme, whether or not it reads parts with their whole, `process`, `validate` and `explain` compare a part that is valid on its own with its whole. That is the comparison a whole is judged by against its parts and the one `checkCoverage` gives, asked of this one part: category by category, in the direction each category's rollup declares. A category a rollup pipeline resolves is judged instead by what rolling the whole up with this part would add or drop. A category whose rollup has no direction one part can be judged by, such as `first`, is left to the whole.\n\nWhat the part carries beyond its whole is one `_exceeds_whole` error on the part. Its `affectedConcepts` names every finding: first what the whole does not cover, then what the whole carries that the part does not allow. Its `categoryId` is set when every finding is in one category. It offers no fix, because whether the part or the whole should change is the author's call. A part that breaks its own rules reports those errors and is not compared. Its own rules are the scheme's: an in-process engine's `afterValidate` plugin runs after the comparison and does not change whether it happens. A call's `parts` and a document scan or audit read each part in the whole without this comparison; they judge coverage on the whole instead.\n\nA part is compared with its whole as the engine settles the whole: read, modernized, completed by what the scheme's rules imply and judged, the same settling `valid` reports for the whole on its own. A whole spelled with a retired concept is compared as its replacement, and a fact the whole's rules add is one the part is compared with.\n\nThe same holds wherever a part meets its whole: here; for each of a call's `parts`, however the call's whole came, as text or as facts; and for each input `SchemeEngineAdapter.aggregate` reads against a whole. A part that takes a value from its whole, such as a list it stands for, takes it from that settled whole.\n\nWhat the part gets depends on the state of its whole:\n\n- A whole that reads and is valid is verified. The part's rules read it, and `process`, `validate` and `explain` compare the part with it.\n- A whole that reads but is invalid, or does not read, is not verified. The part is still read and judged by its own rules but is not compared with the whole, so it never carries `_exceeds_whole`. It always carries the `_whole_unverified` notice.\n- With no whole given, the part is judged by its own rules alone. It carries the `_whole_unverified` notice only when one of its rules was left unresolved.\n\nWithout a verified whole, what needs the whole is left open instead of guessed: a rule condition with `target: 'context'` is unresolved, so its rule never fires, as `RuleConditionTarget` describes. A stand-in is the exception, because it is shorthand for the whole's values and means nothing without them: a part that leaves a category to a concept that declares `stands_for_whole` carries a `_stand_in_requires_whole` error naming it.",
-                    "properties": {
-                        "assertions": {
-                            "description": "Pre-resolved assertions of the whole marking (populated by the engine)",
-                            "items": { "$ref": "#/definitions/Assertion" },
-                            "type": "array"
-                        },
-                        "rendered": {
-                            "description": "Rendered string of the whole marking",
-                            "type": "string"
-                        }
-                    },
-                    "required": ["rendered"],
-                    "type": "object"
+                "parts": {
+                    "description": "Parts to read and compare against the whole being judged. An empty array requests document judgment with no parts. Omit the field to judge a standalone whole.",
+                    "items": { "type": "string" },
+                    "type": "array"
                 },
-                "role": {
-                    "$ref": "#/definitions/ProcessingRole",
-                    "description": "Role of the marking being read: `'whole'` (the default) or `'part'`. On a rollup, the role of each contributor. `'part'` is refused with INVALID_INPUT under a scheme that has no parts, as is a `partOf`."
+                "whole": {
+                    "$ref": "#/definitions/MarkingInput",
+                    "description": "The containing whole of a part. Supplied assertions take precedence over its text because the rendered view may omit facts.\n\nThe whole does two jobs. In a scheme that reads parts with their whole it is the reading context for the scheme's whole-aware rules: a rule condition with `target: 'whole'` is answered from it. And in every scheme, whether or not it reads parts with their whole, `process`, `validate` and `explain` compare a part that is valid on its own with its whole. That is the comparison a whole is judged by against its parts and the one `checkCoverage` gives, asked of this one part: category by category, in the direction each category's rollup declares. A category a rollup pipeline resolves is judged instead by what rolling the whole up with this part would add or drop. A category whose rollup has no direction one part can be judged by, such as `first`, is left to the whole.\n\nWhat the part carries beyond its whole is one `exceeds-whole` error on the part. Its `affectedConcepts` names every finding: first what the whole does not cover, then what the whole carries that the part does not allow. Its `categoryId` is set when every finding is in one category. It offers no fix, because whether the part or the whole should change is the author's call. A part that breaks its own rules reports those errors and is not compared. Its own rules are the scheme's: an in-process engine's `afterValidate` plugin runs after the comparison and does not change whether it happens. A call's `document.parts` and a document scan or audit read each part in the whole without this comparison; they judge coverage on the whole instead.\n\nA part is compared with its whole as the engine settles the whole: read, modernized, completed by what the scheme's rules imply and judged, the same settling `valid` reports for the whole on its own. A whole spelled with a retired concept is compared as its replacement, and a fact the whole's rules add is one the part is compared with.\n\nThe same holds wherever a part meets its whole: here; for each of a call's `document.parts`, however the call's whole came, as text or as facts; and for each input `SchemeEngineAdapter.aggregate` reads against a whole. A part that takes a value from its whole, such as a list it stands for, takes it from that settled whole.\n\nWhat the part gets depends on the state of its whole:\n\n- A whole that reads and is valid is verified. The part's rules read it, and `process`, `validate` and `explain` compare the part with it.\n- A whole that reads but is invalid, or does not read, is not verified. The part is still read and judged by its own rules but is not compared with the whole, so it never carries `exceeds-whole`. It always carries the `whole-unverified` notice.\n- With no whole given, the part is judged by its own rules alone. It carries the `whole-unverified` notice only when one of its rules was left unresolved.\n\nWithout a verified whole, what needs the whole is left open instead of guessed: a rule condition with `target: 'whole'` is unresolved, so its rule never fires, as `RuleConditionTarget` describes. A stand-in is the exception, because it is shorthand for the whole's values and means nothing without them: a part that leaves a category to a concept that declares `stands_for_whole` carries a `stand-in-requires-whole` error naming it."
                 }
             },
             "type": "object"
+        },
+        "MarkingInput": {
+            "anyOf": [
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "assertions": {
+                            "description": "Facts of the marking, with their values and provenance.",
+                            "items": { "$ref": "#/definitions/Assertion" },
+                            "type": "array"
+                        },
+                        "marking": {
+                            "description": "Text of the marking as written.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["marking"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "assertions": {
+                            "description": "Facts supplied without a rendering.",
+                            "items": { "$ref": "#/definitions/Assertion" },
+                            "type": "array"
+                        }
+                    },
+                    "required": ["assertions"],
+                    "type": "object"
+                }
+            ],
+            "description": "One marking supplied as text, assertions or both. Supply at least one source. Each operation specifies whether its text and facts may coexist. A containing whole uses the assertions as its complete state whenever supplied, even when the text shows just one scope."
         },
         "ProcessingRole": {
             "description": "Structural role of a marking within a processing operation.",
@@ -545,11 +603,11 @@
                     "items": { "type": "string" },
                     "type": "array"
                 },
-                "context": {
+                "environment": {
                     "additionalProperties": {
                         "$ref": "#/definitions/TestValue"
                     },
-                    "description": "Request context values a `checkAccess` case passes to the access policy.",
+                    "description": "Environment values a `checkAccess` case passes to the access policy.",
                     "type": "object"
                 },
                 "guideDeterminations": {
@@ -557,7 +615,7 @@
                     "description": "Analyst decisions on guide nominations, for a document case."
                 },
                 "guideId": {
-                    "description": "The guide a `guideScan` or `guideEvaluate` case uses. A scan with none covers every loaded guide.",
+                    "description": "The guide a `guideScan` case uses. A scan with none covers every loaded guide.",
                     "type": "string"
                 },
                 "marking": {
@@ -573,9 +631,9 @@
                     "$ref": "#/definitions/DocumentResponseProfile",
                     "description": "How much a document case's result carries."
                 },
-                "ruleIds": {
+                "selections": {
                     "description": "The guide rules a `guideEvaluate` case selects.",
-                    "items": { "type": "string" },
+                    "items": { "$ref": "#/definitions/GuideSelection" },
                     "type": "array"
                 },
                 "text": {
@@ -619,9 +677,9 @@
             "additionalProperties": false,
             "description": "Inert native operation options; executable callbacks and adapters cannot enter a suite.\n\nNone of them changes how a marking is settled, so there is no option to settle less than the engine does. Whether text was right as written is what `inputWasValid` and `appliedFixes` answer, and reading is tolerant on purpose.",
             "properties": {
-                "context": {
-                    "$ref": "#/definitions/ProcessingContext",
-                    "description": "The role the input is read in and the whole it belongs to."
+                "document": {
+                    "$ref": "#/definitions/MarkingDocument",
+                    "description": "The other markings in the same document."
                 },
                 "filter": {
                     "description": "The text a `suggest` case filters concepts by.",
@@ -644,24 +702,23 @@
                     "items": { "type": "string" },
                     "type": "array"
                 },
-                "parts": {
-                    "description": "Part markings the whole must cover, for a validate, process or explain case. The whole is judged as covering them.",
-                    "items": { "type": "string" },
-                    "type": "array"
-                },
                 "preservation": {
                     "description": "What a `render` case asks for: `projection`, the ordinary human projection, or `full`, which fails rather than leave any part of the state unwritten.",
                     "enum": ["projection", "full"],
+                    "type": "string"
+                },
+                "role": {
+                    "$ref": "#/definitions/ProcessingRole",
+                    "description": "The role the input is read in."
+                },
+                "scope": {
+                    "description": "Scheme scope of the input, independent of its whole or part role.",
                     "type": "string"
                 },
                 "suggestFor": {
                     "description": "The categories a process case asks picker options for.",
                     "items": { "type": "string" },
                     "type": "array"
-                },
-                "surface": {
-                    "description": "The validation surface the input is, by scheme scope id. Omitted, the input is a whole marking.",
-                    "type": "string"
                 }
             },
             "type": "object"

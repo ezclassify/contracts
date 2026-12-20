@@ -1,24 +1,21 @@
-# F08: a valid leap day and an impossible date, in both input spellings.
-#
-# The encoding accepts two spellings, stores one, and prints the one each view
-# asks for. Validating real month lengths and leap years is the codec's job, not
-# a regex's: `\d{8}` accepts the thirty-first of February.
-#
-# Canonical storage is a named difference from what the old engine kept
-# (D-DATE-CANON), so it is P5's to land, not P4's.
 scheme:
   id: p1-f08
   version: 1.0.0
   name: 'F08: calendar dates'
+  documentation: >-
+    20280229 and 2028-02-29 represent the same date. Both forms follow the calendar,
+    including leap years.
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
+  requirements:
+    - id: declass-required
+      all_of: [declass]
   data:
     categories:
       - id: declass
         label: Declassification instruction
         rollup: first
         single: true
-        required: true
     concepts:
       - id: DECLASS_DATE
         name: Specific date

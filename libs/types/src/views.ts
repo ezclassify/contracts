@@ -15,7 +15,6 @@ import type {
     EmbeddedMarkingStyle,
     ProcessingRole,
     ReferenceSurfaceLabel,
-    Rollup,
     SortType,
     TierComposition,
     ValueEncoding,
@@ -23,6 +22,7 @@ import type {
 } from './scheme';
 import type { SyntaxDoc } from './scheme-definition';
 import type { GuideDuration } from './guide';
+import type { RuleReference } from './provenance';
 
 /**
  * One section of a structural view: a labeled bucket of Handbook concepts or
@@ -152,13 +152,11 @@ export interface RenderFormatLayout {
      * `RenderConfigDoc.surfaces` says which forms that reads. Recognition
      * reports the view it read the text as in `recognition.inputFormat`, the
      * same address. These entries describe views; a view's forms are not
-     * entries of their own, and `contextFormats` lists them by role.
+     * entries of their own, and `roleFormats` lists them by role.
      */
     id: string;
     /**
-     * The semantic part of a marking this entry writes, a scheme scope id: the
-     * format's surface, or for a scheme with `render.surfaces`, the surface
-     * this output writes.
+     * Render surface this output writes. Its id names the corresponding scheme scope.
      */
     surface: string;
     /**
@@ -177,7 +175,7 @@ export interface RenderFormatLayout {
      * when they are the same. Empty on the surface's other views, so a picker
      * filling a part field finds the part default on any surface. Absent for a
      * scheme whose formats are its outputs, which has one default,
-     * `defaultRenderFormat`.
+     * `defaultOutputFormat`.
      */
     defaultFor?: ProcessingRole[];
     /**
@@ -314,11 +312,8 @@ export interface SchemeMetaView {
      */
     vocabulary?: Vocabulary;
     /**
-     * Display label for this scheme's own reference component, the Handbook:
-     * the scheme's override from `vocabulary.handbook` (e.g. "Rule Book" for a
-     * scheme whose authors call it that) or the generic "Handbook" /
-     * "Handbooks" when the scheme declares none. Always populated; resolved via
-     * the same chokepoint pattern as `vocabulary`/`roleNoun`.
+     * The scheme's `vocabulary.handbook` labels, defaulting to `Handbook`
+     * and `Handbooks`.
      */
     referenceSurfaceLabel: ReferenceSurfaceLabel;
     /**
@@ -344,29 +339,29 @@ export interface SchemeMetaView {
      * the view the default scope's surface writes a marking with no role in,
      * which is its default for a whole.
      */
-    defaultRenderFormat?: string;
+    defaultOutputFormat?: string;
     /**
      * Resolved default render-format ID for part markings (the `part` role).
-     * Taken from `contextFormats.part[0]`, falling back to
-     * `defaultRenderFormat`. Absent when the scheme has no parts.
+     * Taken from `roleFormats.part[0]`, falling back to
+     * `defaultOutputFormat`. Absent when the scheme has no parts.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
      * of the default scope's surface's default for a part, from that
-     * surface's `default`. It does not depend on `contextFormats`, which lists
+     * surface's `default`. It does not depend on `roleFormats`, which lists
      * the formats each role is read in and says nothing about output.
      */
-    defaultPartRenderFormat?: string;
+    defaultPartOutputFormat?: string;
     /**
      * Resolved default render-format ID for whole-document markings (the
-     * `whole` role). Derived from `contextFormats.whole[0]`; falls back to
-     * `defaultRenderFormat`.
+     * `whole` role). Derived from `roleFormats.whole[0]`; falls back to
+     * `defaultOutputFormat`.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
      * of the default scope's surface's default for a whole, from that
-     * surface's `default`, the same way `defaultPartRenderFormat` is resolved
+     * surface's `default`, the same way `defaultPartOutputFormat` is resolved
      * for a part.
      */
-    defaultWholeRenderFormat?: string;
+    defaultWholeOutputFormat?: string;
     /** Named label presets: shorthand marking strings with display labels. */
     labelPresets?: Array<{
         /** Preset id, which `applyPreset` takes. */
@@ -493,19 +488,17 @@ export interface SchemePublicView {
      * address of the view the default scope's surface writes a marking with
      * no role in, which is its default for a whole.
      */
-    defaultRenderFormat?: string;
+    defaultOutputFormat?: string;
     /**
-     * Present only for a scheme that declares `render.surfaces`: the output
-     * address a part marking is written in by default, resolved as
-     * {@link SchemeMetaView.defaultPartRenderFormat} describes.
+     * The default output for a part, absent without parts. Resolved as
+     * {@link SchemeMetaView.defaultPartOutputFormat} describes.
      */
-    defaultPartRenderFormat?: string;
+    defaultPartOutputFormat?: string;
     /**
-     * Present only for a scheme that declares `render.surfaces`: the output
-     * address a whole marking is written in by default, resolved as
-     * {@link SchemeMetaView.defaultWholeRenderFormat} describes.
+     * The default output for a whole. Resolved as
+     * {@link SchemeMetaView.defaultWholeOutputFormat} describes.
      */
-    defaultWholeRenderFormat?: string;
+    defaultWholeOutputFormat?: string;
     /** Every concept in the scheme, as display views. */
     concepts: ConceptView[];
     /** Every category in the scheme, in declared order. */
@@ -538,7 +531,7 @@ export interface SchemePublicView {
      * case formats and `also_read_in` in that order, surfaces and views in
      * declared order and each format once.
      */
-    contextFormats?: {
+    roleFormats?: {
         /** Format ids a whole marking is read in. */
         whole: string[];
         /** Format ids a part marking is read in. */
@@ -558,9 +551,8 @@ export interface SchemePublicView {
      */
     hasParts: boolean;
     /**
-     * Whether the scheme names categories a whole marking must carry, under
-     * any condition. It says nothing about which categories or when, so a UI
-     * can tell an author to expect them without learning the rule.
+     * True if the scheme declares category requirements for a whole or
+     * a document. A whole's rendered text may omit facts in another scope.
      */
     hasWholeCategoryRequirements: boolean;
 }
@@ -568,23 +560,22 @@ export interface SchemePublicView {
 /**
  * Resolved view of a scheme category, suitable for display and selection UIs.
  *
- * Returned by `SchemeEngineAdapter.listCategories()`. Field names mirror the
- * YAML `CategoryDoc` shape so consumers reading the source YAML and calling the
- * API see identical names.
+ * Returned by `SchemeEngineAdapter.listCategories()` with resolved labels and requirements.
  */
 export interface CategoryView {
     /** Unique category identifier. */
     id: string;
     /** Resolved human-readable label (always a plain string). */
     label: string;
-    /** Whether this category requires a concept on its own validation surface. */
-    required?: boolean;
+    /**
+     * True when an unconditional marking requirement names this category
+     * in `all_of`. Membership in `any_of` alone does not require it.
+     */
+    required: boolean;
     /** Whether only one concept can be selected in this category. */
     single?: boolean;
-    /** Rollup operator used when aggregating multiple markings. */
-    rollup: Rollup;
-    /** Sort order for concepts within this category. */
-    sort?: SortType | SortType[];
+    /** Sort keys for this category, in priority order. */
+    sort?: SortType[];
     /** Concept positions used only by this category's position sort. */
     positionOverrides?: CategoryPositionOverrides;
     /** Scope IDs this category is visible in. */
@@ -695,13 +686,24 @@ export interface ConceptView {
     };
 }
 
+/** A related guide rule with its display name and qualified identity. */
+export interface GuideRuleLink {
+    /** Rule identified in the same guide. */
+    rule: RuleReference;
+    /** Resolved display name. */
+    name: string;
+}
+
 /**
  * Item row rendered by the Guidebook / GuideChecklist (one per rule in a
  * guide).
  */
 export interface GuideRuleView {
-    /** The rule id. */
-    id: string;
+    /**
+     * Identity of the rule in the guide or layer that supplied it. A selection
+     * pairs its ruleId with the enclosing guide's id.
+     */
+    rule: RuleReference;
     /** The rule's display name. */
     name: string;
     /** The rule's own reference in its guide, such as an item number. */
@@ -718,27 +720,15 @@ export interface GuideRuleView {
     /** True when the rule has a `when` condition and is activated by it. */
     isComputed: boolean;
     /**
-     * Labels like "IPv4 address", "CIDR block", already resolved via
-     * getMatcher.
+     * Labels the author supplied for the rule's top-level match entries,
+     * in declaration order. Skip entries with no label. Empty when none
+     * have a label.
      */
     matcherLabels: string[];
-    /** Rule ids this compound rule references. */
-    dependsOn: string[];
-    /**
-     * Resolved display names for each id in `dependsOn`, index-aligned, so a
-     * "depends on" line reads the rule's name rather than its raw id.
-     * `dependsOn` stays as the machine keys.
-     */
-    dependsOnNames: string[];
-    /** Rule ids this compound rule overrides when it fires. */
-    overrides: string[];
-    /**
-     * Resolved display names for each id in `overrides`, index-aligned, so the
-     * Guidebook "Overrides:" line reads rule names rather than raw ids,
-     * matching the sibling "When:" line which already resolves display.
-     * `overrides` stays as the machine keys.
-     */
-    overrideNames: string[];
+    /** Rules this compound rule references, in display order. */
+    dependsOn: GuideRuleLink[];
+    /** Rules this compound rule overrides when it fires. */
+    overrides: GuideRuleLink[];
     /** Optional rationale text from the rule definition. */
     rationale?: string;
     /** How long the rule's outcome lasts, as the guide states it. */
@@ -770,11 +760,8 @@ export interface GuideMetaView {
     /** Total number of rules in the guide (including computed rules). */
     ruleCount: number;
     /**
-     * Display label for this guide's own reference component, the Guidebook:
-     * the guide's override from `vocabulary.guidebook` (e.g. "SGCs") or the
-     * generic "Guidebook" / "Guidebooks" when the guide declares none. Always
-     * populated; resolved via the same chokepoint pattern as a scheme's
-     * `referenceSurfaceLabel`.
+     * The guide's `vocabulary.guidebook` labels, defaulting to `Guidebook`
+     * and `Guidebooks`.
      */
     referenceSurfaceLabel: ReferenceSurfaceLabel;
 }

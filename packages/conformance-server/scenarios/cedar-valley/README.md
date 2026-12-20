@@ -27,11 +27,11 @@ The JSON corpus is the exact request catalog. Property order is insignificant; o
 Start with `POST /v1/ctx/cedar-valley/1.0.0/scheme/process` and one of these bodies:
 
 ```json
-{ "input": "PUBLIC" }
+{ "marking": "PUBLIC" }
 ```
 
 ```json
-{ "input": "INTERNAL//FINANCIAL INFORMATION" }
+{ "marking": "INTERNAL//FINANCIAL INFORMATION" }
 ```
 
 The second input returns HTTP 200 with validation findings. Your application must inspect the operation result, as well as the HTTP status. `process.complex` contains the complete Cedar Valley marking with sensitive content, school, external-recipient and handling selections, and can supply realistic text for an embedded field or banner.

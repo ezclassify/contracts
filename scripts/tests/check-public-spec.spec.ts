@@ -237,14 +237,14 @@ describe('public spec guard', () => {
                 string,
                 any
             >;
-            delete schemas['SchemeSummary'].properties.contextFormats.properties
+            delete schemas['SchemeSummary'].properties.roleFormats.properties
                 .whole.description;
             delete schemas['ScanLimits'].description;
             expect(
                 auditOf(spec).filter((f) => f.startsWith('undescribed field')),
             ).toEqual([
                 'undescribed field: $.components.schemas.ScanLimits has no description',
-                'undescribed field: $.components.schemas.SchemeSummary.properties.contextFormats.properties.whole has no description',
+                'undescribed field: $.components.schemas.SchemeSummary.properties.roleFormats.properties.whole has no description',
             ]);
         });
 
@@ -716,87 +716,26 @@ describe('public spec guard', () => {
         ).toEqual([]);
     });
 
-    // A reachability check that reads "nothing $refs this" as "this is dead"
-    // would delete a live component. These tests pin both halves: the
-    // component ships, and it ships because the escape hatch declares it, not
-    // by accident.
-    describe('components the server emits by value', () => {
-        const RESTORED: [string, string][] = [
-            ['schemas', 'DocumentInputErrorDetail'],
-        ];
+    it('reports throttling through the common error and retry headers', () => {
+        const response = loadSpec().components.responses.TooManyRequests;
+        expect(Object.keys(response.headers).sort()).toEqual([
+            'Retry-After',
+            'X-RateLimit-Limit',
+            'X-RateLimit-Remaining',
+            'X-RateLimit-Reset',
+            'X-Request-Id',
+        ]);
+        expect(response.content['application/json'].schema.$ref).toBe(
+            '#/components/schemas/ErrorResponse',
+        );
+    });
 
-        it('ships in openapi.yaml and openapi.json', () => {
-            const fromYaml = loadSpec();
-            const fromJson = JSON.parse(fs.readFileSync(JSON_FILE, 'utf8'));
-            for (const [kind, name] of RESTORED) {
-                expect(
-                    fromYaml.components[kind][name],
-                    `${kind}.${name} is missing from openapi.yaml`,
-                ).toBeDefined();
-                expect(
-                    fromJson.components[kind][name],
-                    `${kind}.${name} is missing from openapi.json`,
-                ).toEqual(fromYaml.components[kind][name]);
-            }
+    it('checks the document with every component reached by reference', () => {
+        const failures = auditPublicSpec(loadSpec(), {
+            frozenSurface: readFrozenSurface(SURFACE_FILE),
+            reachableByValue: new Map(),
         });
-
-        it('describes the 429 every operation declares', () => {
-            const response = loadSpec().components.responses.TooManyRequests;
-            expect(Object.keys(response.headers).sort()).toEqual([
-                'Retry-After',
-                'X-RateLimit-Limit',
-                'X-RateLimit-Remaining',
-                'X-RateLimit-Reset',
-            ]);
-            expect(response.content['application/json'].schema.$ref).toBe(
-                '#/components/schemas/RateLimitError',
-            );
-        });
-
-        it('still publishes the wire enum as a closed set', () => {
-            const schemas = loadSpec().components.schemas;
-            expect(schemas.DocumentInputErrorDetail.enum).toContain(
-                'empty-document',
-            );
-        });
-
-        it('carries a reason for every entry, and every pointer resolves', () => {
-            const spec = loadSpec();
-            for (const [pointer, reason] of REACHABLE_BY_VALUE) {
-                expect(
-                    reason.length,
-                    `${pointer} has no reason`,
-                ).toBeGreaterThan(40);
-                const match = /^#\/components\/([^/]+)\/(.+)$/.exec(pointer);
-                expect(match, `${pointer} is not a component pointer`).not.toBe(
-                    null,
-                );
-                expect(
-                    spec.components[match![1]][match![2]],
-                    `${pointer} points at nothing`,
-                ).toBeDefined();
-            }
-        });
-
-        // Take the hatch away and the guard fails on exactly this one:
-        // without the declaration, live contract reads as dead.
-        it('would report it as dead without the declaration', () => {
-            const failures = auditPublicSpec(loadSpec(), {
-                frozenSurface: readFrozenSurface(SURFACE_FILE),
-                reachableByValue: new Map(),
-            }).filter((f) => f.startsWith('unreachable component'));
-            expect(failures.sort()).toEqual([
-                'unreachable component: components.schemas.DocumentInputErrorDetail is not reachable from any operation',
-            ]);
-        });
-
-        it('fails loudly if an entry outlives the component it names', () => {
-            const spec = loadSpec();
-            delete spec.components.schemas.DocumentInputErrorDetail;
-            expect(auditOf(spec)).toContain(
-                'dangling reference: #/components/schemas/DocumentInputErrorDetail',
-            );
-        });
+        expect(failures).toEqual([]);
     });
 
     it('rejects a schema left behind with nothing referring to it', () => {

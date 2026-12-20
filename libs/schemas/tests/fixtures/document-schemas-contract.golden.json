@@ -213,16 +213,14 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "minLength": 1,
-                        "type": "string"
+                        "$ref": "#/definitions/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
                     },
                     "requires": {
                         "items": {
-                            "minLength": 1,
-                            "type": "string"
+                            "$ref": "#/definitions/LayerDependency"
                         },
                         "type": "array"
                     }
@@ -337,6 +335,11 @@
                         "$ref": "#/definitions/AccessConditionBlockDoc"
                     }
                 ]
+            },
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
             },
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
@@ -642,7 +645,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "type": "string"
+                        "$ref": "#/$defs/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
@@ -655,7 +658,7 @@
                     },
                     "requires": {
                         "items": {
-                            "type": "string"
+                            "$ref": "#/$defs/LayerDependency"
                         },
                         "type": "array"
                     },
@@ -893,6 +896,11 @@
                 ],
                 "type": "object"
             },
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
+            },
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
                 "properties": {
@@ -1011,6 +1019,11 @@
     },
     "guide.schema.json": {
         "$defs": {
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
+            },
             "character_window": {
                 "additionalProperties": false,
                 "properties": {
@@ -1126,8 +1139,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "minLength": 1,
-                        "type": "string"
+                        "$ref": "#/$defs/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
@@ -1140,8 +1152,7 @@
                     },
                     "requires": {
                         "items": {
-                            "minLength": 1,
-                            "type": "string"
+                            "$ref": "#/$defs/LayerDependency"
                         },
                         "type": "array"
                     },
@@ -1998,9 +2009,6 @@
                     "position_overrides": {
                         "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E"
                     },
-                    "required": {
-                        "type": "boolean"
-                    },
                     "rollup": {
                         "enum": [
                             "max",
@@ -2239,6 +2247,128 @@
                         },
                         "required": [
                             "default"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            },
+            "CategoryRequirementDoc": {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "all_of": {
+                                "items": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array",
+                                "uniqueItems": true
+                            },
+                            "citation": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "establishes": {
+                                "const": "marking",
+                                "type": "string"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "pattern": "^[^_]",
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "all_of",
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "any_of": {
+                                "items": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array",
+                                "uniqueItems": true
+                            },
+                            "citation": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "establishes": {
+                                "const": "marking",
+                                "type": "string"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "pattern": "^[^_]",
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "any_of",
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "all_of": {
+                                "items": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array",
+                                "uniqueItems": true
+                            },
+                            "applies_to": {
+                                "enum": [
+                                    "whole",
+                                    "document"
+                                ],
+                                "type": "string"
+                            },
+                            "citation": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "id": {
+                                "minLength": 1,
+                                "pattern": "^[^_]",
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            },
+                            "when": {
+                                "$ref": "#/definitions/RequirementWhenDoc"
+                            }
+                        },
+                        "required": [
+                            "all_of",
+                            "applies_to",
+                            "id"
                         ],
                         "type": "object"
                     }
@@ -3107,7 +3237,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "type": "string"
+                        "$ref": "#/definitions/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
@@ -3120,7 +3250,7 @@
                     },
                     "requires": {
                         "items": {
-                            "type": "string"
+                            "$ref": "#/definitions/LayerDependency"
                         },
                         "type": "array"
                     },
@@ -3135,6 +3265,11 @@
                     "base"
                 ],
                 "type": "object"
+            },
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
             },
             "LayerRemovalDoc": {
                 "anyOf": [
@@ -3165,6 +3300,21 @@
                         },
                         "required": [
                             "category"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "requirement": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "requirement"
                         ],
                         "type": "object"
                     },
@@ -3781,6 +3931,115 @@
                 ],
                 "type": "object"
             },
+            "RequirementGroupDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "all": {
+                        "items": {
+                            "$ref": "#/definitions/RequirementTestDoc"
+                        },
+                        "type": "array"
+                    },
+                    "any": {
+                        "items": {
+                            "$ref": "#/definitions/RequirementTestDoc"
+                        },
+                        "type": "array"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "none": {
+                        "items": {
+                            "$ref": "#/definitions/RequirementTestDoc"
+                        },
+                        "type": "array"
+                    },
+                    "quantifier": {
+                        "$ref": "#/definitions/RuleContributorQuantifier"
+                    },
+                    "scope": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "target": {
+                        "const": "contributors",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "RequirementPredicateDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "has": {
+                        "type": "string"
+                    },
+                    "is": {
+                        "type": "string"
+                    },
+                    "operator": {
+                        "$ref": "#/definitions/ConditionOperator"
+                    },
+                    "target": {
+                        "$ref": "#/definitions/RuleConditionTarget"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "number"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "RequirementTestDoc": {
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/RequirementPredicateDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/NamedConditionRefDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/RequirementGroupDoc"
+                    }
+                ]
+            },
+            "RequirementWhenDoc": {
+                "anyOf": [
+                    {
+                        "type": "string"
+                    },
+                    {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "$ref": "#/definitions/RequirementTestDoc"
+                                }
+                            ]
+                        },
+                        "type": "array"
+                    },
+                    {
+                        "$ref": "#/definitions/RequirementTestDoc"
+                    }
+                ]
+            },
             "RoleRequirementDoc": {
                 "anyOf": [
                     {
@@ -4061,7 +4320,7 @@
             "RuleConditionTarget": {
                 "enum": [
                     "self",
-                    "context",
+                    "whole",
                     "contributors"
                 ],
                 "type": "string"
@@ -4138,6 +4397,13 @@
                     },
                     "render": {
                         "$ref": "#/definitions/RenderConfigDoc"
+                    },
+                    "requirements": {
+                        "items": {
+                            "$ref": "#/definitions/CategoryRequirementDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
                     },
                     "rollup_pipelines": {
                         "items": {
@@ -4812,43 +5078,8 @@
                     },
                     "required": {
                         "$ref": "#/definitions/RoleRequirementDoc"
-                    },
-                    "required_categories": {
-                        "items": {
-                            "$ref": "#/definitions/WholeCategoryRequirementDoc"
-                        },
-                        "minItems": 1,
-                        "type": "array"
                     }
                 },
-                "type": "object"
-            },
-            "WholeCategoryRequirementDoc": {
-                "additionalProperties": false,
-                "properties": {
-                    "categories": {
-                        "items": {
-                            "minLength": 1,
-                            "type": "string"
-                        },
-                        "minItems": 1,
-                        "type": "array",
-                        "uniqueItems": true
-                    },
-                    "document_only": {
-                        "type": "boolean"
-                    },
-                    "documentation": {
-                        "type": "string"
-                    },
-                    "when": {
-                        "$ref": "#/definitions/WhenDoc"
-                    }
-                },
-                "required": [
-                    "categories",
-                    "when"
-                ],
                 "type": "object"
             }
         },
@@ -4918,6 +5149,9 @@
                     "source": {
                         "type": "string"
                     },
+                    "sourceCode": {
+                        "type": "string"
+                    },
                     "sourceRule": {
                         "type": "string"
                     },
@@ -4966,6 +5200,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "end": {
+                        "minimum": 0,
                         "type": "integer"
                     },
                     "matched": {
@@ -4979,14 +5214,15 @@
                         "$ref": "#/definitions/RuleReference"
                     },
                     "start": {
+                        "minimum": 0,
                         "type": "integer"
                     }
                 },
                 "required": [
-                    "start",
                     "end",
                     "offsetEncoding",
-                    "rule"
+                    "rule",
+                    "start"
                 ],
                 "type": "object"
             },
@@ -5099,30 +5335,43 @@
                 "type": "object"
             },
             "CrosswalkTranslationInput": {
-                "additionalProperties": false,
-                "properties": {
-                    "crosswalkId": {
-                        "type": "string"
-                    },
-                    "marking": {
-                        "anyOf": [
-                            {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "crosswalkId": {
                                 "type": "string"
                             },
-                            {
+                            "marking": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "crosswalkId",
+                            "marking"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "assertions": {
                                 "items": {
                                     "$ref": "#/definitions/Assertion"
                                 },
                                 "type": "array"
+                            },
+                            "crosswalkId": {
+                                "type": "string"
                             }
-                        ]
+                        },
+                        "required": [
+                            "assertions",
+                            "crosswalkId"
+                        ],
+                        "type": "object"
                     }
-                },
-                "required": [
-                    "crosswalkId",
-                    "marking"
-                ],
-                "type": "object"
+                ]
             },
             "DecisionProposalOrigin": {
                 "enum": [
@@ -5191,6 +5440,25 @@
                 ],
                 "type": "object"
             },
+            "GuideSelection": {
+                "additionalProperties": false,
+                "properties": {
+                    "guideId": {
+                        "type": "string"
+                    },
+                    "ruleIds": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "guideId",
+                    "ruleIds"
+                ],
+                "type": "object"
+            },
             "ManualGuideSelectionInput": {
                 "additionalProperties": false,
                 "properties": {
@@ -5221,10 +5489,24 @@
                 ],
                 "type": "object"
             },
-            "ProcessingContext": {
+            "MarkingDocument": {
                 "additionalProperties": false,
                 "properties": {
-                    "partOf": {
+                    "parts": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "whole": {
+                        "$ref": "#/definitions/MarkingInput"
+                    }
+                },
+                "type": "object"
+            },
+            "MarkingInput": {
+                "anyOf": [
+                    {
                         "additionalProperties": false,
                         "properties": {
                             "assertions": {
@@ -5233,20 +5515,31 @@
                                 },
                                 "type": "array"
                             },
-                            "rendered": {
+                            "marking": {
                                 "type": "string"
                             }
                         },
                         "required": [
-                            "rendered"
+                            "marking"
                         ],
                         "type": "object"
                     },
-                    "role": {
-                        "$ref": "#/definitions/ProcessingRole"
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "assertions": {
+                                "items": {
+                                    "$ref": "#/definitions/Assertion"
+                                },
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "assertions"
+                        ],
+                        "type": "object"
                     }
-                },
-                "type": "object"
+                ]
             },
             "ProcessingRole": {
                 "enum": [
@@ -5419,7 +5712,7 @@
                         },
                         "type": "array"
                     },
-                    "context": {
+                    "environment": {
                         "additionalProperties": {
                             "$ref": "#/definitions/TestValue"
                         },
@@ -5443,9 +5736,9 @@
                     "responseProfile": {
                         "$ref": "#/definitions/DocumentResponseProfile"
                     },
-                    "ruleIds": {
+                    "selections": {
                         "items": {
-                            "type": "string"
+                            "$ref": "#/definitions/GuideSelection"
                         },
                         "type": "array"
                     },
@@ -5485,8 +5778,8 @@
             "TestOptions": {
                 "additionalProperties": false,
                 "properties": {
-                    "context": {
-                        "$ref": "#/definitions/ProcessingContext"
+                    "document": {
+                        "$ref": "#/definitions/MarkingDocument"
                     },
                     "filter": {
                         "type": "string"
@@ -5506,12 +5799,6 @@
                         },
                         "type": "array"
                     },
-                    "parts": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
-                    },
                     "preservation": {
                         "enum": [
                             "projection",
@@ -5519,14 +5806,17 @@
                         ],
                         "type": "string"
                     },
+                    "role": {
+                        "$ref": "#/definitions/ProcessingRole"
+                    },
+                    "scope": {
+                        "type": "string"
+                    },
                     "suggestFor": {
                         "items": {
                             "type": "string"
                         },
                         "type": "array"
-                    },
-                    "surface": {
-                        "type": "string"
                     }
                 },
                 "type": "object"

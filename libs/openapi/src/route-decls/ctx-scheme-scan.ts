@@ -3,7 +3,7 @@ import { payloadTooLarge, scanBounds } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeScanResult,
-    CtxSchemeScanRequestBody,
+    ContextSchemeScanRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * the context's scheme.
  */
 export const decl: RouteDecl<
-    CtxSchemeScanRequestBody,
+    ContextSchemeScanRequest,
     ContextSchemeScanResult
 > = {
     operationId: 'ctxSchemeScan',
@@ -19,7 +19,7 @@ export const decl: RouteDecl<
     path: '/v1/ctx/:ctxId/:version/scheme/scan',
     summary: 'Scan text for markings in a context',
     description:
-        'Scans the provided text for marking occurrences against the context\'s composed scheme and returns the results in a resolved Context envelope. The :version segment may be omitted to default to "latest". ' + scanBounds,
+        'Scans the provided text for marking occurrences against the context\'s composed scheme and returns the results in a resolved Context envelope. Occurrence spans are half-open UTF-8 byte offsets in `text`. The :version segment may be omitted to default to "latest". ' + scanBounds,
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [schemeSelector],
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeScanRequestBody' },
+    requestSchema: { ref: 'ContextSchemeScanRequest' },
     requestExample: {
         text: 'This document is LEVEL-HIGH and contains sensitive data.',
     },

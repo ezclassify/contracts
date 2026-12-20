@@ -145,11 +145,9 @@ function guideView(schema) {
         ['GuideRuleDoc', ['name']],
         ['ConceptRefDoc', ['id']],
         ['TermDoc', ['singular', 'plural']],
-        ['GuideLayer', ['base']],
     ]) {
         for (const field of fields) nonempty(defs[name].properties[field]);
     }
-    nonempty(defs.GuideLayer.properties.requires.items);
     defs.GuideRuleOutcomeDoc.anyOf = [
         { required: ['rendered'] },
         { required: ['concepts'] },
@@ -199,8 +197,6 @@ function accessView(schema) {
         $ref: '#/definitions/AccessBlock',
         description: block.description,
     };
-    nonempty(defs.AccessLayer.properties.base);
-    nonempty(defs.AccessLayer.properties.requires.items);
     nonempty(defs.AccessNamedConditionRefDoc.properties.named_condition);
     for (const list of ['all', 'any', 'none'])
         defs.AccessConditionBlockDoc.properties[list].minItems = 1;
@@ -230,10 +226,10 @@ function accessView(schema) {
  * intersection names exactly one of `category` and `categories`.
  */
 function schemeView(schema) {
-    nonempty(
-        schema.definitions.WholeCategoryRequirementDoc.properties.categories
-            .items,
-    );
+    for (const branch of schema.definitions.CategoryRequirementDoc.anyOf) {
+        const { all_of, any_of } = branch.properties;
+        nonempty((all_of ?? any_of).items);
+    }
     schema.definitions.SchemeProvenanceDoc.anyOf = [
         { required: ['basis'] },
         { required: ['applied_by'] },

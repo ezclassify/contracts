@@ -1,16 +1,10 @@
-# F28c: an alias beside a prefix that is written conditionally.
-#
-# EXPECTS no diagnostics.
-#
-# A prefix written as a list of conditional parts has no single spelling: which
-# parts it writes depends on the state. So it claims no opening, and an alias
-# that happens to read like the concatenation of all its parts collides with
-# nothing. Claiming a spelling a field might never write would report a line
-# that is not there as a line two fields open.
 scheme:
   id: p1-f28c
   version: 1.0.0
   name: 'F28c: an alias beside a conditional prefix'
+  documentation: >-
+    The author line accepts Drawn From. The source line also begins with Drawn From whenever a
+    source is present.
   default_scope: block
   scopes: [{ id: block, label: Block }]
   data:

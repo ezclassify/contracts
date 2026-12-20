@@ -1,20 +1,15 @@
-import type { AggregateExplanation, Vocabulary } from './scheme';
-import type { RuleReference } from './provenance';
+import type { AggregateExplanation, ConceptColor, Vocabulary } from './scheme';
+import type {
+    ArtifactReference,
+    AssertionReference,
+    RuleReference,
+    TextSpan,
+} from './provenance';
 
-/** A span where a pattern matched in the scanned text. */
+/** A pattern match in the exact text supplied to the matcher. */
 export interface MatchSpan {
-    /**
-     * Start offset of the match in the scanned text, in UTF-16 code units.
-     *
-     * @asType integer
-     */
-    start: number;
-    /**
-     * End offset of the match, exclusive, in UTF-16 code units.
-     *
-     * @asType integer
-     */
-    end: number;
+    /** Half-open range in UTF-8 bytes of that text. */
+    span: TextSpan;
     /** The matched text. */
     matched: string;
 }
@@ -26,7 +21,7 @@ export interface GuideMatcher {
     /** Human-readable label for documentation. */
     label: string;
     /**
-     * Find all occurrences in text. Returns spans with start/end positions.
+     * Find all occurrences in the supplied text.
      *
      * @param text - Text to search.
      */
@@ -51,7 +46,7 @@ export interface GuideMatchSpec {
     type: string;
     /** Custom regex pattern: only used when type is 'regex'. */
     pattern?: string;
-    /** Display label: overrides the matcher's built-in label. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
     /**
      * Case-sensitivity for a `type: 'regex'` leaf. When true the pattern
@@ -132,7 +127,7 @@ export interface MatchAnyNode {
      * @minItems 1
      */
     any: MatchNode[];
-    /** Display label for this node's matches. Defaults to `any`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -153,7 +148,7 @@ export interface MatchAllNode {
     all: MatchNode[];
     /** How close every other child's match must lie to the anchor's. */
     within: Win;
-    /** Display label for this node's matches. Defaults to `all`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -173,7 +168,7 @@ export interface MatchNotNode {
     of: MatchNode;
     /** How close a `not` span must lie to a candidate to drop it. */
     within: Win;
-    /** Display label for this node's matches. Defaults to `not`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -187,7 +182,7 @@ export interface MatchNotNode {
 export interface MatchNearNode {
     /** The pairing to match. */
     near: MatchNearExpression;
-    /** Display label for this node's matches. Defaults to `near`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -220,7 +215,7 @@ export interface MatchNearExpression {
 export interface MatchContextNode {
     /** The candidate and the cue it needs. */
     context: MatchContextExpression;
-    /** Display label for this node's matches. Defaults to `context`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -255,7 +250,7 @@ export interface MatchContextExpression {
 export interface MatchValidateNode {
     /** The validator to run and which outcome to keep. */
     validate: MatchValidationExpression;
-    /** Display label for this node's matches. Defaults to `validate`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -313,31 +308,14 @@ export interface GuideCategory {
     description?: string;
 }
 
-/**
- * A reference to a concept in a dependent scheme. Resolved to a full Assertion
- * during guide evaluation.
- */
-export interface ConceptRef {
-    /** Concept ID: must exist in one of the guide's target schemes. */
-    id: string;
-    /** Category ID: required when the concept belongs to multiple categories. */
-    category?: string;
-    /** Value for text-input concepts (e.g., country codes, project names). */
-    value?: string;
-}
-
-/** The effect of a guide rule: what it contributes to the marking. */
+/** The marking or resolved facts a guide rule contributes when active. */
 export interface GuideRuleOutcome {
-    /**
-     * Pre-rendered marking string: parsed by engine.process() during
-     * evaluation.
-     */
+    /** Marking text supplied by the rule, when the rule states text. */
     rendered?: string;
-    /**
-     * Direct concept references: converted to assertions, then
-     * engine.process()'d.
-     */
-    concepts?: ConceptRef[];
+    /** Display color of the marking when the target scheme supplies one. */
+    displayColor?: ConceptColor;
+    /** Direct facts with their categories resolved in the target scheme. */
+    concepts?: AssertionReference[];
 }
 
 /**
@@ -448,8 +426,8 @@ export type GuideWhenNode = GuideWhenHas | GuideWhenTest | GuideWhen;
  * `guide.rules`.
  */
 export interface GuideRule {
-    /** Unique identifier within the guide. */
-    id: string;
+    /** Identity of the rule in the guide or layer that supplied it. */
+    rule: RuleReference;
     /**
      * The rule's own reference in its guide, such as an item number. Shown
      * with the guide's name when the rule may apply.
@@ -470,12 +448,8 @@ export interface GuideRule {
     rationale?: string;
     /** How long the rule's outcome lasts, as the guide states it. */
     duration?: GuideDuration;
-    /**
-     * Rule IDs whose outcomes this rule replaces when active. When omitted
-     * (default), this rule's outcome is additive: it contributes alongside the
-     * rules it depends on.
-     */
-    overrides?: string[];
+    /** Qualified rules whose outcomes this rule replaces when active. */
+    overrides?: RuleReference[];
 }
 
 /**
@@ -485,7 +459,12 @@ export interface GuideRule {
  *
  * @internal
  */
-export interface LoadedGuideRule extends GuideRule {
+export interface LoadedGuideRule
+    extends Omit<GuideRule, 'rule' | 'overrides'> {
+    /** Local rule identifier within the guide. */
+    id: string;
+    /** Local rule identifiers whose outcomes this entry replaces. */
+    overrides?: string[];
     /**
      * Literal terms a text scan finds for this rule (absent on computed
      * rules).
@@ -510,7 +489,7 @@ export interface LoadedGuideRule extends GuideRule {
  *
  * Guides are independent of the marking scheme; they reference a scheme via
  * `targetSchemes` but load separately into `GuideEngine`. A rule's `outcome` is
- * merged by the engine into a single aggregate marking via
+ * combined by the engine into a marking per target scheme via
  * `GuideEngine.evaluate()`. Rules with `when` auto-activate based on other
  * rules' selection state and do not appear as user-visible checkboxes.
  *
@@ -580,41 +559,39 @@ export interface GuideBreakdownEntry {
 }
 
 /**
- * One selected rule, named by the guide that holds it.
- *
- * Guides in a Context are independent, so two of them may use the same rule
- * id. A selection names the guide as well as the rule, and the two pairs are
- * two rules.
+ * The rules a caller selected within one guide. A guide may appear once
+ * in a request. An empty list explicitly evaluates that guide with no
+ * selected rules. The same rule id in another guide names a different rule.
  */
-export interface GuideRuleSelection {
-    /** Id of the guide that holds the rule. */
+export interface GuideSelection {
+    /** The guide to evaluate in this Context. */
     guideId: string;
-    /** Id of the rule within that guide. */
-    ruleId: string;
+    /** Selected rule ids local to this guide. */
+    ruleIds: string[];
 }
 
-/** Aggregated guide output: one rolled-up marking per target scheme id. */
-export interface AggregatedMarkings {
-    [identifier: string]: string;
-}
-
-/**
- * Output of GuideEngine.evaluate(): the aggregate marking produced by
- * evaluating a set of selected guide rules. Parallels SchemeEngine.process() on
- * the scheme side.
- */
-export interface EvaluationResult {
+/** Marking contributed by all active guide rules targeting one scheme. */
+export interface GuideTargetResult {
+    /** The exact scheme that combined the contributions. */
+    scheme: ArtifactReference;
     /**
-     * Decisions that combined the contributing rules' markings, in execution
-     * order within each target scheme. In a compiled result, the decisions
-     * appear on the compiled result itself.
+     * Nonempty markings contributed to this scheme by rules that survived
+     * overrides. Preserve evaluation order and repeated contributions.
+     */
+    effectiveMarkings: string[];
+    /** The marking rendered by this scheme, possibly empty. */
+    rendered: string;
+    /** Resolved color when the scheme supplies one. */
+    displayColor?: ConceptColor;
+    /**
+     * Explanations of this scheme's combined marking. A compiled result
+     * carries its explanations directly.
      */
     explanations?: AggregateExplanation[];
-    /**
-     * The id of the guide evaluated. Absent when the result combines several
-     * guides.
-     */
-    guideId?: string;
+}
+
+/** Evaluation of the caller's selections across the named guides. */
+export interface EvaluationResult {
     /**
      * The selected rules that were evaluated. Rules with a `when` condition are
      * computed, not selected, and are not listed here.
@@ -623,39 +600,21 @@ export interface EvaluationResult {
     /** The computed rules whose `when` condition the selection satisfied. */
     activeComputedRules: GuideRule[];
     /**
-     * The marking each contributing rule's outcome resolves to. Overridden
-     * rules contribute none. In the detail of a guide compiled result, each is
-     * written as the marking's own text, as `aggregatedMarking` is there.
+     * One result per target scheme with contributions, in the order each
+     * scheme first contributes. Empty when no rule contributed a marking.
      */
-    effectiveMarkings: string[];
-    /**
-     * The effective markings rolled up into one marking by the target scheme.
-     * Empty when no rule contributed, or when the result spans more than one
-     * target scheme, in which case `aggregatedMarkings` holds one per scheme.
-     */
-    aggregatedMarking: string;
-    /**
-     * Aggregated output keyed by target scheme id. Present when guide
-     * evaluation routed through more than one target scheme.
-     */
-    aggregatedMarkings?: AggregatedMarkings;
+    targets: GuideTargetResult[];
     /**
      * One entry per evaluated rule: for each guide, its selected rules, then its
      * computed rules.
      */
     breakdown: GuideBreakdownEntry[];
-    /**
-     * Subset of `breakdown` that actually contributed to `aggregatedMarking`
-     * (i.e. `breakdown.filter(b => !b.wasOverridden)`). Precomputed so UI
-     * layers stop re-filtering the full breakdown.
-     */
+    /** Entries in `breakdown` that contributed to a target marking. */
     contributingBreakdown: GuideBreakdownEntry[];
 }
 
 /** A guide rule matched by keyword search. */
-export interface GuideSearchResult {
-    /** The rule that matched. */
-    rule: GuideRule;
+export interface GuideSearchResult extends GuideRule {
     /** Id of the guide that holds the rule, when the search spans guides. */
     guideId?: string;
     /** Query keywords that matched the rule. */
@@ -667,26 +626,15 @@ export interface GuideSearchResult {
     score: number;
 }
 
-/**
- * A span, by offsets into the scanned text, where a guide rule keyword or
- * pattern matched.
- */
+/** One match in the exact document text supplied to a guide scan. */
 export interface GuideScanSpan {
-    /** The keyword that matched, or the label of the matcher that did. */
-    keyword: string;
+    /** Half-open range in UTF-8 bytes of the scanned text. */
+    span: TextSpan;
     /**
-     * Offset in the scanned text where the match starts, in UTF-16 code units.
-     *
-     * @asType integer
+     * Matched keyword or author-supplied label. Omitted for a match with
+     * no display label. The span itself identifies the matching source text.
      */
-    start: number;
-    /**
-     * Offset in the scanned text just past the end of the match, in UTF-16
-     * code units.
-     *
-     * @asType integer
-     */
-    end: number;
+    label?: string;
 }
 
 /**
@@ -697,15 +645,13 @@ export interface GuideScanSpan {
  * Parallels the scheme-side scan result: one entry per rule hit, with offsets
  * into the scanned text.
  */
-export interface GuideScanResult {
-    /** The guide rule that matched. */
-    rule: GuideRule;
+export interface GuideScanResult extends GuideRule {
     /**
-     * The id of the guide the rule belongs to. Rule ids are unique only within
-     * a guide, so a selection built from this hit names this guide.
+     * The guide to name in a selection built from this hit. A rule may
+     * originate in a layer, so the guide id can differ from `rule.artifact.id`.
      */
     guideId: string;
-    /** Each keyword or matcher label that fired, once each. */
+    /** Matched keywords and author-supplied labels, once each, in first-match order. */
     matchedKeywords: string[];
     /** Every place in the text where the rule fired, in the order found. */
     spans: GuideScanSpan[];

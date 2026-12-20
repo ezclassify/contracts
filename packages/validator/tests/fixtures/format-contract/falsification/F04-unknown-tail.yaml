@@ -1,27 +1,20 @@
-# F04: an unknown tail after a recognized block line.
-#
-# Nothing here is an error at compile time; the case is about what a reader does
-# with text it cannot account for. The reader keeps the tail visible with its
-# span rather than dropping it to make the result look clean, and a preserved
-# unknown segment stays opaque: it cannot become a new field through
-# punctuation the author never wrote.
-#
-# Plain text has no escape. That is a `plan/unframable-value` warning and not a refusal: the values
-# that actually cannot be written here are reported at run time, against the
-# value that caused it.
 scheme:
   id: p1-f04
   version: 1.0.0
   name: 'F04: unknown tail'
+  documentation: >-
+    Any unrecognized text after the source citation stays visible for review.
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
+  requirements:
+    - id: source-required
+      all_of: [source]
   data:
     categories:
       - id: source
         label: Source
         rollup: first
         single: true
-        required: true
     concepts:
       - id: SOURCE_CITATION
         name: A named source

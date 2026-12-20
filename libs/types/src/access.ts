@@ -1,10 +1,6 @@
 import type { AccessRuleDoc } from './access-definition';
-import type { Assertion, Vocabulary, Warning } from './scheme';
-import type {
-    ArtifactReference,
-    AssertionReference,
-    RuleReference,
-} from './provenance';
+import type { Assertion, ConceptColor, Vocabulary, Warning } from './scheme';
+import type { ArtifactReference, RuleReference } from './provenance';
 
 /**
  * Strategy for comparing subject attributes against data assertions in a category
@@ -19,98 +15,52 @@ import type {
  */
 export type AccessRule = 'gte' | 'superset' | 'includes' | 'exact';
 
-/** Source of one operand in an access-policy comparison. */
-export type AccessOperandSource =
-    | 'subject'
-    | 'context'
-    | 'assertion'
-    | 'literal';
-
-/** Typed operand captured while an access rule is evaluated. */
-export interface AccessOperand {
-    /** Source domain from which the value was read. */
-    source: AccessOperandSource;
-    /** Dot-path for subject or context operands. */
-    path?: string;
-    /** Category addressed by an assertion operand. */
-    categoryId?: string;
-    /** Assertions addressed by an assertion operand. */
-    assertions?: AssertionReference[];
-    /** Literal or resolved opaque value. */
-    value?: unknown;
-}
-
-/** Machine-readable record of why an access rule activated. */
-export interface AccessRuleActivation {
-    /** Whether the rule's activation predicate matched. */
-    matched: boolean;
-    /** Assertions that activated the rule. */
-    assertions: AssertionReference[];
-    /** Context paths consulted by activation. */
-    contextPaths: string[];
-}
-
-/** Machine-readable result of one access-rule comparison. */
-export interface AccessComparisonResult {
-    /** Left comparison operand. */
-    left: AccessOperand;
-    /** Policy operator applied to the operands. */
-    operator: string;
-    /** Right comparison operand. */
-    right: AccessOperand;
-    /** Whether the comparison succeeded. */
-    matched: boolean;
-    /** Required values missing from the evaluated operand, when applicable. */
-    missing?: unknown[];
-}
-
-/** Result of evaluating a single qualified access rule entry. */
-export interface AccessRuleResult {
-    /**
-     * Zero-based index of the rule in the access policy's evaluated rules.
-     *
-     * @asType integer
-     */
-    ruleIndex: number;
-    /** Rule name from the access policy (for display). */
-    name: string;
-    /** Whether this rule passed. */
-    granted: boolean;
-    /** Whether the rule was skipped because its activation did not match. */
-    skipped: boolean;
-    /** Denial reason from the rule definition or generated explanation. */
-    reason?: string;
-    /** Machine-readable activation basis. */
-    activation: AccessRuleActivation;
-    /** Machine-readable comparisons evaluated by the rule. */
-    comparisons: AccessComparisonResult[];
+/** What a single qualified access rule decided about the marking. */
+export type AccessRuleResult = {
     /** Qualified rule identity and semantic digest. */
     rule: RuleReference;
+    /** Name to show in a decision explanation. */
+    name: string;
     /**
      * Deprecated-to-current concept substitutions that processing applied to
      * the data before this rule was evaluated.
      *
      * Present only when the data carried a deprecated concept. It completes the
      * explanation of the decision: the marking the document bears, the current
-     * concept it resolved to, and the comparison this rule actually made. A
+     * concept it resolved to, and the outcome for that concept. A
      * consumer showing why access was granted or denied should surface it, so
      * the verdict is never reported against a concept the reader never saw.
      */
     modernizedFrom?: ConceptModernization[];
-}
+} & (
+    | {
+          /** The rule applied and denied access. */
+          outcome: 'denied';
+          /**
+           * Why the rule denied access.
+           * @minLength 1
+           */
+          reason: string;
+      }
+    | {
+          /** The rule granted access or did not match the marking. */
+          outcome: 'granted' | 'not-applicable';
+          /** Explanation when provided. */
+          reason?: string;
+      }
+);
 
 /**
  * Overall access decision with per-rule breakdown.
  *
  * Returned by `AccessEngineAdapter.check()`. `granted` is `true` only when
- * every non-skipped rule granted access. Inspect `rules` to surface
- * per-category denial reasons in an authorization UI: each `AccessRuleResult`
- * carries a human-readable `reason` field. A check that reaches its work
+ * every applicable rule granted access. Inspect `rules` to surface
+ * per-category denial reasons in an authorization UI: every denial carries a human-readable `reason`. A check that reaches its work
  * ceiling is refused rather than answered, so `granted: false` always means a
  * rule denied.
  */
 export interface AccessDecision {
-    /** True when every rule that was not skipped granted access. */
+    /** True when all applicable rules granted access. */
     granted: boolean;
     /** One result per rule in the policy, in policy order. */
     rules: AccessRuleResult[];
@@ -122,54 +72,10 @@ export interface AccessDecision {
 }
 
 /**
- * Per-category access evaluation: whether the user met the category's rule,
- * with details on missing concepts.
- */
-export interface CategoryAccessResult {
-    /** Whether the user's concepts satisfy the category's rule. */
-    granted: boolean;
-    /** The comparison applied to the category. */
-    rule: AccessRule;
-    /**
-     * Why access was denied, in words, with concepts written as the marking
-     * writes them. Absent when granted.
-     */
-    reason?: string;
-    /** The concept ids the data carries in the category. */
-    dataConceptIds?: string[];
-    /** The concept ids the user holds in the category. */
-    userConceptIds?: string[];
-    /**
-     * Data concept ids the user lacks, for the `superset`, `includes` and
-     * `exact` comparisons. Empty when nothing is missing.
-     */
-    missing?: string[];
-    /**
-     * Resolved operational display (rendered marking view) for each id in
-     * `missing`, index-aligned, so a consumer can list the unsatisfied concepts
-     * by their marking rather than their raw ids. `missing` stays as the
-     * machine keys.
-     */
-    missingDisplay?: string[];
-    /**
-     * Data concepts in this category that processing modernized from a
-     * deprecated marking before the rule was evaluated.
-     *
-     * Present only when the data carried a deprecated concept. It lets an
-     * explanation show the full trail (the marking the document bears, the
-     * current concept it resolved to, and the comparison actually made against
-     * the user) rather than reporting a decision about a concept the reader
-     * never saw in the whole-document marking.
-     */
-    modernizedFrom?: ConceptModernization[];
-}
-
-/**
  * One deprecated-to-current concept substitution that processing applied before
  * an access rule was evaluated.
  *
- * The id fields are machine keys; the `*Display` companions carry the rendered
- * marking view, following the same split as `missing` / `missingDisplay`.
+ * The two display strings are the forms a reader sees in the marking.
  */
 export interface ConceptModernization {
     /** Current concept the access rule was evaluated against. */
@@ -204,7 +110,7 @@ export interface AccessRuleDescription {
     requirementText: string;
     /** Human-readable activation expression. */
     whenText?: string;
-    /** Subject or context paths required to evaluate the rule. */
+    /** Subject or environment paths required to evaluate the rule. */
     attributesNeeded: string[];
     /** Qualified rules this rule depends on. */
     dependsOn: RuleReference[];
@@ -212,33 +118,22 @@ export interface AccessRuleDescription {
     overrides: RuleReference[];
 }
 
-/** Trusted marking/assertion target accepted by access requirement description. */
-export interface AccessRequirementsInput {
-    /** Marking parsed through the bound scheme. */
-    marking?: string;
-    /** Structured assertions merged with assertions parsed from the marking. */
-    assertions?: Assertion[];
+/** One settled assertion and the text that represents it to a reader. */
+export interface DisplayedAssertion {
+    /** The complete assertion, including its source and confidence. */
+    assertion: Assertion;
+    /** Resolved form to show when explaining the requirement. */
+    display: string;
 }
 
 /** Aggregated immutable-policy requirements for a trusted target. */
 export interface AccessRequirementsDescription {
     /** Normalized marking when the caller supplied or derived one. */
     marking?: string;
-    /**
-     * Normalized effective target assertions, listed in print order: the
-     * order `marking` places each concept; a concept it leaves out appears
-     * where it would print.
-     */
-    assertions: Assertion[];
-    /**
-     * Resolved operational display (rendered marking view) for each entry in
-     * `assertions`, index-aligned. A consumer that instantiates
-     * `requirementText` against the target assertions substitutes this rather
-     * than the raw concept id, so the requirement renders the concept's marking
-     * token instead of its internal id. `assertions` keeps the machine
-     * `conceptId` keys.
-     */
-    assertionDisplays: string[];
+    /** Resolved display color of the marking, when the scheme supplies one. */
+    displayColor?: ConceptColor;
+    /** Settled assertions in print order, each with its display text. */
+    assertions: DisplayedAssertion[];
     /** Access artifact whose policy was described. */
     access: ArtifactReference;
     /** Scheme artifact used to normalize the target. */
@@ -249,7 +144,7 @@ export interface AccessRequirementsDescription {
     rules: AccessRuleDescription[];
     /** Combined human-readable requirement expression. */
     combinedRequirementText: string;
-    /** Union of subject and context paths needed to evaluate the target. */
+    /** Union of subject and environment paths needed to evaluate the target. */
     combinedAttributesNeeded: string[];
 }
 

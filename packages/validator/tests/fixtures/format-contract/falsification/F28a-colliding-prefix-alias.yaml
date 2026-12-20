@@ -1,15 +1,10 @@
-# F28a: one spelling opening two fields of a format.
-#
-# EXPECTS `plan/prefix-alias-collision`.
-#
-# An alias is read and never written, so it has no state of its own to be told
-# apart by. A line reaching two fields through one is two readings and there is
-# nothing here to choose between them: declaration order settles no more for an
-# alias than it does anywhere else in this engine.
 scheme:
   id: p1-f28a
   version: 1.0.0
   name: 'F28a: a colliding alias'
+  documentation: >-
+    Taken From can introduce either an author or a source, so the label alone cannot
+    identify the field.
   default_scope: block
   scopes: [{ id: block, label: Block }]
   data:

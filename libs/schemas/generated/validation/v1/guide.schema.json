@@ -1,5 +1,11 @@
 {
     "$defs": {
+        "LayerDependency": {
+            "description": "A fully qualified dependency of a layer. Its version identifies the exact artifact in the stack, so a different version cannot satisfy the binding.",
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "type": "string"
+        },
         "character_window": {
             "additionalProperties": false,
             "description": "Proximity measured in characters.",
@@ -123,12 +129,11 @@
         },
         "guide_layer": {
             "additionalProperties": false,
-            "description": "The guide family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nLayering a guide is for _tailoring_ one that arrived from above. Adding guidance needs no layer at all, because a Context holds a list of guides and an organization can simply add its own. What an organization cannot do is edit a guide it received read-only, so a layer is how it narrows a rule that does not fit its mission or drops one that does not apply. The layer's own `rules` and `categories` are the additions and overrides, written as an ordinary guide document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A guide layer may add, override, and remove; later wins on a colliding id. Guidance is advisory content, so an override changes what an author is told, never what the engine permits.",
+            "description": "A guide layer changes the guidance in an existing guide. Declare new or replacement rules and categories in `rules` and `categories`. The last declaration of an id wins. List independent guides separately in the Context.",
             "properties": {
                 "base": {
-                    "description": "The artifact or layer this one stacks on, as `id@version`.",
-                    "minLength": 1,
-                    "type": "string"
+                    "$ref": "#/$defs/LayerDependency",
+                    "description": "The artifact or layer this one stacks on, as `id@version`."
                 },
                 "documentation": {
                     "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
@@ -140,8 +145,8 @@
                     "type": "array"
                 },
                 "requires": {
-                    "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
-                    "items": { "minLength": 1, "type": "string" },
+                    "description": "Layers that must appear earlier in the stack, each as `id@version`.",
+                    "items": { "$ref": "#/$defs/LayerDependency" },
                     "type": "array"
                 },
                 "restores": {
@@ -190,7 +195,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "description": "Display label for this node's matches. Defaults to `all`.",
+                    "description": "Label to show for a scan match. Omit to report the span alone.",
                     "type": "string"
                 },
                 "within": {
@@ -216,7 +221,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "description": "Display label for this node's matches. Defaults to `any`.",
+                    "description": "Label to show for a scan match. Omit to report the span alone.",
                     "type": "string"
                 }
             },
@@ -260,7 +265,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "description": "Display label for this node's matches. Defaults to `context`.",
+                    "description": "Label to show for a scan match. Omit to report the span alone.",
                     "type": "string"
                 }
             },
@@ -280,7 +285,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "description": "Display label: overrides the matcher's built-in label.",
+                    "description": "Label to show for a scan match. Omit to report the span alone.",
                     "type": "string"
                 },
                 "pattern": {
@@ -309,7 +314,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "description": "Display label for this node's matches. Defaults to `near`.",
+                    "description": "Label to show for a scan match. Omit to report the span alone.",
                     "type": "string"
                 },
                 "near": {
@@ -365,7 +370,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "description": "Display label for this node's matches. Defaults to `not`.",
+                    "description": "Label to show for a scan match. Omit to report the span alone.",
                     "type": "string"
                 },
                 "not": {
@@ -393,7 +398,7 @@
                     "type": "string"
                 },
                 "label": {
-                    "description": "Display label for this node's matches. Defaults to `validate`.",
+                    "description": "Label to show for a scan match. Omit to report the span alone.",
                     "type": "string"
                 },
                 "validate": {
@@ -770,7 +775,7 @@
                 },
                 "layer": {
                     "$ref": "#/$defs/guide_layer",
-                    "description": "The guide family's layer payload. Required when `type: 'layer'`, forbidden otherwise."
+                    "description": "Required only for `type: layer` and forbidden otherwise."
                 },
                 "marking": {
                     "description": "The whole marking of this guide document, written in the scheme `marking_scheme` names. Every `marking` on one of its rules is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A guide's summary views report it unchanged for display.",
@@ -797,7 +802,7 @@
                     "type": "array"
                 },
                 "type": {
-                    "description": "What kind of document this is. Absent means `'guide'`. `type: 'layer'` requires the `layer` block and `type: 'guide'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.",
+                    "description": "Defaults to `guide`. Set `layer` to extend a base guide.",
                     "enum": ["guide", "layer"],
                     "type": "string"
                 },

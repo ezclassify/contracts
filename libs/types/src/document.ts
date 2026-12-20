@@ -3,7 +3,7 @@ import type {
     Assertion,
     Change,
     ConceptColor,
-    CoverageReport,
+    CheckCoverageResult,
     Fix,
     RecognitionResult,
     ValidateResult,
@@ -18,14 +18,8 @@ import type {
     AssertionSupport,
     ContentEvidenceSpan,
     RuleReference,
+    TextSpan,
 } from './provenance';
-
-/**
- * Zero-based UTF-8 byte offset carried as a JSON integer.
- *
- * @asType integer
- */
-type DocumentByteOffset = number;
 
 /** Analyst determination for a nominated guide finding. */
 export type GuideFindingDecision = 'accepted' | 'rejected';
@@ -66,30 +60,6 @@ export interface AssessmentLimitation {
 }
 
 /**
- * Stable INVALID_INPUT detail values emitted by document operations.
- *
- * - `unknown-finding`: answered only by the decision route, with status 400,
- *   when the decision names a finding the document does not hold. The audit
- *   route ignores such a determination instead of refusing it.
- * - `invalid-document-date`: the `documentDate` is not a real calendar date.
- * - `invalid-actor`: the `actor` has an `id` or `name` that is empty after
- *   trimming, or that contains a control character or a line break.
- * - `invalid-reason`: a determination's `reason` contains a control character
- *   other than a line break or a tab.
- */
-export type DocumentInputErrorDetail =
-    | 'empty-document'
-    | 'invalid-unicode'
-    | 'conflicting-guide-determination'
-    | 'conflicting-manual-selection'
-    | 'manual-selection-duplicates-finding'
-    | 'stale-manual-selection'
-    | 'unknown-finding'
-    | 'invalid-document-date'
-    | 'invalid-actor'
-    | 'invalid-reason';
-
-/**
  * Controls how much evidence detail a document operation returns.
  *
  * - `summary`: statuses and counts, without the guide evaluation.
@@ -116,7 +86,11 @@ export interface DocumentResponseProjection {
     profile: DocumentResponseProfile;
     /** True only when the full profile returned every detail. */
     detailsComplete: boolean;
-    /** JSON-pointer paths omitted by the selected profile. */
+    /**
+     * Paths to fields the profile omits, relative to the response envelope.
+     * Each path uses JSON Pointer escaping. A segment consisting of `*`
+     * matches every index of the array at that position in the path.
+     */
     omittedFields: string[];
     /** Counts from the full result before projection. */
     counts: DocumentResponseCounts;
@@ -145,8 +119,12 @@ export interface ContextOperationResult<T> {
     resolution: ContextResolution;
     /** Typed operation result. */
     result: T;
-    /** Projection metadata, present only for document operations. */
-    responseProjection?: DocumentResponseProjection;
+}
+
+/** A document operation reports how much evidence the chosen profile includes. */
+export interface DocumentOperationResult<T> extends ContextOperationResult<T> {
+    /** Projection of the full assessment, including counts before filtering. */
+    responseProjection: DocumentResponseProjection;
 }
 
 /**
@@ -157,7 +135,7 @@ export interface ContextOperationResult<T> {
  *
  * The runtime refuses an actor whose `id` or `name` is empty after trimming,
  * or contains a control character or a line break, with 400 `INVALID_INPUT`
- * and the detail `invalid-actor`. It sets no limit on their length beyond the
+ * and `detail.reason` set to `invalid-actor`. It sets no limit on their length beyond the
  * deployment's request body limit.
  */
 export interface GuideActor {
@@ -196,8 +174,8 @@ export interface GuideFindingDetermination {
     /**
      * Optional note from the analyst on the decision. It may run to several
      * lines. The runtime refuses a reason that contains a control character
-     * other than a line break or a tab, with 400 `INVALID_INPUT` and the detail
-     * `invalid-reason`. It sets no limit on its length beyond the deployment's
+     * other than a line break or a tab, with 400 `INVALID_INPUT` and `detail.reason`
+     * set to `invalid-reason`. It sets no limit on its length beyond the deployment's
      * request body limit.
      */
     reason?: string;
@@ -240,16 +218,11 @@ export interface GuideDeterminationInput {
 }
 
 /**
- * The passage a finding was found in: one or more whole paragraphs holding
- * the evidence. Findings of one rule whose passages overlap are one finding.
+ * UTF-8 byte range of the full paragraphs holding the evidence in the
+ * submitted document. Findings of one rule whose passages overlap are one
+ * finding.
  */
-export interface DocumentPassage {
-    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
-    end: DocumentByteOffset;
-    /** Frozen byte-offset encoding. */
-    offsetEncoding: 'utf-8-bytes';
+export interface DocumentPassage extends TextSpan {
     /** The passage's text, present in the standard and full response profiles. */
     text?: string;
 }
@@ -303,12 +276,14 @@ export interface GuideNomination {
      * a marking's own text is, as `GuideCompiledResult.rendered` describes.
      */
     proposedRendered: string;
+    /** Color of the proposed marking when the scheme supplies one. */
+    displayColor?: ConceptColor;
     /**
-     * The scope id of the unit the finding is about: the part or unmarked span
+     * The id of the unit the finding is about: the part or unmarked span
      * that holds all of its evidence, else `document`. A nomination whose
      * evidence spans more than one unit belongs to `document`.
      */
-    scopeId: string;
+    unitId: string;
     /**
      * Whether the authored marking of the finding's unit already meets what its
      * rule calls for there. A covered finding is not a question; accepting it
@@ -331,12 +306,14 @@ export interface GuideCompiledDetail {
 
 /** One surface of a marking other than its default, with the facts it holds. */
 export interface RenderedSurface {
-    /** The scope id of the surface. */
-    scopeId: string;
+    /** Scheme scope this surface writes. */
+    scope: string;
     /** The surface's display label. */
     label: string;
     /** The surface rendered in its default view. */
     rendered: string;
+    /** Resolved color when the scheme supplies one. */
+    displayColor?: ConceptColor;
     /**
      * Whether the surface stands once settled: no entry of `errors` is an
      * error, as `ValidateResult.valid` defines it. A surface that writes a
@@ -348,7 +325,7 @@ export interface RenderedSurface {
      * The errors about what the surface writes, chosen as
      * `GuideCompiledResult.errors` describes, and, for each duration
      * limitation that stands against a category it writes, an error with
-     * `constraintId` `_provenance.duration-not-recorded` whose message is the
+     * `kind` `duration-not-recorded` whose message is the
      * limitation's reason.
      */
     errors: ValidationError[];
@@ -375,7 +352,7 @@ export interface GuideComputedRule {
 
 /** Deterministic guide compilation for one authority basis and unit. */
 export interface GuideCompiledResult {
-    /** Decisions that combined the contributing rules' markings, in execution order. */
+    /** Explanations of the combined result in scheme order. */
     explanations?: AggregateExplanation[];
     /**
      * Effective compiled assertions, listed in print order as a validate
@@ -395,6 +372,8 @@ export interface GuideCompiledResult {
      * Empty when the own output writes none of the marking's facts.
      */
     rendered: string;
+    /** Resolved color when the scheme supplies one. */
+    displayColor?: ConceptColor;
     /**
      * Whether the marking's own text stands: no entry of `errors` is an
      * error, as `ValidateResult.valid` defines it. Each entry of `surfaces`
@@ -446,26 +425,10 @@ export interface GuideCompiledResult {
     detail?: GuideCompiledDetail;
 }
 
-/** Declares a document range to evaluate as one guide scope. */
-export interface GuideEvaluationUnitInput {
-    /** Opaque stable scope identifier. */
-    scopeId: string;
-    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
-    end: DocumentByteOffset;
-    /** Frozen byte-offset encoding. */
-    offsetEncoding: 'utf-8-bytes';
-}
-
-/** Range masked from lexical evaluation while preserving original offsets. */
-export interface GuideContentExclusion {
-    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
-    end: DocumentByteOffset;
-    /** Frozen byte-offset encoding. */
-    offsetEncoding: 'utf-8-bytes';
+/** A unit to evaluate at a UTF-8 byte range of the document text. */
+export interface GuideEvaluationUnitInput extends TextSpan {
+    /** Opaque document unit identifier. */
+    unitId: string;
 }
 
 /** Determined and projected compilation for one document unit. */
@@ -533,13 +496,13 @@ export type GuideCompilationStatus =
  * and each fact in `missing` carries the source the compiled marking gives it:
  * `guide` for what the guidance states.
  */
-export interface GuideScopeCoverage {
-    /** Unit scope identifier. */
-    scopeId: string;
+export interface GuideUnitCoverage {
+    /** Identifier of the evaluated document unit. */
+    unitId: string;
     /** Coverage against currently accepted/manual facts. */
-    determinedCoverage: CoverageReport | null;
+    determinedCoverage: CheckCoverageResult | null;
     /** Advisory coverage assuming unresolved nominations are accepted. */
-    projectedCoverage: CoverageReport | null;
+    projectedCoverage: CheckCoverageResult | null;
 }
 
 /** A guide the audit searched, as a person cites it. */
@@ -586,14 +549,14 @@ export interface DocumentGuideAssessment {
     /** Evidence and unit detail, omitted by the summary profile. */
     evaluation?: GuideContentEvaluation;
     /** Determined/projected coverage for each evaluation unit. */
-    unitCoverage: GuideScopeCoverage[];
+    unitCoverage: GuideUnitCoverage[];
     /** Whole-document requirement from accepted/manual facts. */
     determinedRequiredWhole: GuideCompiledResult | null;
     /** Advisory whole-document requirement including unresolved facts. */
     projectedRequiredWhole: GuideCompiledResult | null;
     /**
      * Authored whole coverage of the determined requirement, compared on the
-     * facts its own output writes, as `GuideScopeCoverage` describes. The whole
+     * facts its own output writes, as `GuideUnitCoverage` describes. The whole
      * is covered only when every occurrence of it meets the requirement. Null in
      * two cases: there is no determined requirement, or there is one and an
      * authored whole cannot be read, so it cannot be compared with the compiled
@@ -601,13 +564,13 @@ export interface DocumentGuideAssessment {
      * null in the first case, and by `status`, which is `not-evaluated` in the
      * second.
      */
-    determinedWholeCoverage: CoverageReport | null;
+    determinedWholeCoverage: CheckCoverageResult | null;
     /**
      * Authored whole coverage of the projected requirement, compared as
      * `determinedWholeCoverage` is. Null in the same two cases, judged against
      * `projectedRequiredWhole`.
      */
-    projectedWholeCoverage: CoverageReport | null;
+    projectedWholeCoverage: CheckCoverageResult | null;
 }
 
 /**
@@ -629,7 +592,11 @@ export interface MarkingValidation {
      * document.
      */
     assertions: Assertion[];
-    /** What recognition made of the marking, as `ValidateResult.recognition`. */
+    /**
+     * UTF-8 byte positions within `DocumentPartAssessment.marking` including
+     * its wrapper, or within `DocumentAuditReport.whole` for a whole. The
+     * combined whole may join separate surfaces at different document positions.
+     */
     recognition: RecognitionResult;
     /** Whether the marking stands once settled, as `ValidateResult.valid`. */
     valid: boolean;
@@ -641,10 +608,8 @@ export interface MarkingValidation {
     /** What the scheme's rules find wrong with the settled marking. */
     errors: ValidationError[];
     /**
-     * The ways to make the marking valid, each a whole marking the engine has
-     * read back and found valid, as `ProcessResult.proposedFixes`. An audit
-     * offers them because its caller is usually the author about to fix the
-     * document.
+     * The proven fixes for the marking's errors, each clearing the errors it
+     * names by id in this judgment's `errors`, as in `ProcessResult.proposedFixes`.
      */
     proposedFixes: Fix[];
     /**
@@ -669,41 +634,29 @@ export interface MarkingValidation {
 }
 
 /**
- * A document range not governed by an authored marking: the text one part
- * marking would govern.
+ * A UTF-8 byte range of the submitted document that one part marking
+ * would govern, with no marking present.
  */
-export interface DocumentUnmarkedSpan {
+export interface DocumentUnmarkedSpan extends TextSpan {
     /**
      * `unmarked-` followed by the span's one-based position among the unmarked
      * spans. Guide results for the span carry the same id.
      */
-    scopeId: string;
-    /** Zero-based inclusive offset in the accepted document. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive offset in the accepted document. @asType integer */
-    end: DocumentByteOffset;
-    /** Frozen byte-offset encoding. */
-    offsetEncoding: 'utf-8-bytes';
+    unitId: string;
     /** Authored text, omitted outside the full response profile. */
     text?: string;
 }
 
-/** One surface of a whole marking at its original position in the document. */
-export interface DocumentWholeSurface {
-    /** Scheme surface id. */
-    surface: string;
+/** One surface of a whole marking at its UTF-8 byte range in the document. */
+export interface DocumentWholeSurface extends TextSpan {
+    /** Scheme scope this surface writes. */
+    scope: string;
     /** Text of this surface as written. */
     marking: string;
-    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
-    end: DocumentByteOffset;
-    /** Offset encoding of the accepted document. */
-    offsetEncoding: 'utf-8-bytes';
 }
 
-/** One authored document-wide marking occurrence. */
-export interface DocumentWholeOccurrence {
+/** A whole marking at its UTF-8 byte range in the submitted document. */
+export interface DocumentWholeOccurrence extends TextSpan {
     /**
      * Separately located surfaces associated with this occurrence. Each has
      * its own byte range in the original document. Omitted when empty.
@@ -711,19 +664,13 @@ export interface DocumentWholeOccurrence {
     surfaces?: DocumentWholeSurface[];
     /** The whole marking as the document writes it. */
     marking: string;
-    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
-    end: DocumentByteOffset;
-    /** Frozen byte-offset encoding. */
-    offsetEncoding: 'utf-8-bytes';
 }
 
 /**
- * One authored part marking, the region it governs, and how it was judged,
- * facts included.
+ * A part marking, the region it governs in UTF-8 bytes of the submitted
+ * document, and the judgment of the marking itself.
  */
-export interface DocumentPartAssessment {
+export interface DocumentPartAssessment extends TextSpan {
     /** The part marking as the document writes it. */
     marking: string;
     /**
@@ -731,31 +678,25 @@ export interface DocumentPartAssessment {
      * profile.
      */
     text?: string;
-    /** Zero-based inclusive UTF-8 byte offset. @asType integer */
-    start: DocumentByteOffset;
-    /** Zero-based exclusive UTF-8 byte offset. @asType integer */
-    end: DocumentByteOffset;
-    /** Frozen byte-offset encoding. */
-    offsetEncoding: 'utf-8-bytes';
     /**
-     * The scope id the part is evaluated under, `part-` followed by its
+     * The unit id of the part, `part-` followed by its
      * one-based position in the document. Guide results for the part carry the
      * same id.
      */
-    scopeId: string;
+    unitId: string;
     /** How the part marking was judged, with the facts it states. */
     validation: MarkingValidation;
 }
 
 /**
- * Marking requirements evaluated for this document from the scheme's
- * whole.required and part.required. A whole is required only when its block
+ * Marking requirements evaluated for this document. A whole is required only when its block
  * says so; part is false under a scheme with no parts.
  */
 export interface DocumentMarkingRequirements {
     /**
-     * Category ids required by the whole conditions that hold for this
-     * document. Omitted when no condition requires a category.
+     * Category ids required by the whole and document requirements that
+     * apply to this document, including categories already satisfied.
+     * Omitted when none apply.
      */
     wholeCategories?: string[];
     /** Whether an authored document-wide marking is required. */
@@ -781,7 +722,7 @@ export interface DocumentAuditReport {
     /** Authored part markings and their governed regions. */
     parts: DocumentPartAssessment[];
     /** Authored whole coverage of authored parts. */
-    wholeCoversParts: CoverageReport | null;
+    wholeCoversParts: CheckCoverageResult | null;
     /** Text no part marking governs. Empty under a scheme with no parts. */
     unmarkedSpans: DocumentUnmarkedSpan[];
     /** Stable authored-procedure findings. */
@@ -836,7 +777,7 @@ export interface DocumentAssessmentInput {
      * duration in years counts from. Absent, such a duration is not resolved
      * and the audit reports the limitation `duration-not-resolved`. A date
      * that is not a real calendar date is refused with 400 `INVALID_INPUT` and
-     * the detail `invalid-document-date`.
+     * `detail.reason` set to `invalid-document-date`.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -861,6 +802,8 @@ export interface DocumentDecisionInput extends DocumentAssessmentInput {
 export interface GuideDecisionResult {
     /** The marking's own text, as `GuideCompiledResult.rendered` defines it. */
     rendered: string;
+    /** Resolved color when the scheme supplies one. */
+    displayColor?: ConceptColor;
     /** The facts the marking states. */
     assertions: AssertionReference[];
     /** The marking's other surfaces that hold facts, as `GuideCompiledResult.surfaces` defines them. */
@@ -950,8 +893,8 @@ export interface DocumentDecisionResult {
 
 /** Resolved Context envelope returned by document audit operations. */
 export type ContextDocumentAuditResult =
-    ContextOperationResult<DocumentAuditReport>;
+    DocumentOperationResult<DocumentAuditReport>;
 
 /** Resolved Context envelope returned by the document decision operation. */
 export type ContextDocumentDecisionResult =
-    ContextOperationResult<DocumentDecisionResult>;
+    DocumentOperationResult<DocumentDecisionResult>;

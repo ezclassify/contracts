@@ -2,72 +2,40 @@ import { expectTypeOf } from 'vitest';
 import type {
     Assertion,
     CrosswalkTranslationInput,
+    MarkingInput,
     RemoteContextAdapter,
     RemoteContextSchemeEngineAdapter,
     RemoteSchemeEngineAdapter,
     SchemeEngineAdapter,
 } from '@ezclassify/types';
 import type {
-    CtxCrosswalkDescribeResponseBody,
-    CtxCrosswalkTranslateRequestBody,
-    CtxDescribeResponseBody,
-    CtxComponentDescriptor,
-    CtxSchemeExplainRequestBody,
-    CtxSchemeProcessRequestBody,
-    CtxSchemeScanRequestBody,
-    CtxSchemeValidateRequestBody,
-    RenderResponseBody,
-    ScanResponseBody,
+    CrosswalkDescription,
+    ContextCrosswalkTranslateRequest,
+    ContextDescription,
+    ContextComponentDescriptor,
+    ContextSchemeExplainRequest,
+    ContextSchemeProcessRequest,
+    ContextSchemeScanRequest,
+    ContextSchemeValidateRequest,
+    ContextSchemeRenderResult,
+    ContextSchemeScanResult,
 } from '../src/wire.js';
 
-/**
- * Context request bodies are written out field by field rather than aliased to
- * the definition type, so each one is a named schema root a generator can
- * address. That is the convention here and it is fine, right up until the two
- * copies drift: `ContextAdapter.translate` takes a
- * {@link CrosswalkTranslationInput} and the route accepts a
- * `CtxCrosswalkTranslateRequestBody`, and a caller that satisfies one is
- * supposed to satisfy the other.
- *
- * The two are different types on purpose. In process the source is one field
- * holding either a marking string or its parsed assertions; on the wire it is
- * two fields, because the MCP catalog builder refuses a scalar-or-array union
- * in a tool input. So the pin is the mapping rather than an equality: each half
- * of the adapter's union is a wire field, the field sets line up, and adding a
- * field to either side alone fails here, which is the moment to decide whether
- * the other side should carry it too.
- */
+// Access checks and requirement descriptions read the same marking.
+expectTypeOf<
+    Parameters<RemoteContextAdapter['checkContextAccess']>[0]
+>().toEqualTypeOf<MarkingInput>();
+expectTypeOf<
+    Parameters<RemoteContextAdapter['accessRequirements']>[0]
+>().toEqualTypeOf<MarkingInput>();
+
+// Both boundaries accept one textual or structured crosswalk source.
 expectTypeOf<keyof CrosswalkTranslationInput>().toEqualTypeOf<
-    'crosswalkId' | 'marking'
+    keyof ContextCrosswalkTranslateRequest
 >();
-expectTypeOf<keyof CtxCrosswalkTranslateRequestBody>().toEqualTypeOf<
-    'crosswalkId' | 'marking' | 'assertions'
->();
-
-expectTypeOf<CtxCrosswalkTranslateRequestBody['crosswalkId']>().toEqualTypeOf<
-    CrosswalkTranslationInput['crosswalkId']
->();
-
-expectTypeOf<
-    NonNullable<CtxCrosswalkTranslateRequestBody['marking']>
->().toEqualTypeOf<Extract<CrosswalkTranslationInput['marking'], string>>();
-
-expectTypeOf<
-    NonNullable<CtxCrosswalkTranslateRequestBody['assertions']>
->().toEqualTypeOf<Extract<CrosswalkTranslationInput['marking'], Assertion[]>>();
-
-/**
- * The process option bag and the process request body, pinned key for key.
- *
- * `validateOnly` sat on every adapter's option bag for months while the request
- * body refused it: a remote adapter either dropped it silently or sent it and
- * got a 400. The adapter type is what a caller codes against, so whatever it
- * offers has to be something the route accepts. `input` is the positional
- * argument on the adapter and a field on the wire; `signal` cancels the call on
- * the caller's side and never travels. Everything else must match both ways,
- * and `check:openapi` holds the published document to this body, so the chain
- * from adapter to schema has no link a test does not hold.
- */
+expectTypeOf<CrosswalkTranslationInput>().toExtend<ContextCrosswalkTranslateRequest>();
+// The adapter takes the marking as a positional argument and handles
+// cancellation locally. Every other option must match the request body.
 type ProcessOptions<
     Adapter extends { process: (...args: never[]) => unknown },
 > = Exclude<keyof NonNullable<ProcessOptionBag<Adapter['process']>>, 'signal'>;
@@ -79,7 +47,7 @@ type ProcessOptionBag<Process> = Process extends (
 ) => unknown
     ? Options
     : never;
-type WireProcessFields = Exclude<keyof CtxSchemeProcessRequestBody, 'input'>;
+type WireProcessFields = Exclude<keyof ContextSchemeProcessRequest, 'marking'>;
 
 expectTypeOf<
     ProcessOptions<SchemeEngineAdapter>
@@ -102,13 +70,13 @@ expectTypeOf<
         >,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeProcessRequestBody, 'input'>>();
+>().toEqualTypeOf<Omit<ContextSchemeProcessRequest, 'marking'>>();
 
 /**
  * The validate option bag and the validate request body.
  *
  * Validate takes text or facts. On the adapter that is one positional argument
- * of either type; on the wire it is `input` or `assertions`, because the MCP
+ * of either type; on the wire it is `marking` or `assertions`, because the MCP
  * catalog builder refuses a field that is a string or an array. Everything else
  * is the option bag, key for key and type for type, and none of it changes how
  * the marking is settled.
@@ -126,14 +94,16 @@ expectTypeOf<
         >,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeValidateRequestBody, 'input' | 'assertions'>>();
+>().toEqualTypeOf<
+    Omit<ContextSchemeValidateRequest, 'marking' | 'assertions'>
+>();
 expectTypeOf<
-    NonNullable<CtxSchemeValidateRequestBody['input']>
+    NonNullable<ContextSchemeValidateRequest['marking']>
 >().toEqualTypeOf<
     Extract<Parameters<RemoteContextSchemeEngineAdapter['validate']>[0], string>
 >();
 expectTypeOf<
-    NonNullable<CtxSchemeValidateRequestBody['assertions']>
+    NonNullable<ContextSchemeValidateRequest['assertions']>
 >().toEqualTypeOf<
     Extract<
         Parameters<RemoteContextSchemeEngineAdapter['validate']>[0],
@@ -152,11 +122,11 @@ expectTypeOf<
         >,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeExplainRequestBody, 'input'>>();
-expectTypeOf<Omit<CtxSchemeExplainRequestBody, 'input'>>().toEqualTypeOf<
+>().toEqualTypeOf<Omit<ContextSchemeExplainRequest, 'marking'>>();
+expectTypeOf<Omit<ContextSchemeExplainRequest, 'marking'>>().toEqualTypeOf<
     Omit<
-        CtxSchemeProcessRequestBody,
-        'input' | 'outputs' | 'suggestFor' | 'evaluateConditions'
+        ContextSchemeProcessRequest,
+        'marking' | 'outputs' | 'suggestFor' | 'evaluateConditions'
     >
 >();
 
@@ -178,13 +148,13 @@ expectTypeOf<
         NonNullable<ScanOptionBag<RemoteContextSchemeEngineAdapter['scan']>>,
         'signal'
     >
->().toEqualTypeOf<Omit<CtxSchemeScanRequestBody, 'text'>>();
+>().toEqualTypeOf<Omit<ContextSchemeScanRequest, 'text'>>();
 expectTypeOf<
     Awaited<ReturnType<RemoteContextSchemeEngineAdapter['scan']>>
->().toEqualTypeOf<ScanResponseBody>();
+>().toEqualTypeOf<ContextSchemeScanResult['result']>();
 
 // Discovery describes concrete context identity and ordered component provenance.
-expectTypeOf<keyof CtxDescribeResponseBody>().toEqualTypeOf<
+expectTypeOf<keyof ContextDescription>().toEqualTypeOf<
     | 'id'
     | 'version'
     | 'description'
@@ -194,31 +164,22 @@ expectTypeOf<keyof CtxDescribeResponseBody>().toEqualTypeOf<
     | 'access'
     | 'crosswalks'
 >();
-expectTypeOf<CtxDescribeResponseBody['version']>().toEqualTypeOf<string>();
+expectTypeOf<ContextDescription['version']>().toEqualTypeOf<string>();
 expectTypeOf<
-    CtxDescribeResponseBody['scheme']
->().toEqualTypeOf<CtxComponentDescriptor>();
-expectTypeOf<CtxComponentDescriptor['layers']>().toEqualTypeOf<
-    CtxComponentDescriptor[] | undefined
+    ContextDescription['scheme']
+>().toEqualTypeOf<ContextComponentDescriptor>();
+expectTypeOf<ContextComponentDescriptor['layers']>().toEqualTypeOf<
+    ContextComponentDescriptor[] | undefined
 >();
 
 // The crosswalk read carries exactly what describeCrosswalks answers, wrapped
 // in one named member so the body stays an object a generator can extend.
-expectTypeOf<
-    keyof CtxCrosswalkDescribeResponseBody
->().toEqualTypeOf<'crosswalks'>();
-expectTypeOf<CtxCrosswalkDescribeResponseBody['crosswalks']>().toEqualTypeOf<
+expectTypeOf<keyof CrosswalkDescription>().toEqualTypeOf<'crosswalks'>();
+expectTypeOf<CrosswalkDescription['crosswalks']>().toEqualTypeOf<
     Awaited<ReturnType<RemoteContextAdapter['describeCrosswalks']>>
 >();
 
-/**
- * The render response body and the adapter's render result. The wire names the
- * written marking `result` and the adapter names it `rendered`; everything
- * else, the color a host paints the marking in included, is the same.
- */
-expectTypeOf<Omit<RenderResponseBody, 'result'>>().toEqualTypeOf<
-    Omit<
-        Awaited<ReturnType<RemoteContextSchemeEngineAdapter['render']>>,
-        'rendered'
-    >
+// The adapter and the Context operation return the same rendering.
+expectTypeOf<ContextSchemeRenderResult['result']>().toEqualTypeOf<
+    Awaited<ReturnType<RemoteContextSchemeEngineAdapter['render']>>
 >();

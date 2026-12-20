@@ -1,27 +1,19 @@
-# EXPECTS plan/reserved-literal-collision, once.
-#
-# A concept spelled exactly as its field's separator. The same characters are
-# the boundary between two values of that field and one of the values, so the
-# concept cannot be written here and text that is only the separator does not
-# read back as it. Everything else in the field works, which is what made this
-# worth saying at compile time: the failure is one concept wide and silent on
-# the way in.
-#
-# The second field is the control. It holds a concept spelled with the
-# separator's characters inside a longer string, which is representable and is
-# not reported.
 scheme:
   id: p1-separator-spelling
   version: 1.0.0
   name: 'diagnostic: a concept spelled as its own separator'
+  documentation: >-
+    AND is both a handling instruction and the separator between handling instructions.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: handling-required
+      all_of: [handling]
   data:
     categories:
       - id: handling
         label: Handling
         rollup: union
-        required: true
       - id: owner
         label: Owner
         rollup: union

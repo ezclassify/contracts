@@ -1,9 +1,9 @@
 import type { RouteDecl } from './types.js';
 import { schemeSelector } from './scheme-selector.js';
-import type { SchemeSummaryResponseBody } from '../wire.js';
+import type { SchemeSummary } from '../wire.js';
 
 /** GET /v1/ctx/:ctxId/:version/scheme: the context's composed scheme summary. */
-export const decl: RouteDecl<undefined, SchemeSummaryResponseBody> = {
+export const decl: RouteDecl<undefined, SchemeSummary> = {
     operationId: 'ctxSchemeSummary',
     method: 'GET',
     path: '/v1/ctx/:ctxId/:version/scheme',

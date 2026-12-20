@@ -1,6 +1,7 @@
 import { expectTypeOf } from 'vitest';
 import type {
     AccessDefinition,
+    AssertionReference,
     ConceptColor,
     ConceptColorDoc,
     ContextCrosswalkDescriptor,
@@ -10,8 +11,8 @@ import type {
     CrosswalkMappingDoc,
     CrosswalkOutcome,
     CrosswalkSelectionOutcome,
-    CrosswalkTarget,
     CrosswalkTargetDoc,
+    CrosswalkTranslationInput,
     GuideBlock,
     GuideMetaView,
     GuideRule,
@@ -47,7 +48,28 @@ expectTypeOf<CrosswalkMapping['targets']>().toEqualTypeOf<
     string[] | undefined
 >();
 expectTypeOf<CrosswalkTargetDoc>().toHaveProperty('copy_value');
-expectTypeOf<CrosswalkTarget>().toHaveProperty('copyValue');
+expectTypeOf<CrosswalkOutcome['targets']>().toEqualTypeOf<
+    AssertionReference[]
+>();
+expectTypeOf<CrosswalkSelectionOutcome['targets']>().toEqualTypeOf<
+    AssertionReference[]
+>();
+// A translation requires exactly one source representation.
+const fromText: CrosswalkTranslationInput = {
+    crosswalkId: 'source-to-target',
+    marking: 'OPEN',
+};
+const fromFacts: CrosswalkTranslationInput = {
+    crosswalkId: 'source-to-target',
+    assertions: [],
+};
+// @ts-expect-error Both sources would be ambiguous.
+const conflicting: CrosswalkTranslationInput = { ...fromText, assertions: [] };
+// @ts-expect-error The crosswalk id alone supplies no source marking.
+const absent: CrosswalkTranslationInput = { crosswalkId: 'source-to-target' };
+void fromFacts;
+void conflicting;
+void absent;
 expectTypeOf<GuideBlock>().toHaveProperty('target_schemes');
 expectTypeOf<AccessDefinition['access']>().toHaveProperty('target_scheme');
 expectTypeOf<CrosswalkDefinition['crosswalk']>().toHaveProperty(

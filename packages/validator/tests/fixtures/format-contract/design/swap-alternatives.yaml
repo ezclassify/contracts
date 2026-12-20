@@ -1,20 +1,9 @@
-# What `swap_when` becomes: alternatives with a `when` on each option.
-#
-# The old key named two categories and a condition under which their order
-# flipped. Two orders are two representations of one field, which is what
-# alternatives are for, and writing them out says which order applies when
-# rather than leaving a reader to apply a swap to a list.
-#
-# Read aloud: the origin phrase is written owner-first when the owner is the
-# home one, and level-first otherwise.
-#
-# Exactly one option is active for any state, which is what the contract
-# requires of alternatives: the two conditions are a predicate and its negation,
-# so there is no state where both are on and none where neither is.
 scheme:
   id: p1-swap-alternatives
   version: 1.0.0
   name: 'format fixture: conditioned alternatives'
+  documentation: >-
+    HOME precedes the level when it is an owner. Otherwise the level comes first.
   default_scope: banner
   scopes:
     - id: banner
@@ -25,13 +14,15 @@ scheme:
     owner-is-not-home:
       none:
         - has: OWNER_HOME
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: owner
         label: Owner
         rollup: union

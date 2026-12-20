@@ -1,14 +1,3 @@
-/**
- * Contract for the vocabulary resolvers.
- *
- * `roleNoun` is the single chokepoint for naming the whole/part structural
- * roles, `referenceSurfaceLabel` is the chokepoint for naming each artifact's
- * own reference component (Handbook / Guidebook / Access Handbook), and
- * `resolveVocabulary` merges an author's term overrides onto a consumer's
- * default term map. All three feed display text in the UI, CLI, clients, and
- * audit reports, so their fallback and pluralization rules are the contract,
- * not an implementation detail of whoever renders first.
- */
 import { describe, expect, it } from 'vitest';
 import {
     GENERIC_REFERENCE_SURFACE_NOUNS,

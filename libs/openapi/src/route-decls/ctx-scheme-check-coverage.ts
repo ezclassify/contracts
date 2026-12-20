@@ -3,15 +3,15 @@ import { deploymentBounds, payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeCoverageResult,
-    CtxSchemeCheckCoverageRequestBody,
+    ContextSchemeCheckCoverageRequest,
 } from '../wire.js';
 
 /**
- * POST /v1/ctx/:ctxId/:version/scheme/check-coverage: verify children markings
- * cover a parent within a context.
+ * POST /v1/ctx/:ctxId/:version/scheme/check-coverage: check whether a whole
+ * covers its parts.
  */
 export const decl: RouteDecl<
-    CtxSchemeCheckCoverageRequestBody,
+    ContextSchemeCheckCoverageRequest,
     ContextSchemeCoverageResult
 > = {
     operationId: 'ctxSchemeCheckCoverage',
@@ -19,7 +19,7 @@ export const decl: RouteDecl<
     path: '/v1/ctx/:ctxId/:version/scheme/check-coverage',
     summary: 'Check marking coverage in a context',
     description:
-        'Aggregates the child markings using the context\'s composed scheme and checks whether the result is covered by the parent marking. The :version segment may be omitted to default to "latest". ' + deploymentBounds,
+        'Aggregates the part markings using the context\'s composed scheme and checks whether the result is covered by the whole marking. The :version segment may be omitted to default to "latest". ' + deploymentBounds,
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [schemeSelector],
@@ -34,10 +34,10 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeCheckCoverageRequestBody' },
+    requestSchema: { ref: 'ContextSchemeCheckCoverageRequest' },
     requestExample: {
-        children: ['LEVEL-LOW', 'LEVEL-MEDIUM'],
-        parent: 'LEVEL-HIGH',
+        parts: ['LEVEL-LOW', 'LEVEL-MEDIUM'],
+        whole: 'LEVEL-HIGH',
     },
     responseDescription: 'Coverage result',
     responseSchema: { ref: 'ContextSchemeCoverageResult' },

@@ -1,17 +1,9 @@
-# F27a: a phrase whose head this field does not write.
-#
-# EXPECTS `plan/phrase-head-not-bound`.
-#
-# The phrase is written where its head sits in the field's category order, so a
-# head that is not one of this field's concepts leaves the phrase with no
-# position at all. Two ways to get there and one diagnostic: the head belongs
-# to another category, or this field excluded it. Here it is excluded, which is
-# the one that reads as a contradiction - the field is told not to write the
-# concept and then told to write it with a list.
 scheme:
   id: p1-f27a
   version: 1.0.0
   name: 'F27a: a phrase head this field does not write'
+  documentation: >-
+    The handling field excludes H_TWO, the instruction that introduces the recipient list.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   data:

@@ -1,22 +1,20 @@
-# F15: identical repeated concepts against the same concept with two values.
-#
-# The category holds several concepts and says what goes between them, so a
-# repeat of one concept is a duplicate to merge. Two different values of a
-# single-valued concept are not a duplicate: they are conflicting explicit
-# facts, and both stay in the state. Overfill is a reason to report the marking
-# invalid, never a reason to delete one of the two.
 scheme:
   id: p1-f15
   version: 1.0.0
   name: 'F15: repeats and conflicts'
+  documentation: >-
+    Two identical references count as one. Two different reference numbers remain
+    separate.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: handling-required
+      all_of: [handling]
   data:
     categories:
       - id: handling
         label: Handling
         rollup: union
-        required: true
       - id: reference
         label: Reference
         rollup: first

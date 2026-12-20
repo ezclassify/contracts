@@ -1,22 +1,21 @@
-# F12: the same two letters meaning different things by position.
-#
-# The alias carries the condition the domain actually states. Position is
-# measured in the original recognized region, after a wrapper is stripped and
-# before anything is reordered, so a malformed ordering is read by where its
-# characters were rather than by where a tidier version would have put them.
 scheme:
   id: p1-f12
   version: 1.0.0
   name: 'F12: contextual position'
+  documentation: >-
+    At the start of a marking, NC means NORTHERN. Elsewhere it means NOCONTRACT. The
+    original order inside the wrapper determines the meaning.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
       - id: handling
         label: Handling
         rollup: union

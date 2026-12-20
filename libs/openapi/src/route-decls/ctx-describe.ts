@@ -1,8 +1,8 @@
 import type { RouteDecl } from './types.js';
-import type { CtxDescribeResponseBody } from '../wire.js';
+import type { ContextDescription } from '../wire.js';
 
 /** GET /v1/ctx/:ctxId/:version: decompose a context into its component list. */
-export const decl: RouteDecl<undefined, CtxDescribeResponseBody> = {
+export const decl: RouteDecl<undefined, ContextDescription> = {
     operationId: 'ctxDescribe',
     method: 'GET',
     path: '/v1/ctx/:ctxId/:version',
@@ -17,7 +17,7 @@ export const decl: RouteDecl<undefined, CtxDescribeResponseBody> = {
         { status: 500, ref: 'InternalError' },
     ],
     responseDescription: 'Resolved context decomposition',
-    responseSchema: { ref: 'CtxDescribeResponseBody' },
+    responseSchema: { ref: 'ContextDescription' },
     responseExample: {
         id: 'corp-default',
         version: '2.0.0', // version-literal:external
@@ -30,6 +30,14 @@ export const decl: RouteDecl<undefined, CtxDescribeResponseBody> = {
                 { id: 'corp-ext', version: 'latest', resolvedVersion: '1.2.0' },
             ],
         }, // version-literal:external
+        schemes: [
+            {
+                selector: 'base-scheme',
+                id: 'base-scheme',
+                version: '1.0.0',
+                roles: ['primary'],
+            },
+        ],
         guides: [
             { id: 'corp-guide', version: 'latest', resolvedVersion: '3.0.0' },
         ], // version-literal:external

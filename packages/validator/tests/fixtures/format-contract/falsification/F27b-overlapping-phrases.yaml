@@ -1,16 +1,9 @@
-# F27b: two phrases of one field named for the same head.
-#
-# EXPECTS `plan/overlapping-phrases`.
-#
-# One concept has one position in its category's order, and a phrase is written
-# at that position. Two phrases written there is the document saying two things
-# about one place, and the only thing that could pick between them is which was
-# declared first. Declaration order decides nothing in this engine, so both are
-# refused rather than one being chosen.
 scheme:
   id: p1-f27b
   version: 1.0.0
   name: 'F27b: one head, two phrases'
+  documentation: >-
+    H_ONE introduces both the recipient list and the reviewer list in the same field.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   data:

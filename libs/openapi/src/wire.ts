@@ -17,17 +17,16 @@
 
 import type {
     AccessDecision,
-    ConceptColor,
     AccessRequirementsDescription,
     AccessRuleDescription,
     AggregateResult,
     Assertion,
-    CollectedNotice,
+    Notice,
     ConceptDescription,
     ContextCrosswalkDescriptor,
     ContextOperationResult,
     ContextSchemeDescriptor,
-    CoverageReport,
+    CheckCoverageResult,
     CrosswalkTranslationResult,
     DiffResult,
     DocumentResponseProfile,
@@ -37,20 +36,19 @@ import type {
     EvaluationResult,
     ExplanationTrace,
     GuideDeterminationInput,
-    GuideRuleSelection,
+    GuideSelection,
     GuideScanResult,
     GuideStructuralView,
     ProcessResult,
-    ProcessingContext,
+    MarkingDocument,
+    MarkingInput,
+    ProcessingRole,
     ReadinessWarning,
     ReferenceSurfaceLabel,
-    RenderAssessment,
+    RenderResult,
     RenderPreservation,
     ScanDocumentMarkings,
-    ScanLimits,
-    ScanResult,
-    ScanUnmarkedSpan,
-    UnreadMark,
+    ScanOutcome,
     Vocabulary,
     SchemeStructuralView,
     SuggestResult,
@@ -63,25 +61,8 @@ export type {
     ContextDocumentDecisionResult,
 } from '@ezclassify/types';
 
-/** Response body for Context rendering. */
-export interface RenderResponseBody {
-    /** The rendered marking string. */
-    result: string;
-    /**
-     * What this render did to the state it was given: what was written, what
-     * was left out, what collapsed, what this format cannot write. Bound to
-     * this render, not to the format in the abstract.
-     */
-    assessment: RenderAssessment;
-    /**
-     * Portable scheme-derived display color for the settled marking. Embedding
-     * hosts may override this presentation default.
-     */
-    displayColor?: ConceptColor;
-}
-
 /** One scope a scheme declares, as the scopes resource lists it. */
-export interface SchemeScopeResponseBody {
+export interface SchemeScope {
     /** Scope identifier, referenced by `scopes` on concepts and categories. */
     id: string;
     /** Display label for the scope selector. */
@@ -96,10 +77,10 @@ export interface SchemeScopeResponseBody {
  * them in and a JSON object does not carry order. Which scope is the default
  * is the summary's `defaultScope`; no entry here marks it.
  */
-export type SchemeScopesResponseBody = SchemeScopeResponseBody[];
+export type SchemeScopes = SchemeScope[];
 
 /** Context scheme apply-preset request. */
-export interface ApplyPresetRequestBody {
+export interface ContextSchemeApplyPresetRequest {
     /** ID of the label preset to expand. */
     presetId: string;
     /**
@@ -111,7 +92,7 @@ export interface ApplyPresetRequestBody {
 }
 
 /** Context scheme summary response. */
-export interface SchemeSummaryResponseBody {
+export interface SchemeSummary {
     /** Scheme identifier from the scheme metadata. */
     id: string;
     /** Scheme semantic version. */
@@ -143,8 +124,8 @@ export interface SchemeSummaryResponseBody {
      */
     hasParts: boolean;
     /**
-     * Whether the scheme names categories a whole marking must carry, under
-     * any condition. Which categories, and when, stay with the runtime.
+     * True if the scheme declares category requirements for a whole or
+     * a document. A whole's rendered text may omit facts in another scope.
      */
     hasWholeCategoryRequirements: boolean;
     /**
@@ -168,7 +149,7 @@ export interface SchemeSummaryResponseBody {
      * case formats and `also_read_in` in that order, surfaces and views in
      * declared order and each format once.
      */
-    contextFormats?: {
+    roleFormats?: {
         /** Format ids a whole marking is read in. */
         whole: string[];
         /** Format ids a part marking is read in. */
@@ -196,38 +177,18 @@ export interface SchemeSummaryResponseBody {
      * the other.
      */
     scopeLabel?: string;
+    /** The resolved output when the caller specifies neither a role nor a format. */
+    defaultOutputFormat?: string;
     /**
-     * Render format applied when a call names none. A remote adapter has no way
-     * to derive this from the formats sub-resource: format declaration order is
-     * not default order, so a client that guesses the first entry renders in
-     * the wrong format whenever the two differ.
-     *
-     * Omitted when the scheme names no default. A client may then fall back to
-     * the first declared format, which is the same rule the engine applies, so
-     * both adapters render such a scheme the same way. The field is not a place
-     * to encode that absence: `default` is an ordinary format id, and a scheme
-     * declaring one would be indistinguishable from a scheme naming nothing.
-     *
-     * For a scheme that declares `render.surfaces`, this is the `surface/view`
-     * address of the view the default scope's surface writes a marking with
-     * no role in, which is its default for a whole.
+     * Resolved default output for a part. Absent if the scheme has no parts.
+     * A scheme with render surfaces returns a `surface/view` address.
      */
-    defaultRenderFormat?: string;
+    defaultPartOutputFormat?: string;
     /**
-     * Present only for a scheme that declares `render.surfaces` and has
-     * parts: the output address a part marking is written in by default. It
-     * is the `surface/view` of the default scope's surface's default for a
-     * part, from that surface's `default`, and does not depend on
-     * `contextFormats`, which lists the formats each role is read in.
+     * Resolved default output for a whole. A scheme with render surfaces
+     * returns a `surface/view` address. `roleFormats` lists readable formats.
      */
-    defaultPartRenderFormat?: string;
-    /**
-     * Present only for a scheme that declares `render.surfaces`: the output
-     * address a whole marking is written in by default, the default scope's
-     * surface's default for a whole, resolved the same way
-     * `defaultPartRenderFormat` is for a part.
-     */
-    defaultWholeRenderFormat?: string;
+    defaultWholeOutputFormat?: string;
 }
 
 /**
@@ -238,7 +199,7 @@ export interface SchemeSummaryResponseBody {
 export type ReadyStatus = 'ready' | 'starting';
 
 /** Response body for GET /v1/ready */
-export interface ReadyResponseBody {
+export interface Readiness {
     /** Replica readiness state; see `ReadyStatus`. */
     status: ReadyStatus;
     /**
@@ -250,18 +211,11 @@ export interface ReadyResponseBody {
 }
 
 /** Response body for GET /v1/health */
-export interface HealthResponseBody {
+export interface Health {
     /** Always `"ok"` while the server is running. */
     status: 'ok';
     /** Engine package version exposed to clients. */
     engineVersion: string;
-    /**
-     * Git commit SHA of the deployed build (from GIT_SHA env var, or empty
-     * string).
-     */
-    engineSha: string;
-    /** Git tag of the deployed build (from GIT_TAG env var, or empty string). */
-    gitTag: string;
     /**
      * OpenAPI spec version from info.version in openapi.yaml. SDKs compare this
      * against their vendored spec.
@@ -274,68 +228,74 @@ export interface HealthResponseBody {
     abiVersion: 'v1';
 }
 
-/** Response body for error responses (4xx / 5xx). */
-export interface ErrorResponseBody {
-    /** Human-readable error message. Prose for an operator, not a contract: a
-     * client that branches on this string breaks the first time the wording is
-     * improved. Branch on `code` instead. */
-    error: string;
+/** A request location, resource or operation-specific reason for a refusal. */
+export interface ErrorDetail {
     /**
-     * Stable machine-readable classification of the failure, present whenever
-     * the server can name one. Set to `INVALID_INPUT` when the failure
-     * originated in engine input, the request carried something the
-     * operation does not declare, or an object in the request body names a
-     * key twice, to `route_not_found` on a 404 that reached routing and
-     * matched no route, to `scheme_not_found` on a 404 for a `?scheme=` key the
-     * Context does not hold, and to `guide_not_found` on a 404 for a `guideId`
-     * the Context does not hold, a blank one included. A 413 carries `BODY_LIMIT` when the request body
-     * is larger than the deployment accepts and `WORK_LIMIT` when the call
-     * reached the deployment's work ceiling. A request refused before routing
-     * carries the constant refusal body instead, which has no `code` at all by
-     * design, so the absence of a code on a 404 is itself uninformative.
+     * Open set of reasons within a code. For an unfamiliar reason, use
+     * the code. A missing request member has reason `required` (400).
+     * An undeclared member or parameter has reason `undeclared-field`.
+     * A repeated JSON key or query parameter has reason `duplicate-key`.
+     * Both return 400. Use `field` for a body member and `parameter` for
+     * a query or path parameter.
+     *
+     * Both document operations can return 400 `INVALID_INPUT` with
+     * `empty-document`, `invalid-document-date`, `invalid-actor`,
+     * `invalid-reason`, `conflicting-guide-determination`,
+     * `conflicting-manual-selection` or `manual-selection-duplicates-finding`.
+     * Only a decision can return `unknown-finding` (400). Both operations
+     * return `stale-manual-selection` with 409 `CONFLICT`.
      */
-    code?: string;
+    reason?: string;
     /**
-     * What the failure is about, beside `code`: a stable operation-specific
-     * detail used to classify it. For a request that names a format, a
-     * concept or a category the scheme does not declare, it is the request
-     * field and the id it named, written `field: id`, such as
-     * `outputFormat: nope` or `conceptId: NOPE`. For a request that carries a
-     * query parameter the operation does not declare, or names a declared
-     * one twice, it is `query: ` and the parameter's name; for an undeclared
-     * body field, `body`, the JSON pointer of the object that holds it, `: `
-     * and the field, such as `body: extra` or `body/context: extra`. For a
-     * body in which an object names a key twice, at any depth, `body`, the
-     * JSON pointer of that object, `: ` and the key, such as `body: text` or
-     * `body/options: parts`; such a body is refused whole, never read with
-     * either value. Never a
-     * scheme's internals. For a request whose context makes the marking a
-     * part under a scheme with no parts, `context.role: part` when the
-     * role is part, otherwise `context.partOf`. A 413 with code
-     * `WORK_LIMIT` names the limit the call reached, written
-     * `workLimit: <limit>`, where the limit is `input-length`,
-     * `transitions`, `lookups`, `live-states` or `sweep`. Absent, never
-     * empty, when there is nothing to name.
+     * JSON Pointer into the request body. For a missing member, the pointer
+     * names where that member was required.
      */
-    detail?: string;
+    field?: string;
+    /** Name of the query or path parameter at fault. */
+    parameter?: string;
+    /** Resource named by the request, when its identity may be disclosed. */
+    resource?: {
+        /** Kind of resource, such as `scheme`, `guide` or `concept`. */
+        kind: string;
+        /** The identifier or selector the caller supplied. */
+        id: string;
+    };
+    /**
+     * Work ceiling reached, when known. Values include `input-length`,
+     * `transitions`, `lookups`, `live-states` and `sweep`.
+     */
+    limit?: string;
 }
 
-/** Response body for 429 Too Many Requests. */
-export interface RateLimitErrorBody {
-    /** Always "Too Many Requests". */
-    error: string;
-    /** Seconds until the rate-limit window resets. */
-    retryAfter: number;
+/**
+ * An HTTP error. The response header `X-Request-Id` identifies this call.
+ * A refusal before routing uses a constant `NOT_FOUND` body without detail.
+ */
+export interface ErrorResponse {
+    /**
+     * Stable, open classification. Clients must accept unfamiliar codes.
+     * Current codes are `INVALID_INPUT` (400), `NOT_FOUND` (404),
+     * `METHOD_NOT_ALLOWED` (405), `CONFLICT` (409), `BODY_LIMIT` or
+     * `WORK_LIMIT` (413), `MISSING_COMPONENT` (422), `RATE_LIMITED` (429),
+     * `INTERNAL` (500), `UNAVAILABLE` (503) and `TIMEOUT` (504).
+     */
+    code: string;
+    /** Human-readable explanation. Use `code` and `detail` for program decisions. */
+    message: string;
+    /** Structured information safe to disclose to this caller. */
+    detail?: ErrorDetail;
+    /**
+     * Seconds until the rate-limit window resets. On 429 this matches
+     * `Retry-After`. Follow the header when retrying a request.
+     *
+     * @asType integer
+     * @minimum 0
+     */
+    retryAfter?: number;
 }
-
-// ── Context-scoped (path-based) request bodies ────────────────────────────
-//
-// Every body below is the payload only, no `schemeId` / `guideId` /
-// `accessId` / `layers` selector. Component identity is derived entirely
-// from the URL path under `/v1/ctx/{ctxId}/{version?}/...`.
 
 /** POST /v1/ctx/{ctxId}/{version?}/document/audit */
-export interface CtxDocumentAuditRequestBody {
+export interface ContextDocumentAuditRequest {
     /** Full document text to scan for markings. */
     text: string;
     /** Optional analyst decisions applied to nominations for this document. */
@@ -346,7 +306,7 @@ export interface CtxDocumentAuditRequestBody {
      * The document's date, a real calendar date as YYYY-MM-DD, which a
      * duration in years counts from. Absent, such a duration is not
      * resolved. A date that is not a real calendar date is refused with 400
-     * `INVALID_INPUT` and the detail `invalid-document-date`.
+     * `INVALID_INPUT` and `detail.reason` set to `invalid-document-date`.
      *
      * @pattern ^\d{4}-\d{2}-\d{2}$
      */
@@ -355,7 +315,7 @@ export interface CtxDocumentAuditRequestBody {
      * The person applying guidance. Absent, no marking names them. An actor
      * with an `id` or `name` that is empty after trimming, or that contains a
      * control character or a line break, is refused with 400 `INVALID_INPUT`
-     * and the detail `invalid-actor`.
+     * and `detail.reason` set to `invalid-actor`.
      */
     actor?: GuideActor;
 }
@@ -364,8 +324,8 @@ export interface CtxDocumentAuditRequestBody {
  * POST /v1/ctx/{ctxId}/{version?}/document/decision. The audit's members, with
  * the person deciding required, and the determination to record.
  */
-export interface CtxDocumentDecisionRequestBody
-    extends CtxDocumentAuditRequestBody {
+export interface ContextDocumentDecisionRequest
+    extends ContextDocumentAuditRequest {
     /**
      * The person deciding, as the host identified them. The runtime does not
      * verify it.
@@ -379,17 +339,15 @@ export interface CtxDocumentDecisionRequestBody
 /**
  * POST /v1/ctx/{ctxId}/{version?}/scheme/process: the author's call.
  *
- * `input` is what was typed and `assertions` the facts already chosen, and a
- * composer sends both on each keystroke. The two are settled together as one
- * marking, so a conflict between them is the scheme's to repair or report, as
- * it would be within one input. Either may be empty: an empty `input` with
- * `assertions` processes the chosen facts alone.
+ * Supply typed `marking` text, `assertions` already chosen, or both. The
+ * engine settles them together as one marking. An empty string with
+ * assertions processes only those chosen facts.
  */
-export interface CtxSchemeProcessRequestBody {
-    /** The marking text, as typed. */
-    input: string;
+export interface ContextSchemeProcessRequest {
+    /** Typed text. Supply this, `assertions` or both. */
+    marking?: string;
     /**
-     * The format `input` is written in. For a scheme that declares
+     * The format of the supplied `marking` text. For a scheme that declares
      * `render.surfaces`, the view it is read as, or one of its forms, as the
      * scheme document's `render.surfaces` defines them. Omitted or empty,
      * recognition works it out and reports what the text was read as on
@@ -408,35 +366,24 @@ export interface CtxSchemeProcessRequestBody {
      */
     outputFormat?: string;
     /**
-     * The facts already chosen, settled together with what `input` states as
+     * The facts already chosen, settled together with what `marking` states as
      * one marking.
      */
     assertions?: Assertion[];
-    /** Optional ProcessingContext forwarded verbatim to the engine. */
-    context?: ProcessingContext;
+    /** The role of this marking. Defaults to `whole`. */
+    role?: ProcessingRole;
     /**
-     * Validation surface: names which surface of a marking `input` is, using
-     * the scheme's scope ids. Omitted, the input is a whole marking and every
-     * required category belonging to the marking as a whole must be covered.
-     * A scope id selects which categories marked `required: true` must be
-     * covered. A whole also needs every category required by a matching
-     * `whole.required_categories` condition, regardless of surface.
+     * The containing whole for a part or the parts a whole must cover.
+     * Omitting `parts` judges a whole on its own. An empty `parts` list
+     * still applies the scheme's document-level requirements.
      */
-    surface?: string;
+    document?: MarkingDocument;
     /**
-     * Part markings the whole must cover. The whole is judged as covering them:
-     * a part it does not cover is an error, and so is a part that does not read
-     * as a marking. Every rank floor is worked out against the whole and these
-     * parts together, so a raise never lands below what a part needs, and every
-     * proposed fix is proven with them, as `ProcessResult.proposedFixes`
-     * states. Each entry is a marking in one of the scheme's part formats, or
-     * any format the scheme reads. Absent, the marking is judged on its own. A
-     * list, even an empty one, makes it the whole of the document those parts
-     * belong to, so the document's own whole requirements apply too.
-     * With `surface`, they apply only to the categories the call states: those
-     * on that surface, and those on the scopes of any facts handed in with it.
+     * Scheme scope to judge. If omitted, the marking must cover all required
+     * categories for its role. With a scope, document requirements apply to
+     * that scope and the scopes of the supplied facts.
      */
-    parts?: string[];
+    scope?: string;
     /**
      * The outputs to write into `renders`, each an output address spelled
      * exactly as a key of `renders` is: `surface/view` for a scheme that
@@ -457,14 +404,14 @@ export interface CtxSchemeProcessRequestBody {
 /**
  * POST /v1/ctx/{ctxId}/{version?}/scheme/explain: the trace of a process call.
  *
- * Takes what process takes, apart from `outputs` and `suggestFor`, which only
- * add to a process result.
+ * Supply `marking` text, chosen `assertions` or both, as on process.
+ * Output lists, suggestions and named condition results belong to process.
  */
-export interface CtxSchemeExplainRequestBody {
-    /** The marking text, as typed. */
-    input: string;
+export interface ContextSchemeExplainRequest {
+    /** Typed text. Supply this, `assertions` or both. */
+    marking?: string;
     /**
-     * The format `input` is written in. For a scheme that declares
+     * The format of the supplied `marking` text. For a scheme that declares
      * `render.surfaces`, the view it is read as, or one of its forms, as the
      * scheme document's `render.surfaces` defines them. Omitted or empty,
      * recognition works it out.
@@ -480,26 +427,28 @@ export interface CtxSchemeExplainRequestBody {
      */
     outputFormat?: string;
     /**
-     * The facts already chosen, settled together with what `input` states as
+     * The facts already chosen, settled together with what `marking` states as
      * one marking.
      */
     assertions?: Assertion[];
-    /** Optional ProcessingContext forwarded verbatim to the engine. */
-    context?: ProcessingContext;
+    /** The role of this marking. Defaults to `whole`. */
+    role?: ProcessingRole;
     /**
-     * Validation surface: names which surface of a marking `input` is, using
-     * the scheme's scope ids. Omitted, the input is a whole marking.
+     * The containing whole for a part or the parts a whole must cover.
+     * Omitting `parts` judges a whole on its own. An empty `parts` list
+     * still applies the scheme's document-level requirements.
      */
-    surface?: string;
+    document?: MarkingDocument;
     /**
-     * Part markings the whole must cover. The whole is judged as covering
-     * them, as on the process request.
+     * Scheme scope to judge. If omitted, the marking must cover all required
+     * categories for its role. With a scope, document requirements apply to
+     * that scope and the scopes of the supplied facts.
      */
-    parts?: string[];
+    scope?: string;
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/scan */
-export interface CtxSchemeScanRequestBody {
+export interface ContextSchemeScanRequest {
     /** Text to scan for embedded markings. */
     text: string;
     /**
@@ -513,7 +462,7 @@ export interface CtxSchemeScanRequestBody {
      * The output each found marking is rendered back in. For a scheme that
      * declares `render.surfaces`, an output as the scheme document's
      * `render.surfaces` defines it. Omitted or empty, each marking is written
-     * as `ScanResult.type` describes.
+     * as `ScanResult.defaultOutputFormat` describes.
      */
     outputFormat?: string;
     /**
@@ -527,22 +476,22 @@ export interface CtxSchemeScanRequestBody {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/aggregate */
-export interface CtxSchemeAggregateRequestBody {
+export interface ContextSchemeAggregateRequest {
     /**
      * Array of marking strings to aggregate. Mutually exclusive with
      * `assertionSets`: supply exactly one.
      */
-    inputs?: string[];
+    markings?: string[];
     /**
      * Already-parsed assertion sets to aggregate, one inner array per marking.
      * Skips the string-parse stage; the rest of the aggregate pipeline runs
-     * identically to `inputs`. Transports marking state losslessly (scope-only
+     * identically to `markings`. Transports marking state losslessly (scope-only
      * assertions and capture values survive). Mutually exclusive with
-     * `inputs`.
+     * `markings`.
      */
     assertionSets?: Assertion[][];
     /**
-     * The format the strings in `inputs` are written in. For a scheme that
+     * The format the strings in `markings` are written in. For a scheme that
      * declares `render.surfaces`, the view they are read as, or one of its
      * forms, as the scheme document's `render.surfaces` defines them.
      * Omitted or empty, recognition works it out. Refused with
@@ -557,40 +506,40 @@ export interface CtxSchemeAggregateRequestBody {
      */
     outputFormat?: string;
     /**
-     * The role the inputs are read in, never the rollup's. Omitted, the inputs
-     * are wholes, as in an aggregate such as the documents in a folder.
-     * `{ role: 'part', partOf }` reads each input as a part of that whole, as
-     * in a whole's parts rollup. The rollup is always a whole marking.
+     * Contributor role. Defaults to `whole` for a collection of wholes.
+     * Specify `part` for the parts of one document. The rollup is a whole
+     * in either case.
      */
-    context?: ProcessingContext;
+    role?: ProcessingRole;
+    /** The rest of the document when the contributors are parts. */
+    document?: {
+        /**
+         * The containing whole. If assertions accompany its rendered text,
+         * the assertions supply the complete facts.
+         */
+        whole?: MarkingInput;
+    };
     /**
-     * Validation surface of the rollup, using the scheme's scope ids. Names
-     * what the combined marking is, not what any one contributor was. Omitted,
-     * the rollup is a whole marking and every required category belonging to
-     * the marking as a whole must be covered by the combined result: a
-     * contributor that omits one is not faulted for it.
-     * A scope id selects which categories marked `required: true` must be
-     * covered. Matching `whole.required_categories` conditions apply to
-     * the rollup regardless of surface.
+     * Scheme scope of the combined marking. Omit to judge every required
+     * category of the whole. The scope applies to the rollup only.
+     * Each contributor must satisfy its establishing requirements, even
+     * when empty. Ordinary category requirements apply to the rollup only.
      */
-    surface?: string;
+    scope?: string;
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/check-coverage */
-export interface CtxSchemeCheckCoverageRequestBody {
-    /** Child marking strings that must be covered by the parent. */
-    children: string[];
+export interface ContextSchemeCheckCoverageRequest {
     /**
-     * Parent marking string checked against the children's rollup. It covers
-     * them when it lacks nothing the rollup needs and carries nothing the
-     * rollup does not account for.
+     * Whole marking to check. It must cover the facts the parts require
+     * without adding anything the rollup cannot account for.
      */
-    parent: string;
+    whole: string;
+    /** Markings of the parts the whole must cover. */
+    parts: string[];
     /**
-     * The format `children` and `parent` are written in. For a scheme that
-     * declares `render.surfaces`, the view they are read as, or one of its
-     * forms, as the scheme document's `render.surfaces` defines them.
-     * Omitted or empty, recognition works it out.
+     * Format of `whole` and `parts`. A scheme with render surfaces accepts
+     * a view or one of its formats. Omit to recognize the format.
      */
     inputFormat?: string;
     /**
@@ -604,28 +553,22 @@ export interface CtxSchemeCheckCoverageRequestBody {
 /**
  * POST /v1/ctx/{ctxId}/{version?}/scheme/validate: the reader's call.
  *
- * The marking arrives as text in `input` or as facts in `assertions`, exactly
- * one of the two; neither or both is a 400. They are two fields because the
- * MCP catalog builder refuses a field that is a string or an array, and the
- * rule is stated here rather than as a root `oneOf`, which would make every
- * generated SDK model this request as a union of two request types.
- *
- * Nothing here changes how the engine settles the marking, so `valid` and
- * `inputWasValid` mean what they mean on every other route. `surface`,
- * `context` and `parts` say what the marking is judged as, as on process.
+ * Supply exactly one of `marking` and `assertions`. The engine settles
+ * the marking as it does on process. Both operations use the same `scope`,
+ * `role` and `document` semantics and return the same verdicts.
  */
-export interface CtxSchemeValidateRequestBody {
+export interface ContextSchemeValidateRequest {
     /** The marking as text. Provide this or `assertions`, never both. */
-    input?: string;
+    marking?: string;
     /**
      * The marking as facts as stated: what a document or an author states,
      * before any engine settled them. Never the `assertions` of an earlier
      * result, which are settled already and can read valid where the text they
-     * came from did not. Provide this or `input`, never both.
+     * came from did not. Provide this or `marking`, never both.
      */
     assertions?: Assertion[];
     /**
-     * The format `input` is written in. For a scheme that declares
+     * The format of the supplied `marking` text. For a scheme that declares
      * `render.surfaces`, the view it is read as, or one of its forms, as the
      * scheme document's `render.surfaces` defines them. Omitted or empty,
      * recognition works it out and reports what the text was read as on
@@ -644,31 +587,24 @@ export interface CtxSchemeValidateRequestBody {
      * request that names no output.
      */
     outputFormat?: string;
-    /** Optional ProcessingContext forwarded verbatim to the engine. */
-    context?: ProcessingContext;
+    /** The role of this marking. Defaults to `whole`. */
+    role?: ProcessingRole;
     /**
-     * Validation surface: names which surface of a marking the input is, using
-     * the scheme's scope ids. Omitted, the input is a whole marking and every
-     * required category belonging to the marking as a whole must be covered.
-     * A scope id selects which categories marked `required: true` must be
-     * covered. A whole also needs every category required by a matching
-     * `whole.required_categories` condition, regardless of surface.
+     * The containing whole for a part or the parts a whole must cover.
+     * Omitting `parts` judges a whole on its own. An empty `parts` list
+     * still applies the scheme's document-level requirements.
      */
-    surface?: string;
+    document?: MarkingDocument;
     /**
-     * Part markings the whole must cover. The whole is judged as covering them:
-     * a part it does not cover is an error, and so is a part that does not read
-     * as a marking. Each entry is a marking in one of the scheme's part
-     * formats, or any format the scheme reads. Absent, the marking is judged on
-     * its own. A list, even an empty one, makes it the whole of the document
-     * those parts belong to, so the document's own whole requirements apply
-     * too.
+     * Scheme scope to judge. If omitted, the marking must cover all required
+     * categories for its role. With a scope, document requirements apply to
+     * that scope and the scopes of the supplied facts.
      */
-    parts?: string[];
+    scope?: string;
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/render */
-export interface CtxSchemeRenderRequestBody {
+export interface ContextSchemeRenderRequest {
     /** Assertions to render into a marking string. */
     assertions: Assertion[];
     /**
@@ -688,7 +624,7 @@ export interface CtxSchemeRenderRequestBody {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/diff */
-export interface CtxSchemeDiffRequestBody {
+export interface ContextSchemeDiffRequest {
     /** First marking string. */
     a: string;
     /** Second marking string. */
@@ -706,7 +642,7 @@ export interface CtxSchemeDiffRequestBody {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/notices */
-export interface CtxSchemeNoticesRequestBody {
+export interface ContextSchemeNoticesRequest {
     /**
      * Assertions from a prior process() call whose concept notices should be
      * collected.
@@ -718,20 +654,20 @@ export interface CtxSchemeNoticesRequestBody {
  * POST /v1/ctx/{ctxId}/{version?}/scheme/suggest: the options a picker may
  * offer.
  *
- * The marking arrives as text in `input` or as facts in `assertions`, exactly
+ * The marking arrives as text in `marking` or as facts in `assertions`, exactly
  * one of the two; neither or both is a 400. Presence decides, as on validate:
- * an empty `input` is text with nothing typed yet, and an empty `assertions`
+ * an empty `marking` is text with nothing typed yet, and an empty `assertions`
  * is facts with none chosen. Text typed beside facts already chosen is what
  * process answers, with `suggestFor`.
  */
-export interface CtxSchemeSuggestRequestBody {
+export interface ContextSchemeSuggestRequest {
     /**
-     * The marking as text, which may be empty to ask for every option.
+     * The marking as text. An empty string asks for the initial choices.
      * Provide this or `assertions`, never both.
      */
-    input?: string;
+    marking?: string;
     /**
-     * The format `input` is written in, when it is a marking string. For a
+     * The format `marking` is written in, when it is a marking string. For a
      * scheme that declares `render.surfaces`, the view it is read as, or one
      * of its forms, as the scheme document's `render.surfaces` defines them.
      * Omitted or empty, recognition works it out. Refused with `assertions`,
@@ -747,12 +683,12 @@ export interface CtxSchemeSuggestRequestBody {
     /** Filter string to narrow suggestions. */
     filter?: string;
     /**
-     * Suggestion surface, by scheme scope id: restricts suggestions to the
-     * concepts and categories that surface owns.
+     * Omit to ask about the complete marking. A named scope limits
+     * suggestions to its concepts and categories.
      */
-    surface?: string;
+    scope?: string;
     /**
-     * The marking as facts already chosen. Provide this or `input`, never
+     * The marking as facts already chosen. Provide this or `marking`, never
      * both.
      */
     assertions?: Assertion[];
@@ -764,10 +700,13 @@ export interface CtxSchemeSuggestRequestBody {
 }
 
 /** POST /v1/ctx/{ctxId}/{version?}/scheme/suggest-for-categories */
-export interface CtxSchemeSuggestForCategoriesRequestBody {
+export interface ContextSchemeSuggestForCategoriesRequest {
     /**
-     * The caller's full committed assertion set. Each category is answered as
-     * if its own assertions were not present.
+     * Supply all committed assertions. The engine checks establishing
+     * requirements on the settled marking before computing replacements.
+     * It normally sets aside each category's current choices. For a part
+     * with multiple selections, it can use them to determine what the
+     * enclosing whole permits.
      */
     assertions: Assertion[];
     /** Category ids to produce suggestions for. */
@@ -782,23 +721,17 @@ export interface CtxSchemeSuggestForCategoriesRequestBody {
      */
     outputFormat?: string;
     /**
-     * Suggestion surface, by scheme scope id: restricts suggestions to the
-     * concepts and categories that surface owns.
+     * Omit to ask about the complete marking. A named scope limits
+     * suggestions to its concepts and categories.
      */
-    surface?: string;
+    scope?: string;
 }
 
 /**
- * POST /v1/ctx/{ctxId}/{version?}/crosswalk/translate. The adapter takes the
- * SOURCE as one field holding either a marking string or its parsed
- * assertions; the wire splits that into the same two fields
- * `CtxAccessCheckRequestBody` uses for its target, because a field that is a
- * string or an array is a shape the MCP catalog builder refuses to describe as
- * a tool input. Exactly one of `marking` and `assertions` is required: neither
- * is a request with no source, both is two sources with no rule for which one
- * the crosswalk reads, and either is a 400.
+ * Translate one source through a crosswalk. Supply exactly one of
+ * `marking` and `assertions`.
  */
-export interface CtxCrosswalkTranslateRequestBody {
+export interface ContextCrosswalkTranslateRequest {
     /** Crosswalk artifact id declared by the context. */
     crosswalkId: string;
     /**
@@ -814,49 +747,30 @@ export interface CtxCrosswalkTranslateRequestBody {
 }
 
 /**
- * POST /v1/ctx/{ctxId}/{version?}/access/check. Three inputs, matching the
- * engine's `AccessEngine.check(dataAssertions, userAttributes, context)`
- * contract. First, the TARGET being access-checked: either a rendered `marking`
- * string or its structured `assertions` array form (a marking string is parsed
- * to assertions first). Provide either or both; when both are present the
- * assertions derived from `marking` are merged with the `assertions` array.
- * Second, the SUBJECT: `userAttributes`, always an object of the user's
- * attributes. Third, `context`: extra comparison data (e.g. distribution orgs)
- * not encoded in the marking. When decision audit is enabled, deployment
- * configuration identifies required user and resource ids inside `context`.
+ * Check access to a marking. Supply text, assertions or both. Additional
+ * assertions join the facts read from the text. Nonblank text must read
+ * as one complete valid marking on its own.
  */
-export interface CtxAccessCheckRequestBody {
-    /**
-     * TARGET marking string to check access against. Parsed to data assertions
-     * before evaluation. Provide this OR `assertions` (the structured
-     * alternative); both feed the same first argument of the access check.
-     */
+export interface ContextAccessCheckRequest {
+    /** Marking text to read using the Context's scheme. */
     marking?: string;
-    /**
-     * TARGET as structured assertions: the alternative to the `marking` string
-     * for callers that already hold parsed assertions. Merged with any
-     * assertions derived from `marking`. This is the single structured target
-     * field.
-     */
+    /** Facts to include with any facts read from `marking`. */
     assertions?: Assertion[];
-    /**
-     * User/principal attributes evaluated by the access policy. Attribute
-     * paths and value interpretation are defined by that access policy. This is
-     * the only user-attribute input.
-     */
+    /** Attributes of the subject as defined by the access policy. */
     userAttributes: Record<string, unknown>;
     /**
-     * Optional contextual attributes for access evaluation (third check
-     * argument).
+     * Additional values the policy reads by path. When decision audit is
+     * enabled, configured JSON Pointers select the required user and
+     * resource identifiers from this object.
      */
-    context?: Record<string, unknown>;
+    environment?: Record<string, unknown>;
 }
 
-/** POST /v1/ctx/{ctxId}/{version?}/access/describe-requirements */
-export interface CtxAccessDescribeRequirementsRequestBody {
-    /** Marking parsed through the Context's bound scheme. */
+/** Describe requirements for text, assertions or both, as on access check. */
+export interface ContextAccessDescribeRequirementsRequest {
+    /** Marking text to read using the Context's scheme. */
     marking?: string;
-    /** Structured target assertions merged with any parsed marking. */
+    /** Facts to include with any facts read from `marking`. */
     assertions?: Assertion[];
 }
 
@@ -864,7 +778,7 @@ export interface CtxAccessDescribeRequirementsRequestBody {
  * Response body for GET /v1/ctx/{ctxId}/{version?}/access/rules: every rule in
  * the context's access policy, with the policy's own marking.
  */
-export interface CtxAccessRulesResponseBody {
+export interface AccessRules {
     /**
      * The access policy document's own overall marking, exactly as its
      * `access.marking` writes it. Display only: never interpreted. Omitted when
@@ -883,7 +797,7 @@ export interface CtxAccessRulesResponseBody {
  * crosswalk's reviewed mappings run to tens of kilobytes and every client reads
  * the description when it connects, translating or not.
  */
-export interface CtxCrosswalkDescribeResponseBody {
+export interface CrosswalkDescription {
     /** Every crosswalk in the context, in declaration order. */
     crosswalks: ContextCrosswalkDescriptor[];
 }
@@ -903,7 +817,7 @@ export type ContextSchemeExplainResult =
 
 /** Context envelope returned by scheme rendering. */
 export type ContextSchemeRenderResult =
-    ContextOperationResult<RenderResponseBody>;
+    ContextOperationResult<RenderResult>;
 
 /** Context envelope returned by scheme diff. */
 export type ContextSchemeDiffResult = ContextOperationResult<DiffResult>;
@@ -914,40 +828,11 @@ export type ContextSchemeViewResult =
 
 /** Context envelope returned by scheme notice collection. */
 export type ContextSchemeNoticesResult = ContextOperationResult<
-    CollectedNotice[]
+    Notice[]
 >;
 
-/**
- * What a scan answers on the wire.
- *
- * An object rather than a bare array, because an array alone cannot tell a
- * document that held no marking from a scan that stopped before the end of it.
- * Both come back as zero entries, and the two mean opposite things to whoever
- * decides what happens to the document next.
- */
-export interface ScanResponseBody {
-    /** The markings the scan found, in document order. */
-    results: ScanResult[];
-    /**
-     * Failed part marking reads with recognition evidence, in document order.
-     * Delimiters alone do not qualify. Text beyond a stopped scan is absent.
-     */
-    unread: UnreadMark[];
-    /**
-     * The spans of `text` that no part marking governs, in document order,
-     * listed only where the scheme requires a part marking for the document
-     * `text` and the request's `document` form together. Empty when the scheme
-     * has no parts, requires none, or its requirement does not hold for that
-     * document. Text beyond a stopped scan is absent: when `limits.status` is
-     * `resource-limit`, the spans cover only the text the scan read.
-     */
-    unmarked: ScanUnmarkedSpan[];
-    /** How far the scan got, and what stopped it. */
-    limits: ScanLimits;
-}
-
 /** Context envelope returned by scheme text scanning. */
-export type ContextSchemeScanResult = ContextOperationResult<ScanResponseBody>;
+export type ContextSchemeScanResult = ContextOperationResult<ScanOutcome>;
 
 /** Context envelope returned by scheme aggregation. */
 export type ContextSchemeAggregateResult =
@@ -970,7 +855,7 @@ export type ContextCrosswalkTranslationResult =
 
 /** Context envelope returned by scheme coverage checks. */
 export type ContextSchemeCoverageResult =
-    ContextOperationResult<CoverageReport>;
+    ContextOperationResult<CheckCoverageResult>;
 
 /** Context envelope returned by concept description. */
 export type ContextSchemeConceptDescriptionResult =
@@ -996,64 +881,45 @@ export type ContextGuideViewResult =
     ContextOperationResult<GuideStructuralView>;
 
 /** POST /v1/ctx/{ctxId}/{version?}/guide/scan */
-export interface CtxGuideScanRequestBody {
+export interface ContextGuideScanRequest {
     /** Text to scan against the context's guides. */
     text: string;
     /**
      * Optional guide id to scope scanning to a single guide. An id the
      * Context does not hold, a blank one included, answers 404 with code
-     * `guide_not_found`.
+     * `NOT_FOUND` and `detail.resource.kind` set to `guide`.
      */
     guideId?: string;
 }
 
 /**
- * POST /v1/ctx/{ctxId}/{version?}/guide/evaluate
- *
- * Two forms, exactly one per request: `guideId` with `selectedRuleIds`
- * evaluates one guide, and `selections` rolls up a selection that spans
- * guides. Any other combination is a 400. The rule is stated here rather than
- * as a root `oneOf`, which would make every generated SDK model this request
- * as a union of two request types.
+ * Evaluate each guide's rules with its own dependencies and overrides,
+ * then roll up their contributions separately for each target scheme.
  */
-export interface CtxGuideEvaluateRequestBody {
+export interface ContextGuideEvaluateRequest {
     /**
-     * ID of the one guide to evaluate, with `selectedRuleIds`. Refused with
-     * `selections`. An id the Context does not hold answers 404 with code
-     * `guide_not_found`, as does a selection that names one.
+     * Selections grouped by guide. Use an empty `ruleIds` list to evaluate
+     * a named guide with no rules selected.
      */
-    guideId?: string;
-    /**
-     * IDs of the rules selected in the guide `guideId` names. Required with
-     * `guideId`, refused with `selections`.
-     */
-    selectedRuleIds?: string[];
-    /**
-     * The selected rules, each named by its guide, rolled up across guides:
-     * each guide evaluates the rules selected from it, and the outcomes are
-     * rolled up per target scheme. No guide overrides or depends on another,
-     * so every selected rule's outcome counts. Refused with `guideId` or
-     * `selectedRuleIds`.
-     */
-    selections?: GuideRuleSelection[];
+    selections: GuideSelection[];
 }
 
 /** Response body for GET /v1/ctx: the context ids this caller may use. */
-export interface CtxListResponseBody {
+export interface ContextList {
     /** Context ids the caller may use, sorted alphabetically. */
     contexts: string[];
 }
 
 /** Response body for GET /v1/ctx/{ctxId}: versions for a given context id. */
-export interface CtxVersionsResponseBody {
+export interface ContextVersions {
     /** Echoed context id. */
     id: string;
     /** Every installed version the caller may use, sorted highest-first. */
     versions: string[];
 }
 
-/** Component reference echoed in a `CtxDescribeResponseBody`. */
-export interface CtxComponentDescriptor {
+/** Component reference echoed in a `ContextDescription`. */
+export interface ContextComponentDescriptor {
     /** Component id from the context declaration. */
     id: string;
     /** Requested version literal (concrete semver or 'latest'). */
@@ -1061,11 +927,11 @@ export interface CtxComponentDescriptor {
     /** Concrete version after `latest` resolution. */
     resolvedVersion: string;
     /** Layers nested beneath this component, in composition order. */
-    layers?: CtxComponentDescriptor[];
+    layers?: ContextComponentDescriptor[];
 }
 
 /** Response body for GET /v1/ctx/{ctxId}/{version}: decomposed context. */
-export interface CtxDescribeResponseBody {
+export interface ContextDescription {
     /** Context id. */
     id: string;
     /** Concrete context version after `latest` resolution. */
@@ -1073,7 +939,7 @@ export interface CtxDescribeResponseBody {
     /** Optional human-readable description copied from the declaration. */
     description?: string;
     /** The composed scheme (base of the layer stack). */
-    scheme: CtxComponentDescriptor;
+    scheme: ContextComponentDescriptor;
     /**
      * Every scheme this Context holds, primary first, each with the selector
      * that addresses it.
@@ -1085,17 +951,17 @@ export interface CtxDescribeResponseBody {
      */
     schemes: ContextSchemeDescriptor[];
     /** Guide components in precedence order, or omitted when none. */
-    guides?: CtxComponentDescriptor[];
+    guides?: ContextComponentDescriptor[];
     /**
      * Access policy component, or omitted when the context defines no access
      * doc.
      */
-    access?: CtxComponentDescriptor;
+    access?: ContextComponentDescriptor;
     /**
      * Crosswalk components in declaration order, or omitted when the context
      * declares none. A crosswalk the context follows at `latest` reports here
      * the concrete version that answered. This is provenance; the source and
      * target schemes and the reviewed mappings are on `crosswalk/describe`.
      */
-    crosswalks?: CtxComponentDescriptor[];
+    crosswalks?: ContextComponentDescriptor[];
 }

@@ -31,21 +31,9 @@ export type GuideLayerRemoval = Documented & (
 );
 
 /**
- * The guide family's layer payload. Required when `type: 'layer'`, forbidden
- * otherwise.
- *
- * Layering a guide is for _tailoring_ one that arrived from above. Adding
- * guidance needs no layer at all, because a Context holds a list of guides and
- * an organization can simply add its own. What an organization cannot do is
- * edit a guide it received read-only, so a layer is how it narrows a rule that
- * does not fit its mission or drops one that does not apply. The layer's own
- * `rules` and `categories` are the additions and overrides, written as an
- * ordinary guide document; what it takes away is listed here.
- *
- * Binding and merge rules are the cross-family ones: see `LayerBinding`.
- * A guide layer may add, override, and remove; later wins on a colliding id.
- * Guidance is advisory content, so an override changes what an author is told,
- * never what the engine permits.
+ * A guide layer changes the guidance in an existing guide. Declare new or
+ * replacement rules and categories in `rules` and `categories`. The last
+ * declaration of an id wins. List independent guides separately in the Context.
  */
 export interface GuideLayer extends LayerBinding {
     /** Rules and categories inherited from below that this layer takes away. */
@@ -115,7 +103,7 @@ export interface GuideMatchLeafDoc extends Documented {
     type: string;
     /** Custom regex pattern: only used when type is `regex`. */
     pattern?: string;
-    /** Display label: overrides the matcher's built-in label. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
     /**
      * Case-sensitivity for a `type: regex` leaf. When true the pattern matches
@@ -143,7 +131,7 @@ export interface GuideMatchAnyDoc extends Documented {
      * @minItems 1
      */
     any: GuideMatchNodeDoc[];
-    /** Display label for this node's matches. Defaults to `any`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -162,7 +150,7 @@ export interface GuideMatchAllDoc extends Documented {
     all: GuideMatchNodeDoc[];
     /** How close every other child's match must lie to the anchor's. */
     within: MatchWindowDoc;
-    /** Display label for this node's matches. Defaults to `all`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -179,7 +167,7 @@ export interface GuideMatchNotDoc extends Documented {
     of: GuideMatchNodeDoc;
     /** How close a `not` span must lie to a candidate to drop it. */
     within: MatchWindowDoc;
-    /** Display label for this node's matches. Defaults to `not`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -200,7 +188,7 @@ export interface GuideMatchNearDoc extends Documented {
         /** Which span survives a match: `a` (the default), `b`, or `envelope`. */
         emit?: MatchNearEmit;
     };
-    /** Display label for this node's matches. Defaults to `near`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -222,7 +210,7 @@ export interface GuideMatchContextDoc extends Documented {
         /** Where the cue may lie: `before`, `after`, or `both` (the default). */
         side?: MatchContextSide;
     };
-    /** Display label for this node's matches. Defaults to `context`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -248,7 +236,7 @@ export interface GuideMatchValidateDoc extends Documented {
         /** Optional opaque arguments passed through to the validator. */
         args?: unknown;
     };
-    /** Display label for this node's matches. Defaults to `validate`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -511,17 +499,9 @@ export interface GuideBlock extends Documented {
      * hint only.
      */
     vocabulary?: VocabularyDoc;
-    /**
-     * What kind of document this is. Absent means `'guide'`. `type: 'layer'`
-     * requires the `layer` block and `type: 'guide'` forbids it, both enforced
-     * at load. Every layerable family wears this same envelope; see
-     * `LayerBinding`.
-     */
+    /** Defaults to `guide`. Set `layer` to extend a base guide. */
     type?: 'guide' | 'layer';
-    /**
-     * The guide family's layer payload. Required when `type: 'layer'`,
-     * forbidden otherwise.
-     */
+    /** Required only for `type: layer` and forbidden otherwise. */
     layer?: GuideLayer;
     /**
      * The schemes this guide's outcomes are written in: at least one.

@@ -174,10 +174,6 @@
                     "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E",
                     "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity."
                 },
-                "required": {
-                    "description": "Require a concept when validating the surface that owns this category. Conditional requirements for the entire whole belong in `whole.required_categories`.",
-                    "type": "boolean"
-                },
                 "rollup": {
                     "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`.",
                     "enum": [
@@ -421,6 +417,126 @@
             ],
             "description": "Category label: either a plain string or a view-keyed map.\n\nThe map form lets a category carry alternate labels per render format (e.g. `{ default: 'Access Tier', abbr: 'tier' }`)."
         },
+        "CategoryRequirementDoc": {
+            "anyOf": [
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "all_of": {
+                            "description": "Distinct category ids.",
+                            "items": { "minLength": 1, "type": "string" },
+                            "minItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "citation": {
+                            "description": "Source of the requirement.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "establishes": {
+                            "const": "marking",
+                            "description": "The requirement must hold for an input to establish a marking.",
+                            "type": "string"
+                        },
+                        "id": {
+                            "description": "Stable id reported as `ruleId` on errors from this requirement.",
+                            "minLength": 1,
+                            "pattern": "^[^_]",
+                            "type": "string"
+                        },
+                        "message": {
+                            "description": "What to tell the author when the requirement is unmet.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["all_of", "id"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "any_of": {
+                            "description": "Distinct category ids.",
+                            "items": { "minLength": 1, "type": "string" },
+                            "minItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "citation": {
+                            "description": "Source of the requirement.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "establishes": {
+                            "const": "marking",
+                            "description": "The requirement must hold for an input to establish a marking.",
+                            "type": "string"
+                        },
+                        "id": {
+                            "description": "Stable id reported as `ruleId` on errors from this requirement.",
+                            "minLength": 1,
+                            "pattern": "^[^_]",
+                            "type": "string"
+                        },
+                        "message": {
+                            "description": "What to tell the author when the requirement is unmet.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["any_of", "id"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "all_of": {
+                            "description": "Distinct category ids.",
+                            "items": { "minLength": 1, "type": "string" },
+                            "minItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "applies_to": {
+                            "description": "Judge this requirement on a whole or on its document.",
+                            "enum": ["whole", "document"],
+                            "type": "string"
+                        },
+                        "citation": {
+                            "description": "Source of the requirement.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "id": {
+                            "description": "Stable id reported as `ruleId` on errors from this requirement.",
+                            "minLength": 1,
+                            "pattern": "^[^_]",
+                            "type": "string"
+                        },
+                        "message": {
+                            "description": "What to tell the author when the requirement is unmet.",
+                            "type": "string"
+                        },
+                        "when": {
+                            "$ref": "#/definitions/RequirementWhenDoc",
+                            "description": "Omit to apply unconditionally. Named conditions may not test role."
+                        }
+                    },
+                    "required": ["all_of", "applies_to", "id"],
+                    "type": "object"
+                }
+            ],
+            "description": "Every applicable requirement must hold. Defaults and inferences count once settled. Rejected values and unrecognized text supply no facts.\n\nA marking requirement applies in either role. Ordinary requirements are skipped on an empty set of settled facts and on aggregate contributors. An establishing requirement applies even there. While any such requirement is unmet, the picker offers only establishing choices if any are available.\n\nA whole requirement applies to a whole, including a request with no role. A document requirement applies when judging a whole with parts (even an empty list) and in a document audit, where facts from separate occurrences of the whole can together satisfy it. Neither requires a whole to exist."
+        },
         "ChildrenOfSelectorDoc": {
             "additionalProperties": false,
             "description": "Every concept whose `parents` list names a concept.\n\n`{ children_of: PROGRAM }` stands for every concept whose `parents` list names `PROGRAM`. Only direct children count: a concept whose parent is itself a child of `PROGRAM` is not one. The set is read from the scheme as composed, after every layer has added and removed its concepts, so a layer that adds a child needs no rule of its own, and a scheme with no children of `PROGRAM` has an empty set. The children are the concepts the scheme declares in `data.concepts` or produces from a concept import.\n\nWhere a rule needs one of its targets (`require_any`), an empty set fails every marking the rule fires on: a concept that requires one of its children is refused while it has none.",
@@ -622,7 +738,7 @@
                     "type": "array"
                 },
                 "stands_for_whole": {
-                    "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `_stand_in_requires_whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme. Only in a scheme with a part block.",
+                    "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `stand-in-requires-whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme. Only in a scheme with a part block.",
                     "type": "string"
                 },
                 "text_input": {
@@ -865,11 +981,11 @@
                 },
                 "role": {
                     "$ref": "#/definitions/ProcessingRole",
-                    "description": "Processing-context role filter ('whole' or 'part'). 'part' needs the scheme's part block."
+                    "description": "Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block."
                 },
                 "target": {
                     "$ref": "#/definitions/RuleConditionTarget",
-                    "description": "Which assertion set to evaluate: 'self' (default), 'context' (the whole a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)."
+                    "description": "Which assertion set to evaluate: 'self' (default), 'whole' (the whole a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)."
                 },
                 "value": {
                     "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.",
@@ -1310,11 +1426,11 @@
         },
         "LayerBlockDoc": {
             "additionalProperties": false,
-            "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise, so layer-ness is never inferred from a combination of fields.\n\nBinding and ordering are the cross-family rules: see `LayerBinding`.\n\n## Three operations, the same for every element kind\n\n- Add: declare an element whose id the stack below does not hold, in the section it normally lives in.\n- Override: declare an element whose id the stack below already holds, complete. It replaces the one below in the same position.\n- Remove: name it in `removes`. It stays gone until a later layer names it in `restores`, which brings back the definition it had below.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA render surface and each of its views are separate elements. A layer that states a surface the stack below holds overrides what belongs to the surface itself, its `default`, which it replaces whole, a view id or a map by role, and treats every view it lists as an element of its own: the view is added, or it overrides the view below with the same `surface/view`, complete, `role`, `format`, `cases` and `also_read_in` together, so a case list is replaced and never extended, and a view restated without a role has none. Views of that surface the layer does not list stay where they were.\n\n## What a removal does to what names it\n\nThe stack behaves as if the removed element never existed, so whatever names it is narrowed, not dropped. A rule loses the removed member of a set (`when`, `target`, `rank`, `exclude`, `from`, a `with` table) and keeps the rest. A condition reads a removed concept as never present and a removed category as empty, and the surrounding `any`, `all` and `none` simplify around that. A concept that loses every category, or every parent, is removed. A rule is dropped only when its trigger can never hold, its target set is empty (an `exclusive` needs two members left), or the category it acts on is gone. Three actions keep a rule whose targets are gone. A `restrict` left with no targets stays and allows nothing in its category. A `require` or `require_any` that can no longer be met is never dropped: the stack takes its trigger away, or the stack is refused. A render format field bound to a removed element goes, along with any group or `joins` entry left with nothing to write. A view whose format is removed goes, as does a case or an `also_read_in` entry whose format is removed, and a surface left with no views goes too. A view takes its forms with it: when it goes, so does each format it names, as its `format`, in a case or in `also_read_in`, that no view left in the stack names. A restated view is not a removal: a format it stops naming that no other view in the stack names is refused at load, as any format no view names is, so the same layer removes that format or names it on a view. A surface that keeps some views but loses a view its default names, removed directly or with its format, is refused at load unless the same layer restates the surface with a default it still declares. A condition the removal leaves undecidable is refused at load with the element named; restate that element in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
+            "description": "A scheme layer identifies the base scheme in `layer.base`. Declare new elements in their usual sections. To replace an element in place, supply its complete definition with the same id. Use `removes` to exclude inherited elements and `restores` to reinstate earlier definitions.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `requirement`     | `requirements`          | yes       | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA layer replaces a surface's entire default, whether it names one view or a view per role. Each listed view replaces all fields of the matching `surface/view`, including its role, format, cases and `also_read_in`. Unlisted views remain available.\n\n## Removals\n\nRemoving a category narrows the lists in requirements. If an `any_of` would lose its last member, remove the requirement in the same layer.\n\nThe loader removes references to deleted elements from rules, ranks and replacement tables. Conditions treat a removed concept as absent and a removed category as empty. Restate a condition if the loader cannot resolve it after removal. Concepts that lose all categories or all parents disappear.\n\nRules with an impossible trigger or a missing operating category disappear. An `exclusive` rule needs at least two members. Other rules with empty targets disappear with three exceptions. A `restrict` rule with no targets allows nothing. If a `require` or `require_any` rule can still trigger but cannot be satisfied, the loader rejects the stack.\n\nA removed element takes its bound format fields with it. Empty groups and joins disappear. Removing a format also removes the views, cases and `also_read_in` entries that use it. A surface disappears with its last view. If the surface survives but loses its default view, declare a new default in the same layer.\n\nRemoving a view removes any formats only that view used. Replacing a view leaves those formats in place. Each must still have a view or be explicitly removed in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
             "properties": {
                 "base": {
-                    "description": "The artifact or layer this one stacks on, as `id@version`.",
-                    "type": "string"
+                    "$ref": "#/definitions/LayerDependency",
+                    "description": "The artifact or layer this one stacks on, as `id@version`."
                 },
                 "documentation": {
                     "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
@@ -1326,8 +1442,8 @@
                     "type": "array"
                 },
                 "requires": {
-                    "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
-                    "items": { "type": "string" },
+                    "description": "Layers that must appear earlier in the stack, each as `id@version`.",
+                    "items": { "$ref": "#/definitions/LayerDependency" },
                     "type": "array"
                 },
                 "restores": {
@@ -1338,6 +1454,12 @@
             },
             "required": ["base"],
             "type": "object"
+        },
+        "LayerDependency": {
+            "description": "A fully qualified dependency of a layer. Its version identifies the exact artifact in the stack, so a different version cannot satisfy the binding.",
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "type": "string"
         },
         "LayerRemovalDoc": {
             "anyOf": [
@@ -1369,6 +1491,21 @@
                         }
                     },
                     "required": ["category"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "requirement": {
+                            "description": "The id of the category requirement to remove.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["requirement"],
                     "type": "object"
                 },
                 {
@@ -1507,7 +1644,7 @@
                     "type": "object"
                 }
             ],
-            "description": "One element a scheme layer takes away, named by kind and id. Exactly one target.\n\nA reference rather than a path: `data.concepts[3]` would bake today's storage shape into every saved layer, and the collections are not uniformly addressable anyway. `{ concept: 'X' }` says what it means, survives a storage refactor, and validates as a closed set so a typo fails at load instead of silently removing nothing."
+            "description": "Identify one element by kind and id, for example `{ concept: 'X' }`."
         },
         "MarkingColorRuleDoc": {
             "additionalProperties": false,
@@ -1649,7 +1786,7 @@
                 },
                 "role": {
                     "$ref": "#/definitions/ProcessingRole",
-                    "description": "The role of the markings this is a view of.\n\nText read as this view is a marking of this role, so a request about it that names no output and no context role is written in its surface's default for this role. Absent, the view has no role, as an attribute list or a block that is neither a whole nor a part has none, and text read as it has none either.\n\nText read in a form has one role, so the views on other surfaces that name one of this view's forms state the role this view states, or no role when this view states none. `part` only in a scheme with a part block."
+                    "description": "The role of the markings this is a view of.\n\nText read as this view is a marking of this role, so a request about it that names no output and no role is written in its surface's default for this role. Absent, the view has no role, as an attribute list or a block that is neither a whole nor a part has none, and text read as it has none either.\n\nText read in a form has one role, so the views on other surfaces that name one of this view's forms state the role this view states, or no role when this view states none. `part` only in a scheme with a part block."
                 }
             },
             "required": ["format", "id"],
@@ -1941,7 +2078,7 @@
                     "type": "string"
                 },
                 "surfaces": {
-                    "description": "Named outputs per surface. When declared, these are the scheme's outputs and `formats` is the library of their forms: every format is a form of one view on each surface it serves, written by that view or only read in for it. A format that a surface it serves has no view for is refused, and so is one named by two views of a surface. The views that name one format on different surfaces state one role between them, or none, because text read in a form has one role. Results are keyed by output address, `surface/view`, one entry per view, surfaces in this order and views in theirs.\n\nText is read as a view of the surface whose categories it carries. Recognition settles the facts first, and views never change what they are. It then decides the view among the views of that surface whose forms read those facts:\n\n- The one view with a form that writes the text exactly as given.\n- Failing that, the one view with a form that read every token in its own spelling.\n- Failing that, a role: among the views still tied (those with a form that writes the text exactly, else those with a form that read every token in its own spelling, else every view whose forms read the facts), when all are of one role, that role, with the role's default view when it is one of them.\n- Otherwise no view and no role.\n\nWhere a view is decided, recognition takes its corrections from a form of that view, so no correction points at another view's spelling. Text a form writes exactly is not corrected, whether or not one view is decided.\n\nText that carries the categories of more than one surface, in one form views of those surfaces share or in parts read in different forms, is read as no one view. Each surface's part of it is decided as a view on its own, as above, and takes its corrections from the view decided for it. The text's role is the one those parts agree on, counting only the parts that have a role: a part read as a view with no role, or with no role decided, leaves the role to the others.\n\nWhat the engine writes for a valid marking, on one surface or several, must read back as right as written: `inputWasValid` is true, nothing is corrected, and the same output writes the same text again.\n\nRecognition reports the view in `recognition.inputFormat`, its surface in `recognition.surface` and the role in `recognition.role`, each only when it is decided, and never the form the text happened to be read in.\n\nA result writes the surfaces its input was read on: those of the categories it asserted, before or after repair, together with the surface a request's `surface` field names and the surfaces of the view or format a request names as its input format. With none of those it writes the default scope's surface, so the default scope is always one of the surfaces listed here. A fact inferred afterwards adds no surface.\n\nWhen a request names no output, each surface the result writes is written in its default for the marking's role: the view its `default` names for that role, or the one view it names for every role. The role is the request's context role when it gives one. Otherwise it is the role recognition decides for the text, the one `recognition.role` reports. Text whose role is not decided has no role, and neither has a marking given as facts with no context role. A marking with no role is written as a whole. An aggregate's rollup is a whole and is written as one; the context role an aggregate request gives describes the parts it reads. This is the one rule for an unnamed output, and every operation follows it but a scan, which keeps a marking it finds in the view it was read as when that view writes the form it was read in, and writes each one in the output its `ScanResult.type` names. Wherever the list below says a surface writes its default, it is this default for the marking's role.\n\nWherever a request takes an output format, it names one output, and the result is that output alone. No other surface is written beside it, and it is written whether or not the result writes its surface otherwise:\n\n- `surface/view`. That surface writes that view, or its default when it declares no view by that id. A surface this list does not declare is refused, never guessed.\n- A view id, such as `full`. Every surface the result writes that declares that view writes it, and together they are the one output. When none of them declares it, it is the view by that id on the default scope's surface, else on the first surface in this list that declares it.\n- The id of a format that exactly one view names as one of its forms, written or only read. It stands for that view's `surface/view`.\n- A declared surface id. That surface writes its default.\n- The id of any other format, such as one that views on several surfaces name. That format writes the marking on its own.\n\nAn id is read in the order of this list, so a bare `x` that is a view of one surface and a form of another surface's view asks for view `x`, and a format one view names wins over a surface id spelled the same way. An id that is none of these is refused; it is never answered as though the request had named none.\n\nWhen the outputs a request writes are more than one, the first of them in surface order that writes every other one's scope beside its own is written alone, as one string: on its own surface it writes each category those scopes own, as the coverage it reports for its format says. The others would write the same facts again. When none does, each is written.\n\nWherever a request takes an input format, it names what the text is read as:\n\n- A view id. The text is read in the forms the views by that id write, each one's `format` and case formats, on every surface that declares one, and in no other format.\n- `surface/view`. The text is read in the forms that view writes only.\n- The id of a format. The text is read in that form alone.\n\nA form a view is only read in, one its `also_read_in` lists, is read when the request names no input format, or names that form by its own id. Naming the view does not read it: a view's written forms are how it spells a marking, and a form it is only read in is a spelling the scheme still tolerates, not one the view stands for.\n\nA view id wins over a format id spelled the same way here too, and any other id is refused. Whatever the request names, recognition reports the view the text was read as, decided as above among the views it allows.\n\nEach id in an address is percent-encoded the way `encodeURIComponent` encodes it, in requests and in result keys alike, so an id may hold a `/`. An address is split on its one literal `/` before its parts are decoded, and one with more than one literal `/` or a malformed escape is refused. Every field that carries an output address (the keys of `renders`, `RenderFormatLayout.id`, `FormatView.id`, `defaultRenderFormat` and the role defaults, `ScanResult.type`, `recognition.inputFormat`, `UnrepresentableOutput.output`) holds the same encoded string.\n\nAbsent, every format is an output under its own id and `default` picks one. The two are not combined.",
+                    "description": "Named outputs per surface. When declared, these are the scheme's outputs and `formats` is the library of their forms: every format is a form of one view on each surface it serves, written by that view or only read in for it. A format that a surface it serves has no view for is refused, and so is one named by two views of a surface. The views that name one format on different surfaces state one role between them, or none, because text read in a form has one role. Results are keyed by output address, `surface/view`, one entry per view, surfaces in this order and views in theirs.\n\nText is read as a view of the surface whose categories it carries. Recognition settles the facts first, and views never change what they are. It then decides the view among the views of that surface whose forms read those facts:\n\n- The one view with a form that writes the text exactly as given.\n- Failing that, the one view with a form that read every token in its own spelling.\n- Failing that, a role: among the views still tied (those with a form that writes the text exactly, else those with a form that read every token in its own spelling, else every view whose forms read the facts), when all are of one role, that role, with the role's default view when it is one of them.\n- Otherwise no view and no role.\n\nWhere a view is decided, recognition takes its corrections from a form of that view, so no correction points at another view's spelling. Text a form writes exactly is not corrected, whether or not one view is decided.\n\nText that carries the categories of more than one surface, in one form views of those surfaces share or in parts read in different forms, is read as no one view. Each surface's part of it is decided as a view on its own, as above, and takes its corrections from the view decided for it. The text's role is the one those parts agree on, counting only the parts that have a role: a part read as a view with no role, or with no role decided, leaves the role to the others.\n\nWhat the engine writes for a valid marking, on one surface or several, must read back as right as written: `inputWasValid` is true, nothing is corrected, and the same output writes the same text again.\n\nRecognition reports the view in `recognition.inputFormat`, its surface in `recognition.scope` and the role in `recognition.role`, each only when it is decided, and never the form the text happened to be read in.\n\nA result writes the surfaces its input was read on: those of the categories it asserted, before or after repair, together with the surface a request's `scope` field names and the surfaces of the view or format a request names as its input format. With none of those it writes the default scope's surface, so the default scope is always one of the surfaces listed here. A fact inferred afterwards adds no surface.\n\nWhen a request names no output, each surface the result writes is written in its default for the marking's role: the view its `default` names for that role, or the one view it names for every role. The role is the request's role when it gives one. Otherwise it is the role recognition decides for the text, the one `recognition.role` reports. Text whose role is not decided has no role, and neither has a marking given as facts with no role. A marking with no role is written as a whole. An aggregate's rollup is a whole and is written as one; the role an aggregate request gives describes the contributors it reads. This is the one rule for an unnamed output, and every operation follows it but a scan, which keeps a marking it finds in the view it was read as when that view writes the form it was read in, and writes each one in the output its `ScanResult.defaultOutputFormat` names. Wherever the list below says a surface writes its default, it is this default for the marking's role.\n\nWherever a request takes an output format, it names one output, and the result is that output alone. No other surface is written beside it, and it is written whether or not the result writes its surface otherwise:\n\n- `surface/view`. That surface writes that view, or its default when it declares no view by that id. A surface this list does not declare is refused, never guessed.\n- A view id, such as `full`. Every surface the result writes that declares that view writes it, and together they are the one output. When none of them declares it, it is the view by that id on the default scope's surface, else on the first surface in this list that declares it.\n- The id of a format that exactly one view names as one of its forms, written or only read. It stands for that view's `surface/view`.\n- A declared surface id. That surface writes its default.\n- The id of any other format, such as one that views on several surfaces name. That format writes the marking on its own.\n\nAn id is read in the order of this list, so a bare `x` that is a view of one surface and a form of another surface's view asks for view `x`, and a format one view names wins over a surface id spelled the same way. An id that is none of these is refused; it is never answered as though the request had named none.\n\nWhen the outputs a request writes are more than one, the first of them in surface order that writes every other one's scope beside its own is written alone, as one string: on its own surface it writes each category those scopes own, as the coverage it reports for its format says. The others would write the same facts again. When none does, each is written.\n\nWherever a request takes an input format, it names what the text is read as:\n\n- A view id. The text is read in the forms the views by that id write, each one's `format` and case formats, on every surface that declares one, and in no other format.\n- `surface/view`. The text is read in the forms that view writes only.\n- The id of a format. The text is read in that form alone.\n\nA form a view is only read in, one its `also_read_in` lists, is read when the request names no input format, or names that form by its own id. Naming the view does not read it: a view's written forms are how it spells a marking, and a form it is only read in is a spelling the scheme still tolerates, not one the view stands for.\n\nA view id wins over a format id spelled the same way here too, and any other id is refused. Whatever the request names, recognition reports the view the text was read as, decided as above among the views it allows.\n\nEach id in an address is percent-encoded the way `encodeURIComponent` encodes it, in requests and in result keys alike, so an id may hold a `/`. An address is split on its one literal `/` before its parts are decoded, and one with more than one literal `/` or a malformed escape is refused. Every field that carries an output address (the keys of `renders`, `RenderFormatLayout.id`, `FormatView.id`, `defaultOutputFormat` and the role defaults, `ScanResult.defaultOutputFormat`, `recognition.inputFormat`, `UnrepresentableOutput.output`) holds the same encoded string.\n\nAbsent, every format is an output under its own id and `default` picks one. The two are not combined.",
                     "items": { "$ref": "#/definitions/SurfaceOutputDoc" },
                     "minItems": 1,
                     "type": "array"
@@ -1967,6 +2104,109 @@
             },
             "required": ["when"],
             "type": "object"
+        },
+        "RequirementGroupDoc": {
+            "additionalProperties": false,
+            "description": "The same condition operators as a rule, without role tests at any depth.",
+            "properties": {
+                "all": {
+                    "description": "Every test holds.",
+                    "items": { "$ref": "#/definitions/RequirementTestDoc" },
+                    "type": "array"
+                },
+                "any": {
+                    "description": "At least one test holds.",
+                    "items": { "$ref": "#/definitions/RequirementTestDoc" },
+                    "type": "array"
+                },
+                "category": {
+                    "description": "Category-shorthand: any concept in this category triggers the rule.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "none": {
+                    "description": "No test holds.",
+                    "items": { "$ref": "#/definitions/RequirementTestDoc" },
+                    "type": "array"
+                },
+                "quantifier": {
+                    "$ref": "#/definitions/RuleContributorQuantifier",
+                    "description": "Combine contributor results using any, all (default), or none. Valid only with target: contributors. A missing or empty contributor set never satisfies the block, including when quantifier is all or none."
+                },
+                "scope": {
+                    "description": "Restrict the contexts in which this `when` block applies. Recognized context names include `'render'` and `'suggest'`. Omit (or use the array form of `when:`) to apply in every context.",
+                    "items": { "type": "string" },
+                    "type": "array"
+                },
+                "target": {
+                    "const": "contributors",
+                    "description": "Evaluate the complete boolean expression separately for each contributor.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "RequirementPredicateDoc": {
+            "additionalProperties": false,
+            "description": "A test of facts. The requirement specifies which role it applies to.",
+            "properties": {
+                "category": {
+                    "description": "Category ID to evaluate against.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "has": {
+                    "description": "Shorthand: equivalent to `operator: has_concept, value: <concept-id>`.",
+                    "type": "string"
+                },
+                "is": {
+                    "description": "Combined operator+value shorthand (e.g. `'has_content'`, `'count_eq 1'`).",
+                    "type": "string"
+                },
+                "operator": {
+                    "$ref": "#/definitions/ConditionOperator",
+                    "description": "Explicit operator (used when `is`/`has` is not a fit)."
+                },
+                "target": {
+                    "$ref": "#/definitions/RuleConditionTarget",
+                    "description": "Which assertion set to evaluate: 'self' (default), 'whole' (the whole a part is read with; needs the scheme's part block), or 'contributors' (every set that fed an aggregate; the condition holds only when all of them satisfy it)."
+                },
+                "value": {
+                    "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.",
+                    "type": ["string", "number"]
+                }
+            },
+            "type": "object"
+        },
+        "RequirementTestDoc": {
+            "anyOf": [
+                { "$ref": "#/definitions/RequirementPredicateDoc" },
+                { "$ref": "#/definitions/NamedConditionRefDoc" },
+                { "$ref": "#/definitions/RequirementGroupDoc" }
+            ],
+            "description": "One test in a requirement's condition."
+        },
+        "RequirementWhenDoc": {
+            "anyOf": [
+                { "type": "string" },
+                {
+                    "items": {
+                        "anyOf": [
+                            { "type": "string" },
+                            { "$ref": "#/definitions/RequirementTestDoc" }
+                        ]
+                    },
+                    "type": "array"
+                },
+                { "$ref": "#/definitions/RequirementTestDoc" }
+            ],
+            "description": "A condition on the whole's facts, including its contributors when supplied."
         },
         "RoleRequirementDoc": {
             "anyOf": [
@@ -2230,8 +2470,8 @@
             "type": "string"
         },
         "RuleConditionTarget": {
-            "description": "Assertion set a rule condition is evaluated against.\n\n- `'self'` (default): the assertions currently under evaluation.\n- `'context'`: the assertions of the whole marking this one is part of. Such a condition has an answer only when the part has a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the condition is unresolved, and so is any `all`, `any` or `none` around it whose answer depends on it. A rule whose `when` is unresolved never fires, changes no value, reports no error and offers no fix; a check rule (`require`, `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the marking already meets still passes, and any other unresolved rule gives the part the `_whole_unverified` notice. A part's stand-in for its whole's values is not left open this way: without a verified whole it is a `_stand_in_requires_whole` error. See `ProcessingContext.partOf`.\n- `'contributors'`: each contributing assertion set that went into an aggregate, evaluated separately. The condition holds only when EVERY contributor satisfies it, and it is never satisfied outside aggregation, where there are no contributors to inspect. Use it to describe what must be true of every part of a document, which the merged set can no longer answer once the parts have been collapsed into one.",
-            "enum": ["self", "context", "contributors"],
+            "description": "Assertion set a rule condition is evaluated against.\n\n- `'self'` (default): the assertions currently under evaluation.\n- `'whole'`: the assertions of the whole marking this one is part of. Such a condition has an answer only when the part has a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the condition is unresolved, and so is any `all`, `any` or `none` around it whose answer depends on it. A rule whose `when` is unresolved never fires, changes no value, reports no error and offers no fix; a check rule (`require`, `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the marking already meets still passes, and any other unresolved rule gives the part the `whole-unverified` notice. A part's stand-in for its whole's values is not left open this way: without a verified whole it is a `stand-in-requires-whole` error. See `MarkingDocument.whole`.\n- `'contributors'`: each contributing assertion set that went into an aggregate, evaluated separately. The condition holds only when EVERY contributor satisfies it, and it is never satisfied outside aggregation, where there are no contributors to inspect. Use it to describe what must be true of every part of a document, which the merged set can no longer answer once the parts have been collapsed into one.",
+            "enum": ["self", "whole", "contributors"],
             "type": "string"
         },
         "RuleContributorQuantifier": {
@@ -2282,7 +2522,7 @@
                 },
                 "layer": {
                     "$ref": "#/definitions/LayerBlockDoc",
-                    "description": "The scheme family's layer payload. Required when `type: 'layer'`, forbidden otherwise."
+                    "description": "Required only for `type: layer` and forbidden otherwise."
                 },
                 "marking": {
                     "description": "The whole marking of this scheme document, written in the scheme `marking_scheme` names. Every `marking` on an element of this document is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A scheme summary reports it unchanged for display.",
@@ -2318,6 +2558,12 @@
                 "render": {
                     "$ref": "#/definitions/RenderConfigDoc",
                     "description": "Render configuration."
+                },
+                "requirements": {
+                    "description": "Required categories for markings, wholes and documents. Each entry names the categories it requires with either `all_of` or `any_of`.",
+                    "items": { "$ref": "#/definitions/CategoryRequirementDoc" },
+                    "minItems": 1,
+                    "type": "array"
                 },
                 "rollup_pipelines": {
                     "description": "Rollup pipelines for categories with `rollup: pipeline`.",
@@ -2361,7 +2607,7 @@
                     "type": "string"
                 },
                 "type": {
-                    "description": "What kind of document this is. Absent means `'scheme'`.\n\nThe single discriminator for layer-ness: `type: 'layer'` requires the `layer` block and `type: 'scheme'` forbids it, both enforced at load.\n\nEvery layerable family wears this same envelope; see `LayerBinding`.",
+                    "description": "Defaults to `scheme`. Set `layer` to extend a base scheme.",
                     "enum": ["scheme", "layer"],
                     "type": "string"
                 },
@@ -2375,7 +2621,7 @@
                 },
                 "vocabulary": {
                     "$ref": "#/definitions/VocabularyDoc",
-                    "description": "Display words consulted by runtime UI components. Same shape and chokepoint as guide's and access's own top-level `vocabulary` block: an open map from a term key to a `{ singular, plural }` pair; a term with only `singular` takes `singular` with an `s` as its plural. Reserved scheme keys are `handbook`, which renames the scheme's reference surface, and `marking`, the word a document written in this scheme labels its `marking` fields with (a host shows \"Marking\" when the marking scheme declares none). A role's words are its block's `called`, so `whole` and `part` are not vocabulary keys. For example: `{ handbook: { singular: \"Register\" }, marking: { singular: \"label\" } }`."
+                    "description": "Display terms keyed by name. Each declares `singular` and an optional `plural`, which defaults to the singular followed by `s`. `handbook` names the scheme reference and `marking` labels marking fields (default `Marking`). Use `whole.called` and `part.called` for roles. Example: `{ handbook: { singular: \"Register\" }, marking: { singular: \"label\" } }`."
                 },
                 "whole": {
                     "$ref": "#/definitions/WholeBlockDoc",
@@ -2520,7 +2766,7 @@
                     "type": "string"
                 },
                 "id": {
-                    "description": "Unique rule identifier within the scheme. An id that begins with `_` is refused: the engine keeps that prefix for its own ids, the ones it reports its own errors under as `constraintId` and writes as `sourceRule` on assertions its structure added.",
+                    "description": "Unique rule identifier within the scheme. The prefix `_` is reserved.",
                     "minLength": 1,
                     "pattern": "^[^_]",
                     "type": "string"
@@ -2953,7 +3199,7 @@
         },
         "WholeBlockDoc": {
             "additionalProperties": false,
-            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer inherits omitted fields. It appends `required_categories` to the inherited requirements and replaces other fields it states. Its `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal.",
+            "description": "What a scheme says about its wholes. Every scheme has wholes: a marking that is not read as a part is a whole. Leaving the block out means a whole is called \"whole\", is read in no listed format, and is never required.\n\nA layer inherits omitted fields and replaces the fields it states. Its `required` may stay the same or require more than the stack below it (`false`, then `{ when }`, then `true`), never less. Two conditional requirements are the same only when they are equal.",
             "properties": {
                 "called": {
                     "$ref": "#/definitions/RoleTermDoc",
@@ -2972,43 +3218,8 @@
                 "required": {
                     "$ref": "#/definitions/RoleRequirementDoc",
                     "description": "Whether a document needs a whole marking: `true`, `false` (the default) or `{ when }`, which may test `{ present: part }`. While it holds, a document with no whole is flagged."
-                },
-                "required_categories": {
-                    "description": "Conditions that require categories on a whole across all surfaces. Every matching entry applies, even when the caller selects a single surface. These conditions do not require a document to have a whole.",
-                    "items": {
-                        "$ref": "#/definitions/WholeCategoryRequirementDoc"
-                    },
-                    "minItems": 1,
-                    "type": "array"
                 }
             },
-            "type": "object"
-        },
-        "WholeCategoryRequirementDoc": {
-            "additionalProperties": false,
-            "description": "Categories the whole marking must carry while a condition holds.",
-            "properties": {
-                "categories": {
-                    "description": "Distinct category ids. The whole needs a concept in each one.",
-                    "items": { "minLength": 1, "type": "string" },
-                    "minItems": 1,
-                    "type": "array",
-                    "uniqueItems": true
-                },
-                "document_only": {
-                    "description": "Require these fields of a document's whole, not of every whole: when a whole is judged with its document's parts, and in a document audit, where any whole occurrence of the document may carry them. Omitted, they apply to every whole.",
-                    "type": "boolean"
-                },
-                "documentation": {
-                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
-                    "type": "string"
-                },
-                "when": {
-                    "$ref": "#/definitions/WhenDoc",
-                    "description": "Test the whole's facts and any contributing parts using the condition syntax of `whole.required.when`, including named conditions. A presence test belongs only on a role requirement."
-                }
-            },
-            "required": ["categories", "when"],
             "type": "object"
         }
     },

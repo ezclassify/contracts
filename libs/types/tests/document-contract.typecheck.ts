@@ -1,12 +1,7 @@
 import { expectTypeOf } from 'vitest';
 import type {
-    AccessComparisonResult,
     AccessDecision,
-    AccessOperand,
-    AccessOperandSource,
     AccessRequirementsDescription,
-    AccessRequirementsInput,
-    AccessRuleActivation,
     AccessRuleDescription,
     AccessRuleResult,
     AggregateExplanation,
@@ -16,20 +11,22 @@ import type {
     AssertionSupport,
     AssessmentLimitation,
     Change,
+    CheckCoverageResult,
     ConceptColor,
     ConceptModernization,
     ContentEvidenceSpan,
+    ContextDocumentAuditResult,
+    ContextDocumentDecisionResult,
     ContextOperationResult,
     ContextResolution,
-    CoverageReport,
     DecisionProposalOrigin,
+    DisplayedAssertion,
     DocumentAssessmentInput,
     DocumentAuditReport,
     DocumentDecisionInput,
     DocumentDecisionResult,
-    DocumentPassage,
     DocumentGuideAssessment,
-    DocumentInputErrorDetail,
+    DocumentPassage,
     DocumentResponseCounts,
     DocumentResponseProfile,
     DocumentResponseProjection,
@@ -44,7 +41,6 @@ import type {
     GuideCompiledResult,
     GuideComputedRule,
     GuideContentEvaluation,
-    GuideContentExclusion,
     GuideDecisionRecord,
     GuideDecisionResult,
     GuideDeterminationInput,
@@ -53,9 +49,15 @@ import type {
     GuideFactReference,
     GuideFindingDetermination,
     GuideNomination,
+    GuideRule,
     GuideRuleOutcome,
-    GuideScopeCoverage,
+    GuideScanResult,
+    GuideScanSpan,
+    GuideSearchResult,
+    GuideSelection,
     GuideSummary,
+    GuideTargetResult,
+    GuideUnitCoverage,
     GuideUnitEvaluation,
     ManualGuideSelection,
     ManualGuideSelectionInput,
@@ -63,6 +65,7 @@ import type {
     RecognitionResult,
     RenderedSurface,
     RuleReference,
+    TextSpan,
     ValidateResult,
     ValidationError,
     Vocabulary,
@@ -109,18 +112,6 @@ expectTypeOf<AssessmentLimitation>().toEqualTypeOf<{
     scope?: string;
     reason: string;
 }>();
-expectTypeOf<DocumentInputErrorDetail>().toEqualTypeOf<
-    | 'empty-document'
-    | 'invalid-unicode'
-    | 'conflicting-guide-determination'
-    | 'conflicting-manual-selection'
-    | 'manual-selection-duplicates-finding'
-    | 'stale-manual-selection'
-    | 'unknown-finding'
-    | 'invalid-document-date'
-    | 'invalid-actor'
-    | 'invalid-reason'
->();
 expectTypeOf<DocumentResponseProfile>().toEqualTypeOf<
     'summary' | 'standard' | 'full'
 >();
@@ -144,7 +135,16 @@ expectTypeOf<ContextResolution>().toEqualTypeOf<{
 expectTypeOf<ContextOperationResult<string>>().toEqualTypeOf<{
     resolution: ContextResolution;
     result: string;
-    responseProjection?: DocumentResponseProjection;
+}>();
+expectTypeOf<ContextDocumentAuditResult>().toEqualTypeOf<{
+    resolution: ContextResolution;
+    result: DocumentAuditReport;
+    responseProjection: DocumentResponseProjection;
+}>();
+expectTypeOf<ContextDocumentDecisionResult>().toEqualTypeOf<{
+    resolution: ContextResolution;
+    result: DocumentDecisionResult;
+    responseProjection: DocumentResponseProjection;
 }>();
 
 expectTypeOf<DecisionProposalOrigin>().toEqualTypeOf<
@@ -160,7 +160,6 @@ expectTypeOf<GuideActor>().toEqualTypeOf<{ id: string; name: string }>();
 expectTypeOf<DocumentPassage>().toEqualTypeOf<{
     start: number;
     end: number;
-    offsetEncoding: 'utf-8-bytes';
     text?: string;
 }>();
 expectTypeOf<ManualGuideSelectionInput>().toEqualTypeOf<{
@@ -195,13 +194,15 @@ expectTypeOf<GuideNomination>().toEqualTypeOf<{
     evidence: ContentEvidenceSpan[];
     proposedAssertions: AssertionReference[];
     proposedRendered: string;
-    scopeId: string;
+    displayColor?: ConceptColor;
+    unitId: string;
     covered: boolean;
 }>();
 expectTypeOf<RenderedSurface>().toEqualTypeOf<{
-    scopeId: string;
+    scope: string;
     label: string;
     rendered: string;
+    displayColor?: ConceptColor;
     valid: boolean;
     errors: ValidationError[];
 }>();
@@ -217,6 +218,34 @@ expectTypeOf<GuideCompiledDetail>().toEqualTypeOf<{
     evaluation: EvaluationResult;
     process: ValidateResult;
 }>();
+expectTypeOf<GuideSelection>().toEqualTypeOf<{
+    guideId: string;
+    ruleIds: string[];
+}>();
+expectTypeOf<GuideRule['rule']>().toEqualTypeOf<RuleReference>();
+expectTypeOf<GuideScanResult>().toMatchTypeOf<GuideRule>();
+expectTypeOf<GuideSearchResult>().toMatchTypeOf<GuideRule>();
+expectTypeOf<GuideRuleOutcome['concepts']>().toEqualTypeOf<
+    AssertionReference[] | undefined
+>();
+expectTypeOf<GuideScanSpan>().toEqualTypeOf<{
+    span: TextSpan;
+    label?: string;
+}>();
+expectTypeOf<GuideTargetResult>().toEqualTypeOf<{
+    scheme: ArtifactReference;
+    effectiveMarkings: string[];
+    rendered: string;
+    displayColor?: ConceptColor;
+    explanations?: AggregateExplanation[];
+}>();
+expectTypeOf<EvaluationResult>().toEqualTypeOf<{
+    selectedRules: GuideRule[];
+    activeComputedRules: GuideRule[];
+    targets: GuideTargetResult[];
+    breakdown: GuideBreakdownEntry[];
+    contributingBreakdown: GuideBreakdownEntry[];
+}>();
 expectTypeOf<GuideBreakdownEntry>().toEqualTypeOf<{
     rule: RuleReference;
     outcome: GuideRuleOutcome;
@@ -228,6 +257,7 @@ expectTypeOf<GuideCompiledResult>().toEqualTypeOf<{
     explanations?: AggregateExplanation[];
     assertions: Assertion[];
     rendered: string;
+    displayColor?: ConceptColor;
     valid: boolean;
     errors: ValidationError[];
     warnings: Warning[];
@@ -240,21 +270,14 @@ expectTypeOf<GuideCompiledResult>().toEqualTypeOf<{
     detail?: GuideCompiledDetail;
 }>();
 expectTypeOf<GuideEvaluationUnitInput>().toEqualTypeOf<{
-    scopeId: string;
+    unitId: string;
     start: number;
     end: number;
-    offsetEncoding: 'utf-8-bytes';
-}>();
-expectTypeOf<GuideContentExclusion>().toEqualTypeOf<{
-    start: number;
-    end: number;
-    offsetEncoding: 'utf-8-bytes';
 }>();
 expectTypeOf<GuideUnitEvaluation>().toEqualTypeOf<{
-    scopeId: string;
+    unitId: string;
     start: number;
     end: number;
-    offsetEncoding: 'utf-8-bytes';
     determined: GuideCompiledResult | null;
     projected: GuideCompiledResult | null;
 }>();
@@ -277,10 +300,10 @@ expectTypeOf<GuideCompilationStatus>().toEqualTypeOf<
     | 'determined-sufficient'
     | 'determined-insufficient'
 >();
-expectTypeOf<GuideScopeCoverage>().toEqualTypeOf<{
-    scopeId: string;
-    determinedCoverage: CoverageReport | null;
-    projectedCoverage: CoverageReport | null;
+expectTypeOf<GuideUnitCoverage>().toEqualTypeOf<{
+    unitId: string;
+    determinedCoverage: CheckCoverageResult | null;
+    projectedCoverage: CheckCoverageResult | null;
 }>();
 expectTypeOf<GuideSummary>().toEqualTypeOf<{
     kind: ArtifactReference['kind'];
@@ -302,54 +325,39 @@ expectTypeOf<DocumentGuideAssessment>().toEqualTypeOf<{
     rejectedCount: number;
     evidenceSpanCount: number;
     evaluation?: GuideContentEvaluation;
-    unitCoverage: GuideScopeCoverage[];
+    unitCoverage: GuideUnitCoverage[];
     determinedRequiredWhole: GuideCompiledResult | null;
     projectedRequiredWhole: GuideCompiledResult | null;
-    determinedWholeCoverage: CoverageReport | null;
-    projectedWholeCoverage: CoverageReport | null;
+    determinedWholeCoverage: CheckCoverageResult | null;
+    projectedWholeCoverage: CheckCoverageResult | null;
 }>();
 
-expectTypeOf<AccessOperandSource>().toEqualTypeOf<
-    'subject' | 'context' | 'assertion' | 'literal'
+expectTypeOf<AccessRuleResult>().toEqualTypeOf<
+    {
+        rule: RuleReference;
+        name: string;
+        modernizedFrom?: ConceptModernization[];
+    } & (
+        | { outcome: 'denied'; reason: string }
+        | { outcome: 'granted' | 'not-applicable'; reason?: string }
+    )
 >();
-expectTypeOf<AccessOperand>().toEqualTypeOf<{
-    source: AccessOperandSource;
-    path?: string;
-    categoryId?: string;
-    assertions?: AssertionReference[];
-    value?: unknown;
-}>();
-expectTypeOf<AccessRuleActivation>().toEqualTypeOf<{
-    matched: boolean;
-    assertions: AssertionReference[];
-    contextPaths: string[];
-}>();
-expectTypeOf<AccessComparisonResult>().toEqualTypeOf<{
-    left: AccessOperand;
-    operator: string;
-    right: AccessOperand;
-    matched: boolean;
-    missing?: unknown[];
-}>();
-expectTypeOf<AccessRuleResult>().toEqualTypeOf<{
-    ruleIndex: number;
-    name: string;
-    granted: boolean;
-    skipped: boolean;
-    reason?: string;
-    activation: AccessRuleActivation;
-    comparisons: AccessComparisonResult[];
-    rule: RuleReference;
-    modernizedFrom?: ConceptModernization[];
-}>();
+declare const accessRule: RuleReference;
+// @ts-expect-error A denial must explain why access was refused.
+const unexplained: AccessRuleResult = {
+    rule: accessRule,
+    name: 'Check',
+    outcome: 'denied',
+};
+void unexplained;
 expectTypeOf<AccessDecision>().toEqualTypeOf<{
     granted: boolean;
     rules: AccessRuleResult[];
     warnings: Warning[];
 }>();
-expectTypeOf<AccessRequirementsInput>().toEqualTypeOf<{
-    marking?: string;
-    assertions?: Assertion[];
+expectTypeOf<DisplayedAssertion>().toEqualTypeOf<{
+    assertion: Assertion;
+    display: string;
 }>();
 expectTypeOf<AccessRuleDescription>().toEqualTypeOf<{
     rule: RuleReference;
@@ -365,8 +373,8 @@ expectTypeOf<AccessRuleDescription>().toEqualTypeOf<{
 }>();
 expectTypeOf<AccessRequirementsDescription>().toEqualTypeOf<{
     marking?: string;
-    assertions: Assertion[];
-    assertionDisplays: string[];
+    displayColor?: ConceptColor;
+    assertions: DisplayedAssertion[];
     access: ArtifactReference;
     scheme: ArtifactReference;
     appliedRules: RuleReference[];
@@ -393,10 +401,9 @@ expectTypeOf<MarkingValidation>().toEqualTypeOf<{
     displayColor?: ConceptColor;
 }>();
 expectTypeOf<DocumentUnmarkedSpan>().toEqualTypeOf<{
-    scopeId: string;
+    unitId: string;
     start: number;
     end: number;
-    offsetEncoding: 'utf-8-bytes';
     text?: string;
 }>();
 expectTypeOf<DocumentAuditReport>().toEqualTypeOf<{
@@ -408,16 +415,14 @@ expectTypeOf<DocumentAuditReport>().toEqualTypeOf<{
     whole: string | null;
     wholes: Array<{
         surfaces?: Array<{
-            surface: string;
+            scope: string;
             marking: string;
             start: number;
             end: number;
-            offsetEncoding: 'utf-8-bytes';
         }>;
         marking: string;
         start: number;
         end: number;
-        offsetEncoding: 'utf-8-bytes';
     }>;
     wholeValidation: MarkingValidation | null;
     parts: Array<{
@@ -425,11 +430,10 @@ expectTypeOf<DocumentAuditReport>().toEqualTypeOf<{
         text?: string;
         start: number;
         end: number;
-        offsetEncoding: 'utf-8-bytes';
-        scopeId: string;
+        unitId: string;
         validation: MarkingValidation;
     }>;
-    wholeCoversParts: CoverageReport | null;
+    wholeCoversParts: CheckCoverageResult | null;
     unmarkedSpans: DocumentUnmarkedSpan[];
     proceduralFlags: string[];
     overallVerdict:
@@ -479,6 +483,7 @@ expectTypeOf<GuideDecisionRecord>().toEqualTypeOf<{
 }>();
 expectTypeOf<GuideDecisionResult>().toEqualTypeOf<{
     rendered: string;
+    displayColor?: ConceptColor;
     assertions: AssertionReference[];
     surfaces: RenderedSurface[];
     basis: GuideBasis[];
@@ -534,7 +539,7 @@ const ruleWithoutDigest: RuleReference = { artifact, ruleId: 'rule' };
 const invalidOffset: ContentEvidenceSpan = {
     start: 0,
     end: 1,
-    // @ts-expect-error Evidence offsets use the frozen UTF-8 byte encoding.
+    // @ts-expect-error Evidence offsets use the UTF-8 byte encoding.
     offsetEncoding: 'utf-16',
     rule,
 };

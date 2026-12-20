@@ -3,7 +3,7 @@ import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeSuggestForCategoriesResult,
-    CtxSchemeSuggestForCategoriesRequestBody,
+    ContextSchemeSuggestForCategoriesRequest,
 } from '../wire.js';
 
 /**
@@ -12,7 +12,7 @@ import type {
  * wire name of the adapter's `suggestForCategories`.
  */
 export const decl: RouteDecl<
-    CtxSchemeSuggestForCategoriesRequestBody,
+    ContextSchemeSuggestForCategoriesRequest,
     ContextSchemeSuggestForCategoriesResult
 > = {
     operationId: 'ctxSchemeSuggestForCategories',
@@ -20,7 +20,7 @@ export const decl: RouteDecl<
     path: '/v1/ctx/:ctxId/:version/scheme/suggest-for-categories',
     summary: 'Suggest completions for several categories in a context',
     description:
-        'Returns the suggestion result for each requested category within the context\'s composed scheme, keyed by category id, each computed as if that category\'s own assertions were not present. The map is the same one a process request that names `suggestFor` returns in `suggestionsFor`. Each result carries the options only; whether the marking stands is what validate and process answer. An unknown category id is refused. The :version segment may be omitted to default to "latest".',
+        'Returns alternatives keyed by category id, as in `suggestionsFor` on a process result. The engine checks establishing requirements on the settled marking before computing replacements. An unknown category id is refused. Omit :version to use the latest version.',
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [schemeSelector],
@@ -35,9 +35,16 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeSuggestForCategoriesRequestBody' },
+    requestSchema: { ref: 'ContextSchemeSuggestForCategoriesRequest' },
     requestExample: {
-        assertions: [{ categoryId: 'level', conceptId: 'level-high' }],
+        assertions: [
+            {
+                categoryId: 'level',
+                conceptId: 'level-high',
+                confidence: 'certain',
+                source: 'user',
+            },
+        ],
         categoryIds: ['level', 'audience'],
     },
     responseDescription: 'Suggestion results keyed by category id',

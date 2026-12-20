@@ -607,6 +607,9 @@ describe('cache conformance plans', () => {
     it('replay the runtime constant denial as the denial-404 response', () => {
         const denial = casesById.get(document.denialCase);
         expect(denial?.response.status).toBe(404);
-        expect(denial?.response.body).toEqual({ error: 'not_found' });
+        expect(denial?.response.body).toEqual({
+            code: 'NOT_FOUND',
+            message: 'Not found.',
+        });
     });
 });

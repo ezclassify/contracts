@@ -1,21 +1,15 @@
-# F14a: exclusivity claimed from a category the fields do not write.
-#
-# EXPECTS plan/duplicate-attribute.
-#
-# This is F14 with one line added to each concept: an unrelated membership in a
-# single-valued category that this format never writes. The fields still bind
-# `dates`, which holds several at once, so both can be asserted, both fire, and
-# the element carries `effectiveDate` twice.
-#
-# The proof has to run against the category the field itself writes. A concept
-# belongs to as many categories as its author put it in, and a cardinality on
-# one of the others says nothing about the reading this format produces.
 scheme:
   id: p1-f14a
   version: 1.0.0
   name: 'F14a: exclusivity from an unwritten category'
+  documentation: >-
+    Exclusivity in an unrelated category cannot prevent both fields from writing the same
+    attribute.
   default_scope: marking
   scopes: [{ id: marking, label: Marking }]
+  requirements:
+    - id: dates-required
+      all_of: [dates]
   data:
     categories:
       - id: kind
@@ -25,7 +19,6 @@ scheme:
       - id: dates
         label: Dates
         rollup: union
-        required: true
     concepts:
       - id: REVIEW_DATE
         name: Review date

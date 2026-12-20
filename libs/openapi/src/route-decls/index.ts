@@ -87,7 +87,7 @@ export type {
     RouteDecl,
     HttpMethod,
     ErrorRef,
-    ErrorResponse,
+    RouteErrorResponse,
     QueryParam,
     BodySchema,
 } from './types.js';

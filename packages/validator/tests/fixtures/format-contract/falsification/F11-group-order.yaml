@@ -1,23 +1,20 @@
-# F11: an origin group written canonically and read in either order.
-#
-# The group says the two fields are one phrase and what goes between them. That
-# is enough for a reader to accept the reversed order and report it as a
-# correction; it does not need a second declaration saying the order may also be
-# the other way round, and it does not need a pattern guessing at what an origin
-# code looks like. Origins are vocabulary, and the field names the category that
-# holds them.
 scheme:
   id: p1-f11
   version: 1.0.0
   name: 'F11: group order'
+  documentation: >-
+    The owner and level can appear in either order on input. The origin phrase places the
+    owner first.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
+  requirements:
+    - id: owner-required
+      all_of: [owner]
   data:
     categories:
       - id: owner
         label: Owner
         rollup: union
-        required: true
       - id: level
         label: Level
         rollup: max

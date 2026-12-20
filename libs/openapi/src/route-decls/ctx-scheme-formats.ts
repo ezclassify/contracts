@@ -9,7 +9,7 @@ export const decl: RouteDecl<undefined, FormatView[]> = {
     path: '/v1/ctx/:ctxId/:version/scheme/formats',
     summary: 'Get the scheme render formats in a context',
     description:
-        "Lists the formats the context's composed scheme writes as format views: each format's id, the surface it writes, its resolved layout, and how its text is framed, the same shape a local engine's scheme view carries. Not the field trees, which stay server-side. The :version segment may be omitted to default to \"latest\"; the resolved version is returned in the X-EzClassify-Resolved-Version response header.",
+        "Lists the formats the context's composed scheme writes as format views: each format's id, the scope it writes, its resolved layout, and how its text is framed, the same shape a local engine's scheme view carries. Not the field trees, which stay server-side. The :version segment may be omitted to default to \"latest\"; the resolved version is returned in the X-EzClassify-Resolved-Version response header.",
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [

@@ -1,29 +1,21 @@
-# F05: a free-text value that can contain the syntax framing it.
-#
-# EXPECTS plan/unframable-value, as a WARNING.
-#
-# A block format puts each field on its own line. A citation containing a
-# newline, followed by text that looks like the next field, would be written out
-# and read back as two fields. Plain text has no escape, so for such a value
-# there is no spelling that survives the round trip.
-#
-# The document is valid. Most citations are fine, and the ones that are not are
-# an unrepresentable-value result at run time, reported against the value that
-# caused it. Refusing the document here would be refusing a scheme most of whose
-# values write back correctly.
 scheme:
   id: p1-f05
   version: 1.0.0
   name: 'F05: unframable value'
+  documentation: >-
+    A line break inside a citation can make part of the citation look like a separate
+    reason.
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
+  requirements:
+    - id: source-required
+      all_of: [source]
   data:
     categories:
       - id: source
         label: Source
         rollup: first
         single: true
-        required: true
       - id: reason
         label: Reason
         rollup: union

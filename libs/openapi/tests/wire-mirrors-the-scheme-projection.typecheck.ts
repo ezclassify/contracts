@@ -3,10 +3,7 @@ import type { SchemeMetaView, SchemePublicView } from '@ezclassify/types';
 // The loaded scheme shapes are internal to the engine, and the projection this
 // file pins is exactly the point where they meet the wire.
 import type { Scheme } from '@ezclassify/types/internal';
-import type {
-    SchemeScopesResponseBody,
-    SchemeSummaryResponseBody,
-} from '../src/wire.js';
+import type { SchemeScopes, SchemeSummary } from '../src/wire.js';
 import type { decl as categoriesDecl } from '../src/route-decls/ctx-scheme-categories.js';
 import type { decl as conceptsDecl } from '../src/route-decls/ctx-scheme-concepts.js';
 import type { decl as formatsDecl } from '../src/route-decls/ctx-scheme-formats.js';
@@ -45,10 +42,10 @@ type Flatten<T> = { [K in keyof T]: T[K] };
 
 // The three render defaults are pinned against the meta view rather than
 // against `Scheme`. For a scheme that declares `render.surfaces`,
-// `Scheme.defaultRenderFormat` is absent and all three are resolved the way
+// `Scheme.defaultOutputFormat` is absent and all three are resolved the way
 // `getSchemeMeta` resolves them, so the meta view is the shape the summary
 // carries.
-expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
+expectTypeOf<SchemeSummary>().toEqualTypeOf<
     Flatten<
         Pick<
             Scheme,
@@ -63,7 +60,7 @@ expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
             | 'roleAware'
             | 'vocabulary'
             | 'referenceSurfaceLabel'
-            | 'contextFormats'
+            | 'roleFormats'
             | 'embeddedMarking'
             | 'defaultScope'
             | 'scopeLabel'
@@ -74,9 +71,9 @@ expectTypeOf<SchemeSummaryResponseBody>().toEqualTypeOf<
             > &
             Pick<
                 SchemeMetaView,
-                | 'defaultRenderFormat'
-                | 'defaultPartRenderFormat'
-                | 'defaultWholeRenderFormat'
+                | 'defaultOutputFormat'
+                | 'defaultPartOutputFormat'
+                | 'defaultWholeOutputFormat'
             >
     >
 >();
@@ -114,6 +111,4 @@ expectTypeOf<
  * The scopes resource returns the scheme's own `scopes` array, empty when it
  * declares none.
  */
-expectTypeOf<SchemeScopesResponseBody>().toEqualTypeOf<
-    NonNullable<Scheme['scopes']>
->();
+expectTypeOf<SchemeScopes>().toEqualTypeOf<NonNullable<Scheme['scopes']>>();

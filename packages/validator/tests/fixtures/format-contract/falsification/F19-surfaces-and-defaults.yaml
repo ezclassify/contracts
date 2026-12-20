@@ -1,12 +1,10 @@
-# F19: whole and part roles and an authority surface.
-#
-# Three formats, three surfaces, one scheme. Every format names the surface it
-# writes, so validity is asked of the surface the input actually is rather than
-# of the marking as a whole.
 scheme:
   id: p1-f19
   version: 1.0.0
   name: 'F19: surfaces and defaults'
+  documentation: >-
+    A whole carries its level in the banner. A part carries its level in parentheses. The
+    authority block has a separate line for the source.
   default_scope: banner
   scopes:
     - { id: banner, label: Banner }
@@ -18,13 +16,15 @@ scheme:
     read_in: [portion]
     read_with_whole: true
     required: true
+  requirements:
+    - id: level-required
+      all_of: [level]
   data:
     categories:
       - id: level
         label: Level
         rollup: max
         single: true
-        required: true
         default_concept: LEVEL_OPEN
       - id: source
         label: Source

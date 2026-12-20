@@ -38,10 +38,11 @@ var require_ucs2length = __commonJS({
 // guide.validator.mjs
 var validate = validate20;
 var guide_validator_default = validate20;
-var schema31 = { "$defs": { "character_window": { "additionalProperties": false, "description": "Proximity measured in characters.", "properties": { "chars": { "description": "The largest distance allowed between two spans, counted in characters (UTF-16 code units) between their nearest edges. Spans that touch or overlap are 0 apart.", "minimum": 0, "type": "integer" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" } }, "required": ["chars"], "type": "object" }, "concept_ref": { "additionalProperties": false, "description": "A concept in one of the guide's target schemes, as a rule's outcome names it.", "properties": { "category": { "description": "The category id, required when the concept belongs to several.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The concept id. It exists in one of the guide's target schemes.", "minLength": 1, "type": "string" }, "value": { "description": "The value, for a text-input concept such as a country code.", "type": "string" } }, "required": ["id"], "type": "object" }, "guide_category": { "additionalProperties": false, "description": "A section that groups a guide's rules in the UI.", "properties": { "description": { "description": "Description shown below the heading.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Unique identifier within the guide.", "minLength": 1, "type": "string" }, "label": { "description": "Display label for the section heading.", "minLength": 1, "type": "string" } }, "required": ["id", "label"], "type": "object" }, "guide_duration": { "anyOf": [{ "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "years": { "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.", "minimum": 1, "type": "integer" } }, "required": ["years"], "type": "object" }, { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "until": { "description": "A fixed date, a real calendar date as YYYY-MM-DD.", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "type": "string" } }, "required": ["until"], "type": "object" }, { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "event": { "description": "An event, in the guide's words.", "minLength": 1, "type": "string" } }, "required": ["event"], "type": "object" }], "description": "How long a rule's outcome lasts, as the guide states it. Exactly one of years, until or event." }, "guide_layer": { "additionalProperties": false, "description": "The guide family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nLayering a guide is for _tailoring_ one that arrived from above. Adding guidance needs no layer at all, because a Context holds a list of guides and an organization can simply add its own. What an organization cannot do is edit a guide it received read-only, so a layer is how it narrows a rule that does not fit its mission or drops one that does not apply. The layer's own `rules` and `categories` are the additions and overrides, written as an ordinary guide document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A guide layer may add, override, and remove; later wins on a colliding id. Guidance is advisory content, so an override changes what an author is told, never what the engine permits.", "properties": { "base": { "description": "The artifact or layer this one stacks on, as `id@version`.", "minLength": 1, "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "removes": { "description": "Rules and categories inherited from below that this layer takes away.", "items": { "$ref": "#/$defs/guide_layer_removal" }, "type": "array" }, "requires": { "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.", "items": { "minLength": 1, "type": "string" }, "type": "array" }, "restores": { "description": "Rules and categories an earlier layer removed that this one brings back, with the definition they had below. Naming an element in both `removes` and `restores` is a load error.", "items": { "$ref": "#/$defs/guide_layer_removal" }, "type": "array" } }, "required": ["base"], "type": "object" }, "guide_layer_removal": { "additionalProperties": false, "description": "One element a guide layer takes away, named by kind and id. Exactly one target.\n\nThe same reference-not-a-path reasoning as the scheme family: a rule or a category is addressed by its id, which survives a storage change and validates as a closed set.", "oneOf": [{ "required": ["rule"] }, { "required": ["category"] }], "properties": { "category": { "description": "The id of the guide category to remove.", "minLength": 1, "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "rule": { "description": "The id of the guide rule to remove.", "minLength": 1, "type": "string" } }, "type": "object" }, "guide_match_all": { "additionalProperties": false, "description": "The `all` combinator: every child must match within `within` of the first child's span, which is the span kept.", "properties": { "all": { "description": "The signals that must all match. The first is the anchor.", "items": { "$ref": "#/$defs/guide_match_node" }, "minItems": 1, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Display label for this node's matches. Defaults to `all`.", "type": "string" }, "within": { "$ref": "#/$defs/match_window", "description": "How close every other child's match must lie to the anchor's." } }, "required": ["all", "within"], "type": "object" }, "guide_match_any": { "additionalProperties": false, "description": "The `any` combinator: a span any child matches is a match.", "properties": { "any": { "description": "The alternatives.", "items": { "$ref": "#/$defs/guide_match_node" }, "minItems": 1, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Display label for this node's matches. Defaults to `any`.", "type": "string" } }, "required": ["any"], "type": "object" }, "guide_match_context": { "additionalProperties": false, "description": "The `context` combinator: keep each candidate span only when a cue span lies within `within` on the given side.", "properties": { "context": { "additionalProperties": false, "description": "The candidate and the cue it needs.", "properties": { "candidate": { "$ref": "#/$defs/guide_match_node", "description": "The spans to keep when the cue is present." }, "cue": { "$ref": "#/$defs/guide_match_node", "description": "The span that must lie near a candidate for it to count." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "side": { "$ref": "#/$defs/match_context_side", "description": "Where the cue may lie: `before`, `after`, or `both` (the default)." }, "within": { "$ref": "#/$defs/match_window", "description": "How close the cue must lie to the candidate." } }, "required": ["candidate", "cue", "within"], "type": "object" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Display label for this node's matches. Defaults to `context`.", "type": "string" } }, "required": ["context"], "type": "object" }, "guide_match_leaf": { "additionalProperties": false, "description": "A match leaf: a built-in matcher by name, or `regex` with its own pattern.", "properties": { "case_sensitive": { "description": "Case-sensitivity for a `type: regex` leaf. When true the pattern matches case exactly, so an `[A-Z]` class means uppercase only. Absent or false, the pattern matches case-insensitively. Ignored on other leaves.", "type": "boolean" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Display label: overrides the matcher's built-in label.", "type": "string" }, "pattern": { "description": "Custom regex pattern: only used when type is `regex`.", "type": "string" }, "runtime": { "description": "`runtime: true` marks a matcher the host provides at runtime. Such a leaf is always valid at load; if the named matcher is not registered it matches nothing, and it resolves normally where it is registered.", "type": "boolean" }, "type": { "description": "Matcher type: a built-in name (ipv4, cidr, ipv6, mac_address, email, hostname, url, coordinates, mgrs, phone, ssn, credit_card, date, uuid) or `regex` for a custom pattern.", "minLength": 1, "type": "string" } }, "required": ["type"], "type": "object" }, "guide_match_near": { "additionalProperties": false, "description": "The `near` combinator: pair an `a` span with a `b` span within `within`.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Display label for this node's matches. Defaults to `near`.", "type": "string" }, "near": { "additionalProperties": false, "description": "The pairing to match.", "properties": { "a": { "$ref": "#/$defs/guide_match_node", "description": "The first span of the pair. Kept by default." }, "b": { "$ref": "#/$defs/guide_match_node", "description": "The second span of the pair." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "emit": { "$ref": "#/$defs/match_near_emit", "description": "Which span survives a match: `a` (the default), `b`, or `envelope`." }, "within": { "$ref": "#/$defs/match_window", "description": "How close the `b` span must lie to the `a` span." } }, "required": ["a", "b", "within"], "type": "object" } }, "required": ["near"], "type": "object" }, "guide_match_node": { "anyOf": [{ "$ref": "#/$defs/guide_match_leaf" }, { "$ref": "#/$defs/guide_match_any" }, { "$ref": "#/$defs/guide_match_all" }, { "$ref": "#/$defs/guide_match_not" }, { "$ref": "#/$defs/guide_match_near" }, { "$ref": "#/$defs/guide_match_context" }, { "$ref": "#/$defs/guide_match_validate" }], "description": "One node of a guide rule's `match` list: a leaf, or a combinator over child nodes." }, "guide_match_not": { "additionalProperties": false, "description": "The `not` combinator: keep each `of` span only when no `not` span lies within `within` of it.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Display label for this node's matches. Defaults to `not`.", "type": "string" }, "not": { "$ref": "#/$defs/guide_match_node", "description": "The competing cue." }, "of": { "$ref": "#/$defs/guide_match_node", "description": "The candidate spans to keep or drop." }, "within": { "$ref": "#/$defs/match_window", "description": "How close a `not` span must lie to a candidate to drop it." } }, "required": ["not", "of", "within"], "type": "object" }, "guide_match_validate": { "additionalProperties": false, "description": "The `validate` combinator: run a registered validator over each candidate span and keep the candidates that pass, or the ones that fail.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Display label for this node's matches. Defaults to `validate`.", "type": "string" }, "validate": { "additionalProperties": false, "description": "The validator to run and which outcome to keep.", "properties": { "args": { "description": "Optional opaque arguments passed through to the validator." }, "candidate": { "$ref": "#/$defs/guide_match_node", "description": "The spans whose matched text the validator checks." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "keep": { "$ref": "#/$defs/match_validation_keep", "description": "Which outcome keeps a candidate: `pass` (the default) or `fail`." }, "with": { "description": "Registered validator name.", "minLength": 1, "type": "string" } }, "required": ["candidate", "with"], "type": "object" } }, "required": ["validate"], "type": "object" }, "guide_rule": { "additionalProperties": false, "description": "A guide rule as a guide document authors it. A rule an engine answers with is a `GuideRule`, which carries what a client shows about the rule in the wire shape, without its matchers, its condition or a marking.\n\nRules are presented as checkboxes. `keywords` and `match` find the rule in text; `outcome` is what it contributes to the marking. A rule with `when` is computed: it activates from the rules the user selected and is not offered as a checkbox.", "properties": { "category": { "description": "Guide category id for grouping in the UI.", "type": "string" }, "description": { "description": "Description of the data element this rule covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "duration": { "$ref": "#/$defs/guide_duration", "description": "How long the rule's outcome lasts, as the guide states it. A scheme records it where its `provenance` says to." }, "id": { "description": "Unique identifier within the guide: at most 256 characters, with no white space at either end.", "maxLength": 256, "minLength": 1, "pattern": "^\\S(?:[\\s\\S]*\\S)?$", "type": "string" }, "keywords": { "description": "Searchable terms for literal keyword matching.", "items": { "type": "string" }, "type": "array" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "match": { "description": "Pattern matchers for content evaluation, checked beside `keywords`.", "items": { "$ref": "#/$defs/guide_match_node" }, "type": "array" }, "name": { "description": "Human-readable display name.", "minLength": 1, "type": "string" }, "outcome": { "$ref": "#/$defs/guide_rule_outcome", "description": "What this rule contributes when active. At least one of `rendered` or `concepts` is set." }, "overrides": { "description": "Rule ids whose outcomes this rule replaces when active. Omitted, this rule's outcome is added alongside the rules it depends on.", "items": { "type": "string" }, "type": "array" }, "rationale": { "description": "Explanation of why this outcome applies.", "type": "string" }, "reference": { "description": "The rule's own reference in its guide, such as an item number. Shown with the guide's name when the rule may apply.", "type": "string" }, "when": { "$ref": "#/$defs/guide_when", "description": "When present, the rule is computed: it activates when this block holds over the selectable rules the user selected." } }, "required": ["id", "name", "outcome"], "type": "object" }, "guide_rule_outcome": { "additionalProperties": false, "anyOf": [{ "required": ["rendered"] }, { "required": ["concepts"] }], "description": "What a guide rule contributes to the marking when it is active.", "properties": { "concepts": { "description": "Concepts asserted directly.", "items": { "$ref": "#/$defs/concept_ref" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "rendered": { "description": "A marking, read in the target scheme.", "type": "string" } }, "type": "object" }, "guide_when": { "additionalProperties": false, "anyOf": [{ "required": ["any"] }, { "required": ["all"] }, { "required": ["none"] }], "description": "A block of conditions over the rules the user selected. Every list present must hold: `any` when one of its nodes holds, `all` when each does, `none` when none does. Each list present is non-empty.", "properties": { "all": { "description": "Every one of these holds.", "items": { "$ref": "#/$defs/guide_when_node" }, "minItems": 1, "type": "array" }, "any": { "description": "At least one of these holds.", "items": { "$ref": "#/$defs/guide_when_node" }, "minItems": 1, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "none": { "description": "None of these holds.", "items": { "$ref": "#/$defs/guide_when_node" }, "minItems": 1, "type": "array" } }, "type": "object" }, "guide_when_has": { "additionalProperties": false, "description": "A condition that holds when the user selected one rule.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "has": { "description": "The id of a selectable rule of this guide.", "type": "string" } }, "required": ["has"], "type": "object" }, "guide_when_node": { "anyOf": [{ "$ref": "#/$defs/guide_when_has" }, { "$ref": "#/$defs/guide_when_test" }, { "$ref": "#/$defs/guide_when" }], "description": "One node of a guide `when` block: a condition, or a nested block." }, "guide_when_operator": { "description": "The tests a guide `when` condition can apply to the rules the user selected. `has_concept` and `not_has_concept` name a rule by id in `value`; the `count_*` tests (greater than, greater than or equal, equal, less than, less than or equal) compare the number of selected rules with the number in `value`; `has_content` holds when any rule is selected.", "enum": ["has_concept", "not_has_concept", "has_content", "count_gt", "count_gte", "count_eq", "count_lt", "count_lte"], "type": "string" }, "guide_when_test": { "additionalProperties": false, "description": "A condition that tests the selection with an operator.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "operator": { "$ref": "#/$defs/guide_when_operator", "description": "The test to apply." }, "value": { "description": "A rule id for `has_concept` and `not_has_concept`, a count for the `count_*` tests, absent for `has_content`.", "type": ["string", "number"] } }, "required": ["operator"], "type": "object" }, "marking_scheme_ref": { "additionalProperties": false, "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The marking scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The marking scheme's version. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "match_context_side": { "description": "Relative position accepted by a context-expression cue.", "enum": ["before", "after", "both"], "type": "string" }, "match_near_emit": { "description": "Span emitted by a near-expression match.", "enum": ["a", "b", "envelope"], "type": "string" }, "match_validation_keep": { "description": "Validator outcome retained by a validation expression.", "enum": ["pass", "fail"], "type": "string" }, "match_window": { "anyOf": [{ "$ref": "#/$defs/token_window" }, { "$ref": "#/$defs/character_window" }], "description": "A bounded proximity window. Exactly one token or character bound is present, so a windowed match never widens to the whole line." }, "scheme_dependency": { "additionalProperties": false, "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The scheme version, or a semver range such as `>=2.0.0`. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "term": { "additionalProperties": false, "description": "A singular and plural display-word pair, as a document declares it.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "plural": { "description": "The word for more than one, such as `rules`.", "minLength": 1, "type": "string" }, "singular": { "description": "The word for one, such as `rule`.", "minLength": 1, "type": "string" } }, "type": "object" }, "token_window": { "additionalProperties": false, "description": "Proximity measured in whitespace-delimited tokens.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "tokens": { "description": "The largest distance allowed between two spans, counted in whitespace-delimited tokens between their nearest edges.", "minimum": 0, "type": "integer" } }, "required": ["tokens"], "type": "object" }, "vocabulary": { "additionalProperties": { "$ref": "#/$defs/term" }, "description": "Display words a document advertises for UI consumers: an open map from a term key (such as `rule` or `concept`) to its words. A presentation hint only; no engine reads it.", "minProperties": 1, "type": "object" } }, "$id": "https://ezclassify.com/schemas/v1/guide.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": false, "description": "Top-level YAML document for a marking guide: `{ guide: { ... } }`. This is the published 1.0 format every customer authors against.\n\nRead it aloud and it says what it is: this document is a guide. A scheme file is `{ scheme: ... }`, an access file is `{ access: ... }`, a crosswalk file is `{ crosswalk: ... }`, a context file is `{ context: ... }`; a guide file is `{ guide: ... }`. The envelope is also what makes a document self-describing on disk: a tool handed a file with no other context reads the envelope key to learn the kind.", "properties": { "guide": { "additionalProperties": false, "description": "Root `guide:` envelope. All fields live inside it.", "properties": { "categories": { "description": "Sections for organizing rules in the UI.", "items": { "$ref": "#/$defs/guide_category" }, "type": "array" }, "cited_as": { "description": "How a marking cites this guide as its basis, in the words its owner prescribes. Absent, the guide's `name`.", "type": "string" }, "contact": { "description": "Whom to ask about this guide. Shown only: nothing is ever sent to it.", "type": "string" }, "description": { "description": "Longer description of what this guide covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Unique guide identifier.", "minLength": 1, "type": "string" }, "issued": { "description": "The date the guide was issued or last reviewed, a real calendar date as YYYY-MM-DD.", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "type": "string" }, "issuer": { "description": "Who issued the guide and owns the decisions in it. Shown when a rule may apply.", "type": "string" }, "layer": { "$ref": "#/$defs/guide_layer", "description": "The guide family's layer payload. Required when `type: 'layer'`, forbidden otherwise." }, "marking": { "description": "The whole marking of this guide document, written in the scheme `marking_scheme` names. Every `marking` on one of its rules is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A guide's summary views report it unchanged for display.", "type": "string" }, "marking_scheme": { "$ref": "#/$defs/marking_scheme_ref", "description": "The scheme this document's markings are written in. A guide is not a scheme, so it always names one by reference.\n\nAuthoring data only: no engine resolves the scheme it names." }, "name": { "description": "Human-readable guide name.", "minLength": 1, "type": "string" }, "rules": { "description": "The guide's rules, in the order they are offered.", "items": { "$ref": "#/$defs/guide_rule" }, "type": "array" }, "target_schemes": { "description": "The schemes this guide's outcomes are written in: at least one.", "items": { "$ref": "#/$defs/scheme_dependency" }, "minItems": 1, "type": "array" }, "type": { "description": "What kind of document this is. Absent means `'guide'`. `type: 'layer'` requires the `layer` block and `type: 'guide'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.", "enum": ["guide", "layer"], "type": "string" }, "version": { "description": "Semantic version of this guide.", "minLength": 1, "type": "string" }, "vocabulary": { "$ref": "#/$defs/vocabulary", "description": "Display words this guide advertises for UI consumers. A presentation hint only." } }, "required": ["id", "version", "name", "target_schemes", "rules"], "type": "object" } }, "required": ["guide"], "title": "EzClassify Guide Schema", "type": "object" };
+var schema31 = { "$defs": { "LayerDependency": { "description": "A fully qualified dependency of a layer. Its version identifies the exact artifact in the stack, so a different version cannot satisfy the binding.", "minLength": 3, "pattern": "^[^@\\s]+@[^@\\s]+$", "type": "string" }, "character_window": { "additionalProperties": false, "description": "Proximity measured in characters.", "properties": { "chars": { "description": "The largest distance allowed between two spans, counted in characters (UTF-16 code units) between their nearest edges. Spans that touch or overlap are 0 apart.", "minimum": 0, "type": "integer" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" } }, "required": ["chars"], "type": "object" }, "concept_ref": { "additionalProperties": false, "description": "A concept in one of the guide's target schemes, as a rule's outcome names it.", "properties": { "category": { "description": "The category id, required when the concept belongs to several.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The concept id. It exists in one of the guide's target schemes.", "minLength": 1, "type": "string" }, "value": { "description": "The value, for a text-input concept such as a country code.", "type": "string" } }, "required": ["id"], "type": "object" }, "guide_category": { "additionalProperties": false, "description": "A section that groups a guide's rules in the UI.", "properties": { "description": { "description": "Description shown below the heading.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Unique identifier within the guide.", "minLength": 1, "type": "string" }, "label": { "description": "Display label for the section heading.", "minLength": 1, "type": "string" } }, "required": ["id", "label"], "type": "object" }, "guide_duration": { "anyOf": [{ "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "years": { "description": "Whole years, counted from the date of the document the rule is applied to, never from the guide's date.", "minimum": 1, "type": "integer" } }, "required": ["years"], "type": "object" }, { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "until": { "description": "A fixed date, a real calendar date as YYYY-MM-DD.", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "type": "string" } }, "required": ["until"], "type": "object" }, { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "event": { "description": "An event, in the guide's words.", "minLength": 1, "type": "string" } }, "required": ["event"], "type": "object" }], "description": "How long a rule's outcome lasts, as the guide states it. Exactly one of years, until or event." }, "guide_layer": { "additionalProperties": false, "description": "A guide layer changes the guidance in an existing guide. Declare new or replacement rules and categories in `rules` and `categories`. The last declaration of an id wins. List independent guides separately in the Context.", "properties": { "base": { "$ref": "#/$defs/LayerDependency", "description": "The artifact or layer this one stacks on, as `id@version`." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "removes": { "description": "Rules and categories inherited from below that this layer takes away.", "items": { "$ref": "#/$defs/guide_layer_removal" }, "type": "array" }, "requires": { "description": "Layers that must appear earlier in the stack, each as `id@version`.", "items": { "$ref": "#/$defs/LayerDependency" }, "type": "array" }, "restores": { "description": "Rules and categories an earlier layer removed that this one brings back, with the definition they had below. Naming an element in both `removes` and `restores` is a load error.", "items": { "$ref": "#/$defs/guide_layer_removal" }, "type": "array" } }, "required": ["base"], "type": "object" }, "guide_layer_removal": { "additionalProperties": false, "description": "One element a guide layer takes away, named by kind and id. Exactly one target.\n\nThe same reference-not-a-path reasoning as the scheme family: a rule or a category is addressed by its id, which survives a storage change and validates as a closed set.", "oneOf": [{ "required": ["rule"] }, { "required": ["category"] }], "properties": { "category": { "description": "The id of the guide category to remove.", "minLength": 1, "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "rule": { "description": "The id of the guide rule to remove.", "minLength": 1, "type": "string" } }, "type": "object" }, "guide_match_all": { "additionalProperties": false, "description": "The `all` combinator: every child must match within `within` of the first child's span, which is the span kept.", "properties": { "all": { "description": "The signals that must all match. The first is the anchor.", "items": { "$ref": "#/$defs/guide_match_node" }, "minItems": 1, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Label to show for a scan match. Omit to report the span alone.", "type": "string" }, "within": { "$ref": "#/$defs/match_window", "description": "How close every other child's match must lie to the anchor's." } }, "required": ["all", "within"], "type": "object" }, "guide_match_any": { "additionalProperties": false, "description": "The `any` combinator: a span any child matches is a match.", "properties": { "any": { "description": "The alternatives.", "items": { "$ref": "#/$defs/guide_match_node" }, "minItems": 1, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Label to show for a scan match. Omit to report the span alone.", "type": "string" } }, "required": ["any"], "type": "object" }, "guide_match_context": { "additionalProperties": false, "description": "The `context` combinator: keep each candidate span only when a cue span lies within `within` on the given side.", "properties": { "context": { "additionalProperties": false, "description": "The candidate and the cue it needs.", "properties": { "candidate": { "$ref": "#/$defs/guide_match_node", "description": "The spans to keep when the cue is present." }, "cue": { "$ref": "#/$defs/guide_match_node", "description": "The span that must lie near a candidate for it to count." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "side": { "$ref": "#/$defs/match_context_side", "description": "Where the cue may lie: `before`, `after`, or `both` (the default)." }, "within": { "$ref": "#/$defs/match_window", "description": "How close the cue must lie to the candidate." } }, "required": ["candidate", "cue", "within"], "type": "object" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Label to show for a scan match. Omit to report the span alone.", "type": "string" } }, "required": ["context"], "type": "object" }, "guide_match_leaf": { "additionalProperties": false, "description": "A match leaf: a built-in matcher by name, or `regex` with its own pattern.", "properties": { "case_sensitive": { "description": "Case-sensitivity for a `type: regex` leaf. When true the pattern matches case exactly, so an `[A-Z]` class means uppercase only. Absent or false, the pattern matches case-insensitively. Ignored on other leaves.", "type": "boolean" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Label to show for a scan match. Omit to report the span alone.", "type": "string" }, "pattern": { "description": "Custom regex pattern: only used when type is `regex`.", "type": "string" }, "runtime": { "description": "`runtime: true` marks a matcher the host provides at runtime. Such a leaf is always valid at load; if the named matcher is not registered it matches nothing, and it resolves normally where it is registered.", "type": "boolean" }, "type": { "description": "Matcher type: a built-in name (ipv4, cidr, ipv6, mac_address, email, hostname, url, coordinates, mgrs, phone, ssn, credit_card, date, uuid) or `regex` for a custom pattern.", "minLength": 1, "type": "string" } }, "required": ["type"], "type": "object" }, "guide_match_near": { "additionalProperties": false, "description": "The `near` combinator: pair an `a` span with a `b` span within `within`.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Label to show for a scan match. Omit to report the span alone.", "type": "string" }, "near": { "additionalProperties": false, "description": "The pairing to match.", "properties": { "a": { "$ref": "#/$defs/guide_match_node", "description": "The first span of the pair. Kept by default." }, "b": { "$ref": "#/$defs/guide_match_node", "description": "The second span of the pair." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "emit": { "$ref": "#/$defs/match_near_emit", "description": "Which span survives a match: `a` (the default), `b`, or `envelope`." }, "within": { "$ref": "#/$defs/match_window", "description": "How close the `b` span must lie to the `a` span." } }, "required": ["a", "b", "within"], "type": "object" } }, "required": ["near"], "type": "object" }, "guide_match_node": { "anyOf": [{ "$ref": "#/$defs/guide_match_leaf" }, { "$ref": "#/$defs/guide_match_any" }, { "$ref": "#/$defs/guide_match_all" }, { "$ref": "#/$defs/guide_match_not" }, { "$ref": "#/$defs/guide_match_near" }, { "$ref": "#/$defs/guide_match_context" }, { "$ref": "#/$defs/guide_match_validate" }], "description": "One node of a guide rule's `match` list: a leaf, or a combinator over child nodes." }, "guide_match_not": { "additionalProperties": false, "description": "The `not` combinator: keep each `of` span only when no `not` span lies within `within` of it.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Label to show for a scan match. Omit to report the span alone.", "type": "string" }, "not": { "$ref": "#/$defs/guide_match_node", "description": "The competing cue." }, "of": { "$ref": "#/$defs/guide_match_node", "description": "The candidate spans to keep or drop." }, "within": { "$ref": "#/$defs/match_window", "description": "How close a `not` span must lie to a candidate to drop it." } }, "required": ["not", "of", "within"], "type": "object" }, "guide_match_validate": { "additionalProperties": false, "description": "The `validate` combinator: run a registered validator over each candidate span and keep the candidates that pass, or the ones that fail.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "label": { "description": "Label to show for a scan match. Omit to report the span alone.", "type": "string" }, "validate": { "additionalProperties": false, "description": "The validator to run and which outcome to keep.", "properties": { "args": { "description": "Optional opaque arguments passed through to the validator." }, "candidate": { "$ref": "#/$defs/guide_match_node", "description": "The spans whose matched text the validator checks." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "keep": { "$ref": "#/$defs/match_validation_keep", "description": "Which outcome keeps a candidate: `pass` (the default) or `fail`." }, "with": { "description": "Registered validator name.", "minLength": 1, "type": "string" } }, "required": ["candidate", "with"], "type": "object" } }, "required": ["validate"], "type": "object" }, "guide_rule": { "additionalProperties": false, "description": "A guide rule as a guide document authors it. A rule an engine answers with is a `GuideRule`, which carries what a client shows about the rule in the wire shape, without its matchers, its condition or a marking.\n\nRules are presented as checkboxes. `keywords` and `match` find the rule in text; `outcome` is what it contributes to the marking. A rule with `when` is computed: it activates from the rules the user selected and is not offered as a checkbox.", "properties": { "category": { "description": "Guide category id for grouping in the UI.", "type": "string" }, "description": { "description": "Description of the data element this rule covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "duration": { "$ref": "#/$defs/guide_duration", "description": "How long the rule's outcome lasts, as the guide states it. A scheme records it where its `provenance` says to." }, "id": { "description": "Unique identifier within the guide: at most 256 characters, with no white space at either end.", "maxLength": 256, "minLength": 1, "pattern": "^\\S(?:[\\s\\S]*\\S)?$", "type": "string" }, "keywords": { "description": "Searchable terms for literal keyword matching.", "items": { "type": "string" }, "type": "array" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "match": { "description": "Pattern matchers for content evaluation, checked beside `keywords`.", "items": { "$ref": "#/$defs/guide_match_node" }, "type": "array" }, "name": { "description": "Human-readable display name.", "minLength": 1, "type": "string" }, "outcome": { "$ref": "#/$defs/guide_rule_outcome", "description": "What this rule contributes when active. At least one of `rendered` or `concepts` is set." }, "overrides": { "description": "Rule ids whose outcomes this rule replaces when active. Omitted, this rule's outcome is added alongside the rules it depends on.", "items": { "type": "string" }, "type": "array" }, "rationale": { "description": "Explanation of why this outcome applies.", "type": "string" }, "reference": { "description": "The rule's own reference in its guide, such as an item number. Shown with the guide's name when the rule may apply.", "type": "string" }, "when": { "$ref": "#/$defs/guide_when", "description": "When present, the rule is computed: it activates when this block holds over the selectable rules the user selected." } }, "required": ["id", "name", "outcome"], "type": "object" }, "guide_rule_outcome": { "additionalProperties": false, "anyOf": [{ "required": ["rendered"] }, { "required": ["concepts"] }], "description": "What a guide rule contributes to the marking when it is active.", "properties": { "concepts": { "description": "Concepts asserted directly.", "items": { "$ref": "#/$defs/concept_ref" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "rendered": { "description": "A marking, read in the target scheme.", "type": "string" } }, "type": "object" }, "guide_when": { "additionalProperties": false, "anyOf": [{ "required": ["any"] }, { "required": ["all"] }, { "required": ["none"] }], "description": "A block of conditions over the rules the user selected. Every list present must hold: `any` when one of its nodes holds, `all` when each does, `none` when none does. Each list present is non-empty.", "properties": { "all": { "description": "Every one of these holds.", "items": { "$ref": "#/$defs/guide_when_node" }, "minItems": 1, "type": "array" }, "any": { "description": "At least one of these holds.", "items": { "$ref": "#/$defs/guide_when_node" }, "minItems": 1, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "none": { "description": "None of these holds.", "items": { "$ref": "#/$defs/guide_when_node" }, "minItems": 1, "type": "array" } }, "type": "object" }, "guide_when_has": { "additionalProperties": false, "description": "A condition that holds when the user selected one rule.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "has": { "description": "The id of a selectable rule of this guide.", "type": "string" } }, "required": ["has"], "type": "object" }, "guide_when_node": { "anyOf": [{ "$ref": "#/$defs/guide_when_has" }, { "$ref": "#/$defs/guide_when_test" }, { "$ref": "#/$defs/guide_when" }], "description": "One node of a guide `when` block: a condition, or a nested block." }, "guide_when_operator": { "description": "The tests a guide `when` condition can apply to the rules the user selected. `has_concept` and `not_has_concept` name a rule by id in `value`; the `count_*` tests (greater than, greater than or equal, equal, less than, less than or equal) compare the number of selected rules with the number in `value`; `has_content` holds when any rule is selected.", "enum": ["has_concept", "not_has_concept", "has_content", "count_gt", "count_gte", "count_eq", "count_lt", "count_lte"], "type": "string" }, "guide_when_test": { "additionalProperties": false, "description": "A condition that tests the selection with an operator.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "operator": { "$ref": "#/$defs/guide_when_operator", "description": "The test to apply." }, "value": { "description": "A rule id for `has_concept` and `not_has_concept`, a count for the `count_*` tests, absent for `has_content`.", "type": ["string", "number"] } }, "required": ["operator"], "type": "object" }, "marking_scheme_ref": { "additionalProperties": false, "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The marking scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The marking scheme's version. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "match_context_side": { "description": "Relative position accepted by a context-expression cue.", "enum": ["before", "after", "both"], "type": "string" }, "match_near_emit": { "description": "Span emitted by a near-expression match.", "enum": ["a", "b", "envelope"], "type": "string" }, "match_validation_keep": { "description": "Validator outcome retained by a validation expression.", "enum": ["pass", "fail"], "type": "string" }, "match_window": { "anyOf": [{ "$ref": "#/$defs/token_window" }, { "$ref": "#/$defs/character_window" }], "description": "A bounded proximity window. Exactly one token or character bound is present, so a windowed match never widens to the whole line." }, "scheme_dependency": { "additionalProperties": false, "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The scheme version, or a semver range such as `>=2.0.0`. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "term": { "additionalProperties": false, "description": "A singular and plural display-word pair, as a document declares it.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "plural": { "description": "The word for more than one, such as `rules`.", "minLength": 1, "type": "string" }, "singular": { "description": "The word for one, such as `rule`.", "minLength": 1, "type": "string" } }, "type": "object" }, "token_window": { "additionalProperties": false, "description": "Proximity measured in whitespace-delimited tokens.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "tokens": { "description": "The largest distance allowed between two spans, counted in whitespace-delimited tokens between their nearest edges.", "minimum": 0, "type": "integer" } }, "required": ["tokens"], "type": "object" }, "vocabulary": { "additionalProperties": { "$ref": "#/$defs/term" }, "description": "Display words a document advertises for UI consumers: an open map from a term key (such as `rule` or `concept`) to its words. A presentation hint only; no engine reads it.", "minProperties": 1, "type": "object" } }, "$id": "https://ezclassify.com/schemas/v1/guide.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": false, "description": "Top-level YAML document for a marking guide: `{ guide: { ... } }`. This is the published 1.0 format every customer authors against.\n\nRead it aloud and it says what it is: this document is a guide. A scheme file is `{ scheme: ... }`, an access file is `{ access: ... }`, a crosswalk file is `{ crosswalk: ... }`, a context file is `{ context: ... }`; a guide file is `{ guide: ... }`. The envelope is also what makes a document self-describing on disk: a tool handed a file with no other context reads the envelope key to learn the kind.", "properties": { "guide": { "additionalProperties": false, "description": "Root `guide:` envelope. All fields live inside it.", "properties": { "categories": { "description": "Sections for organizing rules in the UI.", "items": { "$ref": "#/$defs/guide_category" }, "type": "array" }, "cited_as": { "description": "How a marking cites this guide as its basis, in the words its owner prescribes. Absent, the guide's `name`.", "type": "string" }, "contact": { "description": "Whom to ask about this guide. Shown only: nothing is ever sent to it.", "type": "string" }, "description": { "description": "Longer description of what this guide covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Unique guide identifier.", "minLength": 1, "type": "string" }, "issued": { "description": "The date the guide was issued or last reviewed, a real calendar date as YYYY-MM-DD.", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "type": "string" }, "issuer": { "description": "Who issued the guide and owns the decisions in it. Shown when a rule may apply.", "type": "string" }, "layer": { "$ref": "#/$defs/guide_layer", "description": "Required only for `type: layer` and forbidden otherwise." }, "marking": { "description": "The whole marking of this guide document, written in the scheme `marking_scheme` names. Every `marking` on one of its rules is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A guide's summary views report it unchanged for display.", "type": "string" }, "marking_scheme": { "$ref": "#/$defs/marking_scheme_ref", "description": "The scheme this document's markings are written in. A guide is not a scheme, so it always names one by reference.\n\nAuthoring data only: no engine resolves the scheme it names." }, "name": { "description": "Human-readable guide name.", "minLength": 1, "type": "string" }, "rules": { "description": "The guide's rules, in the order they are offered.", "items": { "$ref": "#/$defs/guide_rule" }, "type": "array" }, "target_schemes": { "description": "The schemes this guide's outcomes are written in: at least one.", "items": { "$ref": "#/$defs/scheme_dependency" }, "minItems": 1, "type": "array" }, "type": { "description": "Defaults to `guide`. Set `layer` to extend a base guide.", "enum": ["guide", "layer"], "type": "string" }, "version": { "description": "Semantic version of this guide.", "minLength": 1, "type": "string" }, "vocabulary": { "$ref": "#/$defs/vocabulary", "description": "Display words this guide advertises for UI consumers. A presentation hint only." } }, "required": ["id", "version", "name", "target_schemes", "rules"], "type": "object" } }, "required": ["guide"], "title": "EzClassify Guide Schema", "type": "object" };
 var func1 = Object.prototype.hasOwnProperty;
 var func2 = require_ucs2length().default;
 var pattern4 = new RegExp("^\\d{4}-\\d{2}-\\d{2}$", "u");
+var pattern5 = new RegExp("^[^@\\s]+@[^@\\s]+$", "u");
 function validate21(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -76,8 +77,8 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.base !== void 0) {
       let data0 = data.base;
       if (typeof data0 === "string") {
-        if (func2(data0) < 1) {
-          const err2 = { instancePath: instancePath + "/base", schemaPath: "#/properties/base/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+        if (func2(data0) < 3) {
+          const err2 = { instancePath: instancePath + "/base", schemaPath: "#/$defs/LayerDependency/minLength", keyword: "minLength", params: { limit: 3 }, message: "must NOT have fewer than 3 characters" };
           if (vErrors === null) {
             vErrors = [err2];
           } else {
@@ -85,23 +86,32 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
+        if (!pattern5.test(data0)) {
+          const err3 = { instancePath: instancePath + "/base", schemaPath: "#/$defs/LayerDependency/pattern", keyword: "pattern", params: { pattern: "^[^@\\s]+@[^@\\s]+$" }, message: 'must match pattern "^[^@\\s]+@[^@\\s]+$"' };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
       } else {
-        const err3 = { instancePath: instancePath + "/base", schemaPath: "#/properties/base/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err4 = { instancePath: instancePath + "/base", schemaPath: "#/$defs/LayerDependency/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err3];
+          vErrors = [err4];
         } else {
-          vErrors.push(err3);
+          vErrors.push(err4);
         }
         errors++;
       }
     }
     if (data.documentation !== void 0) {
       if (typeof data.documentation !== "string") {
-        const err4 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err5 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err4];
+          vErrors = [err5];
         } else {
-          vErrors.push(err4);
+          vErrors.push(err5);
         }
         errors++;
       }
@@ -112,30 +122,13 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
         const len0 = data2.length;
         for (let i0 = 0; i0 < len0; i0++) {
           let data3 = data2[i0];
-          const _errs11 = errors;
-          let valid4 = false;
-          let passing0 = null;
           const _errs12 = errors;
-          if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-            if (data3.rule === void 0) {
-              const err5 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/oneOf/0/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
-              if (vErrors === null) {
-                vErrors = [err5];
-              } else {
-                vErrors.push(err5);
-              }
-              errors++;
-            }
-          }
-          var _valid0 = _errs12 === errors;
-          if (_valid0) {
-            valid4 = true;
-            passing0 = 0;
-          }
+          let valid5 = false;
+          let passing0 = null;
           const _errs13 = errors;
           if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
-            if (data3.category === void 0) {
-              const err6 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/oneOf/1/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+            if (data3.rule === void 0) {
+              const err6 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/oneOf/0/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
               if (vErrors === null) {
                 vErrors = [err6];
               } else {
@@ -145,28 +138,45 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
             }
           }
           var _valid0 = _errs13 === errors;
-          if (_valid0 && valid4) {
-            valid4 = false;
+          if (_valid0) {
+            valid5 = true;
+            passing0 = 0;
+          }
+          const _errs14 = errors;
+          if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
+            if (data3.category === void 0) {
+              const err7 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/oneOf/1/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+              if (vErrors === null) {
+                vErrors = [err7];
+              } else {
+                vErrors.push(err7);
+              }
+              errors++;
+            }
+          }
+          var _valid0 = _errs14 === errors;
+          if (_valid0 && valid5) {
+            valid5 = false;
             passing0 = [passing0, 1];
           } else {
             if (_valid0) {
-              valid4 = true;
+              valid5 = true;
               passing0 = 1;
             }
           }
-          if (!valid4) {
-            const err7 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/oneOf", keyword: "oneOf", params: { passingSchemas: passing0 }, message: "must match exactly one schema in oneOf" };
+          if (!valid5) {
+            const err8 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/oneOf", keyword: "oneOf", params: { passingSchemas: passing0 }, message: "must match exactly one schema in oneOf" };
             if (vErrors === null) {
-              vErrors = [err7];
+              vErrors = [err8];
             } else {
-              vErrors.push(err7);
+              vErrors.push(err8);
             }
             errors++;
           } else {
-            errors = _errs11;
+            errors = _errs12;
             if (vErrors !== null) {
-              if (_errs11) {
-                vErrors.length = _errs11;
+              if (_errs12) {
+                vErrors.length = _errs12;
               } else {
                 vErrors = null;
               }
@@ -175,11 +185,11 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
           if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
             for (const key1 in data3) {
               if (!(key1 === "category" || key1 === "documentation" || key1 === "rule")) {
-                const err8 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
+                const err9 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
-                  vErrors = [err8];
+                  vErrors = [err9];
                 } else {
-                  vErrors.push(err8);
+                  vErrors.push(err9);
                 }
                 errors++;
               }
@@ -188,27 +198,16 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
               let data4 = data3.category;
               if (typeof data4 === "string") {
                 if (func2(data4) < 1) {
-                  const err9 = { instancePath: instancePath + "/removes/" + i0 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  const err10 = { instancePath: instancePath + "/removes/" + i0 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
                   if (vErrors === null) {
-                    vErrors = [err9];
+                    vErrors = [err10];
                   } else {
-                    vErrors.push(err9);
+                    vErrors.push(err10);
                   }
                   errors++;
                 }
               } else {
-                const err10 = { instancePath: instancePath + "/removes/" + i0 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err10];
-                } else {
-                  vErrors.push(err10);
-                }
-                errors++;
-              }
-            }
-            if (data3.documentation !== void 0) {
-              if (typeof data3.documentation !== "string") {
-                const err11 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/guide_layer_removal/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err11 = { instancePath: instancePath + "/removes/" + i0 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err11];
                 } else {
@@ -217,44 +216,55 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data3.documentation !== void 0) {
+              if (typeof data3.documentation !== "string") {
+                const err12 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/guide_layer_removal/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err12];
+                } else {
+                  vErrors.push(err12);
+                }
+                errors++;
+              }
+            }
             if (data3.rule !== void 0) {
               let data6 = data3.rule;
               if (typeof data6 === "string") {
                 if (func2(data6) < 1) {
-                  const err12 = { instancePath: instancePath + "/removes/" + i0 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  const err13 = { instancePath: instancePath + "/removes/" + i0 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
                   if (vErrors === null) {
-                    vErrors = [err12];
+                    vErrors = [err13];
                   } else {
-                    vErrors.push(err12);
+                    vErrors.push(err13);
                   }
                   errors++;
                 }
               } else {
-                const err13 = { instancePath: instancePath + "/removes/" + i0 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err14 = { instancePath: instancePath + "/removes/" + i0 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err13];
+                  vErrors = [err14];
                 } else {
-                  vErrors.push(err13);
+                  vErrors.push(err14);
                 }
                 errors++;
               }
             }
           } else {
-            const err14 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err15 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/guide_layer_removal/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err14];
+              vErrors = [err15];
             } else {
-              vErrors.push(err14);
+              vErrors.push(err15);
             }
             errors++;
           }
         }
       } else {
-        const err15 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err16 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err15];
+          vErrors = [err16];
         } else {
-          vErrors.push(err15);
+          vErrors.push(err16);
         }
         errors++;
       }
@@ -266,31 +276,40 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
         for (let i1 = 0; i1 < len1; i1++) {
           let data8 = data7[i1];
           if (typeof data8 === "string") {
-            if (func2(data8) < 1) {
-              const err16 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/properties/requires/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+            if (func2(data8) < 3) {
+              const err17 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/$defs/LayerDependency/minLength", keyword: "minLength", params: { limit: 3 }, message: "must NOT have fewer than 3 characters" };
               if (vErrors === null) {
-                vErrors = [err16];
+                vErrors = [err17];
               } else {
-                vErrors.push(err16);
+                vErrors.push(err17);
+              }
+              errors++;
+            }
+            if (!pattern5.test(data8)) {
+              const err18 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/$defs/LayerDependency/pattern", keyword: "pattern", params: { pattern: "^[^@\\s]+@[^@\\s]+$" }, message: 'must match pattern "^[^@\\s]+@[^@\\s]+$"' };
+              if (vErrors === null) {
+                vErrors = [err18];
+              } else {
+                vErrors.push(err18);
               }
               errors++;
             }
           } else {
-            const err17 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/properties/requires/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            const err19 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/$defs/LayerDependency/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err17];
+              vErrors = [err19];
             } else {
-              vErrors.push(err17);
+              vErrors.push(err19);
             }
             errors++;
           }
         }
       } else {
-        const err18 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err20 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err18];
+          vErrors = [err20];
         } else {
-          vErrors.push(err18);
+          vErrors.push(err20);
         }
         errors++;
       }
@@ -301,61 +320,61 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
         const len2 = data9.length;
         for (let i2 = 0; i2 < len2; i2++) {
           let data10 = data9[i2];
-          const _errs30 = errors;
-          let valid11 = false;
+          const _errs32 = errors;
+          let valid13 = false;
           let passing1 = null;
-          const _errs31 = errors;
+          const _errs33 = errors;
           if (data10 && typeof data10 == "object" && !Array.isArray(data10)) {
             if (data10.rule === void 0) {
-              const err19 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/oneOf/0/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
+              const err21 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/oneOf/0/required", keyword: "required", params: { missingProperty: "rule" }, message: "must have required property 'rule'" };
               if (vErrors === null) {
-                vErrors = [err19];
+                vErrors = [err21];
               } else {
-                vErrors.push(err19);
+                vErrors.push(err21);
               }
               errors++;
             }
           }
-          var _valid1 = _errs31 === errors;
+          var _valid1 = _errs33 === errors;
           if (_valid1) {
-            valid11 = true;
+            valid13 = true;
             passing1 = 0;
           }
-          const _errs32 = errors;
+          const _errs34 = errors;
           if (data10 && typeof data10 == "object" && !Array.isArray(data10)) {
             if (data10.category === void 0) {
-              const err20 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/oneOf/1/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
+              const err22 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/oneOf/1/required", keyword: "required", params: { missingProperty: "category" }, message: "must have required property 'category'" };
               if (vErrors === null) {
-                vErrors = [err20];
+                vErrors = [err22];
               } else {
-                vErrors.push(err20);
+                vErrors.push(err22);
               }
               errors++;
             }
           }
-          var _valid1 = _errs32 === errors;
-          if (_valid1 && valid11) {
-            valid11 = false;
+          var _valid1 = _errs34 === errors;
+          if (_valid1 && valid13) {
+            valid13 = false;
             passing1 = [passing1, 1];
           } else {
             if (_valid1) {
-              valid11 = true;
+              valid13 = true;
               passing1 = 1;
             }
           }
-          if (!valid11) {
-            const err21 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/oneOf", keyword: "oneOf", params: { passingSchemas: passing1 }, message: "must match exactly one schema in oneOf" };
+          if (!valid13) {
+            const err23 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/oneOf", keyword: "oneOf", params: { passingSchemas: passing1 }, message: "must match exactly one schema in oneOf" };
             if (vErrors === null) {
-              vErrors = [err21];
+              vErrors = [err23];
             } else {
-              vErrors.push(err21);
+              vErrors.push(err23);
             }
             errors++;
           } else {
-            errors = _errs30;
+            errors = _errs32;
             if (vErrors !== null) {
-              if (_errs30) {
-                vErrors.length = _errs30;
+              if (_errs32) {
+                vErrors.length = _errs32;
               } else {
                 vErrors = null;
               }
@@ -364,29 +383,7 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
           if (data10 && typeof data10 == "object" && !Array.isArray(data10)) {
             for (const key2 in data10) {
               if (!(key2 === "category" || key2 === "documentation" || key2 === "rule")) {
-                const err22 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err22];
-                } else {
-                  vErrors.push(err22);
-                }
-                errors++;
-              }
-            }
-            if (data10.category !== void 0) {
-              let data11 = data10.category;
-              if (typeof data11 === "string") {
-                if (func2(data11) < 1) {
-                  const err23 = { instancePath: instancePath + "/restores/" + i2 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
-                  if (vErrors === null) {
-                    vErrors = [err23];
-                  } else {
-                    vErrors.push(err23);
-                  }
-                  errors++;
-                }
-              } else {
-                const err24 = { instancePath: instancePath + "/restores/" + i2 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err24 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err24];
                 } else {
@@ -395,31 +392,31 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data10.documentation !== void 0) {
-              if (typeof data10.documentation !== "string") {
-                const err25 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/guide_layer_removal/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err25];
-                } else {
-                  vErrors.push(err25);
-                }
-                errors++;
-              }
-            }
-            if (data10.rule !== void 0) {
-              let data13 = data10.rule;
-              if (typeof data13 === "string") {
-                if (func2(data13) < 1) {
-                  const err26 = { instancePath: instancePath + "/restores/" + i2 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+            if (data10.category !== void 0) {
+              let data11 = data10.category;
+              if (typeof data11 === "string") {
+                if (func2(data11) < 1) {
+                  const err25 = { instancePath: instancePath + "/restores/" + i2 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
                   if (vErrors === null) {
-                    vErrors = [err26];
+                    vErrors = [err25];
                   } else {
-                    vErrors.push(err26);
+                    vErrors.push(err25);
                   }
                   errors++;
                 }
               } else {
-                const err27 = { instancePath: instancePath + "/restores/" + i2 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err26 = { instancePath: instancePath + "/restores/" + i2 + "/category", schemaPath: "#/$defs/guide_layer_removal/properties/category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err26];
+                } else {
+                  vErrors.push(err26);
+                }
+                errors++;
+              }
+            }
+            if (data10.documentation !== void 0) {
+              if (typeof data10.documentation !== "string") {
+                const err27 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/guide_layer_removal/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err27];
                 } else {
@@ -428,32 +425,54 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data10.rule !== void 0) {
+              let data13 = data10.rule;
+              if (typeof data13 === "string") {
+                if (func2(data13) < 1) {
+                  const err28 = { instancePath: instancePath + "/restores/" + i2 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+                  if (vErrors === null) {
+                    vErrors = [err28];
+                  } else {
+                    vErrors.push(err28);
+                  }
+                  errors++;
+                }
+              } else {
+                const err29 = { instancePath: instancePath + "/restores/" + i2 + "/rule", schemaPath: "#/$defs/guide_layer_removal/properties/rule/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err29];
+                } else {
+                  vErrors.push(err29);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err28 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err30 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/guide_layer_removal/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err28];
+              vErrors = [err30];
             } else {
-              vErrors.push(err28);
+              vErrors.push(err30);
             }
             errors++;
           }
         }
       } else {
-        const err29 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err31 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err29];
+          vErrors = [err31];
         } else {
-          vErrors.push(err29);
+          vErrors.push(err31);
         }
         errors++;
       }
     }
   } else {
-    const err30 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err32 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err30];
+      vErrors = [err32];
     } else {
-      vErrors.push(err30);
+      vErrors.push(err32);
     }
     errors++;
   }
@@ -461,8 +480,8 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate21.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema37 = { "additionalProperties": false, "description": "A guide rule as a guide document authors it. A rule an engine answers with is a `GuideRule`, which carries what a client shows about the rule in the wire shape, without its matchers, its condition or a marking.\n\nRules are presented as checkboxes. `keywords` and `match` find the rule in text; `outcome` is what it contributes to the marking. A rule with `when` is computed: it activates from the rules the user selected and is not offered as a checkbox.", "properties": { "category": { "description": "Guide category id for grouping in the UI.", "type": "string" }, "description": { "description": "Description of the data element this rule covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "duration": { "$ref": "#/$defs/guide_duration", "description": "How long the rule's outcome lasts, as the guide states it. A scheme records it where its `provenance` says to." }, "id": { "description": "Unique identifier within the guide: at most 256 characters, with no white space at either end.", "maxLength": 256, "minLength": 1, "pattern": "^\\S(?:[\\s\\S]*\\S)?$", "type": "string" }, "keywords": { "description": "Searchable terms for literal keyword matching.", "items": { "type": "string" }, "type": "array" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "match": { "description": "Pattern matchers for content evaluation, checked beside `keywords`.", "items": { "$ref": "#/$defs/guide_match_node" }, "type": "array" }, "name": { "description": "Human-readable display name.", "minLength": 1, "type": "string" }, "outcome": { "$ref": "#/$defs/guide_rule_outcome", "description": "What this rule contributes when active. At least one of `rendered` or `concepts` is set." }, "overrides": { "description": "Rule ids whose outcomes this rule replaces when active. Omitted, this rule's outcome is added alongside the rules it depends on.", "items": { "type": "string" }, "type": "array" }, "rationale": { "description": "Explanation of why this outcome applies.", "type": "string" }, "reference": { "description": "The rule's own reference in its guide, such as an item number. Shown with the guide's name when the rule may apply.", "type": "string" }, "when": { "$ref": "#/$defs/guide_when", "description": "When present, the rule is computed: it activates when this block holds over the selectable rules the user selected." } }, "required": ["id", "name", "outcome"], "type": "object" };
-var pattern6 = new RegExp("^\\S(?:[\\s\\S]*\\S)?$", "u");
+var schema39 = { "additionalProperties": false, "description": "A guide rule as a guide document authors it. A rule an engine answers with is a `GuideRule`, which carries what a client shows about the rule in the wire shape, without its matchers, its condition or a marking.\n\nRules are presented as checkboxes. `keywords` and `match` find the rule in text; `outcome` is what it contributes to the marking. A rule with `when` is computed: it activates from the rules the user selected and is not offered as a checkbox.", "properties": { "category": { "description": "Guide category id for grouping in the UI.", "type": "string" }, "description": { "description": "Description of the data element this rule covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "duration": { "$ref": "#/$defs/guide_duration", "description": "How long the rule's outcome lasts, as the guide states it. A scheme records it where its `provenance` says to." }, "id": { "description": "Unique identifier within the guide: at most 256 characters, with no white space at either end.", "maxLength": 256, "minLength": 1, "pattern": "^\\S(?:[\\s\\S]*\\S)?$", "type": "string" }, "keywords": { "description": "Searchable terms for literal keyword matching.", "items": { "type": "string" }, "type": "array" }, "marking": { "description": "This rule's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "match": { "description": "Pattern matchers for content evaluation, checked beside `keywords`.", "items": { "$ref": "#/$defs/guide_match_node" }, "type": "array" }, "name": { "description": "Human-readable display name.", "minLength": 1, "type": "string" }, "outcome": { "$ref": "#/$defs/guide_rule_outcome", "description": "What this rule contributes when active. At least one of `rendered` or `concepts` is set." }, "overrides": { "description": "Rule ids whose outcomes this rule replaces when active. Omitted, this rule's outcome is added alongside the rules it depends on.", "items": { "type": "string" }, "type": "array" }, "rationale": { "description": "Explanation of why this outcome applies.", "type": "string" }, "reference": { "description": "The rule's own reference in its guide, such as an item number. Shown with the guide's name when the rule may apply.", "type": "string" }, "when": { "$ref": "#/$defs/guide_when", "description": "When present, the rule is computed: it activates when this block holds over the selectable rules the user selected." } }, "required": ["id", "name", "outcome"], "type": "object" };
+var pattern8 = new RegExp("^\\S(?:[\\s\\S]*\\S)?$", "u");
 var wrapper0 = { validate: validate24 };
 function validate25(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
@@ -948,7 +967,7 @@ function validate31(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate31.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema48 = { "description": "Span emitted by a near-expression match.", "enum": ["a", "b", "envelope"], "type": "string" };
+var schema50 = { "description": "Span emitted by a near-expression match.", "enum": ["a", "b", "envelope"], "type": "string" };
 function validate34(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -1078,7 +1097,7 @@ function validate34(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data6 === "a" || data6 === "b" || data6 === "envelope")) {
-            const err10 = { instancePath: instancePath + "/near/emit", schemaPath: "#/$defs/match_near_emit/enum", keyword: "enum", params: { allowedValues: schema48.enum }, message: "must be equal to one of the allowed values" };
+            const err10 = { instancePath: instancePath + "/near/emit", schemaPath: "#/$defs/match_near_emit/enum", keyword: "enum", params: { allowedValues: schema50.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err10];
             } else {
@@ -1116,7 +1135,7 @@ function validate34(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate34.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema50 = { "description": "Relative position accepted by a context-expression cue.", "enum": ["before", "after", "both"], "type": "string" };
+var schema52 = { "description": "Relative position accepted by a context-expression cue.", "enum": ["before", "after", "both"], "type": "string" };
 function validate37(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -1224,7 +1243,7 @@ function validate37(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data4 === "before" || data4 === "after" || data4 === "both")) {
-            const err8 = { instancePath: instancePath + "/context/side", schemaPath: "#/$defs/match_context_side/enum", keyword: "enum", params: { allowedValues: schema50.enum }, message: "must be equal to one of the allowed values" };
+            const err8 = { instancePath: instancePath + "/context/side", schemaPath: "#/$defs/match_context_side/enum", keyword: "enum", params: { allowedValues: schema52.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err8];
             } else {
@@ -1284,7 +1303,7 @@ function validate37(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate37.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema52 = { "description": "Validator outcome retained by a validation expression.", "enum": ["pass", "fail"], "type": "string" };
+var schema54 = { "description": "Validator outcome retained by a validation expression.", "enum": ["pass", "fail"], "type": "string" };
 function validate40(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -1399,7 +1418,7 @@ function validate40(data, { instancePath = "", parentData, parentDataProperty, r
             errors++;
           }
           if (!(data5 === "pass" || data5 === "fail")) {
-            const err9 = { instancePath: instancePath + "/validate/keep", schemaPath: "#/$defs/match_validation_keep/enum", keyword: "enum", params: { allowedValues: schema52.enum }, message: "must be equal to one of the allowed values" };
+            const err9 = { instancePath: instancePath + "/validate/keep", schemaPath: "#/$defs/match_validation_keep/enum", keyword: "enum", params: { allowedValues: schema54.enum }, message: "must be equal to one of the allowed values" };
             if (vErrors === null) {
               vErrors = [err9];
             } else {
@@ -1880,8 +1899,8 @@ function validate43(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate43.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema58 = { "additionalProperties": false, "description": "A condition that tests the selection with an operator.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "operator": { "$ref": "#/$defs/guide_when_operator", "description": "The test to apply." }, "value": { "description": "A rule id for `has_concept` and `not_has_concept`, a count for the `count_*` tests, absent for `has_content`.", "type": ["string", "number"] } }, "required": ["operator"], "type": "object" };
-var schema59 = { "description": "The tests a guide `when` condition can apply to the rules the user selected. `has_concept` and `not_has_concept` name a rule by id in `value`; the `count_*` tests (greater than, greater than or equal, equal, less than, less than or equal) compare the number of selected rules with the number in `value`; `has_content` holds when any rule is selected.", "enum": ["has_concept", "not_has_concept", "has_content", "count_gt", "count_gte", "count_eq", "count_lt", "count_lte"], "type": "string" };
+var schema60 = { "additionalProperties": false, "description": "A condition that tests the selection with an operator.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "operator": { "$ref": "#/$defs/guide_when_operator", "description": "The test to apply." }, "value": { "description": "A rule id for `has_concept` and `not_has_concept`, a count for the `count_*` tests, absent for `has_content`.", "type": ["string", "number"] } }, "required": ["operator"], "type": "object" };
+var schema61 = { "description": "The tests a guide `when` condition can apply to the rules the user selected. `has_concept` and `not_has_concept` name a rule by id in `value`; the `count_*` tests (greater than, greater than or equal, equal, less than, less than or equal) compare the number of selected rules with the number in `value`; `has_content` holds when any rule is selected.", "enum": ["has_concept", "not_has_concept", "has_content", "count_gt", "count_gte", "count_eq", "count_lt", "count_lte"], "type": "string" };
 function validate47(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -1936,7 +1955,7 @@ function validate47(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       if (!(data1 === "has_concept" || data1 === "not_has_concept" || data1 === "has_content" || data1 === "count_gt" || data1 === "count_gte" || data1 === "count_eq" || data1 === "count_lt" || data1 === "count_lte")) {
-        const err4 = { instancePath: instancePath + "/operator", schemaPath: "#/$defs/guide_when_operator/enum", keyword: "enum", params: { allowedValues: schema59.enum }, message: "must be equal to one of the allowed values" };
+        const err4 = { instancePath: instancePath + "/operator", schemaPath: "#/$defs/guide_when_operator/enum", keyword: "enum", params: { allowedValues: schema61.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err4];
         } else {
@@ -1948,7 +1967,7 @@ function validate47(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.value !== void 0) {
       let data2 = data.value;
       if (typeof data2 !== "string" && !(typeof data2 == "number")) {
-        const err5 = { instancePath: instancePath + "/value", schemaPath: "#/properties/value/type", keyword: "type", params: { type: schema58.properties.value.type }, message: "must be string,number" };
+        const err5 = { instancePath: instancePath + "/value", schemaPath: "#/properties/value/type", keyword: "type", params: { type: schema60.properties.value.type }, message: "must be string,number" };
         if (vErrors === null) {
           vErrors = [err5];
         } else {
@@ -2331,7 +2350,7 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func1.call(schema37.properties, key0)) {
+      if (!func1.call(schema39.properties, key0)) {
         const err3 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err3];
@@ -2630,7 +2649,7 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
-        if (!pattern6.test(data10)) {
+        if (!pattern8.test(data10)) {
           const err28 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/pattern", keyword: "pattern", params: { pattern: "^\\S(?:[\\s\\S]*\\S)?$" }, message: 'must match pattern "^\\S(?:[\\s\\S]*\\S)?$"' };
           if (vErrors === null) {
             vErrors = [err28];

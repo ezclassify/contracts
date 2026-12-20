@@ -19,7 +19,7 @@ export const decl: RouteDecl<undefined, ContextGuideViewResult> =
             {
                 name: 'guideId',
                 description:
-                    'Id of the guide to view, when the context holds more than one. Omitted, the first guide. An id the context does not hold, a blank one included, answers 404 with code `guide_not_found`; it never falls back to the first guide.',
+                    'Id of the guide to view, when the context holds more than one. Omitted, the first guide. An id the context does not hold, a blank one included, answers 404 with code `NOT_FOUND` and `detail.resource.kind` set to `guide`. The first guide cannot substitute for an unknown guide.',
                 required: false,
                 schema: 'string',
             },
@@ -30,12 +30,12 @@ export const decl: RouteDecl<undefined, ContextGuideViewResult> =
                 status: 404,
                 ref: 'NotFound',
                 description:
-                    'Context or version not found, or the Context has no guide with that `guideId`, which carries `code: guide_not_found`.',
+                    'Context or version not found, or the Context has no guide with that `guideId`, which carries `NOT_FOUND` with `detail.resource.kind` set to `guide`.',
             },
             {
                 status: 422,
                 ref: 'UnprocessableEntity',
-                description: 'Context has no guides attached.',
+                description: '`MISSING_COMPONENT` means the Context has no guides.',
             },
             { status: 500, ref: 'InternalError' },
         ],

@@ -1,21 +1,21 @@
-# Design section 5.5: typed values without changing assertion storage.
-#
-# The date is a calendar value. It validates real months and leap years, stores
-# one canonical spelling, and prints the spelling each view asks for. The event
-# description carries a recognition hint, which helps find unbound free text and
-# constrains nothing about text supplied explicitly as an event.
 scheme:
   id: p1-typed-values
   version: 1.0.0
   name: 'format fixture: typed values'
+  documentation: >-
+    The date 2028-02-29 appears as 20280229 on the Declassify On line. Words such as Upon
+    and When help identify an event in text. An author can enter an event directly with
+    any opening word.
   default_scope: authority
   scopes:
     - id: authority
       label: Authority
+  requirements:
+    - id: declass-required
+      all_of: [declass]
   data:
     categories:
       - id: declass
-        required: true
         label: Declassification instruction
         rollup: first
         single: true

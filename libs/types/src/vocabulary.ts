@@ -1,21 +1,4 @@
-/**
- * Vocabulary resolution: turning an artifact's term overrides into display
- * nouns.
- *
- * A scheme, guide, or access policy may rename the words a surface shows: the
- * whole/part structural roles, or the reference-surface chrome noun its own
- * reference component wears (a scheme's Handbook, a guide's Guidebook, an
- * access policy's Access Handbook). {@link resolveVocabulary} merges those
- * overrides onto a default term map; {@link roleNoun} is the chokepoint for the
- * whole/part structural roles and {@link referenceSurfaceLabel} is the
- * chokepoint for the reference-surface nouns. Routing every label through here
- * keeps the artifact, not the caller, in charge of the word.
- *
- * The resolution lives in the contract because the artifacts it reads are
- * contract shapes and every surface that renders one has to reach the same word
- * for the same input. An in-process engine, an HTTP client, a UI, and a CLI all
- * call the functions below rather than each carrying a copy that can drift.
- */
+/** Display terms and their defaults for schemes, guides and access policies. */
 import type {
     ReferenceSurfaceLabel,
     ResolvedVocabulary,
@@ -116,9 +99,8 @@ function isVocabulary(value: unknown): value is Vocabulary {
 }
 
 /**
- * The generic display nouns for the whole and part structural roles. Used
- * wherever a scheme declares no word of its own: the contract names the role,
- * not any one domain's artifacts.
+ * Default reference labels, keyed by the term an author can override in
+ * `vocabulary`.
  */
 export const GENERIC_ROLE_NOUNS = {
     /** Nouns for the whole role, such as a document or a message. */
@@ -138,14 +120,8 @@ export const GENERIC_ROLE_NOUNS = {
 } as const;
 
 /**
- * Resolve the display noun for a structural role ('whole' / 'part') from a
- * scheme's {@link Vocabulary}, falling back to the generic English noun when the
- * scheme declares no vocabulary.
- *
- * This is the single chokepoint every surface (UI, API, CLI) should route
- * through instead of hardcoding a display noun. The scheme owns the word (some
- * schemes declare their own nouns for both roles); callers own only the role
- * and the count.
+ * Return the scheme's singular or plural term for a whole or part.
+ * Unspecified roles use the generic English term.
  *
  * @param vocabulary - The scheme or audit report vocabulary; `null`/`undefined`
  *   selects the generic fallback.
@@ -203,12 +179,8 @@ export const GENERIC_REFERENCE_SURFACE_NOUNS = {
 export type ReferenceSurfaceKey = keyof typeof GENERIC_REFERENCE_SURFACE_NOUNS;
 
 /**
- * Resolve the display label an artifact's reference component wears: a scheme's
- * Handbook, a guide's Guidebook, an access policy's Access Handbook. Same
- * chokepoint pattern as {@link roleNoun}: the artifact owns the word (a scheme
- * may rename its Handbook to "Shelving Guide"), the caller owns only which
- * surface it's naming. Always returns a fully-populated pair: an artifact that
- * declares no override resolves to the generic noun for that surface.
+ * Resolve the singular and plural labels for a Handbook, Guidebook or
+ * Access Handbook. Missing terms use the defaults for that component.
  *
  * @param vocabulary - The artifact's own `vocabulary` map (scheme, guide, or
  *   access policy); `null`/`undefined` selects the generic fallback.

@@ -69,9 +69,8 @@ export interface ContextBlock extends Documented {
 }
 
 /**
- * Top-level YAML document for a Context: `{ context: { ... } }`, the same
- * envelope every other family wears. A runtime reads it from disk or from an
- * installed artifact and resolves the references in its body.
+ * A Context document groups the artifact references the runtime resolves
+ * when it loads the Context from disk or an installed artifact.
  *
  * @public
  */

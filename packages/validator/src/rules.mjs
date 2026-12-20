@@ -17,16 +17,11 @@ export const RULE_DIAGNOSTICS = Object.freeze({
      * asks for at least one of its targets is a `require_any`.
      */
     RESTRICT_WITHOUT_CATEGORY: 'rule/restrict-without-category',
-    /**
-     * A rule's `id` begins with `_`. The engine keeps that prefix for its own
-     * ids, the ones it reports its own errors under as `constraintId` and
-     * writes as `sourceRule` on assertions its structure added, so a scheme
-     * rule under such an id could not be told apart from them.
-     */
+    /** Rule ids beginning with `_` are reserved for the engine. */
     RESERVED_ID: 'rule/reserved-id',
 });
 
-/** The prefix the engine keeps for ids it writes as `sourceRule` itself. */
+/** The prefix reserved for engine ids. */
 const ENGINE_ID_PREFIX = '_';
 
 /**
@@ -58,7 +53,7 @@ export function ruleDiagnostics(document) {
             diagnostics.push({
                 id: RULE_DIAGNOSTICS.RESERVED_ID,
                 path,
-                message: `${named} has an id that begins with \`${ENGINE_ID_PREFIX}\`, which is reserved for the engine's own ids, the ones it reports its own errors under as \`constraintId\` and writes as \`sourceRule\` on assertions its structure added. Rename the rule so its id does not begin with \`${ENGINE_ID_PREFIX}\`.`,
+                message: `${named} has an id that begins with \`${ENGINE_ID_PREFIX}\`, which is reserved for the engine. Rename the rule so its id does not begin with \`${ENGINE_ID_PREFIX}\`.`,
             });
         }
         if (rule.action !== 'restrict') return;

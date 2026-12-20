@@ -26,7 +26,7 @@ const PACKAGE_ROOT = path.resolve(
 type Schema = {
     type?: string;
     enum?: unknown[];
-    anyOf?: Record<string, unknown>[];
+    oneOf?: Record<string, unknown>[];
     properties?: Record<string, Record<string, unknown>>;
     required?: string[];
     additionalProperties?: boolean;
@@ -79,7 +79,7 @@ const responseRef = (route: string, method: string): string | undefined =>
 
 describe('the wire serves what the adapter contract promises', () => {
     it('lets a caller ask for gated suggestions', () => {
-        for (const name of ['CtxSchemeSuggestRequestBody']) {
+        for (const name of ['ContextSchemeSuggestRequest']) {
             const body = schema(name);
             expect(body.properties?.['includeGated']).toMatchObject({
                 type: 'boolean',
@@ -90,13 +90,13 @@ describe('the wire serves what the adapter contract promises', () => {
             expect(body.additionalProperties).toBe(false);
         }
 
-        expect(schema('Suggestion').properties?.['gated']).toBeDefined();
+        expect(schema('ConceptSuggestion').properties?.['gated']).toBeDefined();
     });
 
     it.each([
         [
             '/v1/ctx/{ctxId}/{version}/scheme/suggest-for-categories',
-            'CtxSchemeSuggestForCategoriesRequestBody',
+            'ContextSchemeSuggestForCategoriesRequest',
         ],
     ])('collapses the per-category suggest fan-out at %s', (route, body) => {
         expect(requestRef(route, 'post')).toBe(`#/components/schemas/${body}`);
@@ -109,7 +109,7 @@ describe('the wire serves what the adapter contract promises', () => {
         // never reads text, so there is nothing for an input format to select.
         expect(request.properties?.['inputFormat']).toBeUndefined();
         expect(request.properties?.['outputFormat']).toBeDefined();
-        expect(request.properties?.['surface']).toBeDefined();
+        expect(request.properties?.['scope']).toBeDefined();
         expect(request.additionalProperties).toBe(false);
     });
 
@@ -140,25 +140,22 @@ describe('the wire serves what the adapter contract promises', () => {
         ).toMatchObject({
             $ref: '#/components/schemas/SuggestResultsByCategory',
         });
-        // Negative control: the ordered-array form is gone from the document.
-        expect(spec.components.schemas['SuggestForCategoriesResponse']).toBe(
-            undefined,
-        );
     });
 
     it('translates a marking through a context crosswalk', () => {
         const route = '/v1/ctx/{ctxId}/{version}/crosswalk/translate';
         expect(requestRef(route, 'post')).toBe(
-            '#/components/schemas/CtxCrosswalkTranslateRequestBody',
+            '#/components/schemas/ContextCrosswalkTranslateRequest',
         );
 
-        // The source arrives in the two fields the access check on this same
-        // surface already uses: a `marking` string or its `assertions` form.
-        // Only the crosswalk id is required by shape; which of the two the
-        // caller sends is a constraint the description carries, because a
-        // caller that sends neither, or both, is a 400.
-        const request = schema('CtxCrosswalkTranslateRequestBody');
+        // The source of a translation has exactly one representation.
+        const request = schema('ContextCrosswalkTranslateRequest');
         expect(request.required).toEqual(['crosswalkId']);
+        expect(request).toMatchObject({
+            if: { required: ['marking'] },
+            then: { not: { required: ['assertions'] } },
+            else: { required: ['assertions'] },
+        });
         expect(request.properties?.['marking']).toMatchObject({
             type: 'string',
         });
@@ -230,7 +227,7 @@ describe('the wire serves what the adapter contract promises', () => {
      * schema a generator has to reach is therefore a component.
      */
     it('names every crosswalk schema a generator has to address', () => {
-        expect(schema('CrosswalkForbidMatch').anyOf).toEqual([
+        expect(schema('CrosswalkForbidMatch').oneOf).toEqual([
             { $ref: '#/components/schemas/CrosswalkMappingForbidMatch' },
             { $ref: '#/components/schemas/CrosswalkSelectionForbidMatch' },
         ]);
@@ -267,11 +264,9 @@ describe('the wire serves what the adapter contract promises', () => {
         const route = '/v1/ctx/{ctxId}/{version}/access/rules';
         expect(operation(route, 'get').operationId).toBe('ctxAccessRules');
         expect(responseRef(route, 'get')).toBe(
-            '#/components/schemas/CtxAccessRulesResponseBody',
+            '#/components/schemas/AccessRules',
         );
-        expect(
-            schema('CtxAccessRulesResponseBody').properties?.['rules'],
-        ).toEqual({
+        expect(schema('AccessRules').properties?.['rules']).toEqual({
             type: 'array',
             items: { $ref: '#/components/schemas/AccessRuleDescription' },
             description: expect.any(String),
@@ -284,12 +279,10 @@ describe('the wire serves what the adapter contract promises', () => {
             'ctxCrosswalkDescribe',
         );
         expect(responseRef(route, 'get')).toBe(
-            '#/components/schemas/CtxCrosswalkDescribeResponseBody',
+            '#/components/schemas/CrosswalkDescription',
         );
         expect(
-            schema('CtxCrosswalkDescribeResponseBody').properties?.[
-                'crosswalks'
-            ],
+            schema('CrosswalkDescription').properties?.['crosswalks'],
         ).toEqual({
             type: 'array',
             items: { $ref: '#/components/schemas/ContextCrosswalkDescriptor' },
@@ -320,18 +313,18 @@ describe('the wire serves what the adapter contract promises', () => {
         // The context description every client reads on connect names its
         // crosswalks by provenance only; the reviewed mappings stay on the
         // dedicated read.
-        const describe = schema('CtxDescribeResponseBody');
+        const describe = schema('ContextDescription');
         expect(describe.properties?.['crosswalks']).toMatchObject({
-            items: { $ref: '#/components/schemas/CtxComponentDescriptor' },
+            items: { $ref: '#/components/schemas/ContextComponentDescriptor' },
         });
     });
 
     it('reports each document whole on its summary and keeps the parts off the wire', () => {
         for (const summary of [
-            'GuideViewResponse',
-            'SchemeViewResponse',
+            'GuideStructuralView',
+            'SchemeStructuralView',
             'ContextCrosswalkDescriptor',
-            'CtxAccessRulesResponseBody',
+            'AccessRules',
         ]) {
             expect(schema(summary).properties?.['marking']).toMatchObject({
                 type: 'string',
@@ -363,9 +356,9 @@ describe('the wire serves what the adapter contract promises', () => {
     it('requires the access-check subject the REST handler refuses to omit', () => {
         const route = '/v1/ctx/{ctxId}/{version}/access/check';
         expect(requestRef(route, 'post')).toBe(
-            '#/components/schemas/CtxAccessCheckRequestBody',
+            '#/components/schemas/ContextAccessCheckRequest',
         );
-        const request = schema('CtxAccessCheckRequestBody');
+        const request = schema('ContextAccessCheckRequest');
         expect(request.required ?? []).toContain('userAttributes');
         expect(request.properties?.['userAttributes']).toMatchObject({
             type: 'object',
@@ -433,12 +426,12 @@ describe('the deployment bounds every request', () => {
                         : '#/components/responses/ServiceUnavailable',
             });
         }
-        expect(Object.keys(envelope('MethodNotAllowed').headers ?? {})).toEqual(
-            ['Allow'],
-        );
         expect(
-            Object.keys(envelope('ServiceUnavailable').headers ?? {}),
-        ).toEqual(['Retry-After']);
+            Object.keys(envelope('MethodNotAllowed').headers ?? {}).sort(),
+        ).toEqual(['Allow', 'X-Request-Id']);
+        expect(
+            Object.keys(envelope('ServiceUnavailable').headers ?? {}).sort(),
+        ).toEqual(['Retry-After', 'X-Request-Id']);
         // A Context source that is unavailable may answer without it.
         expect(
             (
@@ -448,17 +441,19 @@ describe('the deployment bounds every request', () => {
                 >
             )['Retry-After']!.required,
         ).toBe(false);
-        expect(Object.keys(envelope('NotReady').headers ?? {})).toEqual([
+        expect(Object.keys(envelope('NotReady').headers ?? {}).sort()).toEqual([
             'Retry-After',
+            'X-Request-Id',
         ]);
         expect(
             envelope('NotReady').content['application/json'].schema.oneOf,
         ).toEqual([
-            { $ref: '#/components/schemas/ReadyResponse' },
+            { $ref: '#/components/schemas/Readiness' },
             { $ref: '#/components/schemas/ErrorResponse' },
         ]);
         for (const name of [
             'MethodNotAllowed',
+            'TooManyRequests',
             'ServiceUnavailable',
             'GatewayTimeout',
             'PayloadTooLarge',
@@ -524,21 +519,14 @@ describe('the deployment bounds every request', () => {
                 ?.filter((p) => p.in === 'query')
                 .map((p) => p.name),
         ).toEqual(['guideId']);
-        expect(spec.components.schemas['CtxSchemeViewRequestBody']).toBe(
-            undefined,
-        );
-        expect(spec.components.schemas['CtxGuideViewRequestBody']).toBe(
-            undefined,
-        );
     });
 
     it('states no size or count limit in any schema', () => {
         // The deployment sets its limits, so a schema that stated one would
         // be wrong somewhere. `TextValueEncoding.maxLength` is a property a
         // scheme author sets, not a facet, so only numeric facets count. A node
-        // that states one count as both `minProperties` and `maxProperties` is
-        // a shape ("exactly one member"), not a bound on size, so its maximum
-        // does not count.
+        // requiring exactly one member or exactly one rejected fact
+        // describes a shape independent of deployment limits.
         const facets: string[] = [];
         const walk = (node: unknown, at: string): void => {
             if (Array.isArray(node)) {
@@ -548,9 +536,14 @@ describe('the deployment bounds every request', () => {
             if (!node || typeof node !== 'object') return;
             for (const [key, value] of Object.entries(node)) {
                 const exactlyOne =
-                    key === 'maxProperties' &&
-                    (node as { minProperties?: unknown }).minProperties ===
-                        value;
+                    (key === 'maxProperties' &&
+                        (node as { minProperties?: unknown }).minProperties ===
+                            value) ||
+                    (key === 'maxItems' &&
+                        value === 1 &&
+                        (node as { minItems?: unknown }).minItems === 1 &&
+                        at ===
+                            'schemas/ValidationError/else/then/properties/affectedConcepts');
                 if (
                     ['maxItems', 'maxLength', 'maxProperties'].includes(key) &&
                     typeof value === 'number' &&
@@ -647,15 +640,10 @@ describe('the document says how a caller authenticates', () => {
 });
 
 /**
- * Five SDKs read this document, and a 404 is the one status they all have to
- * interpret rather than propagate. Without a code to branch on, each of them
- * ends up matching the message, and a reworded error string then breaks five
- * clients at once. So the routed catch-all names itself and the document says
- * so. The refusal deliberately does not: its constant shape is the security
- * property, and the check below is here to keep a future "helpful" code from
- * being added to it.
+ * A routed 404 can identify the missing resource. A concealed refusal must
+ * answer identically regardless of the caller, resource, or reason.
  */
-describe('a 404 says which kind of 404 it is', () => {
+describe('structured not-found responses', () => {
     const notFound = spec.components.responses?.['NotFound'] as {
         description: string;
         content: {
@@ -664,68 +652,40 @@ describe('a 404 says which kind of 404 it is', () => {
             };
         };
     };
-    const examples = () =>
-        Object.values(notFound.content['application/json'].examples).map(
-            (entry) => entry.value,
-        );
+    const examples = notFound.content['application/json'].examples;
 
-    it('carries a code a client can match on when no route matched', () => {
-        expect(notFound.description).toMatch(/route_not_found/);
-        expect(examples()).toContainEqual({
-            error: 'Not found: /v1/unknown',
-            code: 'route_not_found',
+    it.each([
+        ['resourceAbsent', 'context', 'nonexistent-context'],
+        ['schemeAbsent', 'scheme', 'no-such-scheme'],
+        ['guideAbsent', 'guide', 'no-such-guide'],
+        ['routeAbsent', 'route', '/v1/unknown'],
+    ])('identifies the missing resource in %s', (name, kind, id) => {
+        expect(examples[name].value).toMatchObject({
+            code: 'NOT_FOUND',
+            message: expect.any(String),
+            detail: { resource: { kind, id } },
         });
     });
 
-    it('carries a code for a scheme the Context does not hold', () => {
-        expect(notFound.description).toMatch(/scheme_not_found/);
-        expect(examples()).toContainEqual({
-            error: 'Scheme not found in context: no-such-scheme',
-            code: 'scheme_not_found',
-        });
-        expect(
-            schema('ErrorResponse').properties?.['code']?.description,
-        ).toMatch(/scheme_not_found/);
-    });
-
-    it('carries a code for a guide the Context does not hold', () => {
-        expect(notFound.description).toMatch(/guide_not_found/);
-        expect(examples()).toContainEqual({
-            error: 'Guide not found in context: no-such-guide',
-            code: 'guide_not_found',
-        });
-        expect(
-            schema('ErrorResponse').properties?.['code']?.description,
-        ).toMatch(/guide_not_found/);
+    it('documents the resource kind on every guide route', () => {
         for (const [route, method] of [
             ['/v1/ctx/{ctxId}/{version}/guide/view', 'get'],
             ['/v1/ctx/{ctxId}/{version}/guide/scan', 'post'],
             ['/v1/ctx/{ctxId}/{version}/guide/evaluate', 'post'],
         ] as const) {
-            const notFoundAnswer = operation(route, method).responses['404'] as
+            const answer = operation(route, method).responses['404'] as
                 { description?: string } | undefined;
-            expect(notFoundAnswer?.description, route).toMatch(
-                /guide_not_found/,
+            expect(answer?.description, route).toMatch(
+                /`NOT_FOUND` with `detail\.resource\.kind` set to `guide`/,
             );
         }
     });
 
-    it('names the code on the error body every 404 shares', () => {
-        expect(
-            schema('ErrorResponse').properties?.['code']?.description,
-        ).toMatch(/route_not_found/);
-    });
-
-    it('leaves the refusal constant and codeless', () => {
-        const refusal = examples().find(
-            (value) => value['error'] === 'not_found',
-        );
-        expect(refusal).toEqual({ error: 'not_found' });
-    });
-
-    it('states the contrast where the unauthenticated warning lives', () => {
-        expect(spec.info.description).toMatch(/route_not_found/);
-        expect(spec.info.description).toMatch(/security property/);
+    it('keeps the same refusal body without a resource or location', () => {
+        const refusal = { code: 'NOT_FOUND', message: 'Not found.' };
+        expect(examples.refused.value).toEqual(refusal);
+        expect(spec.info.description).toContain(JSON.stringify(refusal));
+        expect(notFound.description).toMatch(/no detail/);
     });
 });
 

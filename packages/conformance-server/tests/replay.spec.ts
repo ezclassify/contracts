@@ -116,15 +116,15 @@ describe('replaying the bundled corpus', () => {
     });
 
     it('keeps own prototype-named JSON fields in canonical request identity', () => {
-        const ordinary = JSON.parse('{"input":"MED"}') as Record<
+        const ordinary = JSON.parse('{"marking":"MED"}') as Record<
             string,
             unknown
         >;
         const adversarial = JSON.parse(
-            '{"input":"MED","__proto__":{"admin":true}}',
+            '{"marking":"MED","__proto__":{"admin":true}}',
         ) as Record<string, unknown>;
         const nested = JSON.parse(
-            '{"input":"MED","extra":{"__proto__":"x","constructor":"y","toString":"z"}}',
+            '{"marking":"MED","extra":{"__proto__":"x","constructor":"y","toString":"z"}}',
         ) as Record<string, unknown>;
 
         expect(Object.hasOwn(adversarial, '__proto__')).toBe(true);

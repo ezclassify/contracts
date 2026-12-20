@@ -1,6 +1,6 @@
 # HTTP-level overlay merged into openapi.yaml at emit time.
 #
-# Holds the two `components` sections that have no TypeScript counterpart:
+# Holds the `components` sections that have no TypeScript counterpart:
 #
 #   - `parameters`: shared path, query and header parameters reused across
 #     routes. These describe request concerns that are not body shapes;
@@ -22,7 +22,7 @@
 #
 #   - `responses`: the 304 for a conditional read, and the shared HTTP error
 #     envelopes (400/404/405/409/413/422/429/500/503/504). Each `$ref`s a generated body
-#     schema (`ErrorResponse`, `ReadyResponse` or `RateLimitError`) and adds
+#     schema (`ErrorResponse` or `Readiness`) and adds
 #     the HTTP-level dressing (description, example payload, response headers)
 #     that lives outside the body type. The emitter declares the 405, 429 and
 #     504 on every operation, the 503 on every operation whose route
@@ -94,6 +94,15 @@ components:
       example: '"5f2b1c0e9a"'
 
   headers:
+    RequestId:
+      description: >
+        Server-assigned identifier for this request. Include it when
+        reporting an unexpected response. The server assigns a new value
+        even when the caller sends its own identifier.
+      schema:
+        type: string
+      example: 'e1fb1412-97bb-4864-ba98-0b34d0800a16'
+
     ETag:
       description: >
         Strong validator for this answer. Send it back in `If-None-Match` to
@@ -148,9 +157,11 @@ components:
   responses:
     NotModified:
       description: >
-        The answer named in `If-None-Match` is still current. No body; reuse
-        the held answer.
+        The answer named in `If-None-Match` is still current. Reuse the
+        held answer. This response carries no body.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
         ETag:
           $ref: '#/components/headers/ETag'
         Cache-Control:
@@ -164,41 +175,65 @@ components:
 
     BadRequest:
       description: >
-        Invalid or missing request parameters, or a query parameter or body
-        field the operation does not declare
+        `INVALID_INPUT` identifies invalid or missing input, including
+        undeclared or repeated query parameters and body members.
+        The reasons are `undeclared-field` and `duplicate-key` respectively.
+        `detail.parameter` names a query parameter. `detail.field` gives
+        the JSON Pointer to a body member.
+        For a missing body member, `detail.reason` is `required` and
+        `detail.field` points to where the member belongs.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'Missing required field: input'
+            code: INVALID_INPUT
+            message: A required field is missing.
+            detail:
+              field: /text
+              reason: required
 
     Conflict:
-      description: The request references state that is no longer current
+      description: >
+        `CONFLICT` with `detail.reason` set to `stale-manual-selection`
+        means a manual selection needs review against the current document
+        and guide.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'A supplied guide determination is stale'
+            code: CONFLICT
+            message: A supplied manual selection is stale.
+            detail:
+              reason: stale-manual-selection
 
     InternalError:
-      description: Internal server error
+      description: The server encountered an internal error.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'No scheme files found in /app/schemes'
+            code: INTERNAL
+            message: The server could not complete the request.
 
     NotReady:
       description: >
-        Replica has not activated a generation or finished its startup checks,
-        answered with the readiness body. A server already handling as many
-        requests as the deployment allows answers this probe 503 too, with the
-        error body and `Retry-After`, the same busy answer every operation can
-        give.
+        A replica still starting answers with its readiness report. A busy
+        server answers with an `UNAVAILABLE` error and `Retry-After`.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
         Retry-After:
           schema:
             type: integer
@@ -208,7 +243,7 @@ components:
         application/json:
           schema:
             oneOf:
-              - $ref: '#/components/schemas/ReadyResponse'
+              - $ref: '#/components/schemas/Readiness'
               - $ref: '#/components/schemas/ErrorResponse'
           examples:
             starting:
@@ -218,18 +253,18 @@ components:
             busy:
               summary: The server is busy
               value:
-                error: 'The service is busy; retry shortly.'
+                code: UNAVAILABLE
+                message: The service is busy. Retry shortly.
 
     NotFound:
       description: >
-        Context or resource not found. A request that reached routing and
-        matched no route carries `code: route_not_found`, a `?scheme=` key the
-        Context does not hold carries `code: scheme_not_found`, and a `guideId`
-        the Context does not hold, a blank one included, carries
-        `code: guide_not_found`; a request refused
-        before routing carries the constant refusal body, which has no `code`
-        by design. Branch on the code, never on the message. See the API
-        description for why the two bodies differ.
+        `NOT_FOUND` covers missing resources and routes. When safe to
+        disclose, `detail.resource` identifies the requested resource and
+        `detail.parameter` or `detail.field` identifies its request location.
+        A refusal before routing always has the same message and no detail.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
         application/json:
           schema:
@@ -238,54 +273,75 @@ components:
             resourceAbsent:
               summary: The route exists and the resource does not
               value:
-                error: 'Context not found: nonexistent-context'
+                code: NOT_FOUND
+                message: Context not found.
+                detail:
+                  parameter: ctxId
+                  resource:
+                    kind: context
+                    id: nonexistent-context
             schemeAbsent:
-              summary: The Context holds no scheme under the `?scheme=` key
+              summary: The Context holds no scheme with the requested selector
               value:
-                error: 'Scheme not found in context: no-such-scheme'
-                code: scheme_not_found
+                code: NOT_FOUND
+                message: Scheme not found in the Context.
+                detail:
+                  parameter: scheme
+                  resource:
+                    kind: scheme
+                    id: no-such-scheme
             guideAbsent:
-              summary: The Context holds no guide with the `guideId` the request names
+              summary: The Context holds no guide with the requested ID
               value:
-                error: 'Guide not found in context: no-such-guide'
-                code: guide_not_found
+                code: NOT_FOUND
+                message: Guide not found in the Context.
+                detail:
+                  field: /guideId
+                  resource:
+                    kind: guide
+                    id: no-such-guide
             routeAbsent:
               summary: The request reached routing and matched no route
               value:
-                error: 'Not found: /v1/unknown'
-                code: route_not_found
+                code: NOT_FOUND
+                message: Route not found.
+                detail:
+                  resource:
+                    kind: route
+                    id: /v1/unknown
             refused:
-              summary: >
-                Refused before routing. Constant and codeless on purpose, so a
-                caller learns nothing about what exists from being refused.
+              summary: Constant refusal before routing
               value:
-                error: not_found
+                code: NOT_FOUND
+                message: Not found.
 
     PayloadTooLarge:
       description: >
-        The request is more than this deployment takes on in one call, and
-        `code` says which way. `BODY_LIMIT`: the request body is over the
-        deployment's size limit, which it sets separately for marking
-        operations and for document operations. `WORK_LIMIT`: the call reached
-        the deployment's work ceiling before it could produce a complete
-        result, so nothing is returned rather than a partial or invalid one.
-        A `WORK_LIMIT` refusal names the limit the call reached in `detail`,
-        written `workLimit: <limit>`, where the limit is `input-length`,
-        `transitions`, `lookups`, `live-states` or `sweep`; `detail` is
-        absent when the limit is not known. Each deployment sets its own limits, so the
-        schema states none. The
-        same request gets the same answer; send less, such as fewer entries or
-        a shorter document.
+        `BODY_LIMIT` means the request body exceeds this deployment's size
+        limit for the operation. `WORK_LIMIT` means the call reached the
+        deployment's work ceiling before it could produce a complete answer.
+        When known, `detail.limit` identifies that ceiling. No operation
+        result is returned. Reduce the size or complexity of the request.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: WORK_LIMIT
+            message: The request exceeded the input length limit.
+            detail:
+              limit: input-length
 
     MethodNotAllowed:
       description: >
         The path exists but does not answer this method. The `Allow` header
         names the methods it does answer.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
         Allow:
           schema:
             type: string
@@ -295,66 +351,74 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'Method DELETE not allowed on /v1/health'
+            code: METHOD_NOT_ALLOWED
+            message: Method DELETE not allowed on /v1/health
 
     ServiceUnavailable:
       description: >
-        The server cannot answer this request right now, for one of two
-        reasons. It is already handling as many requests as this deployment
-        allows, so it turned this one away before reading its body; wait the
-        number of seconds in `Retry-After` and send it again. Or a source the
-        Context resolves from is temporarily unavailable; `Retry-After` may be
-        absent, and the message says which case it is. Either way the same
-        request may succeed later.
+        The server is busy or a source the Context uses is temporarily
+        unavailable. The same request may succeed later. Honor `Retry-After`
+        when present.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
         Retry-After:
           required: false
           schema:
             type: integer
           description: >
             Seconds to wait before retrying. Always sent when the server is
-            busy; may be absent when a Context source is unavailable.
+            busy. May be absent when a Context source is unavailable.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'The service is busy; retry shortly.'
+            code: UNAVAILABLE
+            message: The service is busy. Retry shortly.
 
     GatewayTimeout:
       description: >
-        The request ran past this deployment's time limit for one request, and
-        the server stopped waiting for its answer. This is the server's limit,
-        not the caller's own timeout. Nothing from the request is returned.
-        The same request may succeed when the server is less busy; a request
-        that times out every time is too large for this deployment.
+        The server stopped waiting because the request exceeded its time
+        limit. No operation result is returned. The same request may succeed
+        when the server is less busy.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: Request timed out
+            code: TIMEOUT
+            message: Request timed out.
 
     UnprocessableEntity:
       description: >
-        The request is well formed, but the Context cannot serve it: the
-        Context has no component of the kind the operation needs, or a
-        component it names could not be loaded.
+        `MISSING_COMPONENT` means the Context lacks the access policy,
+        guide or crosswalk the operation needs. If the Context has guides
+        or crosswalks but the requested ID is unknown, the response is
+        404 `NOT_FOUND`.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: Context has no access policy attached.
+            code: MISSING_COMPONENT
+            message: Context has no access policy attached.
 
     TooManyRequests:
       description: >
-        Rate limit exceeded. The rate limiter answers ahead of every route, so
-        any operation can return this. Wait the number of seconds in
-        `Retry-After` (the same value as the body's `retryAfter`) before
-        retrying.
+        A rate limit can apply to any operation. Wait the number of seconds
+        in `Retry-After` before retrying. The body repeats it in `retryAfter`.
       headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
         Retry-After:
+          required: true
           schema:
             type: integer
           description: Seconds until the rate-limit window resets
@@ -373,7 +437,8 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/RateLimitError'
+            $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: Too Many Requests
+            code: RATE_LIMITED
+            message: Too Many Requests
             retryAfter: 42

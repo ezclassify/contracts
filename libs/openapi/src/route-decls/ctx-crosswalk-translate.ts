@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextCrosswalkTranslationResult,
-    CtxCrosswalkTranslateRequestBody,
+    ContextCrosswalkTranslateRequest,
 } from '../wire.js';
 
 /**
@@ -10,7 +10,7 @@ import type {
  * crosswalk declared by the context.
  */
 export const decl: RouteDecl<
-    CtxCrosswalkTranslateRequestBody,
+    ContextCrosswalkTranslateRequest,
     ContextCrosswalkTranslationResult
 > = {
     operationId: 'ctxCrosswalkTranslate',
@@ -32,12 +32,12 @@ export const decl: RouteDecl<
         {
             status: 422,
             ref: 'UnprocessableEntity',
-            description: 'Context has no crosswalks attached.',
+            description: '`MISSING_COMPONENT` means the Context has no crosswalks.',
         },
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxCrosswalkTranslateRequestBody' },
+    requestSchema: { ref: 'ContextCrosswalkTranslateRequest' },
     requestExample: {
         crosswalkId: 'state-to-district',
         marking: 'LEVEL-HIGH',

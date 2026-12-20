@@ -36,9 +36,9 @@ const suite: TestSuite = {
             assertions: [
                 { path: ['valid'], matcher: 'equals', value: false },
                 {
-                    path: ['errors'],
-                    matcher: 'contains',
-                    value: { constraintId: 'required' },
+                    path: ['errors', '0', 'kind'],
+                    matcher: 'equals',
+                    value: 'required-category',
                 },
             ],
         },
@@ -50,13 +50,17 @@ describe('portable test-suite contract', () => {
         const value: TestSuite = structuredClone(suite);
         value.cases[0].options = {
             inputFormat: 'banner',
-            parts: ['(L)'],
+            document: { parts: ['(L)'] },
         };
         value.cases[0].assertions = [
             { path: ['rendered'], matcher: 'exists' },
             { path: ['rendered'], matcher: 'equals', value: '' },
             { path: ['rendered'], matcher: 'notEquals', value: 'SECRET' },
-            { path: ['errors'], matcher: 'excludes', value: { code: 'other' } },
+            {
+                path: ['errors', '0', 'kind'],
+                matcher: 'notEquals',
+                value: 'other',
+            },
             { path: ['recognition', 'status'], matcher: 'absent' },
         ];
         expect(validate(value), JSON.stringify(validate.errors)).toBe(true);
@@ -69,7 +73,7 @@ describe('portable test-suite contract', () => {
         expect(validate(withOptions({ note: true }))).toBe(false);
         // Positive control: an option the operation declares.
         expect(
-            validate(withOptions({ parts: ['(L)'] })),
+            validate(withOptions({ document: { parts: ['(L)'] } })),
             JSON.stringify(validate.errors),
         ).toBe(true);
     });

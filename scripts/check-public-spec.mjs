@@ -466,17 +466,7 @@ function securitySchemeSeeds(spec) {
  *
  * @type {Map<string, string>}
  */
-export const REACHABLE_BY_VALUE = new Map([
-    [
-        '#/components/schemas/DocumentInputErrorDetail',
-        'Stable INVALID_INPUT detail strings that go out on the wire and that ' +
-            'SDK consumers switch on. Unreferenced because the error envelope ' +
-            'types `detail` as a bare string; the enum is published as ' +
-            'vocabulary. The generator emits it deliberately: it is a codegen ' +
-            'root (libs/openapi/scripts/codegen-roots.ts) and its presence is ' +
-            'asserted by the SDK generation contract test.',
-    ],
-]);
+export const REACHABLE_BY_VALUE = new Map();
 
 /** A TSDoc inline tag: `{@link X}`, `{@linkcode X}`, `{@inheritDoc X}` and so on. */
 const INLINE_TAG = /\{@[A-Za-z]+[^}]*\}/;

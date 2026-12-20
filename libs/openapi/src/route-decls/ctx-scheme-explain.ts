@@ -3,7 +3,7 @@ import { deploymentBounds, payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeExplainResult,
-    CtxSchemeExplainRequestBody,
+    ContextSchemeExplainRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * the context's composed scheme settles a marking.
  */
 export const decl: RouteDecl<
-    CtxSchemeExplainRequestBody,
+    ContextSchemeExplainRequest,
     ContextSchemeExplainResult
 > = {
     operationId: 'ctxSchemeExplain',
@@ -34,8 +34,8 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeExplainRequestBody' },
-    requestExample: { input: 'EXAMPLE-HIGH' },
+    requestSchema: { ref: 'ContextSchemeExplainRequest' },
+    requestExample: { marking: 'EXAMPLE-HIGH' },
     responseDescription: 'Explanation trace',
     responseSchema: { ref: 'ContextSchemeExplainResult' },
 } as const;

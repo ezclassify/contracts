@@ -2,7 +2,8 @@ import type { Documented } from './authoring.js';
 import type {
     Assertion,
     ExplanationTrace,
-    ProcessingContext,
+    ProcessingRole,
+    MarkingDocument,
     ProcessResult,
     AggregateResult,
     RenderResult,
@@ -11,7 +12,7 @@ import type {
     ValidateResult,
 } from './scheme.js';
 import type { ScanOutcome } from './engine.js';
-import type { EvaluationResult, GuideScanResult } from './guide.js';
+import type { EvaluationResult, GuideScanResult, GuideSelection } from './guide.js';
 import type { AccessDecision } from './access.js';
 import type { ComponentRef } from './context.js';
 import type { ContextBlock } from './context-definition.js';
@@ -19,7 +20,7 @@ import type { ArtifactReference, RuleReference } from './provenance.js';
 import type {
     ContextResolution,
     ContextOperationResult,
-    DocumentAuditReport,
+    ContextDocumentAuditResult,
     DocumentResponseProfile,
     GuideDeterminationInput,
 } from './document.js';
@@ -108,7 +109,7 @@ export interface TestOperationResults {
     /** The result of a `checkAccess` case. */
     checkAccess: ContextOperationResult<AccessDecision>;
     /** The result of an `auditDocument` case. */
-    auditDocument: ContextOperationResult<DocumentAuditReport>;
+    auditDocument: ContextDocumentAuditResult;
     /** The result of a `translate` case. */
     translate: ContextOperationResult<CrosswalkTranslationResult>;
 }
@@ -130,20 +131,20 @@ export interface TestInput {
     /** The text a scan or document operation reads. */
     text?: string;
     /**
-     * The guide a `guideScan` or `guideEvaluate` case uses. A scan with none
+     * The guide a `guideScan` case uses. A scan with none
      * covers every loaded guide.
      */
     guideId?: string;
     /** The guide rules a `guideEvaluate` case selects. */
-    ruleIds?: string[];
+    selections?: GuideSelection[];
     /** The categories a `suggestForCategories` case asks options for. */
     categoryIds?: string[];
     /** The user's attributes for a `checkAccess` case. */
     userAttributes?: { [key: string]: TestValue };
     /**
-     * Request context values a `checkAccess` case passes to the access policy.
+     * Environment values a `checkAccess` case passes to the access policy.
      */
-    context?: { [key: string]: TestValue };
+    environment?: { [key: string]: TestValue };
     /** Analyst decisions on guide nominations, for a document case. */
     guideDeterminations?: GuideDeterminationInput;
     /** How much a document case's result carries. */
@@ -207,18 +208,14 @@ export interface TestOptions {
     inputFormat?: string;
     /** The format the result is written in. */
     outputFormat?: string;
-    /** The role the input is read in and the whole it belongs to. */
-    context?: ProcessingContext;
+    /** The role the input is read in. */
+    role?: ProcessingRole;
+    /** The other markings in the same document. */
+    document?: MarkingDocument;
     /**
-     * The validation surface the input is, by scheme scope id. Omitted, the
-     * input is a whole marking.
+     * Scheme scope of the input, independent of its whole or part role.
      */
-    surface?: string;
-    /**
-     * Part markings the whole must cover, for a validate, process or explain
-     * case. The whole is judged as covering them.
-     */
-    parts?: string[];
+    scope?: string;
     /**
      * What a `render` case asks for: `projection`, the ordinary human
      * projection, or `full`, which fails rather than leave any part of the

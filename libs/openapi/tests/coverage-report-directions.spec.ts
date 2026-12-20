@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { CategoryDoc } from '@ezclassify/types';
 import yaml from 'js-yaml';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 /**
- * A coverage report answers in two directions: what the parent is missing and
- * what it carries beyond what its children allow. Each direction has its own
- * pair of fields, so a client generated from this document can tell "add this"
- * from "remove this" without parsing a constraint id out of `refusals`.
+ * A coverage report names what the whole is missing and what it carries beyond
+ * what its parts allow. Each direction has its own pair of fields, so a client
+ * generated from this document can tell "add this" from "remove this" without
+ * parsing a constraint id out of `refusals`.
  *
  * Every operation that returns coverage reaches it through the one
  * `CheckCoverageResult` component, and the last test holds that: an inlined
@@ -22,7 +23,6 @@ const packageRoot = path.resolve(
 
 interface SchemaNode {
     type?: string;
-    enum?: string[];
     properties?: Record<string, SchemaNode>;
     required?: string[];
     items?: SchemaNode;
@@ -124,22 +124,21 @@ describe('CheckCoverageResult reports both directions', () => {
         return rules().find((group) => group.includes(judgedAs));
     };
 
+    // The authored document owns the operators. Check the description
+    // against the complete set without publishing a rule on a category view.
+    const groups = [
+        ['union'],
+        ['intersection'],
+        ['max', 'min'],
+        ['pipeline'],
+        ['first'],
+    ] as const;
+
     it('gives every rollup operator exactly one rule, in its own group', () => {
-        // Which field a difference lands in depends on the category's rollup,
-        // so an operator the description does not rule on is one whose report
-        // a client cannot predict. A new operator fails here until it is given
-        // a rule, and moving one to a different rule is a contract change this
-        // test makes deliberate.
-        const operators = spec.components.schemas['Rollup']?.enum ?? [];
-        expect(operators.length).toBeGreaterThan(0);
-        expect(rules()).toEqual([
-            ['union'],
-            ['intersection'],
-            ['max', 'min'],
-            ['pipeline'],
-            ['first'],
-        ]);
-        expect(rules().flat().sort()).toEqual([...operators].sort());
+        expectTypeOf<(typeof groups)[number][number]>().toEqualTypeOf<
+            CategoryDoc['rollup']
+        >();
+        expect(rules()).toEqual(groups);
     });
 
     it('judges a category a rollup pipeline names by the pipeline rule, whatever it declares', () => {
@@ -148,8 +147,7 @@ describe('CheckCoverageResult reports both directions', () => {
         // declares intersection inside a pipeline is the shipped case: read by
         // its declared operator, a whole with a shorter list would lack
         // nothing, which is not what the engine reports.
-        const operators = spec.components.schemas['Rollup']?.enum ?? [];
-        for (const rollup of operators) {
+        for (const rollup of groups.flat()) {
             expect(ruleFor({ rollup, namedByPipeline: true }), rollup).toEqual([
                 'pipeline',
             ]);

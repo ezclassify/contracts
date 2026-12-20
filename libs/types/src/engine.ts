@@ -1,8 +1,11 @@
+import type { TextSpan } from './provenance';
 import type {
     Concept,
     Category,
     ConceptDescription,
-    ProcessingContext,
+    MarkingDocument,
+    MarkingInput,
+    ValidationError,
     Assertion,
     Fix,
     ProcessResult,
@@ -13,7 +16,7 @@ import type {
     AggregateResult,
     SuggestResult,
     SuggestResultsByCategory,
-    CoverageReport,
+    CheckCoverageResult,
     DiffResult,
     Selectable,
     Vocabulary,
@@ -23,17 +26,16 @@ import type {
 } from './scheme';
 import type {
     EvaluationResult,
-    GuideRuleSelection,
+    GuideSelection,
     GuideScanResult,
 } from './guide';
 import type {
     ContextOperationResult,
     DocumentAssessmentInput,
-    DocumentAuditReport,
+    ContextDocumentAuditResult,
     DocumentDecisionInput,
-    DocumentDecisionResult,
+    ContextDocumentDecisionResult,
     GuideContentEvaluation,
-    GuideContentExclusion,
     GuideDeterminationInput,
     GuideEvaluationUnitInput,
 } from './document';
@@ -50,7 +52,6 @@ import type {
 import type {
     AccessDecision,
     AccessRuleDescription,
-    AccessRequirementsInput,
     AccessRequirementsDescription,
 } from './access';
 import type {
@@ -127,7 +128,7 @@ export interface ScanOptions {
      * The output each found marking is rendered back in. For a scheme that
      * declares `render.surfaces`, an output as the scheme document's
      * `render.surfaces` defines it. Omitted, each marking is written as
-     * `ScanResult.type` describes.
+     * `ScanResult.defaultOutputFormat` describes.
      */
     outputFormat?: string;
     /**
@@ -156,10 +157,11 @@ export interface ScanOptions {
  */
 export interface ScanDocumentMarkings {
     /**
-     * The document's whole marking, as text, in any format the scheme reads a
-     * whole in. Absent, the document has no whole outside the scanned text.
+     * The whole outside the scanned text. When judging whether parts are
+     * required, supplied assertions take precedence over a scoped rendering.
+     * Omit when the document has no whole outside this text.
      */
-    whole?: string;
+    whole?: MarkingInput;
     /**
      * Part markings the document holds outside the scanned text, such as
      * those in other fields. Each entry is a marking in one of the scheme's
@@ -170,34 +172,11 @@ export interface ScanDocumentMarkings {
 }
 
 /**
- * A span of scanned text that no part marking governs, where the scheme
- * requires one.
- *
- * How much text a part marking governs is the scheme's to say. `start`/`end`
- * are offsets in UTF-16 code units in the input text, as on `ScanResult`.
- */
-export interface ScanUnmarkedSpan {
-    /**
-     * Start position in the input text
-     *
-     * @asType integer
-     */
-    start: number;
-    /**
-     * End position in the input text
-     *
-     * @asType integer
-     */
-    end: number;
-}
-
-/**
  * A single marking found during a scheme scan of free text.
  *
  * One entry of `ScanOutcome.results` per detected marking occurrence in the
- * document. `start`/`end` are offsets in UTF-16 code units in the input text,
- * suitable for overlaying highlights in a rich-text editor.
- * `result` carries what validate answers for the marking, so its facts and
+ * document. The span addresses the original scan text in UTF-8 bytes.
+ * `validation` carries what validate answers for the marking, so its facts and
  * validity are available without a second call. `wrapped` is `true` when the
  * marking was found inside an `embeddedMarkingStyle` wrapper pattern (e.g., a
  * marking in parentheses).
@@ -205,55 +184,50 @@ export interface ScanUnmarkedSpan {
 export interface ScanResult {
     /** The matched marking string (as found in the document) */
     marking: string;
-    /**
-     * Start position in the (possibly stripped) input text
-     *
-     * @asType integer
-     */
-    start: number;
-    /**
-     * End position in the (possibly stripped) input text
-     *
-     * @asType integer
-     */
-    end: number;
+    /** UTF-8 byte range in the original scan text, including any wrapper. */
+    span: TextSpan;
     /**
      * What validate answers for this marking, read where it was found and in
-     * the role `role` names. A single value occupying the entire input can be
+     * the role `role` names. All recognition spans are UTF-8 byte ranges
+     * within this result's `marking`, including any wrapper, even when the
+     * reader recognized only `inner`. Add `span.start` to locate them in
+     * the original scan text.
+     *
+     * A single value occupying the entire input can be
      * reported as an invalid whole when it has a verified correction.
      * A line within a longer document needs independent
      * evidence of a marking. Automatic discovery distinguishes a part
      * from an ordered list label, a match confined to an unrelated surface,
      * or an optional word with no evidence of the required opening field.
      */
-    result: ValidateResult;
+    validation: ValidateResult;
     /**
      * A verified correction to a spelling or a missing separator for this
      * occurrence, when available.
      * The original text, validation and offsets still describe the input.
      * For a wrapped mark, the replacement applies to its inner text.
+     * Each fix refers to error ids in this occurrence's validation.errors.
      */
-    proposedFixes?: Fix[];
+    proposedFixes: Fix[];
     /**
      * The output this marking is written in when the scan names no output
-     * format: `result.rendered` is written in it.
+     * format: `validation.rendered` is written in it.
      *
      * Without `render.surfaces`, the format id that read it, or when no
      * single format read it, the scheme's default output, the
-     * `defaultRenderFormat` its metadata reports. With them, the view it was
-     * read as, the address `result.recognition.inputFormat` reports, when the
+     * `defaultOutputFormat` its metadata reports. With them, the view it was
+     * read as, the address `validation.recognition.inputFormat` reports, when the
      * form it was read in is one that view writes: its `format` or a case's
      * format. A marking read in one form that carries more than one surface,
      * such as an attribute list, is read as no one view; when the views that
      * name that form all write it under one view id, it is written in them,
-     * and its type is that bare view id, the output format that writes each
+     * and the default is that bare view id, the output format that writes each
      * surface in its view by that id. Any other marking, one read in a form
      * its view is only read in or read as no one view, is written in the
-     * default for its `role`, the `defaultWholeRenderFormat` or
-     * `defaultPartRenderFormat` its metadata reports, and that default is its
-     * type.
+     * default for its `role`, the `defaultWholeOutputFormat` or
+     * `defaultPartOutputFormat` its metadata reports, as appropriate.
      */
-    type: string;
+    defaultOutputFormat: string;
     /**
      * Whether the marking was found inside a wrapper pattern (e.g.,
      * parentheses)
@@ -275,8 +249,8 @@ export interface ScanResult {
      * A marking found inside a wrapper is a part, because a scheme that
      * declares a wrapper has said that is how a part is written. Otherwise,
      * for a scheme that declares `render.surfaces`, it is the role recognition
-     * decides for it, the one `result.recognition.role` reports, and for a
-     * scheme without them, the role the scheme's `contextFormats` give the
+     * decides for it, the one `validation.recognition.role` reports, and for a
+     * scheme without them, the role the scheme's `roleFormats` give the
      * format it was read in. A marking with neither is a whole. Consumers
      * should prefer `role` over `wrapped`, which only reflects wrapper syntax
      * and not the scheme's whole/part intent.
@@ -291,44 +265,38 @@ export interface ScanResult {
  * evidence of an attempted marking, such as a partial read or a suggested
  * correction, but the scan could not return a marking in `ScanOutcome.results`.
  * A wrapper or its position alone supplies no such evidence.
- * `start`/`end` are offsets in UTF-16 code units in the input text, as on
- * `ScanResult`.
+ * The span addresses the original scan text in UTF-8 bytes.
  */
 export interface UnreadMark {
     /** The wrapped text as found in the document, wrapper included. */
     text: string;
-    /**
-     * Start position in the input text
-     *
-     * @asType integer
-     */
-    start: number;
-    /**
-     * End position in the input text
-     *
-     * @asType integer
-     */
-    end: number;
+    /** UTF-8 byte range in the original scan text, including any wrapper. */
+    span: TextSpan;
     /**
      * The text inside the wrapper: the capture group of the scheme's
      * `embeddedMarking` pattern.
      */
     inner: string;
     /**
-     * A verified correction to a spelling or a missing separator in the
-     * inner marking, when available.
-     * Preserve the scheme's wrapper. The attempted marking remains unread.
+     * Findings for the inner marking. Omitted when the scan reached a work
+     * limit before evaluation completed. An empty list is a completed check.
      */
-    proposedFixes?: Fix[];
+    errors?: ValidationError[];
+    /**
+     * Fixes for the inner text. Keep the wrapper when applying a fix.
+     * Each fix names ids in this mark's `errors`. Empty when `errors`
+     * is omitted or no fix was proven.
+     */
+    proposedFixes: Fix[];
     /**
      * Whether the mark stands where a part mark goes: at the start of its
      * paragraph. Both of these hold for a leading mark.
      *
      * Its line starts a paragraph. The line starts at the beginning of the
-     * text or just after the last line feed before `start`. It starts a
+     * text or just after the last line feed before `span.start`. It starts a
      * paragraph when it is the first line, when the line before it is blank
      * or ends in `.`, `!`, `?`, `:` or `;`, or when the line before it holds
-     * nothing but a marking read in the whole role, such as a banner.
+     * only a marking read in the whole role.
      * A line following one that opens with a recognized part (optionally
      * after outline labels) also starts a paragraph.
      *
@@ -418,7 +386,7 @@ export interface ScanOutcome {
      * `limits.status` is `resource-limit`, the spans cover only the text the
      * scan read.
      */
-    unmarked: ScanUnmarkedSpan[];
+    unmarked: TextSpan[];
     /** How far the scan got, and what stopped it. */
     limits: ScanLimits;
 }
@@ -460,32 +428,20 @@ export interface GuideEngineAdapter {
         options?: { signal?: AbortSignal },
     ): MaybePromise<GuideScanResult[]>;
     /**
-     * Evaluate a single guide against the rules a user selected. The guide
-     * self-routes via its declared scheme dependency, so the caller names the
-     * guide and the selection and nothing else.
-     *
-     * @param guideId - Id of the guide to evaluate.
-     * @param selectedRuleIds - Ids of the rules the user selected.
-     */
-    evaluate(
-        guideId: string,
-        selectedRuleIds: string[],
-    ): MaybePromise<EvaluationResult>;
-    /**
      * Evaluate a selection that spans guides and roll the outcomes up.
      *
      * Each selection names its guide, so a rule id two guides share is two
      * rules. Each guide evaluates the rules selected from it, with its own
-     * dependencies and overrides, as {@link evaluate} would. The outcomes are
+     * dependencies and overrides, within that guide. The outcomes are
      * then rolled up per target scheme, category by category in each
      * category's rollup direction. One guide never overrides or depends on
      * another: every selected rule's outcome counts, and every breakdown entry
      * names the guide its rule came from.
      *
-     * @param selections - The rules the user selected, each with its guide.
+     * @param selections - One group per guide. An empty rule list still names its guide.
      */
-    evaluateMany(
-        selections: GuideRuleSelection[],
+    evaluate(
+        selections: GuideSelection[],
     ): MaybePromise<EvaluationResult>;
     /** Return metadata for every loaded guide, in load order. */
     listGuideMeta(): GuideMetaView[];
@@ -519,7 +475,6 @@ export interface LocalGuideEngineAdapter extends GuideEngineAdapter {
         guideId?: string,
         options?: { signal?: AbortSignal },
     ): GuideScanResult[];
-    evaluate(guideId: string, selectedRuleIds: string[]): EvaluationResult;
     /**
      * In-process form: evaluate a user selection against the loaded guide using
      * a caller-supplied marking processor.
@@ -534,7 +489,7 @@ export interface LocalGuideEngineAdapter extends GuideEngineAdapter {
         selection: string[] | Selectable[],
         processor: MarkingProcessorAdapter,
     ): EvaluationResult;
-    evaluateMany(selections: GuideRuleSelection[]): EvaluationResult;
+    evaluate(selections: GuideSelection[]): EvaluationResult;
     /**
      * In-process roll-up with an explicitly supplied marking processor.
      *
@@ -543,8 +498,8 @@ export interface LocalGuideEngineAdapter extends GuideEngineAdapter {
      *   selected rules themselves.
      * @param processor - Marking processor that rolls up the outcomes.
      */
-    evaluateMany(
-        selection: GuideRuleSelection[] | Selectable[],
+    evaluate(
+        selection: GuideSelection[] | Selectable[],
         processor: MarkingProcessorAdapter,
     ): EvaluationResult;
     /**
@@ -562,7 +517,7 @@ export interface LocalGuideEngineAdapter extends GuideEngineAdapter {
         processor: MarkingProcessorAdapter,
         options?: {
             units?: GuideEvaluationUnitInput[];
-            excludedSpans?: GuideContentExclusion[];
+            excludedSpans?: TextSpan[];
             determinations?: GuideDeterminationInput;
             guideId?: string;
         },
@@ -577,11 +532,7 @@ export interface RemoteGuideEngineAdapter extends GuideEngineAdapter {
         guideId?: string,
         options?: { signal?: AbortSignal },
     ): Promise<GuideScanResult[]>;
-    evaluate(
-        guideId: string,
-        selectedRuleIds: string[],
-    ): Promise<EvaluationResult>;
-    evaluateMany(selections: GuideRuleSelection[]): Promise<EvaluationResult>;
+    evaluate(selections: GuideSelection[]): Promise<EvaluationResult>;
     buildGuideViews(): Promise<GuideStructuralView[]>;
 }
 
@@ -604,13 +555,13 @@ export interface AccessEngineAdapter {
      * @param dataAssertions - The data's marking, as assertions.
      * @param userAttributes - The subject's attributes, as the policy's rules
      *   read them.
-     * @param context - Other values the rules' conditions read.
+     * @param environment - Other values the rules' conditions read.
      * @returns The combined decision and each contributing rule's result.
      */
     check(
         dataAssertions: Assertion[],
         userAttributes: Record<string, unknown>,
-        context?: Record<string, unknown>,
+        environment?: Record<string, unknown>,
     ): MaybePromise<AccessDecision>;
     /**
      * Describes every rule in the loaded access policy, in policy order.
@@ -633,7 +584,7 @@ export interface LocalAccessEngineAdapter extends AccessEngineAdapter {
     check(
         dataAssertions: Assertion[],
         userAttributes: Record<string, unknown>,
-        context?: Record<string, unknown>,
+        environment?: Record<string, unknown>,
     ): AccessDecision;
     describeAllAccessRules(): AccessRuleDescription[];
     describeAccessMarking(): string | undefined;
@@ -644,7 +595,7 @@ export interface RemoteAccessEngineAdapter extends AccessEngineAdapter {
     check(
         dataAssertions: Assertion[],
         userAttributes: Record<string, unknown>,
-        context?: Record<string, unknown>,
+        environment?: Record<string, unknown>,
     ): Promise<AccessDecision>;
     describeAllAccessRules(): Promise<AccessRuleDescription[]>;
     describeAccessMarking(): Promise<string | undefined>;
@@ -767,12 +718,12 @@ export interface SchemeEngineAdapter {
      * `options.outputs` and, when `options.suggestFor` names categories, the
      * picker options for them. See {@link ProcessResult}.
      *
-     * `options.surface` names the validation surface the input is. See
+     * `options.scope` names the scheme scope to judge. See
      * {@link SchemeEngineAdapter.validate} for what each mode demands.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to process against.
-     * @param options - Formats, chosen facts, context, surface, parts,
+     * @param options - Formats, chosen facts, role, document, scope,
      *   requested outputs and picker categories.
      */
     process(
@@ -802,28 +753,13 @@ export interface SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Every rank floor is worked
-             * out against the whole and these parts together, so a raise never
-             * lands below what a part needs, and every proposed fix is proven
-             * with them, as `ProcessResult.proposedFixes` states. Each entry is
-             * a marking in one of the scheme's part formats, or any format the
-             * scheme reads. Absent, the marking is judged on its own. A list,
-             * even an empty one, makes it the whole of the document those parts
-             * belong to, so the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             /**
              * The outputs to write into `renders`, each an output address
              * spelled exactly as a key of `renders` is. Omitted or empty,
@@ -846,7 +782,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, context, surface, parts,
+     * @param options - Formats, chosen facts, role, document, scope,
      *   requested outputs and picker categories.
      */
     process(
@@ -875,28 +811,13 @@ export interface SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Every rank floor is worked
-             * out against the whole and these parts together, so a raise never
-             * lands below what a part needs, and every proposed fix is proven
-             * with them, as `ProcessResult.proposedFixes` states. Each entry is
-             * a marking in one of the scheme's part formats, or any format the
-             * scheme reads. Absent, the marking is judged on its own. A list,
-             * even an empty one, makes it the whole of the document those parts
-             * belong to, so the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             /**
              * The outputs to write into `renders`, each an output address
              * spelled exactly as a key of `renders` is. Omitted or empty,
@@ -929,20 +850,18 @@ export interface SchemeEngineAdapter {
      * The engine settles the input exactly as process does, then judges it.
      * No option here changes that settling, so `valid` and `inputWasValid`
      * mean what {@link ValidateResult} says they mean everywhere.
-     * `options.surface`, `options.context` and `options.parts` say what the
+     * `options.scope`, `options.role` and `options.document.parts` say what the
      * marking is judged as, the same way they do for process. The result
      * carries no fix paths and no corrections; an author's editor calls
      * {@link process}.
      *
-     * `options.surface` selects which categories marked `required: true`
-     * must be covered. Omit it to check the default surface. A whole also
-     * needs every category required by a matching `whole.required_categories`
-     * condition, regardless of the selected surface.
+     * Omit `options.scope` to judge the complete marking for its role.
+     * A scoped request states that scope and, for document requirements,
+     * the scopes of any supplementary facts.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to validate against.
-     * @param options - Formats, context, surface and the parts the whole must
-     *   cover.
+     * @param options - Formats, role, document and scope.
      */
     validate(
         input: string | Assertion[],
@@ -967,25 +886,13 @@ export interface SchemeEngineAdapter {
              * names no output.
              */
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<ValidateResult>;
@@ -993,8 +900,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, context, surface and the parts the whole must
-     *   cover.
+     * @param options - Formats, role, document and scope.
      */
     validate(
         input: string | Assertion[],
@@ -1018,25 +924,13 @@ export interface SchemeEngineAdapter {
              * names no output.
              */
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<ValidateResult>;
@@ -1052,7 +946,7 @@ export interface SchemeEngineAdapter {
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to explain against.
-     * @param options - Formats, chosen facts, context, surface and parts.
+     * @param options - Formats, chosen facts, role, document and scope.
      */
     explain(
         input: string | Assertion[],
@@ -1081,25 +975,13 @@ export interface SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<ExplanationTrace>;
@@ -1107,7 +989,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, context, surface and parts.
+     * @param options - Formats, chosen facts, role, document and scope.
      */
     explain(
         input: string | Assertion[],
@@ -1135,25 +1017,13 @@ export interface SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<ExplanationTrace>;
@@ -1249,7 +1119,7 @@ export interface SchemeEngineAdapter {
      * (coverage is computed against the composed category set).
      *
      * @param formatId - Render-format id to inspect; defaults to the scheme's
-     *   `defaultRenderFormat`.
+     *   `defaultOutputFormat`.
      * @param schemeId - Scheme to inspect; defaults to the loaded default slot.
      */
     getFormatCoverage?(formatId?: string, schemeId?: string): FormatCoverage;
@@ -1263,16 +1133,15 @@ export interface SchemeEngineAdapter {
      * is typed beside facts already chosen is what process answers, with the
      * categories to offer options for named in `suggestFor`.
      *
-     * Every option a conflict does not forbid is offered. One that would
-     * bring a requirement carries the concepts it would newly require in
-     * `requires`, as a hint rather than a lock. `includeGated` asks for the
-     * concepts a filter matches but a conflict with the marking forbids: each
-     * comes back marked `gated`, so a picker can show why instead of an
-     * unexplained absence.
+     * Until the marking is established, the picker offers establishing
+     * choices when available. See {@link SuggestResult} for the scope and
+     * fallback behavior. Ordinary requirements give hints in `requires`.
+     * With a filter, `includeGated` also asks for matching concepts
+     * forbidden by conflicts. Those rows carry `gated`.
      *
      * @param input - Marking text, or the facts as assertions.
      * @param schemeId - Scheme to suggest from.
-     * @param options - Formats, a filter, the surface, whether to include gated
+     * @param options - Formats, a filter, the scope, whether to include gated
      *   concepts, and a cancellation signal.
      */
     suggest(
@@ -1294,8 +1163,8 @@ export interface SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
-            surface?: string;
+            /** Omit for suggestions across the complete marking, or name one scope. */
+            scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
         },
@@ -1304,7 +1173,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, a filter, the surface, whether to include gated
+     * @param options - Formats, a filter, the scope, whether to include gated
      *   concepts, and a cancellation signal.
      */
     suggest(
@@ -1325,29 +1194,26 @@ export interface SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
-            surface?: string;
+            /** Omit for suggestions across the complete marking, or name one scope. */
+            scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
         },
     ): MaybePromise<SuggestResult>;
 
     /**
-     * Suggest for several categories at once against one committed assertion
-     * set, keyed by category id.
+     * Return alternatives for each requested category, keyed by category id.
+     * Supply all committed assertions. The engine checks establishing
+     * requirements on the settled marking before computing replacements.
+     * For each category it normally sets aside that category's current choices.
+     * A part that allows multiple selections can also use its existing choices
+     * to determine what the enclosing whole permits.
      *
-     * Each category is answered as if its own assertions were not yet chosen,
-     * so a picker can offer the alternatives to the current selection in that
-     * category rather than only what is still addable beside it. The adapter
-     * owns that exclusion; the caller sends the full committed set once. A
-     * local engine loops in process, a remote one spends a single round trip:
-     * either way a form with a dozen fields stops fanning out a dozen calls per
-     * edit. An author who is also processing the marking can have the same
-     * answer from that process call by naming the categories in `suggestFor`.
+     * To get these suggestions with a process result, pass `suggestFor`.
      *
      * @param assertions - The committed assertions.
      * @param categoryIds - Ids of the categories to suggest for.
-     * @param options - Output format, surface and a cancellation signal.
+     * @param options - Output format, scope and a cancellation signal. Omit the scope for the complete marking.
      */
     suggestForCategories(
         assertions: Assertion[],
@@ -1355,7 +1221,7 @@ export interface SchemeEngineAdapter {
         options?: {
             // No `inputFormat`: this takes assertions, never text.
             outputFormat?: string;
-            surface?: string;
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<SuggestResultsByCategory>;
@@ -1363,64 +1229,64 @@ export interface SchemeEngineAdapter {
     /**
      * Roll several markings up into the one marking that covers them.
      *
-     * `options.context` names the role the inputs are read in, never the
+     * `options.role` names the role the inputs are read in, never the
      * rollup's:
      *
      * - Omitted, the inputs are wholes. This is the call for an aggregate,
      *   such as the documents in a folder. Each member counts as what it
      *   states rolled up with the rollup of its own parts, so a member whose
      *   parts carry more than its stated marking still raises the aggregate.
-     * - `{ role: 'part', partOf }` reads each input as a part of that whole,
-     *   the whole settled as `ProcessingContext.partOf` describes, so an input
+     * - `{ role: 'part', document: { whole } }` reads each input as a part of that whole,
+     *   the whole settled as `MarkingDocument.whole` describes, so an input
      *   that takes a value from the whole, such as a list it stands for,
      *   contributes that value to the rollup. This is the call for a whole's
-     *   parts rollup. `{ role: 'part' }` without `partOf` reads parts that
+     *   parts rollup. `{ role: 'part' }` without a whole reads parts that
      *   have no whole.
      *
      * An input judged in the wrong role is judged by the wrong rules: parts
      * read as wholes face the whole's rules and skip their own.
      * `aggregateAssertions` takes its inputs as facts and reads no text, and
-     * judges them in the role its context names in the same way.
+     * judges them in the same role as the equivalent texts.
      *
      * The rollup itself is a whole marking, whatever role its inputs were read
-     * in. `valid` on the result describes the rollup, so `options.surface`
-     * names the rollup's validation surface rather than any one contributor's:
+     * in. `valid` on the result describes the rollup, so `options.scope`
+     * names the scheme scope for the combined whole.
      *
-     * - Omitted, the whole-marking required set is asked of the combined
-     *   result. A contributor that omits a required category is not faulted
-     *   for it; the rollup is faulted only when no contributor supplied it.
-     * - Given a scheme scope id, the rollup is judged against that surface's
-     *   required categories. Matching `whole.required_categories` conditions
-     *   apply to the rollup regardless of surface.
+     * Each contributor must satisfy its establishing requirements, even
+     * when empty. Ordinary category requirements are judged on the combined
+     * marking only. Omit the scope to judge the complete result, or name a
+     * scope for the rollup.
      *
-     * @param inputs - Marking texts to roll up.
+     * @param markings - Marking texts to roll up.
      * @param schemeId - Scheme to aggregate in.
-     * @param options - Formats, context, surface and a cancellation signal.
+     * @param options - Formats, role, document, scope and a cancellation signal.
      */
     aggregate(
-        inputs: string[],
+        markings: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<AggregateResult>;
     /**
      * Same as the overload above, against the default scheme.
      *
-     * @param inputs - Marking texts to roll up.
-     * @param options - Formats, context, surface and a cancellation signal.
+     * @param markings - Marking texts to roll up.
+     * @param options - Formats, role, document, scope and a cancellation signal.
      */
     aggregate(
-        inputs: string[],
+        markings: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<AggregateResult>;
@@ -1437,19 +1303,19 @@ export interface SchemeEngineAdapter {
      * return equivalent results.
      *
      * Required on every adapter. The remote path carries `assertionSets` over
-     * the `/v1/scheme/aggregate` wire body, so marking state travels end to end
+     * the Context scheme aggregate request, so marking state travels end to end
      * as the structured assertion array; scope-only assertions and capture
      * values that no rendered string can carry survive. There is no lossy
      * string round-trip fallback.
      *
-     * `options.context` names the role the inputs played and
-     * `options.surface` the rollup's validation surface, exactly as they do on
-     * {@link SchemeEngineAdapter.aggregate}: no context means the inputs are
+     * `options.role` names the role the inputs played and
+     * `options.scope` the scheme scope for the combined whole, exactly as they do on
+     * {@link SchemeEngineAdapter.aggregate}: an omitted role means the inputs are
      * wholes.
      *
      * @param assertionSets - One assertion set per marking to roll up.
      * @param schemeId - Scheme to aggregate in.
-     * @param options - Output format, context, surface and a cancellation
+     * @param options - Output format, role, document, scope and a cancellation
      *   signal.
      */
     aggregateAssertions(
@@ -1458,8 +1324,9 @@ export interface SchemeEngineAdapter {
         options?: {
             // No `inputFormat`: this takes assertion sets, never text.
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<AggregateResult>;
@@ -1467,7 +1334,7 @@ export interface SchemeEngineAdapter {
      * Same as the overload above, against the default scheme.
      *
      * @param assertionSets - One assertion set per marking to roll up.
-     * @param options - Output format, context, surface and a cancellation
+     * @param options - Output format, role, document, scope and a cancellation
      *   signal.
      */
     aggregateAssertions(
@@ -1475,8 +1342,9 @@ export interface SchemeEngineAdapter {
         options?: {
             // No `inputFormat`: this takes assertion sets, never text.
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): MaybePromise<AggregateResult>;
@@ -1630,46 +1498,46 @@ export interface SchemeEngineAdapter {
     listCategories(schemeId?: string): CategoryView[];
 
     /**
-     * Cover check for a list of child markings against one parent marking. The
-     * engine aggregates the children into a rollup and compares the rollup to
-     * the parent in one call. Returns a `CoverageReport` containing the
-     * rendered rollup plus the verdict: whether the parent covers the rollup,
+     * Cover check for a list of part markings against one whole marking. The
+     * engine aggregates the parts into a rollup and compares the rollup to
+     * the whole in one call. Returns a `CheckCoverageResult` containing the
+     * rendered rollup plus the verdict: whether the whole covers the rollup,
      * what it is missing, and what it carries in excess. UI layers can render
      * all of it directly without a separate aggregate() round-trip. Returns
      * MaybePromise because remote clients must reach the server for parsing /
      * aggregation.
      *
-     * @param children - Child markings, as text.
-     * @param parent - The parent marking, as text.
+     * @param whole - The whole marking, as text.
+     * @param parts - Part markings, as text.
      * @param schemeId - Scheme to check coverage in.
      * @param options - Input and output formats and a cancellation signal.
      */
     checkCoverage(
-        children: string[],
-        parent: string,
+        whole: string,
+        parts: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
             outputFormat?: string;
             signal?: AbortSignal;
         },
-    ): MaybePromise<CoverageReport>;
+    ): MaybePromise<CheckCoverageResult>;
     /**
      * Same as the overload above, against the default scheme.
      *
-     * @param children - Child markings, as text.
-     * @param parent - The parent marking, as text.
+     * @param whole - The whole marking, as text.
+     * @param parts - Part markings, as text.
      * @param options - Input and output formats and a cancellation signal.
      */
     checkCoverage(
-        children: string[],
-        parent: string,
+        whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
             signal?: AbortSignal;
         },
-    ): MaybePromise<CoverageReport>;
+    ): MaybePromise<CheckCoverageResult>;
 
     /** Release resources (e.g. heartbeat timers). No-op for local engines. */
     destroy(): void;
@@ -1708,25 +1576,13 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * names no output.
              */
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): ValidateResult;
@@ -1752,25 +1608,13 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * names no output.
              */
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): ValidateResult;
@@ -1801,28 +1645,13 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Every rank floor is worked
-             * out against the whole and these parts together, so a raise never
-             * lands below what a part needs, and every proposed fix is proven
-             * with them, as `ProcessResult.proposedFixes` states. Each entry is
-             * a marking in one of the scheme's part formats, or any format the
-             * scheme reads. Absent, the marking is judged on its own. A list,
-             * even an empty one, makes it the whole of the document those parts
-             * belong to, so the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             /**
              * The outputs to write into `renders`, each an output address
              * spelled exactly as a key of `renders` is. Omitted or empty,
@@ -1867,28 +1696,13 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Every rank floor is worked
-             * out against the whole and these parts together, so a raise never
-             * lands below what a part needs, and every proposed fix is proven
-             * with them, as `ProcessResult.proposedFixes` states. Each entry is
-             * a marking in one of the scheme's part formats, or any format the
-             * scheme reads. Absent, the marking is judged on its own. A list,
-             * even an empty one, makes it the whole of the document those parts
-             * belong to, so the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             /**
              * The outputs to write into `renders`, each an output address
              * spelled exactly as a key of `renders` is. Omitted or empty,
@@ -1934,25 +1748,13 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): ExplanationTrace;
@@ -1982,25 +1784,13 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): ExplanationTrace;
@@ -2030,8 +1820,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
-            surface?: string;
+            /** Omit for suggestions across the complete marking, or name one scope. */
+            scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
         },
@@ -2054,8 +1844,8 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
-            surface?: string;
+            /** Omit for suggestions across the complete marking, or name one scope. */
+            scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
         },
@@ -2065,28 +1855,30 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
         categoryIds: string[],
         options?: {
             outputFormat?: string;
-            surface?: string;
+            scope?: string;
             signal?: AbortSignal;
         },
     ): SuggestResultsByCategory;
     aggregate(
-        inputs: string[],
+        markings: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): AggregateResult;
     aggregate(
-        inputs: string[],
+        markings: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): AggregateResult;
@@ -2094,22 +1886,20 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
         assertionSets: Assertion[][],
         schemeId: string,
         options?: {
-            /** Refused: assertion sets carry no text to read. */
-            inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): AggregateResult;
     aggregateAssertions(
         assertionSets: Assertion[][],
         options?: {
-            /** Refused: assertion sets carry no text to read. */
-            inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): AggregateResult;
@@ -2151,31 +1941,30 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
     getSchemeMeta(schemeId?: string): SchemeMetaView;
     listCategories(schemeId?: string): CategoryView[];
     checkCoverage(
-        children: string[],
-        parent: string,
+        whole: string,
+        parts: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
             outputFormat?: string;
             signal?: AbortSignal;
         },
-    ): CoverageReport;
+    ): CheckCoverageResult;
     checkCoverage(
-        children: string[],
-        parent: string,
+        whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
             signal?: AbortSignal;
         },
-    ): CoverageReport;
+    ): CheckCoverageResult;
     diff(
         a: string,
         b: string,
         schemeId: string,
         options?: {
             inputFormat?: string;
-            outputFormat?: string;
             signal?: AbortSignal;
         },
     ): DiffResult;
@@ -2184,7 +1973,6 @@ export interface LocalSchemeEngineAdapter extends SchemeEngineAdapter {
         b: string,
         options?: {
             inputFormat?: string;
-            outputFormat?: string;
             signal?: AbortSignal;
         },
     ): DiffResult;
@@ -2238,28 +2026,13 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Every rank floor is worked
-             * out against the whole and these parts together, so a raise never
-             * lands below what a part needs, and every proposed fix is proven
-             * with them, as `ProcessResult.proposedFixes` states. Each entry is
-             * a marking in one of the scheme's part formats, or any format the
-             * scheme reads. Absent, the marking is judged on its own. A list,
-             * even an empty one, makes it the whole of the document those parts
-             * belong to, so the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             /**
              * The outputs to write into `renders`, each an output address
              * spelled exactly as a key of `renders` is. Omitted or empty,
@@ -2304,28 +2077,13 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Every rank floor is worked
-             * out against the whole and these parts together, so a raise never
-             * lands below what a part needs, and every proposed fix is proven
-             * with them, as `ProcessResult.proposedFixes` states. Each entry is
-             * a marking in one of the scheme's part formats, or any format the
-             * scheme reads. Absent, the marking is judged on its own. A list,
-             * even an empty one, makes it the whole of the document those parts
-             * belong to, so the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             /**
              * The outputs to write into `renders`, each an output address
              * spelled exactly as a key of `renders` is. Omitted or empty,
@@ -2371,25 +2129,13 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<ExplanationTrace>;
@@ -2419,25 +2165,13 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<ExplanationTrace>;
@@ -2470,25 +2204,13 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * names no output.
              */
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<ValidateResult>;
@@ -2514,25 +2236,13 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              * names no output.
              */
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<ValidateResult>;
@@ -2555,8 +2265,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
-            surface?: string;
+            /** Omit for suggestions across the complete marking, or name one scope. */
+            scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
         },
@@ -2579,8 +2289,8 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
-            surface?: string;
+            /** Omit for suggestions across the complete marking, or name one scope. */
+            scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
         },
@@ -2590,28 +2300,30 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
         categoryIds: string[],
         options?: {
             outputFormat?: string;
-            surface?: string;
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<SuggestResultsByCategory>;
     aggregate(
-        inputs: string[],
+        markings: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<AggregateResult>;
     aggregate(
-        inputs: string[],
+        markings: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<AggregateResult>;
@@ -2619,22 +2331,20 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
         assertionSets: Assertion[][],
         schemeId: string,
         options?: {
-            /** Refused: assertion sets carry no text to read. */
-            inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<AggregateResult>;
     aggregateAssertions(
         assertionSets: Assertion[][],
         options?: {
-            /** Refused: assertion sets carry no text to read. */
-            inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<AggregateResult>;
@@ -2682,31 +2392,30 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
         options?: { view?: string },
     ): Promise<ConceptDescription>;
     checkCoverage(
-        children: string[],
-        parent: string,
+        whole: string,
+        parts: string[],
         schemeId: string,
         options?: {
             inputFormat?: string;
             outputFormat?: string;
             signal?: AbortSignal;
         },
-    ): Promise<CoverageReport>;
+    ): Promise<CheckCoverageResult>;
     checkCoverage(
-        children: string[],
-        parent: string,
+        whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
             signal?: AbortSignal;
         },
-    ): Promise<CoverageReport>;
+    ): Promise<CheckCoverageResult>;
     diff(
         a: string,
         b: string,
         schemeId: string,
         options?: {
             inputFormat?: string;
-            outputFormat?: string;
             signal?: AbortSignal;
         },
     ): Promise<DiffResult>;
@@ -2715,7 +2424,6 @@ export interface RemoteSchemeEngineAdapter extends SchemeEngineAdapter {
         b: string,
         options?: {
             inputFormat?: string;
-            outputFormat?: string;
             signal?: AbortSignal;
         },
     ): Promise<DiffResult>;
@@ -2912,7 +2620,7 @@ type SynchronousContextOperations<T> = {
 export type LocalContextSchemeEngineAdapter =
     SynchronousContextOperations<
         Omit<RemoteContextSchemeEngineAdapter,
-            'getFormatCoverage' | 'diff' | 'destroy'>
+            'getFormatCoverage' | 'destroy'>
     > & {
         /**
          * Describe input and rendering coverage for a format.
@@ -2920,21 +2628,6 @@ export type LocalContextSchemeEngineAdapter =
          * @param formatId - Format to report on. Omit it for the default format.
          */
         getFormatCoverage(formatId?: string): FormatCoverage;
-        /**
-         * Compare fact identity using the format both inputs are written in.
-         *
-         * @param a - The first marking.
-         * @param b - The second marking, compared against the first.
-         * @param options - The input format and a cancellation signal.
-         */
-        diff(
-            a: string,
-            b: string,
-            options?: Omit<
-                NonNullable<Parameters<RemoteContextSchemeEngineAdapter['diff']>[2]>,
-                'outputFormat'
-            >,
-        ): DiffResult;
     };
 
 /**
@@ -3049,7 +2742,7 @@ export interface ContextAdapter {
      */
     audit(
         input: DocumentAssessmentInput,
-    ): MaybePromise<ContextOperationResult<DocumentAuditReport>>;
+    ): MaybePromise<ContextDocumentAuditResult>;
     /**
      * Record one decision on a guide finding and answer with the audit that
      * decision leads to.
@@ -3062,21 +2755,21 @@ export interface ContextAdapter {
      */
     decide(
         input: DocumentDecisionInput,
-    ): MaybePromise<ContextOperationResult<DocumentDecisionResult>>;
+    ): MaybePromise<ContextDocumentDecisionResult>;
     /**
      * Evaluate a trusted target through the resolved composition. The distinct
      * name keeps this envelope-returning operation separate from the bare
      * decision {@link AccessEngineAdapter.check} returns.
      *
-     * @param target - Marking text, or the marking as assertions.
+     * @param target - Text, assertions, or text with additional assertions.
      * @param userAttributes - The subject's attributes, as the policy's rules
      *   read them.
-     * @param context - Other values the rules' conditions read.
+     * @param environment - Other values the rules' conditions read.
      */
     checkContextAccess(
-        target: string | Assertion[],
+        target: MarkingInput,
         userAttributes: Record<string, unknown>,
-        context?: Record<string, unknown>,
+        environment?: Record<string, unknown>,
     ): MaybePromise<ContextOperationResult<AccessDecision>>;
     /**
      * Describe immutable access requirements for a trusted target.
@@ -3084,7 +2777,7 @@ export interface ContextAdapter {
      * @param input - The marking to describe requirements for.
      */
     accessRequirements(
-        input: AccessRequirementsInput,
+        input: MarkingInput,
     ): MaybePromise<ContextOperationResult<AccessRequirementsDescription>>;
     /**
      * Apply a directional crosswalk declared by this composition.
@@ -3108,17 +2801,17 @@ export interface LocalContextAdapter extends ContextAdapter {
     describeCrosswalks(): ContextCrosswalkDescriptor[];
     audit(
         input: DocumentAssessmentInput,
-    ): ContextOperationResult<DocumentAuditReport>;
+    ): ContextDocumentAuditResult;
     decide(
         input: DocumentDecisionInput,
-    ): ContextOperationResult<DocumentDecisionResult>;
+    ): ContextDocumentDecisionResult;
     checkContextAccess(
-        target: string | Assertion[],
+        target: MarkingInput,
         userAttributes: Record<string, unknown>,
-        context?: Record<string, unknown>,
+        environment?: Record<string, unknown>,
     ): ContextOperationResult<AccessDecision>;
     accessRequirements(
-        input: AccessRequirementsInput,
+        input: MarkingInput,
     ): ContextOperationResult<AccessRequirementsDescription>;
     translate(
         input: CrosswalkTranslationInput,
@@ -3174,7 +2867,7 @@ export interface RemoteContextSchemeEngineAdapter
      * SchemeEngineAdapter.process}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, context, surface, parts,
+     * @param options - Formats, chosen facts, role, document, scope,
      *   requested outputs and picker categories.
      */
     process(
@@ -3203,28 +2896,13 @@ export interface RemoteContextSchemeEngineAdapter
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Every rank floor is worked
-             * out against the whole and these parts together, so a raise never
-             * lands below what a part needs, and every proposed fix is proven
-             * with them, as `ProcessResult.proposedFixes` states. Each entry is
-             * a marking in one of the scheme's part formats, or any format the
-             * scheme reads. Absent, the marking is judged on its own. A list,
-             * even an empty one, makes it the whole of the document those parts
-             * belong to, so the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             /**
              * The outputs to write into `renders`, each an output address
              * spelled exactly as a key of `renders` is. Omitted or empty,
@@ -3248,8 +2926,7 @@ export interface RemoteContextSchemeEngineAdapter
      * SchemeEngineAdapter.validate}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, context, surface and the parts the whole must
-     *   cover.
+     * @param options - Formats, role, document and scope.
      */
     validate(
         input: string | Assertion[],
@@ -3273,25 +2950,13 @@ export interface RemoteContextSchemeEngineAdapter
              * names no output.
              */
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<ValidateResult>;
@@ -3299,7 +2964,7 @@ export interface RemoteContextSchemeEngineAdapter
      * Explains a marking step by step. See {@link SchemeEngineAdapter.explain}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, chosen facts, context, surface and parts.
+     * @param options - Formats, chosen facts, role, document and scope.
      */
     explain(
         input: string | Assertion[],
@@ -3327,25 +2992,13 @@ export interface RemoteContextSchemeEngineAdapter
              * settled together with what the text states, as one marking.
              */
             assertions?: Assertion[];
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             /**
-             * The validation surface `input` is, by scheme scope id. Omitted,
-             * the input is a whole marking.
+             * Scheme scope the marking is judged on. Omit it to judge
+             * every required category for the marking's role.
              */
-            surface?: string;
-            /**
-             * Part markings the whole must cover. The whole is judged as
-             * covering them: a part it does not cover is an error, and so is a
-             * part that does not read as a marking. Each entry is a marking in
-             * one of the scheme's part formats, or any format the scheme reads.
-             * Absent, the marking is judged on its own. A list, even an empty
-             * one, makes it the whole of the document those parts belong to, so
-             * the document's own whole requirements apply too.
-             * With `surface`, they apply only to the categories the call
-             * states: those on that surface, and those on the scopes of any
-             * facts handed in with it.
-             */
-            parts?: string[];
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<ExplanationTrace>;
@@ -3374,7 +3027,6 @@ export interface RemoteContextSchemeEngineAdapter
         b: string,
         options?: {
             inputFormat?: string;
-            outputFormat?: string;
             signal?: AbortSignal;
         },
     ): Promise<DiffResult>;
@@ -3389,7 +3041,7 @@ export interface RemoteContextSchemeEngineAdapter
      * Suggests concepts for a marking. See {@link SchemeEngineAdapter.suggest}.
      *
      * @param input - Marking text, or the facts as assertions.
-     * @param options - Formats, a filter, the surface, whether to include gated
+     * @param options - Formats, a filter, the scope, whether to include gated
      *   concepts, and a cancellation signal.
      */
     suggest(
@@ -3410,8 +3062,8 @@ export interface RemoteContextSchemeEngineAdapter
              */
             outputFormat?: string;
             filter?: string;
-            /** The validation surface, by scheme scope id. */
-            surface?: string;
+            /** Omit for suggestions across the complete marking, or name one scope. */
+            scope?: string;
             includeGated?: boolean;
             signal?: AbortSignal;
         },
@@ -3419,16 +3071,17 @@ export interface RemoteContextSchemeEngineAdapter
     /**
      * Rolls markings up into one. See {@link SchemeEngineAdapter.aggregate}.
      *
-     * @param inputs - Marking texts to roll up.
-     * @param options - Formats, context, surface and a cancellation signal.
+     * @param markings - Marking texts to roll up.
+     * @param options - Formats, role, document, scope and a cancellation signal.
      */
     aggregate(
-        inputs: string[],
+        markings: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<AggregateResult>;
@@ -3437,17 +3090,16 @@ export interface RemoteContextSchemeEngineAdapter
      * SchemeEngineAdapter.aggregateAssertions}.
      *
      * @param assertionSets - One assertion set per marking to roll up.
-     * @param options - Output format, context, surface and a cancellation
+     * @param options - Output format, role, document, scope and a cancellation
      *   signal.
      */
     aggregateAssertions(
         assertionSets: Assertion[][],
         options?: {
-            /** Refused: assertion sets carry no text to read. */
-            inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
-            surface?: string;
+            role?: ProcessingRole;
+            document?: { whole?: MarkingInput };
+            scope?: string;
             signal?: AbortSignal;
         },
     ): Promise<AggregateResult>;
@@ -3527,22 +3179,22 @@ export interface RemoteContextSchemeEngineAdapter
      */
     listCategories(): CategoryView[];
     /**
-     * Checks child markings against a parent. See {@link
+     * Checks part markings against a whole. See {@link
      * SchemeEngineAdapter.checkCoverage}.
      *
-     * @param children - Child markings, as text.
-     * @param parent - The parent marking, as text.
+     * @param whole - The whole marking, as text.
+     * @param parts - Part markings, as text.
      * @param options - Input and output formats and a cancellation signal.
      */
     checkCoverage(
-        children: string[],
-        parent: string,
+        whole: string,
+        parts: string[],
         options?: {
             inputFormat?: string;
             outputFormat?: string;
             signal?: AbortSignal;
         },
-    ): Promise<CoverageReport>;
+    ): Promise<CheckCoverageResult>;
 }
 
 /** A {@link ContextAdapter} whose operations complete asynchronously. */
@@ -3555,17 +3207,17 @@ export interface RemoteContextAdapter extends ContextAdapter {
     describeCrosswalks(): Promise<ContextCrosswalkDescriptor[]>;
     audit(
         input: DocumentAssessmentInput,
-    ): Promise<ContextOperationResult<DocumentAuditReport>>;
+    ): Promise<ContextDocumentAuditResult>;
     decide(
         input: DocumentDecisionInput,
-    ): Promise<ContextOperationResult<DocumentDecisionResult>>;
+    ): Promise<ContextDocumentDecisionResult>;
     checkContextAccess(
-        target: string | Assertion[],
+        target: MarkingInput,
         userAttributes: Record<string, unknown>,
-        context?: Record<string, unknown>,
+        environment?: Record<string, unknown>,
     ): Promise<ContextOperationResult<AccessDecision>>;
     accessRequirements(
-        input: AccessRequirementsInput,
+        input: MarkingInput,
     ): Promise<ContextOperationResult<AccessRequirementsDescription>>;
     translate(
         input: CrosswalkTranslationInput,

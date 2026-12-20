@@ -8,26 +8,9 @@ import type {
 } from './scheme-definition';
 
 /**
- * The access family's layer payload. Required when `type: 'layer'`, forbidden
- * otherwise.
- *
- * An access layer is complete-only, and this type is deliberately nothing but
- * the binding. It has no `removes` and no `restores`, because there is no
- * legitimate way for a layer to take away a mapping its base made: the two
- * fields are absent so the refusal is in the shape, not only in the prose. The
- * layer's own `rules` carry the additions, and a rule id that collides with one
- * inherited from the base is a composition error the loader refuses, not an
- * override that quietly wins. The same holds for the layer's own
- * `named_conditions`: a name that collides with one inherited from the base is
- * a composition error.
- *
- * The reason is authority, not tidiness. An organization holds concepts its
- * parent structurally cannot know, and those concepts arrive through its own
- * scheme layer, so mapping them to subject attributes is its own call to make.
- * Everything the parent mapped stays the parent's. A child may complete what
- * its parent could not know; it may not alter what its parent decided.
- *
- * Binding is the cross-family one: see `LayerBinding`.
+ * An access layer adds rules for concepts the base policy leaves unmapped.
+ * Inherited rules and named conditions remain in force. The loader rejects
+ * duplicate rule ids, duplicate condition names, removals and restorations.
  */
 export interface AccessLayer extends LayerBinding {}
 
@@ -275,17 +258,9 @@ export interface AccessDefinition {
          * hint only.
          */
         vocabulary?: VocabularyDoc;
-        /**
-         * What kind of document this is. Absent means `'access'`.
-         * `type: 'layer'` requires the `layer` block and `type: 'access'`
-         * forbids it, both enforced at load. Every layerable family wears this
-         * same envelope; see `LayerBinding`.
-         */
+        /** Defaults to `access`. Set `layer` to extend a base access policy. */
         type?: 'access' | 'layer';
-        /**
-         * The access family's layer payload. Required when `type: 'layer'`,
-         * forbidden otherwise.
-         */
+        /** Required only for `type: layer` and forbidden otherwise. */
         layer?: AccessLayer;
         /** The scheme whose markings this policy decides access to. */
         target_scheme: SchemeDependencyDoc;

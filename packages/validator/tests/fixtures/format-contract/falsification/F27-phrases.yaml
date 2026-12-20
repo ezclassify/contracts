@@ -1,23 +1,9 @@
-# F27: a control written together with the list it introduces.
-#
-# EXPECTS no diagnostics.
-#
-# The handling category holds three controls. Two of them are written on their
-# own; one introduces a list of recipients and is written with it. The category
-# order puts the plain controls on both sides of it - `H_ONE` before, `H_THREE`
-# after - which is the case no field arrangement answers. Written as two
-# fields, the list has a position in the format's own sequence and the plain
-# controls have another, so either `H_ONE` or `H_THREE` ends up on the wrong
-# side of the list.
-#
-# `phrases` is the sentence that says it. The head is a concept of this field's
-# category, so the category's own order already places it, and the phrase is
-# written at the head's position among the field's other values. No field knows
-# where a control sits, and nothing else moves.
 scheme:
   id: p1-f27
   version: 1.0.0
   name: 'F27: a phrase and its head'
+  documentation: >-
+    Recipients and reviewers appear with the handling instructions that name them.
   default_scope: banner
   scopes: [{ id: banner, label: Banner }]
   data:
@@ -107,15 +93,14 @@ scheme:
           - category: handling
             separator: '/'
             phrases:
-              # Written where `H_TWO` sits, which is between `H_ONE` and
-              # `H_THREE`. Neither of those two knows the phrase exists.
               - head: H_TWO
+                documentation: The recipients follow H_TWO, before H_THREE.
                 separator: ' '
                 fields:
                   - category: recipients
                     separator: ', '
-              # The one written after its list rather than before it.
               - head: H_FOUR
+                documentation: The reviewers precede H_FOUR.
                 head_position: last
                 separator: ' '
                 fields:

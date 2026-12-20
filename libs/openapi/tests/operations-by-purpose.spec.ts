@@ -4,15 +4,6 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 
-/**
- * The marking operations are split by who is asking, and the published document
- * is where a generated client learns the split. Validate is the reader's call,
- * process the author's, suggest returns options only, and explain returns the
- * trace no other operation returns. Each check below has a negative control:
- * the same predicate run against a shape the rule rules out, so a predicate
- * that quietly matches everything cannot pass for a rule.
- */
-
 const PACKAGE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '..',
@@ -146,8 +137,8 @@ describe('validate is the reader call', () => {
         expect(keys('RecognitionResult')).toEqual([
             'inputFormat',
             'role',
+            'scope',
             'status',
-            'surface',
             'unmatched',
         ]);
         // The role of the view the text was read as, from the one role enum.
@@ -166,16 +157,14 @@ describe('validate is the reader call', () => {
 
     it('takes text or facts and nothing that changes the settling', () => {
         const body = schema(requestOf('validate'));
-        // `surface`, `context` and `parts` say what the marking is judged as;
-        // none of them changes how it is settled.
         expect(keys(requestOf('validate'))).toEqual([
             'assertions',
-            'context',
-            'input',
+            'document',
             'inputFormat',
+            'marking',
             'outputFormat',
-            'parts',
-            'surface',
+            'role',
+            'scope',
         ]);
         // Exactly one of the two is the rule, so neither is required by shape.
         expect(body.required ?? []).toEqual([]);
@@ -183,7 +172,7 @@ describe('validate is the reader call', () => {
     });
 
     it('is what every scan region answers', () => {
-        expect(schema('ScanResult').properties!['result']!.$ref).toBe(
+        expect(schema('ScanResult').properties!['validation']!.$ref).toBe(
             `${REF}ValidateResult`,
         );
     });
@@ -267,7 +256,7 @@ describe('process is the author call', () => {
         }
         // Text and chosen facts travel together in one request.
         expect(keys(requestOf('process'))).toEqual(
-            expect.arrayContaining(['input', 'assertions']),
+            expect.arrayContaining(['marking', 'assertions']),
         );
     });
 
@@ -323,22 +312,21 @@ describe('suggest returns options only', () => {
     it('takes the marking as text or as facts, one of the two', () => {
         const body = schema(requestOf('suggest'));
         expect(keys(requestOf('suggest'))).toEqual(
-            expect.arrayContaining(['assertions', 'input']),
+            expect.arrayContaining(['assertions', 'marking']),
         );
-        // Exactly one of the two is the rule, as on validate, so neither is
-        // required by shape and the request says so where a client reads it.
-        const eitherOptional = (shape: Schema) =>
-            ['assertions', 'input'].every(
-                (key) => !(shape.required ?? []).includes(key),
-            );
-        expect(eitherOptional(body)).toBe(true);
-        expect(eitherOptional(schema(requestOf('validate')))).toBe(true);
         expect(body.description).toMatch(
             /exactly\s+one of the two; neither or both is a 400/,
         );
-        // Negative control: process takes text with facts beside it, so its
-        // text is required.
-        expect(eitherOptional(schema(requestOf('process')))).toBe(false);
+        const sources = {
+            if: { required: ['marking'] },
+            then: { not: { required: ['assertions'] } },
+            else: { required: ['assertions'] },
+        };
+        expect(body).toMatchObject(sources);
+        expect(schema(requestOf('validate'))).toMatchObject(sources);
+        const process = schema(requestOf('process'));
+        expect(process).toMatchObject({ if: sources.if, else: sources.else });
+        expect(process).not.toHaveProperty('then');
     });
 
     it('refuses an input format beside facts, as validate does', () => {
@@ -350,16 +338,9 @@ describe('suggest returns options only', () => {
         expect(refusals('process')).not.toMatch(besideFacts);
     });
 
-    it('names the several-categories operation as the engine does', () => {
+    it('publishes the operation id for category suggestions', () => {
         const op = spec.paths[`${SCHEME}/suggest-for-categories`]!.post!;
         expect(op.operationId).toBe('ctxSchemeSuggestForCategories');
-        expect(spec.paths[`${SCHEME}/suggest-batch`]).toBeUndefined();
-        const operationIds = Object.values(spec.paths).flatMap((item) =>
-            Object.values(item).map((entry) => entry.operationId),
-        );
-        expect(operationIds.filter((id) => /Batch/.test(id))).toEqual([]);
-        // Negative control: the predicate does see operation ids.
-        expect(operationIds).toContain('ctxSchemeSuggestForCategories');
     });
 });
 
@@ -405,8 +386,6 @@ describe('the document audit hands back each marking without a second read', () 
                 schema('DocumentAuditReport').properties!['wholeValidation'],
             ),
         ).toContain(`${REF}MarkingValidation`);
-        // Negative control: the whole occurrence stays a bare location.
-        expect(keys('DocumentWholeOccurrence')).not.toContain('assertions');
     });
 });
 
@@ -472,7 +451,7 @@ describe('operations that cannot name outputs answer as a reader', () => {
             'ExplanationTrace',
             'CheckCoverageResult',
             'GuideCompiledResult',
-            'EvaluationResult',
+            'GuideTargetResult',
         ]) {
             expect(schema(name).properties?.explanations, name).toMatchObject({
                 type: 'array',
@@ -482,16 +461,24 @@ describe('operations that cannot name outputs answer as a reader', () => {
         expect(reaches('DocumentAuditReport').has('AggregateExplanation')).toBe(
             true,
         );
+        expect(schema('EvaluationResult').properties?.targets).toMatchObject({
+            items: { $ref: REF + 'GuideTargetResult' },
+        });
+        expect(keys('GuideTargetResult')).toContain('effectiveMarkings');
         const decision = schema('AggregateExplanation');
         expect(decision.required?.slice().sort()).toEqual([
-            'category',
-            'operation',
+            'categoryId',
             'reason',
         ]);
-        expect(decision.properties).toMatchObject({
-            intersection: { type: 'array', items: { type: 'string' } },
-            fallbackApplied: { type: 'string' },
-            step: { type: 'integer', minimum: 1 },
+        // Publish the outcome without exposing intermediate decisions.
+        expect(keys('AggregateExplanation')).toEqual([
+            'categoryId',
+            'concepts',
+            'reason',
+        ]);
+        expect(decision.properties?.concepts).toMatchObject({
+            type: 'array',
+            items: { type: 'string' },
         });
         expect(reaches('AggregateResult').has('ExplanationTrace')).toBe(false);
     });

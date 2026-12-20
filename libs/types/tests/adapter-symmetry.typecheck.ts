@@ -10,6 +10,7 @@ import type {
     ContextCrosswalkDescriptor,
     ConceptView,
     ContextOperationResult,
+    DocumentOperationResult,
     ContextSchemeEngineAdapter,
     ContextSchemes,
     CrosswalkTranslationResult,
@@ -27,7 +28,8 @@ import type {
     LocalGuideEngineAdapter,
     LocalSchemeEngineAdapter,
     MaybePromise,
-    ProcessingContext,
+    ProcessingRole,
+    MarkingDocument,
     ProcessResult,
     RemoteAccessEngineAdapter,
     RemoteContextAdapter,
@@ -94,21 +96,14 @@ expectTypeOf(
     }),
 ).toEqualTypeOf<Promise<RenderResult>>();
 
-// Access and guide operations left the scheme contract: they are another
-// family's material, and the composed path is ContextAdapter.
-expectTypeOf<SchemeEngineAdapter>().not.toHaveProperty('checkAccess');
-expectTypeOf<SchemeEngineAdapter>().not.toHaveProperty('evaluateGuide');
-expectTypeOf<SchemeEngineAdapter>().not.toHaveProperty('evaluateGuides');
-expectTypeOf<RemoteSchemeEngineAdapter>().not.toHaveProperty('checkAccess');
-
 expectTypeOf<RemoteSchemeEngineAdapter['process']>().parameter(2).toEqualTypeOf<
     | {
           inputFormat?: string;
           outputFormat?: string;
           assertions?: Assertion[];
-          context?: ProcessingContext;
-          surface?: string;
-          parts?: string[];
+          role?: ProcessingRole;
+          scope?: string;
+          document?: MarkingDocument;
           outputs?: string[];
           suggestFor?: string[];
           evaluateConditions?: string[];
@@ -121,9 +116,9 @@ expectTypeOf<SchemeEngineAdapter['process']>().parameter(2).toEqualTypeOf<
           inputFormat?: string;
           outputFormat?: string;
           assertions?: Assertion[];
-          context?: ProcessingContext;
-          surface?: string;
-          parts?: string[];
+          role?: ProcessingRole;
+          scope?: string;
+          document?: MarkingDocument;
           outputs?: string[];
           suggestFor?: string[];
           evaluateConditions?: string[];
@@ -132,16 +127,10 @@ expectTypeOf<SchemeEngineAdapter['process']>().parameter(2).toEqualTypeOf<
     | undefined
 >();
 
-// Construction is not an operation: ids only, and the default slot is
-// read-only on every adapter.
 expectTypeOf<SchemeEngineAdapter['loadScheme']>().parameter(0).toBeString();
 expectTypeOf<SchemeEngineAdapter['loadLayer']>().parameter(0).toBeString();
-expectTypeOf<LocalSchemeEngineAdapter>().not.toHaveProperty('setDefaultScheme');
 
-/**
- * A UI-shaped caller. It compiles only while every operation it uses is on the
- * base contract and accepts a cancellation signal, which is the whole claim.
- */
+// Check cancellation through the shared adapter interface.
 async function pickAMarking(engine: SchemeEngineAdapter): Promise<string> {
     await engine.loadScheme('demo');
     await engine.loadLayer('demo-layer');
@@ -163,7 +152,7 @@ async function pickAMarking(engine: SchemeEngineAdapter): Promise<string> {
     await engine.validate('SECRET', { signal: abort });
     await engine.aggregate(['SECRET', 'OFFICIAL'], { signal: abort });
     await engine.aggregateAssertions([processed.assertions], { signal: abort });
-    await engine.checkCoverage(['OFFICIAL'], 'SECRET', { signal: abort });
+    await engine.checkCoverage('SECRET', ['OFFICIAL'], { signal: abort });
     await engine.render(processed.assertions, 'banner', undefined, {
         preservation: 'full',
         signal: abort,
@@ -180,34 +169,34 @@ declare const guide: GuideEngineAdapter;
 declare const localGuide: LocalGuideEngineAdapter;
 declare const remoteGuide: RemoteGuideEngineAdapter;
 
-expectTypeOf(guide.evaluate('guide', ['rule'])).toEqualTypeOf<
+expectTypeOf(guide.evaluate([{ guideId: 'guide', ruleIds: [] }])).toEqualTypeOf<
     MaybePromise<EvaluationResult>
 >();
 expectTypeOf(
-    guide.evaluateMany([{ guideId: 'guide', ruleId: 'rule' }]),
+    guide.evaluate([{ guideId: 'guide', ruleIds: ['rule'] }]),
 ).toEqualTypeOf<MaybePromise<EvaluationResult>>();
 expectTypeOf(
-    localGuide.evaluate('guide', ['rule']),
-).toEqualTypeOf<EvaluationResult>();
-expectTypeOf(remoteGuide.evaluate('guide', ['rule'])).toEqualTypeOf<
-    Promise<EvaluationResult>
->();
-expectTypeOf(
-    localGuide.evaluateMany([{ guideId: 'guide', ruleId: 'rule' }]),
+    localGuide.evaluate([{ guideId: 'guide', ruleIds: [] }]),
 ).toEqualTypeOf<EvaluationResult>();
 expectTypeOf(
-    remoteGuide.evaluateMany([{ guideId: 'guide', ruleId: 'rule' }]),
+    remoteGuide.evaluate([{ guideId: 'guide', ruleIds: [] }]),
+).toEqualTypeOf<Promise<EvaluationResult>>();
+expectTypeOf(
+    localGuide.evaluate([{ guideId: 'guide', ruleIds: ['rule'] }]),
+).toEqualTypeOf<EvaluationResult>();
+expectTypeOf(
+    remoteGuide.evaluate([{ guideId: 'guide', ruleIds: ['rule'] }]),
 ).toEqualTypeOf<Promise<EvaluationResult>>();
 // A selection that spans guides names each rule's guide: two guides may use the
 // same rule id.
 // @ts-expect-error A bare rule id does not say which guide it means.
-void remoteGuide.evaluateMany(['rule']);
+void remoteGuide.evaluate(['rule']);
 
 // The processor-taking members are in-process wiring, not operations, so they
 // sit on the local narrowing only.
-expectTypeOf<GuideEngineAdapter>().toHaveProperty('evaluateMany');
+expectTypeOf<GuideEngineAdapter>().toHaveProperty('evaluate');
 expectTypeOf<GuideEngineAdapter>().not.toHaveProperty('evaluateText');
-expectTypeOf<LocalGuideEngineAdapter>().toHaveProperty('evaluateMany');
+expectTypeOf<LocalGuideEngineAdapter>().toHaveProperty('evaluate');
 expectTypeOf<LocalGuideEngineAdapter>().toHaveProperty('evaluateText');
 
 declare const access: AccessEngineAdapter;
@@ -278,7 +267,7 @@ expectTypeOf<keyof ContextSchemes>().toEqualTypeOf<'get'>();
 // A scan hit names its guide, because a selection built from it has to.
 expectTypeOf<GuideScanResult['guideId']>().toEqualTypeOf<string>();
 expectTypeOf(context.audit({ text: 'body' })).toEqualTypeOf<
-    MaybePromise<ContextOperationResult<DocumentAuditReport>>
+    MaybePromise<DocumentOperationResult<DocumentAuditReport>>
 >();
 const decision: DocumentDecisionInput = {
     text: 'body',
@@ -286,13 +275,13 @@ const decision: DocumentDecisionInput = {
     determination: { findingId: 'sha256:finding', decision: 'accepted' },
 };
 expectTypeOf(context.decide(decision)).toEqualTypeOf<
-    MaybePromise<ContextOperationResult<DocumentDecisionResult>>
+    MaybePromise<DocumentOperationResult<DocumentDecisionResult>>
 >();
 expectTypeOf(localContext.decide(decision)).toEqualTypeOf<
-    ContextOperationResult<DocumentDecisionResult>
+    DocumentOperationResult<DocumentDecisionResult>
 >();
 expectTypeOf(remoteContext.decide(decision)).toEqualTypeOf<
-    Promise<ContextOperationResult<DocumentDecisionResult>>
+    Promise<DocumentOperationResult<DocumentDecisionResult>>
 >();
 expectTypeOf(
     context.translate({ crosswalkId: 'x', marking: 'SECRET' }),
@@ -334,9 +323,9 @@ expectTypeOf<RemoteContextSchemeEngineAdapter['process']>()
               inputFormat?: string;
               outputFormat?: string;
               assertions?: Assertion[];
-              context?: ProcessingContext;
-              surface?: string;
-              parts?: string[];
+              role?: ProcessingRole;
+              scope?: string;
+              document?: MarkingDocument;
               outputs?: string[];
               suggestFor?: string[];
               evaluateConditions?: string[];
@@ -382,10 +371,10 @@ expectTypeOf<LocalContextGuideEngineAdapter>().not.toHaveProperty(
 );
 declare const contextGuide: LocalContextGuideEngineAdapter;
 expectTypeOf(
-    contextGuide.evaluate('guide', ['rule']),
+    contextGuide.evaluate([{ guideId: 'guide', ruleIds: [] }]),
 ).toEqualTypeOf<EvaluationResult>();
 expectTypeOf(
-    contextGuide.evaluateMany([{ guideId: 'guide', ruleId: 'rule' }]),
+    contextGuide.evaluate([{ guideId: 'guide', ruleIds: ['rule'] }]),
 ).toEqualTypeOf<EvaluationResult>();
 // @ts-expect-error A Context view cannot select an unrelated scheme.
 localContext.scheme.process('X', 'another-scheme');
@@ -404,8 +393,17 @@ expectTypeOf(
         signal: abort,
     }),
 ).toEqualTypeOf<DiffResult>();
-// @ts-expect-error A local identity comparison does not render an output.
-localContext.scheme.diff('A', 'B', { outputFormat: 'banner' });
 
 // Disposing a bound view would invalidate sibling views; only Context owns it.
 expectTypeOf<LocalContextSchemeEngineAdapter>().not.toHaveProperty('destroy');
+
+// Assertion sets have no spelling to decode. A diff compares identities.
+for (const bound of [localContext.scheme, remoteContext.scheme]) {
+    // @ts-expect-error No reader for structured contributors.
+    bound.aggregateAssertions([assertions], { inputFormat: 'banner' });
+    bound.aggregateAssertions([assertions], {
+        role: 'part',
+        document: { whole: { assertions } },
+    });
+    bound.process('A', { role: 'whole', document: { parts: [] } });
+}

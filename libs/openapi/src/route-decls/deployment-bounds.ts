@@ -1,4 +1,4 @@
-import type { ErrorResponse } from './types.js';
+import type { RouteErrorResponse } from './types.js';
 
 /**
  * The 413 an operation answers when its request body is over the deployment's
@@ -8,7 +8,7 @@ import type { ErrorResponse } from './types.js';
 export const payloadTooLarge = {
     status: 413,
     ref: 'PayloadTooLarge',
-} as const satisfies ErrorResponse;
+} as const satisfies RouteErrorResponse;
 
 /**
  * What a deployment bounds on an operation that runs engine work on caller
