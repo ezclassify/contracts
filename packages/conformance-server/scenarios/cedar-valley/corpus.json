@@ -14637,23 +14637,7 @@
                         "resolvedVersion": "1.0.0"
                     },
                     "result": {
-                        "appliedFixes": [
-                            {
-                                "action": "add",
-                                "adds": [
-                                    {
-                                        "categoryId": "allow_sharing_with",
-                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
-                                    }
-                                ],
-                                "kind": "rule",
-                                "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
-                                "ruleId": "nonpublic-is-internal-by-default",
-                                "triggerConceptIds": [
-                                    "INTERNAL"
-                                ]
-                            }
-                        ],
+                        "appliedFixes": [],
                         "assertions": [
                             {
                                 "categoryId": "level",
@@ -14665,59 +14649,33 @@
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "source": "infer",
-                                "sourceRule": "nonpublic-is-internal-by-default"
+                                "source": "aggregate"
                             }
                         ],
                         "displayColor": {
                             "background": "#1565c0",
                             "text": "#ffffff"
                         },
-                        "errors": [
-                            {
-                                "affectedConcepts": [
-                                    {
-                                        "categoryId": "level",
-                                        "conceptId": "INTERNAL"
-                                    }
-                                ],
-                                "id": "e1",
-                                "kind": "invalid-contributor",
-                                "message": "Contributor 1 did not produce a complete valid input outcome."
-                            },
-                            {
-                                "affectedConcepts": [
-                                    {
-                                        "categoryId": "allow_sharing_with",
-                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
-                                    }
-                                ],
-                                "categoryId": "allow_sharing_with",
-                                "id": "e2",
-                                "kind": "rule",
-                                "message": "Contributor 1: Required concepts missing: CEDAR_VALLEY_DISTRICT",
-                                "ruleId": "nonpublic-is-internal-by-default"
-                            }
-                        ],
+                        "errors": [],
                         "explanations": [
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "concepts": [
+                                    "CEDAR_VALLEY_DISTRICT"
+                                ],
+                                "reason": "Matched because allow_sharing_with has content. Every nonpublic portion includes the implicit district recipient. External permissions survive only when every nonpublic portion permits them; Public portions are neutral. Found the concepts shared by every contributor with a participating list."
+                            },
                             {
                                 "categoryId": "level",
                                 "concepts": [
                                     "INTERNAL"
                                 ],
                                 "reason": "Selected the highest severity."
-                            },
-                            {
-                                "categoryId": "allow_sharing_with",
-                                "concepts": [
-                                    "CEDAR_VALLEY_DISTRICT"
-                                ],
-                                "reason": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\". Choosing Internal, Confidential, or Restricted adds the implicit Cedar Valley District recipient. All protection levels remain available before a recipient is present."
                             }
                         ],
                         "notices": [],
                         "rendered": "INTERNAL",
-                        "valid": false,
+                        "valid": true,
                         "warnings": []
                     }
                 },
@@ -15372,23 +15330,7 @@
                         "resolvedVersion": "1.0.0"
                     },
                     "result": {
-                        "appliedFixes": [
-                            {
-                                "action": "add",
-                                "adds": [
-                                    {
-                                        "categoryId": "allow_sharing_with",
-                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
-                                    }
-                                ],
-                                "kind": "rule",
-                                "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
-                                "ruleId": "nonpublic-is-internal-by-default",
-                                "triggerConceptIds": [
-                                    "CONFIDENTIAL"
-                                ]
-                            }
-                        ],
+                        "appliedFixes": [],
                         "assertions": [
                             {
                                 "categoryId": "level",
@@ -15400,59 +15342,33 @@
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "source": "infer",
-                                "sourceRule": "nonpublic-is-internal-by-default"
+                                "source": "aggregate"
                             }
                         ],
                         "displayColor": {
                             "background": "#6a1b9a",
                             "text": "#ffffff"
                         },
-                        "errors": [
-                            {
-                                "affectedConcepts": [
-                                    {
-                                        "categoryId": "level",
-                                        "conceptId": "CONFIDENTIAL"
-                                    }
-                                ],
-                                "id": "e1",
-                                "kind": "invalid-contributor",
-                                "message": "Contributor 1 did not produce a complete valid input outcome."
-                            },
-                            {
-                                "affectedConcepts": [
-                                    {
-                                        "categoryId": "allow_sharing_with",
-                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
-                                    }
-                                ],
-                                "categoryId": "allow_sharing_with",
-                                "id": "e2",
-                                "kind": "rule",
-                                "message": "Contributor 1: Required concepts missing: CEDAR_VALLEY_DISTRICT",
-                                "ruleId": "nonpublic-is-internal-by-default"
-                            }
-                        ],
+                        "errors": [],
                         "explanations": [
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "concepts": [
+                                    "CEDAR_VALLEY_DISTRICT"
+                                ],
+                                "reason": "Matched because allow_sharing_with has content. Every nonpublic portion includes the implicit district recipient. External permissions survive only when every nonpublic portion permits them; Public portions are neutral. Found the concepts shared by every contributor with a participating list."
+                            },
                             {
                                 "categoryId": "level",
                                 "concepts": [
                                     "CONFIDENTIAL"
                                 ],
                                 "reason": "Selected the highest severity."
-                            },
-                            {
-                                "categoryId": "allow_sharing_with",
-                                "concepts": [
-                                    "CEDAR_VALLEY_DISTRICT"
-                                ],
-                                "reason": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\". Choosing Internal, Confidential, or Restricted adds the implicit Cedar Valley District recipient. All protection levels remain available before a recipient is present."
                             }
                         ],
                         "notices": [],
                         "rendered": "CONFIDENTIAL",
-                        "valid": false,
+                        "valid": true,
                         "warnings": []
                     }
                 },
@@ -16415,23 +16331,7 @@
                         "resolvedVersion": "1.0.0"
                     },
                     "result": {
-                        "appliedFixes": [
-                            {
-                                "action": "add",
-                                "adds": [
-                                    {
-                                        "categoryId": "allow_sharing_with",
-                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
-                                    }
-                                ],
-                                "kind": "rule",
-                                "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
-                                "ruleId": "nonpublic-is-internal-by-default",
-                                "triggerConceptIds": [
-                                    "CONFIDENTIAL"
-                                ]
-                            }
-                        ],
+                        "appliedFixes": [],
                         "assertions": [
                             {
                                 "categoryId": "level",
@@ -16467,8 +16367,7 @@
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "source": "infer",
-                                "sourceRule": "nonpublic-is-internal-by-default"
+                                "source": "aggregate"
                             },
                             {
                                 "categoryId": "allow_sharing_with",
@@ -16493,60 +16392,7 @@
                             "background": "#6a1b9a",
                             "text": "#ffffff"
                         },
-                        "errors": [
-                            {
-                                "affectedConcepts": [
-                                    {
-                                        "categoryId": "level",
-                                        "conceptId": "CONFIDENTIAL"
-                                    },
-                                    {
-                                        "categoryId": "sensitive_content",
-                                        "conceptId": "FINANCIAL_INFORMATION"
-                                    },
-                                    {
-                                        "categoryId": "sensitive_content",
-                                        "conceptId": "STUDENT_INFORMATION"
-                                    },
-                                    {
-                                        "categoryId": "permitted_schools",
-                                        "conceptId": "OAKWOOD"
-                                    },
-                                    {
-                                        "categoryId": "permitted_schools",
-                                        "conceptId": "PINECREST"
-                                    },
-                                    {
-                                        "categoryId": "allow_sharing_with",
-                                        "conceptId": "STUDENT_TRANSPORTATION_SERVICES"
-                                    },
-                                    {
-                                        "categoryId": "handling",
-                                        "conceptId": "DO_NOT_FORWARD"
-                                    },
-                                    {
-                                        "categoryId": "handling",
-                                        "conceptId": "REDACT_BEFORE_RELEASE"
-                                    }
-                                ],
-                                "id": "e1",
-                                "kind": "invalid-contributor",
-                                "message": "Contributor 1 did not produce a complete valid input outcome."
-                            },
-                            {
-                                "affectedConcepts": [
-                                    {
-                                        "categoryId": "allow_sharing_with",
-                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
-                                    }
-                                ],
-                                "categoryId": "allow_sharing_with",
-                                "id": "e2",
-                                "kind": "rule",
-                                "message": "Contributor 1: Required concepts missing: CEDAR_VALLEY_DISTRICT",
-                                "ruleId": "nonpublic-is-internal-by-default"
-                            }
-                        ],
+                        "errors": [],
                         "explanations": [
                             {
                                 "categoryId": "permitted_schools",
@@ -16562,7 +16408,7 @@
                                     "STUDENT_TRANSPORTATION_SERVICES",
                                     "CEDAR_VALLEY_DISTRICT"
                                 ],
-                                "reason": "Matched because allow_sharing_with has content. Every nonpublic portion includes the implicit district recipient. External permissions survive only when every nonpublic portion permits them; Public portions are neutral. Found the concepts shared by every contributor with a participating list. Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\". Choosing Internal, Confidential, or Restricted adds the implicit Cedar Valley District recipient. All protection levels remain available before a recipient is present."
+                                "reason": "Matched because allow_sharing_with has content. Every nonpublic portion includes the implicit district recipient. External permissions survive only when every nonpublic portion permits them; Public portions are neutral. Found the concepts shared by every contributor with a participating list."
                             },
                             {
                                 "categoryId": "level",
@@ -16590,7 +16436,7 @@
                         ],
                         "notices": [],
                         "rendered": "CONFIDENTIAL//FINANCIAL INFORMATION/STUDENT INFORMATION//OAKWOOD/PINECREST//STUDENT TRANSPORTATION SERVICES//DO NOT FORWARD/REDACT BEFORE RELEASE",
-                        "valid": false,
+                        "valid": true,
                         "warnings": []
                     }
                 },
