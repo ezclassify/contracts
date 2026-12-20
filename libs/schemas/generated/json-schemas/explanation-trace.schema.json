@@ -2,60 +2,27 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "definitions": {
         "AggregateExplanation": {
-            "description": "One decision in a rollup. Later steps can replace an intermediate result. Read the final marking from the result that carries these decisions.",
+            "description": "A rollup outcome explained for a reader of the resulting marking.",
             "properties": {
-                "categories": {
-                    "description": "Category ids considered together by a cross-category operation.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "type": "array"
-                },
-                "category": {
-                    "description": "Id of the category the decision concerns.",
+                "categoryId": {
+                    "description": "Category the explanation concerns.",
                     "type": "string"
                 },
                 "concepts": {
-                    "description": "Concept ids selected or affected by the operation.",
-                    "items": {
-                        "type": "string"
-                    },
+                    "description": "Resulting concepts in that category, when applicable.",
+                    "items": { "type": "string" },
                     "type": "array"
-                },
-                "fallbackApplied": {
-                    "description": "Id of the concept the scheme substituted for the intersection.",
-                    "type": "string"
-                },
-                "intersection": {
-                    "description": "Concept ids common to the contributors before any fallback. An empty array means they shared no concept in the intersection.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "type": "array"
-                },
-                "operation": {
-                    "description": "The rollup operator or pipeline action that made the decision.",
-                    "type": "string"
-                },
-                "pipelineId": {
-                    "description": "Id of the rollup pipeline that made this decision.",
-                    "type": "string"
                 },
                 "reason": {
-                    "description": "Why the operation produced this outcome for the contributing markings.",
+                    "description": "Why these markings produced this outcome.",
                     "type": "string"
                 },
                 "schemeId": {
-                    "description": "Target scheme id when the evaluation combines results from several schemes.",
+                    "description": "Target scheme when a guide evaluation combines several schemes.",
                     "type": "string"
-                },
-                "step": {
-                    "description": "One-based position of the step within its pipeline.",
-                    "minimum": 1,
-                    "type": "integer"
                 }
             },
-            "required": ["operation", "category", "reason"],
+            "required": ["categoryId", "reason"],
             "type": "object"
         },
         "Assertion": {
@@ -86,7 +53,7 @@
                     "type": "string"
                 },
                 "value": {
-                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `_invalid_assertion_value`, and a concept that takes a value, handed in with none, as `_missing_assertion_value`. See `ValidationError`.",
+                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `invalid-assertion-value`, and a concept that takes a value, handed in with none, as `missing-assertion-value`. See `ValidationError`.",
                     "type": "string"
                 }
             },
@@ -97,6 +64,23 @@
             "description": "Confidence assigned to an assertion by the processing pipeline.",
             "enum": ["certain", "inferred", "repaired"],
             "type": "string"
+        },
+        "ConceptColor": {
+            "description": "Portable scheme-default display colors, carried as a text/background pair so contrast is authored together. In category mode they are declared only on concepts in the category named by `render.color_from`; consuming hosts may override them.\n\nBoth values are CSS hex (`#rgb` or `#rrggbb`). The pair travels together so a host never composes one authored color against an unknown surface (the white-on-white failure mode).",
+            "properties": {
+                "background": {
+                    "description": "Background color as a CSS hex string.",
+                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                    "type": "string"
+                },
+                "text": {
+                    "description": "Text/foreground color as a CSS hex string.",
+                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                    "type": "string"
+                }
+            },
+            "required": ["background", "text"],
+            "type": "object"
         },
         "TraceEntry": {
             "description": "One step in the engine's explanation trace: which stage acted, what it did, and which concept/rule was involved.\n\nLives in `ExplanationTrace.entries`. Consumers use the trace to render a \"why was this marking produced?\" breakdown. `stage` is one of `parse | repair | infer | validate | render`; `conceptId` and `ruleId` identify the specific element that drove the action.",
@@ -131,9 +115,7 @@
                 },
                 "triggerConceptIds": {
                     "description": "Concept IDs that triggered the rule producing this entry.",
-                    "items": {
-                        "type": "string"
-                    },
+                    "items": { "type": "string" },
                     "type": "array"
                 }
             },
@@ -193,47 +175,47 @@
         "TraceValidationIssue": {
             "description": "Validation issue recorded in an explanation trace: the constraint that failed and its message, and nothing else. The category, severity and concepts of the error it came from belong to the error, which a validate or process result reports in `errors`.",
             "properties": {
-                "constraintId": {
-                    "description": "The id of the constraint that failed.",
+                "kind": {
+                    "description": "The same open classification as `ValidationError.kind`.",
                     "type": "string"
                 },
                 "message": {
                     "description": "What is wrong, in words.",
                     "type": "string"
+                },
+                "ruleId": {
+                    "description": "The authored rule's id, present only for a rule failure.",
+                    "type": "string"
                 }
             },
-            "required": ["constraintId", "message"],
+            "required": ["kind", "message"],
             "type": "object"
         }
     },
     "description": "Full pipeline trace for one marking: parse input, repairs applied, inferences drawn, validation errors, and the final output.\n\nWhat `explain` returns, and nothing else. It takes what `process` takes and answers why the engine settled the marking the way it did, step by step. No other result carries it, because their callers want the answer rather than the working. Debug tools use this to explain why a marking was accepted or rejected. `repairs` lists each repair rule that fired and the before/after strings. `inferences` lists each inference rule that added a concept and the reason text.",
     "properties": {
+        "displayColor": {
+            "$ref": "#/definitions/ConceptColor",
+            "description": "Resolved color of the settled marking, when available."
+        },
         "entries": {
             "description": "Every step the pipeline took, in the order it took them.",
-            "items": {
-                "$ref": "#/definitions/TraceEntry"
-            },
+            "items": { "$ref": "#/definitions/TraceEntry" },
             "type": "array"
         },
         "explanations": {
-            "description": "How the supplied `parts` combined for comparison with the whole. Omitted when the engine made no rollup decisions for those parts.",
-            "items": {
-                "$ref": "#/definitions/AggregateExplanation"
-            },
+            "description": "How `document.parts` combined for comparison with the whole. Omitted when the engine made no rollup decisions for those parts.",
+            "items": { "$ref": "#/definitions/AggregateExplanation" },
             "type": "array"
         },
         "finalAssertions": {
             "description": "The assertions the pipeline settled on, listed in print order as a validate result's `assertions` are.",
-            "items": {
-                "$ref": "#/definitions/Assertion"
-            },
+            "items": { "$ref": "#/definitions/Assertion" },
             "type": "array"
         },
         "inferences": {
             "description": "Each concept an inference rule added, in the order added.",
-            "items": {
-                "$ref": "#/definitions/TraceInference"
-            },
+            "items": { "$ref": "#/definitions/TraceInference" },
             "type": "array"
         },
         "input": {
@@ -246,9 +228,7 @@
         },
         "repairs": {
             "description": "Each repair rule that rewrote the input, in the order applied.",
-            "items": {
-                "$ref": "#/definitions/TraceRepair"
-            },
+            "items": { "$ref": "#/definitions/TraceRepair" },
             "type": "array"
         },
         "schemeId": {
@@ -257,9 +237,7 @@
         },
         "validationErrors": {
             "description": "The constraints the settled marking violates.",
-            "items": {
-                "$ref": "#/definitions/TraceValidationIssue"
-            },
+            "items": { "$ref": "#/definitions/TraceValidationIssue" },
             "type": "array"
         }
     },

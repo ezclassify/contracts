@@ -6,7 +6,8 @@ import type {
     ProcessResult,
     RenderResult,
     RenderPreservation,
-    ProcessingContext,
+    ProcessingRole,
+    MarkingDocument,
     Scheme,
     ValidateResult,
 } from './scheme';
@@ -95,7 +96,8 @@ export interface ScanProcessor {
         options?: {
             inputFormat?: string;
             outputFormat?: string;
-            context?: ProcessingContext;
+            role?: ProcessingRole;
+            document?: MarkingDocument;
             signal?: AbortSignal;
         },
     ): ValidateResult;

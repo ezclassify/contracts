@@ -1,11 +1,11 @@
 import type { RouteDecl } from './types.js';
-import type { CtxCrosswalkDescribeResponseBody } from '../wire.js';
+import type { CrosswalkDescription } from '../wire.js';
 
 /**
  * GET /v1/ctx/:ctxId/:version/crosswalk/describe: describe every crosswalk the
  * context holds.
  */
-export const decl: RouteDecl<undefined, CtxCrosswalkDescribeResponseBody> = {
+export const decl: RouteDecl<undefined, CrosswalkDescription> = {
     operationId: 'ctxCrosswalkDescribe',
     method: 'GET',
     path: '/v1/ctx/:ctxId/:version/crosswalk/describe',
@@ -19,5 +19,5 @@ export const decl: RouteDecl<undefined, CtxCrosswalkDescribeResponseBody> = {
         { status: 500, ref: 'InternalError' },
     ],
     responseDescription: 'Every crosswalk in the context',
-    responseSchema: { ref: 'CtxCrosswalkDescribeResponseBody' },
+    responseSchema: { ref: 'CrosswalkDescription' },
 } as const;

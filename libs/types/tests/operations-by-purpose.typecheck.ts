@@ -10,7 +10,8 @@ import type {
     LocalSchemeEngineAdapter,
     MarkingValidation,
     MaybePromise,
-    ProcessingContext,
+    MarkingDocument,
+    ProcessingRole,
     ProcessResult,
     RecognitionResult,
     RecognitionWithCorrections,
@@ -65,7 +66,7 @@ expectTypeOf<keyof ValidateResult>().toEqualTypeOf<
 // role, and what it could not account for, and carries no correction edit
 // script.
 expectTypeOf<keyof RecognitionResult>().toEqualTypeOf<
-    'status' | 'inputFormat' | 'role' | 'surface' | 'unmatched'
+    'status' | 'inputFormat' | 'role' | 'scope' | 'unmatched'
 >();
 expectTypeOf(validated.recognition).toEqualTypeOf<
     RecognitionResult | undefined
@@ -111,17 +112,17 @@ expectTypeOf<SuggestResultsByCategory>().toEqualTypeOf<
 >();
 
 // ── A scan region is read, not authored. ───────────────────────────────────
-expectTypeOf<ScanResult['result']>().toEqualTypeOf<ValidateResult>();
+expectTypeOf<ScanResult['validation']>().toEqualTypeOf<ValidateResult>();
 
 // ── Validate takes text or facts, and nothing that changes the settling. ───
-// `surface`, `context` and `parts` say what the marking is judged as; none of
+// `scope`, `role` and `document` say what the marking is judged as; none of
 // them changes how it is settled.
 type ValidateOptions = {
     inputFormat?: string;
     outputFormat?: string;
-    context?: ProcessingContext;
-    surface?: string;
-    parts?: string[];
+    role?: ProcessingRole;
+    scope?: string;
+    document?: MarkingDocument;
     signal?: AbortSignal;
 };
 // The scheme-addressed overload carries the option bag third; the
@@ -150,9 +151,9 @@ base.process('X', { note: true });
 // @ts-expect-error validate takes text or facts, never both
 base.validate('X', { assertions: facts });
 // `parts` changes what the whole is judged against, so validate takes it too.
-base.validate('X', { parts: ['P'] });
+base.validate('X', { document: { parts: ['P'] } });
 // Positive control: process takes what it does take.
-base.process('X', { parts: ['P'], outputs: ['level/short'] });
+base.process('X', { document: { parts: ['P'] }, outputs: ['level/short'] });
 // @ts-expect-error `tolerant` was never read by any engine and is gone
 base.process('X', { tolerant: true });
 // @ts-expect-error a process result keeps its `rendered`; no switch blanks it

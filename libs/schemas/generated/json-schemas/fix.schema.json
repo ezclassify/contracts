@@ -1,19 +1,40 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "definitions": {
-        "FixConceptReference": {
-            "description": "Stable reference to a concept a fix or change touches.",
+        "AssertionReference": {
+            "description": "Compact reference to an assertion without engine-production metadata.",
             "properties": {
                 "categoryId": {
-                    "description": "Owning category identifier.",
+                    "description": "Category containing the asserted concept.",
                     "type": "string"
                 },
                 "conceptId": {
-                    "description": "Concept identifier.",
+                    "description": "Asserted concept identifier.",
+                    "type": "string"
+                },
+                "value": {
+                    "description": "Captured value for value-bearing concepts.",
                     "type": "string"
                 }
             },
-            "required": ["conceptId", "categoryId"],
+            "required": ["categoryId", "conceptId"],
+            "type": "object"
+        },
+        "ConceptColor": {
+            "description": "Portable scheme-default display colors, carried as a text/background pair so contrast is authored together. In category mode they are declared only on concepts in the category named by `render.color_from`; consuming hosts may override them.\n\nBoth values are CSS hex (`#rgb` or `#rrggbb`). The pair travels together so a host never composes one authored color against an unknown surface (the white-on-white failure mode).",
+            "properties": {
+                "background": {
+                    "description": "Background color as a CSS hex string.",
+                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                    "type": "string"
+                },
+                "text": {
+                    "description": "Text/foreground color as a CSS hex string.",
+                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                    "type": "string"
+                }
+            },
+            "required": ["background", "text"],
             "type": "object"
         }
     },
@@ -21,16 +42,16 @@
     "properties": {
         "adds": {
             "description": "Concepts introduced by the correction.",
-            "items": {
-                "$ref": "#/definitions/FixConceptReference"
-            },
+            "items": { "$ref": "#/definitions/AssertionReference" },
             "type": "array"
+        },
+        "displayColor": {
+            "$ref": "#/definitions/ConceptColor",
+            "description": "Resolved color of the proposed marking, when the scheme supplies one."
         },
         "keeps": {
             "description": "Concepts of the author's marking this fix keeps.",
-            "items": {
-                "$ref": "#/definitions/FixConceptReference"
-            },
+            "items": { "$ref": "#/definitions/AssertionReference" },
             "type": "array"
         },
         "message": {
@@ -39,9 +60,7 @@
         },
         "removes": {
             "description": "Concepts of the author's marking this fix removes because an error names them.",
-            "items": {
-                "$ref": "#/definitions/FixConceptReference"
-            },
+            "items": { "$ref": "#/definitions/AssertionReference" },
             "type": "array"
         },
         "rendered": {
@@ -49,12 +68,11 @@
             "type": "string"
         },
         "resolves": {
-            "description": "The `constraintId` of each error of the same result this fix clears, in the order the errors are listed. An error with no fix naming it is one the engine cannot fix; its `categoryId`, when set, names the category the author must fill.",
-            "items": {
-                "type": "string"
-            },
+            "description": "The `ValidationError.id` of each error this step clears, in report order. Read these ids against the originating report. For a scan match that is its nested validation, and for an unread mark it is the mark itself. A finding left standing by this step can still have a fix of its own.",
+            "items": { "type": "string" },
             "minItems": 1,
-            "type": "array"
+            "type": "array",
+            "uniqueItems": true
         }
     },
     "required": ["message", "rendered", "keeps", "adds", "removes", "resolves"],

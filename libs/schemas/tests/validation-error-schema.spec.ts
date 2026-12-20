@@ -34,10 +34,11 @@ const validateError = compile('validation-error.schema.json');
  * the author sees, and `didYouMean` names the concept by its id.
  */
 const misspelled = {
-    constraintId: '_unmatched_token',
+    id: 'e1',
+    kind: 'unmatched-token',
     message:
         '"CRITCAL" was not recognized: it matched no known concept and will be kept visible in the rendered marking. Did you mean "CRITICAL"?',
-    didYouMean: ['HIGH'],
+    didYouMean: [{ categoryId: 'level', conceptId: 'HIGH' }],
 };
 
 describe('validation-error.schema.json', () => {
@@ -47,7 +48,7 @@ describe('validation-error.schema.json', () => {
             JSON.stringify(validateError.errors),
         ).toBe(true);
         expect(
-            validateError({ ...misspelled, didYouMean: ['HIGH', 'MED'] }),
+            validateError({ ...misspelled, didYouMean: ['HIGH', 'MED'].map((conceptId) => ({ categoryId: 'level', conceptId })) }),
             JSON.stringify(validateError.errors),
         ).toBe(true);
     });
@@ -67,7 +68,7 @@ describe('validation-error.schema.json', () => {
         ]);
     });
 
-    it('refuses a hint that is not a list of concept ids', () => {
+    it('refuses a hint that is not a list of qualified references', () => {
         expect(validateError({ ...misspelled, didYouMean: 'HIGH' })).toBe(
             false,
         );
@@ -82,7 +83,8 @@ describe('validation-error.schema.json', () => {
             inputWasValid: false,
             errors: [
                 {
-                    constraintId: '_recognition_incomplete',
+                    id: 'e0',
+                    kind: 'recognition-incomplete',
                     message:
                         'The input does not read as a marking.',
                 },

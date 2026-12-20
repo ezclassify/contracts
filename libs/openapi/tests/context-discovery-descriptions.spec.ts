@@ -55,7 +55,7 @@ describe('Context discovery descriptions', () => {
     });
 
     it('describes the listed versions as installed ones the caller may use', () => {
-        const body = spec.components.schemas['CtxVersionsResponseBody'];
+        const body = spec.components.schemas['ContextVersions'];
         expect(body?.properties?.['versions']?.description).toBe(
             'Every installed version the caller may use, sorted highest-first.',
         );
@@ -92,7 +92,7 @@ describe('Context discovery descriptions', () => {
     });
 
     it('describes the listed contexts as ones the caller may use', () => {
-        const body = spec.components.schemas['CtxListResponseBody'];
+        const body = spec.components.schemas['ContextList'];
         expect(body?.properties?.['contexts']?.description).toBe(
             'Context ids the caller may use, sorted alphabetically.',
         );

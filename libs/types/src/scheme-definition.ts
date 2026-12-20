@@ -250,10 +250,10 @@ export interface ConditionDoc extends Documented {
      * `count_*` and `min_rank` tests.
      */
     value?: string | number;
-    /** Processing-context role filter ('whole' or 'part'). 'part' needs the scheme's part block. */
+    /** Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block. */
     role?: ProcessingRole;
     /**
-     * Which assertion set to evaluate: 'self' (default), 'context' (the whole
+     * Which assertion set to evaluate: 'self' (default), 'whole' (the whole
      * a part is read with; needs the scheme's part block), or 'contributors'
      * (every set that fed an aggregate; the condition holds only when all of
      * them satisfy it).
@@ -402,10 +402,9 @@ export interface ChildrenOfSelectorDoc extends Documented {
  */
 export interface SchemeRuleDoc extends Documented {
     /**
-     * Unique rule identifier within the scheme. An id that begins with `_` is
-     * refused: the engine keeps that prefix for its own ids, the ones it
-     * reports its own errors under as `constraintId` and writes as
-     * `sourceRule` on assertions its structure added.
+     * Unique rule identifier within the scheme. The engine reserves the
+     * `_` prefix for its own ids, such as the `sourceRule` it writes on
+     * assertions added by the scheme's structure.
      *
      * @minLength 1
      * @pattern ^[^_]
@@ -776,7 +775,7 @@ export interface ConceptDoc extends Documented {
      * is judged by its own facts. A part that leaves the category to the word
      * needs a verified whole, one that reads and is valid. Without one (no
      * whole given, a whole that does not read, or a whole that reads but is
-     * invalid) the part carries a `_stand_in_requires_whole` error naming the
+     * invalid) the part carries a `stand-in-requires-whole` error naming the
      * word, whatever format it was read in. A verified whole that holds nothing
      * in the category leaves the part to the scheme's own rules. Only a part is
      * judged so: a whole may hold the same concept as a value of its own. In a
@@ -1735,7 +1734,7 @@ export interface OutputViewDoc extends OutputTargetDoc {
      * The role of the markings this is a view of.
      *
      * Text read as this view is a marking of this role, so a request about it
-     * that names no output and no context role is written in its surface's
+     * that names no output and no role is written in its surface's
      * default for this role. Absent, the view has no role, as an attribute
      * list or a block that is neither a whole nor a part has none, and text
      * read as it has none either.
@@ -1886,12 +1885,12 @@ export interface RenderConfigDoc extends Documented {
      * corrected, and the same output writes the same text again.
      *
      * Recognition reports the view in `recognition.inputFormat`, its surface
-     * in `recognition.surface` and the role in `recognition.role`, each only
+     * in `recognition.scope` and the role in `recognition.role`, each only
      * when it is decided, and never the form the text happened to be read in.
      *
      * A result writes the surfaces its input was read on: those of the
      * categories it asserted, before or after repair, together with the
-     * surface a request's `surface` field names and the surfaces of the view
+     * surface a request's `scope` field names and the surfaces of the view
      * or format a request names as its input format. With none of those it
      * writes the default scope's surface, so the default scope is always one
      * of the surfaces listed here. A fact inferred afterwards adds no surface.
@@ -1899,12 +1898,12 @@ export interface RenderConfigDoc extends Documented {
      * When a request names no output, each surface the result writes is
      * written in its default for the marking's role: the view its `default`
      * names for that role, or the one view it names for every role. The role
-     * is the request's context role when it gives one. Otherwise it is the
+     * is the request's role when it gives one. Otherwise it is the
      * role recognition decides for the text, the one `recognition.role`
      * reports. Text whose role is not decided has no role, and neither has a
-     * marking given as facts with no context role. A marking with no role is
+     * marking given as facts with no role. A marking with no role is
      * written as a whole. An aggregate's rollup is a whole and is written as
-     * one; the context role an aggregate request gives describes the parts it
+     * one; the role an aggregate request gives describes the contributors it
      * reads. This is the one rule for an unnamed output, and every operation
      * follows it but a scan, which keeps a marking it finds in the view it was
      * read as when that view writes the form it was read in, and writes each

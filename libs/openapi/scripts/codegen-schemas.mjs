@@ -13,8 +13,8 @@
  *
  * Output shape: a `components.schemas` block with $refs rewritten to
  * `#/components/schemas/<name>` (OpenAPI form, not JSON-Schema's
- * `#/definitions/<name>`) and TS interface names renamed to the spec-canonical
- * names via RENAME_MAP. Every schema here is emitted closed.
+ * `#/definitions/<name>`) using the public TypeScript names directly. Every
+ * schema here is emitted closed.
  *
  * Whether a schema stays closed is not decided here. Requests are closed and
  * responses are open, and which of the two a schema is depends on where the
@@ -26,43 +26,23 @@
  * @module
  */
 
+import { constrainResults } from '../../schemas/result-constraints.mjs';
 import { createGenerator } from 'ts-json-schema-generator';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/**
- * Map TS type name → OpenAPI spec schema name. The TS interfaces keep their
- * natural form (with `Body` suffix, `Public` prefix, etc.) and this map gives
- * each the leaner spec name at emit time.
- */
-const RENAME_MAP = {
-    RenderResponseBody: 'RenderResponse',
-    SchemeScopeResponseBody: 'SchemeScope',
-    SchemeScopesResponseBody: 'SchemeScopesResponse',
-    ApplyPresetRequestBody: 'ApplyPresetRequest',
-    HealthResponseBody: 'HealthResponse',
-    ReadyResponseBody: 'ReadyResponse',
-    SchemeSummaryResponseBody: 'SchemeSummary',
-    CoverageReport: 'CheckCoverageResult',
-    CollectedNotice: 'Notice',
-    SchemeStructuralView: 'SchemeViewResponse',
-    GuideStructuralView: 'GuideViewResponse',
-    ErrorResponseBody: 'ErrorResponse',
-    RateLimitErrorBody: 'RateLimitError',
-};
-
 const ROOT_TYPES = [
     // Wire-types shared by Context routes
-    'SchemeScopeResponseBody',
-    'SchemeScopesResponseBody',
-    'ApplyPresetRequestBody',
+    'SchemeScope',
+    'SchemeScopesResponse',
+    'ApplyPresetRequest',
     // Wire-types: response bodies
-    'RenderResponseBody',
-    'SchemeSummaryResponseBody',
-    'HealthResponseBody',
-    'ReadyResponseBody',
+    'RenderResult',
+    'SchemeSummary',
+    'HealthResponse',
+    'ReadyResponse',
     'ReadyStatus',
     'ReadinessWarning',
     // Engine types: response bodies
@@ -79,11 +59,10 @@ const ROOT_TYPES = [
     'ScanResult',
     'GuideScanResult',
     'EvaluationResult',
-    'CoverageReport',
+    'CheckCoverageResult',
     'DiffResult',
-    'CollectedNotice',
+    'Notice',
     'DocumentAuditReport',
-    'DocumentInputErrorDetail',
     'ArtifactKind',
     'AssertionConfidence',
     'CalendarDateSpelling',
@@ -100,8 +79,7 @@ const ROOT_TYPES = [
     'DocumentOverallVerdict',
     'DocumentPartAssessment',
     'DocumentWholeOccurrence',
-    'FixAction',
-    'FixConceptReference',
+    'ChangeAction',
     'GuideFactKind',
     'GuideFindingDecision',
     'GuideRule',
@@ -110,43 +88,42 @@ const ROOT_TYPES = [
     'TraceRepair',
     'TraceValidationIssue',
     'WarningKind',
-    'SchemeStructuralView',
-    'GuideStructuralView',
+    'SchemeViewResponse',
+    'GuideViewResponse',
     'ConceptView',
     'CategoryView',
     'FormatView',
     'LabelPresetView',
     'GuideRuleView',
-    'ErrorResponseBody',
-    'RateLimitErrorBody',
+    'ErrorResponse',
     // Context-scoped (path-based) bodies and responses
-    'CtxDocumentAuditRequestBody',
-    'CtxDocumentDecisionRequestBody',
-    'CtxSchemeProcessRequestBody',
-    'CtxSchemeValidateRequestBody',
-    'CtxSchemeExplainRequestBody',
-    'CtxSchemeRenderRequestBody',
-    'CtxSchemeDiffRequestBody',
-    'CtxSchemeNoticesRequestBody',
-    'CtxSchemeScanRequestBody',
-    'CtxSchemeAggregateRequestBody',
-    'CtxSchemeSuggestRequestBody',
-    'CtxSchemeSuggestForCategoriesRequestBody',
-    'CtxSchemeCheckCoverageRequestBody',
-    'CtxAccessCheckRequestBody',
-    'CtxAccessDescribeRequirementsRequestBody',
-    'CtxAccessRulesResponseBody',
-    'CtxCrosswalkTranslateRequestBody',
-    'CtxCrosswalkDescribeResponseBody',
-    'CtxGuideScanRequestBody',
-    'CtxGuideEvaluateRequestBody',
-    'CtxListResponseBody',
-    'CtxVersionsResponseBody',
+    'CtxDocumentAuditRequest',
+    'CtxDocumentDecisionRequest',
+    'CtxSchemeProcessRequest',
+    'CtxSchemeValidateRequest',
+    'CtxSchemeExplainRequest',
+    'CtxSchemeRenderRequest',
+    'CtxSchemeDiffRequest',
+    'CtxSchemeNoticesRequest',
+    'CtxSchemeScanRequest',
+    'CtxSchemeAggregateRequest',
+    'CtxSchemeSuggestRequest',
+    'CtxSchemeSuggestForCategoriesRequest',
+    'CtxSchemeCheckCoverageRequest',
+    'CtxAccessCheckRequest',
+    'CtxAccessDescribeRequirementsRequest',
+    'AccessRules',
+    'CtxCrosswalkTranslateRequest',
+    'CrosswalkDescription',
+    'CtxGuideScanRequest',
+    'CtxGuideEvaluateRequest',
+    'ContextList',
+    'ContextVersions',
     'CtxComponentDescriptor',
     'ContextCrosswalkDescriptor',
     'ContextSchemeDescriptor',
     'ContextSchemeRole',
-    'CtxDescribeResponseBody',
+    'ContextDescription',
     'ContextDocumentAuditResult',
     'ContextDocumentDecisionResult',
     'ContextSchemeProcessResult',
@@ -180,9 +157,10 @@ function rewriteRefs(node) {
             typeof node.$ref === 'string' &&
             node.$ref.startsWith('#/definitions/')
         ) {
-            const oldName = node.$ref.slice('#/definitions/'.length);
-            const newName = RENAME_MAP[oldName] ?? oldName;
-            node.$ref = `#/components/schemas/${newName}`;
+            node.$ref = node.$ref.replace(
+                '#/definitions/',
+                '#/components/schemas/',
+            );
         }
         for (const v of Object.values(node)) rewriteRefs(v);
     }
@@ -190,9 +168,9 @@ function rewriteRefs(node) {
 
 /**
  * Build the components.schemas object from TS types: runs
- * ts-json-schema-generator once, applies the rename map, and rewrites $refs to
- * the OpenAPI form. Returns the plain JS object that emit-openapi.ts merges
- * into the OpenAPI document and then opens the response side of.
+ * ts-json-schema-generator once and rewrites $refs to the OpenAPI form. Returns
+ * the plain JS object that emit-openapi.ts merges into the OpenAPI document and
+ * then opens the response side of.
  */
 export function generateSchemas() {
     const generator = createGenerator({
@@ -220,17 +198,31 @@ export function generateSchemas() {
     rewriteRefs(merged);
     collapseGenericAliases(merged);
     promoteNamedContractRefs(merged);
-
-    const renamed = {};
-    for (const [k, v] of Object.entries(merged)) {
-        const finalName = RENAME_MAP[k] ?? k;
-        renamed[finalName] = v;
+    constrainResults(merged);
+    // Preserve one open error class for all statuses.
+    merged.ErrorResponse.if = {
+        required: ['code'],
+        properties: {
+            code: { const: 'RATE_LIMITED', description: 'Rate limit refusal.' },
+        },
+    };
+    merged.ErrorResponse.then = { required: ['retryAfter'] };
+    constrainMarkingSources(merged);
+    for (const [name, tag] of Object.entries({
+        CrosswalkTranslationResult: 'status',
+        CrosswalkForbidMatch: 'kind',
+        Suggestion: 'kind',
+        ValueEncoding: 'type',
+        UnrepresentableValue: 'reason',
+    })) {
+        discriminate(merged, name, tag);
     }
 
-    const sortedKeys = Object.keys(renamed).sort();
-    const sorted = {};
-    for (const k of sortedKeys) sorted[k] = renamed[k];
-    return sorted;
+    return Object.fromEntries(
+        Object.keys(merged)
+            .sort()
+            .map((name) => [name, merged[name]]),
+    );
 }
 
 function namedRef(node, name) {
@@ -250,10 +242,13 @@ function promoteNamedContractRefs(schemas) {
         ['ArtifactReference', 'kind', 'ArtifactKind'],
         ['Assertion', 'confidence', 'AssertionConfidence'],
         ['DocumentAuditReport', 'overallVerdict', 'DocumentOverallVerdict'],
-        ['Change', 'action', 'FixAction'],
+        ['Change', 'action', 'ChangeAction'],
         ['GuideFactReference', 'kind', 'GuideFactKind'],
         ['GuideFindingDetermination', 'decision', 'GuideFindingDecision'],
-        ['ProcessingContext', 'role', 'ProcessingRole'],
+        ['CtxSchemeValidateRequest', 'role', 'ProcessingRole'],
+        ['CtxSchemeProcessRequest', 'role', 'ProcessingRole'],
+        ['CtxSchemeExplainRequest', 'role', 'ProcessingRole'],
+        ['CtxSchemeAggregateRequest', 'role', 'ProcessingRole'],
         ['ScanResult', 'role', 'ProcessingRole'],
         ['Warning', 'kind', 'WarningKind'],
         ['ValidateResult', 'recognition', 'RecognitionResult'],
@@ -264,7 +259,7 @@ function promoteNamedContractRefs(schemas) {
         ['RecognitionResult', 'status', 'RecognitionStatus'],
         ['RecognitionWithCorrections', 'status', 'RecognitionStatus'],
         ['MarkingValidation', 'recognition', 'RecognitionResult'],
-        ['RenderResponseBody', 'assessment', 'RenderAssessment'],
+        ['RenderResult', 'assessment', 'RenderAssessment'],
         ['CompositeEncodingField', 'type', 'CompositeEncodingFieldType'],
         ['CalendarDateValueEncoding', 'views', 'CalendarDateViewSpellings'],
         ['ProcessResult', 'renders', 'RenderResultsByFormat'],
@@ -394,4 +389,82 @@ function collapseGenericAliases(merged) {
         }
         delete merged[targetName];
     }
+}
+
+/**
+ * A source is selected by presence. Blank text and empty assertion arrays still
+ * count. Keep fields on one record for SDK and tool generation.
+ */
+function constrainMarkingSources(schemas) {
+    // Reuse the full record branch and express source presence below.
+    // Otherwise tools see two competing records for a single marking.
+    const input = schemas.MarkingInput;
+    const record = input.anyOf.find(
+        (variant) =>
+            variant.properties?.marking && variant.properties?.assertions,
+    );
+    if (!record) throw new Error('Missing text and facts in MarkingInput');
+    const { required, ...fields } = record;
+    schemas.MarkingInput = { ...fields, description: input.description };
+    for (const name of [
+        'MarkingInput',
+        'CtxSchemeValidateRequest',
+        'CtxSchemeSuggestRequest',
+        'CtxSchemeProcessRequest',
+        'CtxSchemeExplainRequest',
+        'CtxSchemeAggregateRequest',
+        'CtxCrosswalkTranslateRequest',
+        'CtxAccessCheckRequest',
+        'CtxAccessDescribeRequirementsRequest',
+    ]) {
+        const schema = schemas[name];
+        const bulk = name === 'CtxSchemeAggregateRequest';
+        const text = bulk ? 'markings' : 'marking';
+        const facts = bulk ? 'assertionSets' : 'assertions';
+        if (!schema?.properties?.[text] || !schema.properties[facts]) {
+            throw new Error('Missing marking source in ' + name);
+        }
+        const exclusive =
+            bulk ||
+            [
+                'CtxSchemeValidateRequest',
+                'CtxSchemeSuggestRequest',
+                'CtxCrosswalkTranslateRequest',
+            ].includes(name);
+        schema[exclusive ? 'oneOf' : 'anyOf'] = [
+            { required: [text] },
+            { required: [facts] },
+        ];
+        if (schema.properties.inputFormat) {
+            schema.dependentRequired = { inputFormat: [text] };
+        }
+    }
+}
+
+/**
+ * Derive discriminator mappings from the actual tag literals. Multiple values
+ * can identify one variant. A missing or overlapping tag is a build error.
+ */
+function discriminate(schemas, name, propertyName) {
+    const schema = schemas[name];
+    const mapping = {};
+    const resolve = (node) =>
+        node?.$ref ? schemas[node.$ref.split('/').at(-1)] : node;
+    for (const branch of schema.anyOf) {
+        const variant = resolve(branch);
+        const tag = resolve(variant?.properties?.[propertyName]);
+        const values = tag?.enum ?? [tag?.const];
+        if (!branch.$ref || !variant?.required?.includes(propertyName)) {
+            throw new Error('Missing discriminator in ' + name);
+        }
+        for (const value of values) {
+            if (typeof value !== 'string' || Object.hasOwn(mapping, value)) {
+                throw new Error('Ambiguous discriminator in ' + name);
+            }
+            mapping[value] = branch.$ref;
+        }
+    }
+    schema.oneOf = schema.anyOf;
+    delete schema.anyOf;
+    schema.discriminator = { propertyName, mapping };
 }

@@ -52,7 +52,7 @@ export type ErrorRef =
     | 'PayloadTooLarge';
 
 /** A single error response entry declared by a route. */
-export interface ErrorResponse {
+export interface RouteErrorResponse {
     /** HTTP status code. */
     readonly status: number;
     /** Reference to a named error envelope in the HTTP overlay. */
@@ -141,7 +141,7 @@ export interface RouteDecl<Req = unknown, Res = unknown> {
      * declare. Declare a 400 here only to describe what else makes this
      * route's requests invalid.
      */
-    readonly errorResponses: readonly ErrorResponse[];
+    readonly errorResponses: readonly RouteErrorResponse[];
     /**
      * Whether this route answers without a credential. The document declares
      * bearer auth as the default requirement for every operation; setting this

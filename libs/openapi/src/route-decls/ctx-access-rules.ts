@@ -1,11 +1,11 @@
 import type { RouteDecl } from './types.js';
-import type { CtxAccessRulesResponseBody } from '../wire.js';
+import type { AccessRules } from '../wire.js';
 
 /**
  * GET /v1/ctx/:ctxId/:version/access/rules: describe every rule in the
  * context's access policy.
  */
-export const decl: RouteDecl<undefined, CtxAccessRulesResponseBody> = {
+export const decl: RouteDecl<undefined, AccessRules> = {
     operationId: 'ctxAccessRules',
     method: 'GET',
     path: '/v1/ctx/:ctxId/:version/access/rules',
@@ -24,5 +24,5 @@ export const decl: RouteDecl<undefined, CtxAccessRulesResponseBody> = {
         { status: 500, ref: 'InternalError' },
     ],
     responseDescription: 'Every access rule in the context',
-    responseSchema: { ref: 'CtxAccessRulesResponseBody' },
+    responseSchema: { ref: 'AccessRules' },
 } as const;

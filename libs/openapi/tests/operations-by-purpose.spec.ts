@@ -146,8 +146,8 @@ describe('validate is the reader call', () => {
         expect(keys('RecognitionResult')).toEqual([
             'inputFormat',
             'role',
+            'scope',
             'status',
-            'surface',
             'unmatched',
         ]);
         // The role of the view the text was read as, from the one role enum.
@@ -166,16 +166,14 @@ describe('validate is the reader call', () => {
 
     it('takes text or facts and nothing that changes the settling', () => {
         const body = schema(requestOf('validate'));
-        // `surface`, `context` and `parts` say what the marking is judged as;
-        // none of them changes how it is settled.
         expect(keys(requestOf('validate'))).toEqual([
             'assertions',
-            'context',
-            'input',
+            'document',
             'inputFormat',
+            'marking',
             'outputFormat',
-            'parts',
-            'surface',
+            'role',
+            'scope',
         ]);
         // Exactly one of the two is the rule, so neither is required by shape.
         expect(body.required ?? []).toEqual([]);
@@ -183,7 +181,7 @@ describe('validate is the reader call', () => {
     });
 
     it('is what every scan region answers', () => {
-        expect(schema('ScanResult').properties!['result']!.$ref).toBe(
+        expect(schema('ScanResult').properties!['validation']!.$ref).toBe(
             `${REF}ValidateResult`,
         );
     });
@@ -267,7 +265,7 @@ describe('process is the author call', () => {
         }
         // Text and chosen facts travel together in one request.
         expect(keys(requestOf('process'))).toEqual(
-            expect.arrayContaining(['input', 'assertions']),
+            expect.arrayContaining(['marking', 'assertions']),
         );
     });
 
@@ -323,22 +321,19 @@ describe('suggest returns options only', () => {
     it('takes the marking as text or as facts, one of the two', () => {
         const body = schema(requestOf('suggest'));
         expect(keys(requestOf('suggest'))).toEqual(
-            expect.arrayContaining(['assertions', 'input']),
+            expect.arrayContaining(['assertions', 'marking']),
         );
-        // Exactly one of the two is the rule, as on validate, so neither is
-        // required by shape and the request says so where a client reads it.
-        const eitherOptional = (shape: Schema) =>
-            ['assertions', 'input'].every(
-                (key) => !(shape.required ?? []).includes(key),
-            );
-        expect(eitherOptional(body)).toBe(true);
-        expect(eitherOptional(schema(requestOf('validate')))).toBe(true);
         expect(body.description).toMatch(
             /exactly\s+one of the two; neither or both is a 400/,
         );
-        // Negative control: process takes text with facts beside it, so its
-        // text is required.
-        expect(eitherOptional(schema(requestOf('process')))).toBe(false);
+        const sources = [
+            { required: ['marking'] },
+            { required: ['assertions'] },
+        ];
+        expect(body.oneOf).toEqual(sources);
+        expect(schema(requestOf('validate')).oneOf).toEqual(sources);
+        // Process can read facts and text together.
+        expect(schema(requestOf('process')).anyOf).toEqual(sources);
     });
 
     it('refuses an input format beside facts, as validate does', () => {
@@ -484,14 +479,19 @@ describe('operations that cannot name outputs answer as a reader', () => {
         );
         const decision = schema('AggregateExplanation');
         expect(decision.required?.slice().sort()).toEqual([
-            'category',
-            'operation',
+            'categoryId',
             'reason',
         ]);
-        expect(decision.properties).toMatchObject({
-            intersection: { type: 'array', items: { type: 'string' } },
-            fallbackApplied: { type: 'string' },
-            step: { type: 'integer', minimum: 1 },
+        // Publish the outcome without exposing intermediate decisions.
+        expect(keys('AggregateExplanation')).toEqual([
+            'categoryId',
+            'concepts',
+            'reason',
+            'schemeId',
+        ]);
+        expect(decision.properties?.concepts).toMatchObject({
+            type: 'array',
+            items: { type: 'string' },
         });
         expect(reaches('AggregateResult').has('ExplanationTrace')).toBe(false);
     });

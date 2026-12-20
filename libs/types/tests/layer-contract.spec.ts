@@ -47,6 +47,7 @@ import type {
     GuideLayerRemoval,
     LayerBinding,
     LayerBlockDoc,
+    LayerDependency,
     ResolvedComponent,
 } from '../src/index';
 
@@ -126,10 +127,16 @@ describe('the layer envelope is one envelope with per-family payloads', () => {
         >();
     });
 
+    it('qualifies the base and every prerequisite by version', () => {
+        expectTypeOf<LayerDependency>().toEqualTypeOf<`${string}@${string}`>();
+        expectTypeOf<'base@1.0.0'>().toMatchTypeOf<LayerDependency>();
+        expectTypeOf<'base'>().not.toMatchTypeOf<LayerDependency>();
+    });
+
     it('binds every payload to one base', () => {
         expectTypeOf<LayerBinding>().toEqualTypeOf<{
-            base: string;
-            requires?: string[];
+            base: LayerDependency;
+            requires?: LayerDependency[];
             documentation?: string;
         }>();
         expectTypeOf<LayerBlockDoc>().toMatchTypeOf<LayerBinding>();
@@ -151,8 +158,8 @@ describe('the layer envelope is one envelope with per-family payloads', () => {
 describe('an access layer can only add', () => {
     it('leaves no removal vocabulary to express', () => {
         expectTypeOf<AccessLayer>().toEqualTypeOf<{
-            base: string;
-            requires?: string[];
+            base: LayerDependency;
+            requires?: LayerDependency[];
             documentation?: string;
         }>();
         expectTypeOf<keyof AccessLayer>().toEqualTypeOf<

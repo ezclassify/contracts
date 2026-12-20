@@ -2,60 +2,27 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "definitions": {
         "AggregateExplanation": {
-            "description": "One decision in a rollup. Later steps can replace an intermediate result. Read the final marking from the result that carries these decisions.",
+            "description": "A rollup outcome explained for a reader of the resulting marking.",
             "properties": {
-                "categories": {
-                    "description": "Category ids considered together by a cross-category operation.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "type": "array"
-                },
-                "category": {
-                    "description": "Id of the category the decision concerns.",
+                "categoryId": {
+                    "description": "Category the explanation concerns.",
                     "type": "string"
                 },
                 "concepts": {
-                    "description": "Concept ids selected or affected by the operation.",
-                    "items": {
-                        "type": "string"
-                    },
+                    "description": "Resulting concepts in that category, when applicable.",
+                    "items": { "type": "string" },
                     "type": "array"
-                },
-                "fallbackApplied": {
-                    "description": "Id of the concept the scheme substituted for the intersection.",
-                    "type": "string"
-                },
-                "intersection": {
-                    "description": "Concept ids common to the contributors before any fallback. An empty array means they shared no concept in the intersection.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "type": "array"
-                },
-                "operation": {
-                    "description": "The rollup operator or pipeline action that made the decision.",
-                    "type": "string"
-                },
-                "pipelineId": {
-                    "description": "Id of the rollup pipeline that made this decision.",
-                    "type": "string"
                 },
                 "reason": {
-                    "description": "Why the operation produced this outcome for the contributing markings.",
+                    "description": "Why these markings produced this outcome.",
                     "type": "string"
                 },
                 "schemeId": {
-                    "description": "Target scheme id when the evaluation combines results from several schemes.",
+                    "description": "Target scheme when a guide evaluation combines several schemes.",
                     "type": "string"
-                },
-                "step": {
-                    "description": "One-based position of the step within its pipeline.",
-                    "minimum": 1,
-                    "type": "integer"
                 }
             },
-            "required": ["operation", "category", "reason"],
+            "required": ["categoryId", "reason"],
             "type": "object"
         },
         "Assertion": {
@@ -86,7 +53,7 @@
                     "type": "string"
                 },
                 "value": {
-                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `_invalid_assertion_value`, and a concept that takes a value, handed in with none, as `_missing_assertion_value`. See `ValidationError`.",
+                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `invalid-assertion-value`, and a concept that takes a value, handed in with none, as `missing-assertion-value`. See `ValidationError`.",
                     "type": "string"
                 }
             },
@@ -98,47 +65,87 @@
             "enum": ["certain", "inferred", "repaired"],
             "type": "string"
         },
+        "AssertionReference": {
+            "description": "Compact reference to an assertion without engine-production metadata.",
+            "properties": {
+                "categoryId": {
+                    "description": "Category containing the asserted concept.",
+                    "type": "string"
+                },
+                "conceptId": {
+                    "description": "Asserted concept identifier.",
+                    "type": "string"
+                },
+                "value": {
+                    "description": "Captured value for value-bearing concepts.",
+                    "type": "string"
+                }
+            },
+            "required": ["categoryId", "conceptId"],
+            "type": "object"
+        },
         "Change": {
             "description": "A change the engine actually made while processing. Lives in `appliedFixes`; a declined addition is not a change.",
             "properties": {
                 "action": {
-                    "$ref": "#/definitions/FixAction",
-                    "description": "'add' (only `add` set), 'remove' (only `remove` set), 'replace' (both), 'reorder' (neither: the input parsed via a tolerant rule; the canonical form is in the result's `rendered`)."
+                    "$ref": "#/definitions/ChangeAction",
+                    "description": "'add' (only `adds` set), 'remove' (only `removes` set), 'replace' (both), 'reorder' (neither: the input parsed via a tolerant rule; the canonical form is in the result's `rendered`)."
                 },
-                "add": {
+                "adds": {
                     "description": "Concepts the change added. Set for `add` and `replace`.",
-                    "items": {
-                        "$ref": "#/definitions/FixConceptReference"
-                    },
+                    "items": { "$ref": "#/definitions/AssertionReference" },
                     "type": "array"
                 },
                 "message": {
                     "description": "What the change did, in words.",
                     "type": "string"
                 },
-                "remove": {
+                "removes": {
                     "description": "Concepts the change removed. Set for `remove` and `replace`.",
-                    "items": {
-                        "$ref": "#/definitions/FixConceptReference"
-                    },
+                    "items": { "$ref": "#/definitions/AssertionReference" },
                     "type": "array"
                 },
                 "ruleId": {
-                    "description": "Rule that made this change: a scheme rule's id, or an id the engine keeps for a change no scheme rule names.\n\n`_recognition_role` is one of them: the text was read as a view of one role, for a request whose context names the other. See `ValidateResult.inputWasValid`, and `ValidateResult.appliedFixes` for how it is shown.",
+                    "description": "Rule that made this change: a scheme rule's id, or an id the engine keeps for a change no scheme rule names.\n\n`_recognition_role` is one of them: the text was read as a view of one role, for a request that names the other. See `ValidateResult.inputWasValid`, and `ValidateResult.appliedFixes` for how it is shown.",
                     "type": "string"
                 },
                 "triggerConceptIds": {
                     "description": "Concept IDs whose presence triggered the rule that made this change.",
-                    "items": {
-                        "type": "string"
-                    },
+                    "items": { "type": "string" },
                     "type": "array"
                 }
             },
             "required": ["ruleId", "action", "message"],
             "type": "object"
         },
-        "CollectedNotice": {
+        "ChangeAction": {
+            "description": "Discrete mutation represented by an engine `Change`.",
+            "enum": ["add", "remove", "replace", "reorder"],
+            "type": "string"
+        },
+        "ConceptColor": {
+            "description": "Portable scheme-default display colors, carried as a text/background pair so contrast is authored together. In category mode they are declared only on concepts in the category named by `render.color_from`; consuming hosts may override them.\n\nBoth values are CSS hex (`#rgb` or `#rrggbb`). The pair travels together so a host never composes one authored color against an unknown surface (the white-on-white failure mode).",
+            "properties": {
+                "background": {
+                    "description": "Background color as a CSS hex string.",
+                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                    "type": "string"
+                },
+                "text": {
+                    "description": "Text/foreground color as a CSS hex string.",
+                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                    "type": "string"
+                }
+            },
+            "required": ["background", "text"],
+            "type": "object"
+        },
+        "ConceptNoticeType": {
+            "description": "What kind of notice a concept carries.",
+            "enum": ["warning", "admonition"],
+            "type": "string"
+        },
+        "Notice": {
             "description": "A notice that was resolved and collected for a specific concept in a processed marking. Notices originate from the concept's `documentation.notices` definitions and may be conditional (only fire when another concept is simultaneously asserted) or unconditional.\n\nReturned by `SchemeEngine.collectNotices()`, and carried on every result that describes a marking, so reading the notices for a processed marking does not take a second call. The `required` flag indicates whether the notice represents a mandatory acknowledgment the UI must surface before the user can submit the marking.",
             "properties": {
                 "conceptId": {
@@ -175,148 +182,68 @@
             ],
             "type": "object"
         },
-        "ConceptColor": {
-            "description": "Portable scheme-default display colors, carried as a text/background pair so contrast is authored together. In category mode they are declared only on concepts in the category named by `render.color_from`; consuming hosts may override them.\n\nBoth values are CSS hex (`#rgb` or `#rrggbb`). The pair travels together so a host never composes one authored color against an unknown surface (the white-on-white failure mode).",
-            "properties": {
-                "background": {
-                    "description": "Background color as a CSS hex string.",
-                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
-                    "type": "string"
-                },
-                "text": {
-                    "description": "Text/foreground color as a CSS hex string.",
-                    "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
-                    "type": "string"
-                }
-            },
-            "required": ["background", "text"],
-            "type": "object"
-        },
-        "ConceptNoticeType": {
-            "description": "What kind of notice a concept carries.",
-            "enum": ["warning", "admonition"],
-            "type": "string"
-        },
-        "Fix": {
-            "description": "A proven step toward a valid marking. Every change in it answers an error.\n\nA fix is a whole marking, not a patch: `rendered` is the complete marking the author would end up with. The engine proves each one before offering it: it reads the marking back and judges it the way it judges any input. A fix clears at least one error, the ones `resolves` names, and brings no error the marking did not already have. A fix that clears every error makes the marking valid; one that leaves an error standing is still offered, so an error nothing can fix, such as a value only the author can supply, never hides the fixes for the others.",
-            "properties": {
-                "adds": {
-                    "description": "Concepts introduced by the correction.",
-                    "items": {
-                        "$ref": "#/definitions/FixConceptReference"
-                    },
-                    "type": "array"
-                },
-                "keeps": {
-                    "description": "Concepts of the author's marking this fix keeps.",
-                    "items": {
-                        "$ref": "#/definitions/FixConceptReference"
-                    },
-                    "type": "array"
-                },
-                "message": {
-                    "description": "What this fix does, in words.",
-                    "type": "string"
-                },
-                "removes": {
-                    "description": "Concepts of the author's marking this fix removes because an error names them.",
-                    "items": {
-                        "$ref": "#/definitions/FixConceptReference"
-                    },
-                    "type": "array"
-                },
-                "rendered": {
-                    "description": "The complete corrected marking, verified by reading it back. For a wrapped scan occurrence this replaces the inner text only.",
-                    "type": "string"
-                },
-                "resolves": {
-                    "description": "The `constraintId` of each error of the same result this fix clears, in the order the errors are listed. An error with no fix naming it is one the engine cannot fix; its `categoryId`, when set, names the category the author must fill.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "minItems": 1,
-                    "type": "array"
-                }
-            },
-            "required": [
-                "message",
-                "rendered",
-                "keeps",
-                "adds",
-                "removes",
-                "resolves"
-            ],
-            "type": "object"
-        },
-        "FixAction": {
-            "description": "Discrete mutation represented by an engine `Change`.",
-            "enum": ["add", "remove", "replace", "reorder"],
-            "type": "string"
-        },
-        "FixConceptReference": {
-            "description": "Stable reference to a concept a fix or change touches.",
-            "properties": {
-                "categoryId": {
-                    "description": "Owning category identifier.",
-                    "type": "string"
-                },
-                "conceptId": {
-                    "description": "Concept identifier.",
-                    "type": "string"
-                }
-            },
-            "required": ["conceptId", "categoryId"],
-            "type": "object"
-        },
         "NoticeViewValues": {
             "$ref": "#/definitions/Record%3Cstring%2Cstring%3E",
             "description": "The value a notice is registered under, keyed by view name, e.g. `{ ism: 'RD' }`.\n\nStructurally the same map as `ViewLabels` and deliberately not the same type. A view label is how a view spells something for a reader; this is the token a view's own vocabulary files the notice under, and one is never substitutable for the other."
         },
         "Record<string,string>": {
-            "additionalProperties": {
-                "type": "string"
-            },
+            "additionalProperties": { "type": "string" },
             "type": "object"
         },
         "ValidationError": {
-            "description": "A constraint violation detected during validation, referencing the constraint ID and a human-readable message.\n\nCarried in the `errors` of every result that judges a marking. `constraintId` identifies the rule that fired; `message` is human-readable. Every entry sets `valid` to `false`; advisories are warnings, not errors. Use `categoryId` and `affectedConcepts` to highlight the specific UI elements involved.\n\nTwo of the ids the engine keeps for itself are for a fact a caller hands in that cannot be settled as given: `_missing_assertion_value`, a concept that takes a value handed in with none, and `_invalid_assertion_value`, a value the concept's encoding cannot read. Each is an error on the result, not a refused request: the fact is left out of the settled marking and named in `affectedConcepts`.\n\nAnother, `_exceeds_whole`, is a part that carries more than the whole it is read in: the whole does not cover a value the part holds, carries one the part does not allow, or, in a category a rollup pipeline resolves, would change if rolled up with the part. It is given only for a part that is valid on its own, read in a whole that reads and is valid. `affectedConcepts` names every finding, and no fix answers it. See `ProcessingContext.partOf`.\n\nAnd `_stand_in_requires_whole` is a part that leaves a category to a stand-in, a concept that declares `stands_for_whole`, with no verified whole to take the values from. `affectedConcepts` names the stand-in and `categoryId` its category.",
+            "description": "One finding that makes the marking invalid. Use `kind` to classify it, `id` to relate it to fixes and `message` for display.\n\nA supplied fact with a missing or invalid value is excluded from the settled marking. Its error identifies the fact, including the rejected value when supplied. Other accepted values of the same concept survive. A part that needs a verified whole for a stand-in reports the stand-in in `affectedConcepts`. See `MarkingDocument.whole`.",
             "properties": {
                 "affectedConcepts": {
-                    "description": "Concept IDs involved in this validation failure.",
-                    "items": {
-                        "type": "string"
-                    },
+                    "description": "Facts involved, qualified by category and by value where applicable.",
+                    "items": { "$ref": "#/definitions/AssertionReference" },
                     "type": "array"
                 },
                 "categoryId": {
-                    "description": "Category ID this error relates to (when determinable from the constraint).",
-                    "type": "string"
-                },
-                "constraintId": {
-                    "description": "The id of the constraint that was violated: a scheme rule's id, or an engine-reserved id beginning with `_`.",
+                    "description": "Category the finding concerns, when it has a single category.",
                     "type": "string"
                 },
                 "didYouMean": {
-                    "description": "The ids of the concepts the unread token was likely meant as. Never empty. They are ids for a program to act on, not spellings to show an author: `message` gives the same hint in words, naming the spellings.\n\nSet only on an `_unmatched_token` error, which is about one token the engine could not read, and only when that token reads as a misspelling of some concept's spelling. The concepts named are tied for nearest, so their order ranks none above another.\n\nIts absence is no evidence that the token is stray text. A token too short to judge carries none, and so does one equally near to too many concepts. A token that already spells a concept, apart from case, carries none even when it is also near another concept: it was left unread for another reason, such as where it stands, and naming a different concept would point the author away from a word they spelled right.\n\nA hint alone cannot authorize an edit. Only proposedFixes supplies verified replacements. A missing separator can produce a verified correction without a single-concept spelling hint.",
-                    "items": {
-                        "type": "string"
-                    },
+                    "description": "The concepts the unread token was likely meant as. Never empty. `message` gives the same hint in words, naming the spellings.\n\nSet only on an `unmatched-token` error, which is about one token the engine could not read, and only when that token reads as a misspelling of some concept's spelling. The concepts named are tied for nearest, so their order ranks none above another.\n\nIts absence is no evidence that the token is stray text. A token too short to judge carries none, and so does one equally near to too many concepts. A token that already spells a concept, apart from case, carries none even when it is also near another concept: it was left unread for another reason, such as where it stands, and naming a different concept would point the author away from a word they spelled right.\n\nA hint alone cannot authorize an edit. Only proposedFixes supplies verified replacements. A missing separator can produce a verified correction without a single-concept spelling hint.",
+                    "items": { "$ref": "#/definitions/AssertionReference" },
                     "minItems": 1,
                     "type": "array"
+                },
+                "id": {
+                    "description": "Opaque identifier unique within this report's errors. Deterministic for an identical report. Never use it to join separate calls.",
+                    "minLength": 1,
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "Open set of stable names. `rule` identifies an authored rule failure. Engine findings include `required-category`, `single-category`, `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`, `stand-in-requires-whole`, `unmatched-token`, `missing-assertion-value` and `invalid-assertion-value`. Handle unfamiliar kinds by displaying the message.",
+                    "minLength": 1,
+                    "type": "string"
                 },
                 "message": {
                     "description": "What is wrong, in words a person can act on.",
                     "type": "string"
+                },
+                "partIndex": {
+                    "description": "Zero-based position in the supplied parts when the finding concerns one part in particular. Empty parts retain their positions.",
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "ruleId": {
+                    "description": "The authored rule's id, present only for a `rule` finding.",
+                    "type": "string"
                 }
             },
-            "required": ["constraintId", "message"],
+            "required": ["id", "kind", "message"],
             "type": "object"
         },
         "Warning": {
-            "description": "A non-blocking informational signal surfaced in a result's `warnings`.\n\nUnlike `ValidationError`, warnings never affect `valid`. `kind: 'deprecation'` fires when a deprecated concept is asserted, and `replacement` names a suggested successor concept. `kind: 'rule'` fires when a scheme's authored `warn` rule matches the marking, with the rule's id as `ruleId`. `kind: 'notice'` is the engine speaking about the operation itself rather than about anything the scheme declares; its `ruleId`, when present, is an engine-reserved id beginning with `_`, the same convention a `ValidationError` follows.\n\nA marking's warnings come in a fixed order: deprecations first, then the scheme's rule warnings in the order the scheme declares its rules, then the engine's notices. An aggregate's warnings are about the rolled-up marking, not about each marking that fed it.",
+            "description": "A non-blocking informational signal surfaced in a result's `warnings`.\n\nUnlike `ValidationError`, warnings never affect `valid`. `kind: 'deprecation'` fires when a deprecated concept is asserted, and `replacement` names a suggested successor concept. `kind: 'rule'` fires when a scheme's authored `warn` rule matches the marking, with the rule's id as `ruleId`. A `notice` explains the operation itself and can carry a machine-readable code such as `whole-unverified`.\n\nA marking's warnings come in a fixed order: deprecations first, then the scheme's rule warnings in the order the scheme declares its rules, then the engine's notices. An aggregate's warnings are about the rolled-up marking, not about each marking that fed it.",
             "properties": {
                 "categoryId": {
                     "description": "Category this warning relates to (when applicable)",
+                    "type": "string"
+                },
+                "code": {
+                    "description": "Open engine code for a notice, when one is available.",
                     "type": "string"
                 },
                 "conceptId": {
@@ -344,7 +271,7 @@
                     "type": "string"
                 },
                 "ruleId": {
-                    "description": "The scheme rule that gave a `rule` warning, or the engine-reserved id of a `notice`. Absent on a deprecation warning.",
+                    "description": "Authored rule id for a rule warning.",
                     "type": "string"
                 }
             },
@@ -357,20 +284,16 @@
             "type": "string"
         }
     },
-    "description": "Output of SchemeEngine.aggregate(): the combined marking produced from several input markings, always a whole. By design aggregate always produces the proper rollup: fixes are applied, never proposed. Every field it shares with `ValidateResult` means what it means there, `valid` included. It differs in that:\n\n- There is no `inputWasValid` (input is N markings, not a single string)\n- `proposedFixes` is always empty (aggregate applies what it can)",
+    "description": "The combined whole produced by rolling up several markings. The engine applies changes during the rollup and reports the verdict on that whole. Every shared field has the meaning in `ValidateResult`.",
     "properties": {
         "appliedFixes": {
             "description": "The changes the rollup made to reach the combined marking.",
-            "items": {
-                "$ref": "#/definitions/Change"
-            },
+            "items": { "$ref": "#/definitions/Change" },
             "type": "array"
         },
         "assertions": {
             "description": "The assertions of the combined marking, listed in print order as a validate result's are: the order the rendered marking places each concept; a concept the rendering leaves out appears where it would print.",
-            "items": {
-                "$ref": "#/definitions/Assertion"
-            },
+            "items": { "$ref": "#/definitions/Assertion" },
             "type": "array"
         },
         "displayColor": {
@@ -379,30 +302,17 @@
         },
         "errors": {
             "description": "The constraints the combined marking violates.",
-            "items": {
-                "$ref": "#/definitions/ValidationError"
-            },
+            "items": { "$ref": "#/definitions/ValidationError" },
             "type": "array"
         },
         "explanations": {
-            "description": "Decisions that produced the combined marking, in execution order.",
-            "items": {
-                "$ref": "#/definitions/AggregateExplanation"
-            },
+            "description": "Explanations of the combined marking by category.",
+            "items": { "$ref": "#/definitions/AggregateExplanation" },
             "type": "array"
         },
         "notices": {
             "description": "The notices the scheme attaches to the concepts in `assertions`, collected the same way `SchemeEngine.collectNotices()` collects them. Always present, empty when the aggregate carries none, so a consumer can read the field without checking that it exists.",
-            "items": {
-                "$ref": "#/definitions/CollectedNotice"
-            },
-            "type": "array"
-        },
-        "proposedFixes": {
-            "description": "Always empty: aggregate applies every fix it can.",
-            "items": {
-                "$ref": "#/definitions/Fix"
-            },
+            "items": { "$ref": "#/definitions/Notice" },
             "type": "array"
         },
         "rendered": {
@@ -415,9 +325,7 @@
         },
         "warnings": {
             "description": "Advisory signals about the combined marking.",
-            "items": {
-                "$ref": "#/definitions/Warning"
-            },
+            "items": { "$ref": "#/definitions/Warning" },
             "type": "array"
         }
     },
@@ -428,7 +336,6 @@
         "errors",
         "warnings",
         "appliedFixes",
-        "proposedFixes",
         "notices"
     ],
     "type": "object"

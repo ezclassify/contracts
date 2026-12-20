@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextAccessRequirementsResult,
-    CtxAccessDescribeRequirementsRequestBody,
+    CtxAccessDescribeRequirementsRequest,
 } from '../wire.js';
 
 /**
@@ -10,7 +10,7 @@ import type {
  * requirements for a marking in a context.
  */
 export const decl: RouteDecl<
-    CtxAccessDescribeRequirementsRequestBody,
+    CtxAccessDescribeRequirementsRequest,
     ContextAccessRequirementsResult
 > = {
     operationId: 'ctxAccessDescribeRequirements',
@@ -32,7 +32,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxAccessDescribeRequirementsRequestBody' },
+    requestSchema: { ref: 'CtxAccessDescribeRequirementsRequest' },
     requestExample: { marking: 'LEVEL-HIGH' },
     responseDescription: 'Resolved Context access requirements',
     responseSchema: { ref: 'ContextAccessRequirementsResult' },

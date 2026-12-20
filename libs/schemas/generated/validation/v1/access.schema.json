@@ -204,17 +204,16 @@
             "description": "The access family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nAn access layer is complete-only, and this type is deliberately nothing but the binding. It has no `removes` and no `restores`, because there is no legitimate way for a layer to take away a mapping its base made: the two fields are absent so the refusal is in the shape, not only in the prose. The layer's own `rules` carry the additions, and a rule id that collides with one inherited from the base is a composition error the loader refuses, not an override that quietly wins. The same holds for the layer's own `named_conditions`: a name that collides with one inherited from the base is a composition error.\n\nThe reason is authority, not tidiness. An organization holds concepts its parent structurally cannot know, and those concepts arrive through its own scheme layer, so mapping them to subject attributes is its own call to make. Everything the parent mapped stays the parent's. A child may complete what its parent could not know; it may not alter what its parent decided.\n\nBinding is the cross-family one: see `LayerBinding`.",
             "properties": {
                 "base": {
-                    "description": "The artifact or layer this one stacks on, as `id@version`.",
-                    "minLength": 1,
-                    "type": "string"
+                    "$ref": "#/definitions/LayerDependency",
+                    "description": "The artifact or layer this one stacks on, as `id@version`."
                 },
                 "documentation": {
                     "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
                 },
                 "requires": {
-                    "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
-                    "items": { "minLength": 1, "type": "string" },
+                    "description": "Layers that must precede this one, each as `id@version`. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.",
+                    "items": { "$ref": "#/definitions/LayerDependency" },
                     "type": "array"
                 }
             },
@@ -327,6 +326,12 @@
                 { "$ref": "#/definitions/AccessConditionBlockDoc" }
             ],
             "description": "A data gate: the rule applies unless this is definitely false of the data. A gate the data cannot decide, such as a rank test over a concept with no rank, applies the rule, so a gate can only keep a rule from applying when the data settles it.\n\nA gate is exactly one of a single test, a reference to a named condition, or a block of `all`, `any` and `none`. A block item is itself a gate, so blocks nest. A gate never mixes the forms."
+        },
+        "LayerDependency": {
+            "description": "A fully qualified dependency of a layer. Its version identifies the exact artifact in the stack, so a different version cannot satisfy the binding.",
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+$",
+            "type": "string"
         },
         "MarkingSchemeRefDoc": {
             "additionalProperties": false,

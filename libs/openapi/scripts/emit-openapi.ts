@@ -177,9 +177,12 @@ export function isConditionalRead(decl: RouteDecl): boolean {
 
 function buildSuccessResponse(decl: RouteDecl): Record<string, unknown> {
     const description = decl.responseDescription ?? decl.summary;
-    const out: Record<string, unknown> = { description };
+    const headers: Record<string, unknown> = {
+        'X-Request-Id': { $ref: '#/components/headers/RequestId' },
+    };
+    const out: Record<string, unknown> = { description, headers };
     if (decl.path.includes(':version')) {
-        out['headers'] = {
+        Object.assign(headers, {
             'X-EzClassify-Resolved-Version': {
                 $ref: '#/components/headers/ResolvedVersion',
             },
@@ -195,7 +198,7 @@ function buildSuccessResponse(decl: RouteDecl): Record<string, unknown> {
                       'Vary': { $ref: '#/components/headers/Vary' },
                   }
                 : {}),
-        };
+        });
     }
     if (decl.responseSchema) {
         const content: Record<string, unknown> = {
@@ -524,14 +527,9 @@ export async function buildOpenApiSpec(): Promise<Record<string, unknown>> {
                 'therefore not proof that a route or a resource is absent, and no operation\n' +
                 'declares a 401 or a 403 because the server never sends one.\n' +
                 '\n' +
-                'The two kinds of 404 body are deliberately different. A refused request\n' +
-                'gets the constant body {"error": "not_found"} with no code and no detail,\n' +
-                'because telling a refusal apart from an absence is exactly what that\n' +
-                'shape exists to prevent; it is a security property and it will not gain\n' +
-                'fields. A request that did reach routing and matched no route gets the\n' +
-                'ordinary error body carrying code "route_not_found". Clients classify on\n' +
-                'the code: the message is prose and will change, and the constant refusal\n' +
-                'body offers no code to classify on.\n' +
+                'A concealed refusal always carries {"code":"NOT_FOUND","message":"Not found."}\n' +
+                'without a detail. Branch on the code and optional structured detail.\n' +
+                'The message is for display. X-Request-Id identifies this call.\n' +
                 '\n' +
                 'Requests are closed. A query parameter an operation does not declare, or\n' +
                 'a body field its request schema does not declare, is refused with a 400\n' +

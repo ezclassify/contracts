@@ -180,12 +180,13 @@ describe('integration scenarios', () => {
             );
             if (status === 429)
                 expect(failed.headers.get('retry-after')).toBe('1');
-            const validate = validator(
-                status === 429
-                    ? '/components/schemas/RateLimitError'
-                    : '/components/schemas/ErrorResponse',
+            const validate = validator('/components/schemas/ErrorResponse');
+            const body = await failed.json();
+            expect(validate(body)).toBe(true);
+            expect(body.code).toBe(
+                status === 429 ? 'RATE_LIMITED' : 'INTERNAL',
             );
-            expect(validate(await failed.json())).toBe(true);
+            expect(failed.headers.get('x-request-id')).toBeTruthy();
             expect((await send(server, second)).status).toBe(status);
             expect((await send(server, first)).status).toBe(200);
             expect((await send(independent, first)).status).toBe(status);
@@ -350,7 +351,7 @@ describe('integration scenarios', () => {
         const server = await start({
             observeBodies: true,
             observe: (value: ExchangeObservation) => {
-                (value.request.body as Record<string, unknown>).input =
+                (value.request.body as Record<string, unknown>).marking =
                     'changed';
                 (value.response.body as Record<string, unknown>).changed = true;
                 count += 1;
@@ -363,9 +364,9 @@ describe('integration scenarios', () => {
         expect(await (await send(server, entry)).json()).toEqual(
             entry.response.body,
         );
-        expect((entry.request.body as Record<string, unknown>).input).not.toBe(
-            'changed',
-        );
+        expect(
+            (entry.request.body as Record<string, unknown>).marking,
+        ).not.toBe('changed');
     });
     it('includes detached bodies only when explicitly selected', async () => {
         let observation: ExchangeObservation | undefined;

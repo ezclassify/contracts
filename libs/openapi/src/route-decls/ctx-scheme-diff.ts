@@ -3,7 +3,7 @@ import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeDiffResult,
-    CtxSchemeDiffRequestBody,
+    CtxSchemeDiffRequest,
 } from '../wire.js';
 
 /**
@@ -11,7 +11,7 @@ import type {
  * context's composed scheme.
  */
 export const decl: RouteDecl<
-    CtxSchemeDiffRequestBody,
+    CtxSchemeDiffRequest,
     ContextSchemeDiffResult
 > = {
     operationId: 'ctxSchemeDiff',
@@ -34,7 +34,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeDiffRequestBody' },
+    requestSchema: { ref: 'CtxSchemeDiffRequest' },
     responseDescription: 'Diff result',
     responseSchema: { ref: 'ContextSchemeDiffResult' },
 } as const;

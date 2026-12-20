@@ -145,11 +145,9 @@ function guideView(schema) {
         ['GuideRuleDoc', ['name']],
         ['ConceptRefDoc', ['id']],
         ['TermDoc', ['singular', 'plural']],
-        ['GuideLayer', ['base']],
     ]) {
         for (const field of fields) nonempty(defs[name].properties[field]);
     }
-    nonempty(defs.GuideLayer.properties.requires.items);
     defs.GuideRuleOutcomeDoc.anyOf = [
         { required: ['rendered'] },
         { required: ['concepts'] },
@@ -199,8 +197,6 @@ function accessView(schema) {
         $ref: '#/definitions/AccessBlock',
         description: block.description,
     };
-    nonempty(defs.AccessLayer.properties.base);
-    nonempty(defs.AccessLayer.properties.requires.items);
     nonempty(defs.AccessNamedConditionRefDoc.properties.named_condition);
     for (const list of ['all', 'any', 'none'])
         defs.AccessConditionBlockDoc.properties[list].minItems = 1;

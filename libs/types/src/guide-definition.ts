@@ -115,7 +115,7 @@ export interface GuideMatchLeafDoc extends Documented {
     type: string;
     /** Custom regex pattern: only used when type is `regex`. */
     pattern?: string;
-    /** Display label: overrides the matcher's built-in label. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
     /**
      * Case-sensitivity for a `type: regex` leaf. When true the pattern matches
@@ -143,7 +143,7 @@ export interface GuideMatchAnyDoc extends Documented {
      * @minItems 1
      */
     any: GuideMatchNodeDoc[];
-    /** Display label for this node's matches. Defaults to `any`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -162,7 +162,7 @@ export interface GuideMatchAllDoc extends Documented {
     all: GuideMatchNodeDoc[];
     /** How close every other child's match must lie to the anchor's. */
     within: MatchWindowDoc;
-    /** Display label for this node's matches. Defaults to `all`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -179,7 +179,7 @@ export interface GuideMatchNotDoc extends Documented {
     of: GuideMatchNodeDoc;
     /** How close a `not` span must lie to a candidate to drop it. */
     within: MatchWindowDoc;
-    /** Display label for this node's matches. Defaults to `not`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -200,7 +200,7 @@ export interface GuideMatchNearDoc extends Documented {
         /** Which span survives a match: `a` (the default), `b`, or `envelope`. */
         emit?: MatchNearEmit;
     };
-    /** Display label for this node's matches. Defaults to `near`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -222,7 +222,7 @@ export interface GuideMatchContextDoc extends Documented {
         /** Where the cue may lie: `before`, `after`, or `both` (the default). */
         side?: MatchContextSide;
     };
-    /** Display label for this node's matches. Defaults to `context`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 
@@ -248,7 +248,7 @@ export interface GuideMatchValidateDoc extends Documented {
         /** Optional opaque arguments passed through to the validator. */
         args?: unknown;
     };
-    /** Display label for this node's matches. Defaults to `validate`. */
+    /** Label to show for a scan match. Omit to report the span alone. */
     label?: string;
 }
 

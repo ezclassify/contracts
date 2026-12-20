@@ -24,7 +24,7 @@ const specUri =
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 ajv.addSchema({ ...spec, $id: specUri });
 const describeBody = ajv.compile({
-    $ref: `${specUri}#/components/schemas/CtxCrosswalkDescribeResponseBody`,
+    $ref: `${specUri}#/components/schemas/CrosswalkDescription`,
 });
 
 const mapping = {

@@ -97,7 +97,7 @@ describe('guide, access and crosswalk markings', () => {
             file: 'ref-marked-guide-1',
             layer: (doc: Doc) => {
                 doc.guide.type = 'layer';
-                doc.guide.layer = { base: 'ref-guide-1' };
+                doc.guide.layer = { base: 'ref-guide-1@1.0.0' };
             },
         },
         {
@@ -105,7 +105,7 @@ describe('guide, access and crosswalk markings', () => {
             file: 'ref-marked-access-1',
             layer: (doc: Doc) => {
                 doc.access.type = 'layer';
-                doc.access.layer = { base: 'ref-access-rules-1' };
+                doc.access.layer = { base: 'ref-access-rules-1@1.0.0' };
             },
         },
         {
@@ -113,7 +113,7 @@ describe('guide, access and crosswalk markings', () => {
             file: 'ref-marked-crosswalk-1',
             layer: (doc: Doc) => {
                 doc.crosswalk.type = 'layer';
-                doc.crosswalk.layer = { base: 'ref-crosswalk-1' };
+                doc.crosswalk.layer = { base: 'ref-crosswalk-1@1.0.0' };
             },
         },
     ])('accepts the markings on a $name', ({ file, layer }) => {

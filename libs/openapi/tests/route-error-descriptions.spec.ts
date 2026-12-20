@@ -8,8 +8,8 @@ import { routeDecls as decls } from '../src/route-decls/index.js';
 /**
  * A route can say why it answers an error, and that wording belongs in the
  * published document rather than the bare shared envelope, so a caller reading
- * the spec learns not only that process can answer 400 but that an oversized
- * `parts` list is one of the reasons.
+ * the spec learns that process can answer 413 when a large `document.parts`
+ * list can exhaust the work budget.
  */
 
 const PACKAGE_ROOT = path.resolve(
@@ -87,19 +87,28 @@ describe('route error descriptions', () => {
                 components: {
                     schemas: Record<
                         string,
-                        { properties: Record<string, { maxItems?: number }> }
+                        {
+                            properties: Record<
+                                string,
+                                { $ref?: string; maxItems?: number }
+                            >;
+                        }
                     >;
                 };
             }
         ).components.schemas;
         for (const body of [
-            'CtxSchemeProcessRequestBody',
-            'CtxSchemeValidateRequestBody',
-            'CtxSchemeExplainRequestBody',
+            'CtxSchemeProcessRequest',
+            'CtxSchemeValidateRequest',
+            'CtxSchemeExplainRequest',
         ]) {
-            expect(bodies[body].properties.parts).toBeDefined();
-            expect(bodies[body].properties.parts.maxItems).toBeUndefined();
+            expect(bodies[body].properties.document.$ref).toBe(
+                '#/components/schemas/MarkingDocument',
+            );
         }
+        const parts = bodies.MarkingDocument.properties.parts;
+        expect(parts).toBeDefined();
+        expect(parts.maxItems).toBeUndefined();
         // A budget stop is a refusal, not a result that reads as invalid.
         for (const route of routes) {
             expect(
@@ -140,18 +149,18 @@ describe('route error descriptions', () => {
     });
 
     it('tells a caller which limit a work-limit refusal reached', () => {
-        const components = (
-            yaml.load(
-                fs.readFileSync(
-                    path.join(PACKAGE_ROOT, 'openapi.yaml'),
-                    'utf8',
-                ),
-            ) as {
-                components: { responses: Record<string, Response> };
-            }
-        ).components.responses;
-        const description = components['PayloadTooLarge']!.description!;
-        expect(description).toMatch(/`workLimit: <limit>`/);
+        const { components } = JSON.parse(
+            fs.readFileSync(path.join(PACKAGE_ROOT, 'openapi.json'), 'utf8'),
+        );
+        const response = components.responses.PayloadTooLarge;
+        expect(response.description).toContain('`detail.limit`');
+        expect(response.content['application/json'].example).toMatchObject({
+            code: 'WORK_LIMIT',
+            detail: { limit: 'input-length' },
+        });
+        const detail = components.schemas.ErrorDetail;
+        expect(detail.required ?? []).not.toContain('limit');
+        const { description } = detail.properties.limit;
         for (const limit of [
             'input-length',
             'transitions',
@@ -161,7 +170,6 @@ describe('route error descriptions', () => {
         ]) {
             expect(description).toContain(`\`${limit}\``);
         }
-        expect(description).toMatch(/`detail` is absent/);
     });
 
     it('separates a describe-concept stop the query caused from one the authored catalog caused', () => {

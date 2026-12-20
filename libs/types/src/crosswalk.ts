@@ -10,12 +10,6 @@ import type {
 /** Decision a reviewed crosswalk makes for one source assertion. */
 export type CrosswalkDisposition = 'carry' | 'review' | 'omit' | 'forbid';
 
-/** One target assertion a crosswalk can emit or propose. */
-export interface CrosswalkTarget extends AssertionReference {
-    /** Copy the source assertion's captured value onto this target. */
-    copyValue?: boolean;
-}
-
 /**
  * One mapping of a Context's crosswalk, as its handbook prints it. The engine
  * writes each side from the schemes' own category and concept names, so the
@@ -302,13 +296,24 @@ export interface CrosswalkDefinition {
     };
 }
 
-/** Input to a composed Context crosswalk operation. */
-export interface CrosswalkTranslationInput {
+/** A crosswalk and exactly one representation of its source marking. */
+export type CrosswalkTranslationInput = {
     /** Crosswalk artifact id loaded into the Context. */
     crosswalkId: string;
-    /** Source marking text or previously parsed source assertions. */
-    marking: string | Assertion[];
-}
+} & (
+    | {
+          /** Source marking text. Supply this or assertions, exclusively. */
+          marking: string;
+          /** This source carries only marking text. */
+          assertions?: never;
+      }
+    | {
+          /** Source assertions in place of marking text. */
+          assertions: Assertion[];
+          /** This source carries only assertions. */
+          marking?: never;
+      }
+);
 
 /** Per-assertion decision produced by a crosswalk translation. */
 export interface CrosswalkOutcome {
@@ -332,7 +337,7 @@ export interface CrosswalkOutcome {
      */
     disposition: CrosswalkDisposition | 'unmapped' | 'not-selected';
     /** Emitted targets for `carry`, proposed targets for `review`. */
-    targets: CrosswalkTarget[];
+    targets: AssertionReference[];
     /** Reviewable explanation of the decision. */
     reason: string;
     /** Authority copied from the mapping, when declared. */
@@ -352,7 +357,7 @@ export interface CrosswalkSelectionOutcome {
     /** Treatment applied by the selected candidate. */
     disposition: CrosswalkDisposition;
     /** Targets emitted for `carry`, or proposed for `review`. */
-    targets: CrosswalkTarget[];
+    targets: AssertionReference[];
     /** Human-readable basis copied from the selected candidate. */
     reason: string;
     /** Authority copied from the selected candidate, when declared. */
@@ -451,6 +456,8 @@ export interface CrosswalkCompletedTranslationResult extends CrosswalkTranslatio
     target: ValidateResult;
     /** Completion state after source and target processing. */
     status: CrosswalkCompletedTranslationStatus;
+    /** A translation with a target has no matched prohibition. */
+    forbiddenBy?: never;
 }
 
 /** Translation aborted before target processing by one or more prohibitions. */

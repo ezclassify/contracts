@@ -44,7 +44,7 @@ export const decl: RouteDecl<undefined, ContextSchemeConceptDescriptionResult> =
                 status: 404,
                 ref: 'NotFound',
                 description:
-                    'The context is not found, or the concept or category is not one its scheme declares. An unknown concept or category carries `code: NOT_FOUND` and a `detail` naming the query parameter and the id; a request refused before routing carries the constant codeless refusal body, so a caller can tell an unknown concept from a context it may not reach.',
+                    'The context is not found, or the concept or category is not one its scheme declares. An unknown concept or category carries `NOT_FOUND`, with the query parameter in `detail.parameter` and the resource kind and id in `detail.resource`. A refusal before routing omits `detail`.',
             },
             {
                 status: 413,

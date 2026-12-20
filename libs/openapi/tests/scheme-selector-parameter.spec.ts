@@ -92,7 +92,10 @@ describe('The ?scheme= selector', () => {
         // Marking integrity fails closed: an unknown selector is refused, not
         // quietly answered in the primary.
         expect(description).toMatch(
-            /answers 404 with code `scheme_not_found`; it never falls back/,
+            /answers 404 with code `NOT_FOUND` and `detail.resource.kind` set to `scheme`/,
+        );
+        expect(description).toMatch(
+            /The primary scheme cannot substitute for an unknown scheme/,
         );
     });
 

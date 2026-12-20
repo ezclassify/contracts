@@ -27,8 +27,8 @@ ajv.addSchema({ ...spec, $id: specUri });
 
 const validator = (name: string) =>
     ajv.compile({ $ref: `${specUri}#/components/schemas/${name}` });
-const request = validator('CtxSchemeScanRequestBody');
-const response = validator('ScanResponseBody');
+const request = validator('CtxSchemeScanRequest');
+const response = validator('ScanOutcome');
 
 const limits = { status: 'complete', regionsFound: 1 };
 
@@ -40,10 +40,10 @@ describe('the scan request carries the markings outside the text', () => {
     it('accepts a whole, parts, both, or neither', () => {
         for (const document of [
             {},
-            { whole: 'LEVEL-HIGH' },
+            { whole: { marking: 'LEVEL-HIGH' } },
             { parts: ['(H)', '(L)'] },
             { parts: [] },
-            { whole: 'LEVEL-HIGH', parts: ['(H)'] },
+            { whole: { marking: 'LEVEL-HIGH' }, parts: ['(H)'] },
         ]) {
             expect(request({ text: 'Body text.', document })).toBe(true);
         }
@@ -55,7 +55,7 @@ describe('the scan request carries the markings outside the text', () => {
         ).toBe(false);
     });
 
-    it('refuses a whole that is not text and parts that are not a list of text', () => {
+    it('refuses a malformed whole or a non-text part', () => {
         expect(request({ text: 'x', document: { whole: ['HIGH'] } })).toBe(
             false,
         );

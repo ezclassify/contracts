@@ -1,7 +1,7 @@
 import type { RouteDecl } from './types.js';
 import type {
     ContextDocumentAuditResult,
-    CtxDocumentAuditRequestBody,
+    CtxDocumentAuditRequest,
 } from '../wire.js';
 import { documentRouteErrors } from './document-route-errors.js';
 import { deploymentBounds } from './deployment-bounds.js';
@@ -11,7 +11,7 @@ import { deploymentBounds } from './deployment-bounds.js';
  * context's stack.
  */
 export const decl: RouteDecl<
-    CtxDocumentAuditRequestBody,
+    CtxDocumentAuditRequest,
     ContextDocumentAuditResult
 > = {
     operationId: 'ctxDocumentAudit',
@@ -23,7 +23,7 @@ export const decl: RouteDecl<
     tags: ['context', 'document'],
     pathParams: ['ctxId', 'version'],
     errorResponses: documentRouteErrors,
-    requestSchema: { ref: 'CtxDocumentAuditRequestBody' },
+    requestSchema: { ref: 'CtxDocumentAuditRequest' },
     requestExample: {
         text: 'Document body text here.',
         guideDeterminations: {

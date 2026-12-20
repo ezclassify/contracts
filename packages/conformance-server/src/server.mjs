@@ -8,6 +8,7 @@
  * an answer, and that is the boundary this package is on the public side of.
  */
 
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 
 import { canonicalJson, canonicalPath, matchKey } from './canonical.mjs';
@@ -389,9 +390,17 @@ export async function startConformanceServer(options = {}) {
                         status === 200
                             ? { ezclassifySimulation: scenario.name }
                             : status === 429
-                              ? { error: 'Too Many Requests', retryAfter: 1 }
+                              ? {
+                                    code: 'RATE_LIMITED',
+                                    message: 'Too Many Requests',
+                                    retryAfter: 1,
+                                }
                               : {
-                                    error: `Simulated integration failure: ${scenario.name}`,
+                                    code:
+                                        status === 503
+                                            ? 'UNAVAILABLE'
+                                            : 'INTERNAL',
+                                    message: `Simulated integration failure: ${scenario.name}`,
                                 },
                 };
             }
@@ -405,6 +414,8 @@ export async function startConformanceServer(options = {}) {
     }
 
     async function handle(request, response) {
+        // Recordings omit the request id because each live exchange gets its own.
+        response.setHeader('x-request-id', randomUUID());
         const target = request.url ?? '/';
         const split = target.indexOf('?');
         // Canonical, so the credential gate and the route lookup see the same
@@ -419,7 +430,7 @@ export async function startConformanceServer(options = {}) {
             response.setHeader('vary', 'Origin');
             response.setHeader(
                 'access-control-expose-headers',
-                `X-EzClassify-Resolved-Version, X-EzClassify-Resolved-Composition, Retry-After, ${DIAGNOSTIC_HEADER}, ${SIMULATION_HEADER}`,
+                `X-EzClassify-Resolved-Version, X-EzClassify-Resolved-Composition, X-Request-Id, Retry-After, ${DIAGNOSTIC_HEADER}, ${SIMULATION_HEADER}`,
             );
             if (method === 'OPTIONS') {
                 response.writeHead(204, {

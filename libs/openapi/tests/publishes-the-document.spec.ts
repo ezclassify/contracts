@@ -82,9 +82,8 @@ describe('@ezclassify/openapi publishes the document it is named after', () => {
         expect(schemas.DocumentWholeSurface.required.slice().sort()).toEqual([
             'end',
             'marking',
-            'offsetEncoding',
+            'scope',
             'start',
-            'surface',
         ]);
     });
 

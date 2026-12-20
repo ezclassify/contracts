@@ -26,7 +26,7 @@ import type { Selectable } from './scheme.js';
 export function describeOutcome(outcome: GuideRuleOutcome): string {
     if (outcome.rendered) return outcome.rendered;
     if (outcome.concepts && outcome.concepts.length > 0) {
-        return outcome.concepts.map((c) => c.id).join(', ');
+        return outcome.concepts.map((c) => c.conceptId).join(', ');
     }
     return '';
 }

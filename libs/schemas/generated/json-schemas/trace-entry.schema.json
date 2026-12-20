@@ -33,9 +33,7 @@
         },
         "triggerConceptIds": {
             "description": "Concept IDs that triggered the rule producing this entry.",
-            "items": {
-                "type": "string"
-            },
+            "items": { "type": "string" },
             "type": "array"
         }
     },

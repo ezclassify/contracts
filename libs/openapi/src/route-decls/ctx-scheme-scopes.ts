@@ -1,9 +1,9 @@
 import type { RouteDecl } from './types.js';
 import { schemeSelector } from './scheme-selector.js';
-import type { SchemeScopesResponseBody } from '../wire.js';
+import type { SchemeScopesResponse } from '../wire.js';
 
 /** GET /v1/ctx/:ctxId/:version/scheme/scopes: the context's scope definitions. */
-export const decl: RouteDecl<undefined, SchemeScopesResponseBody> = {
+export const decl: RouteDecl<undefined, SchemeScopesResponse> = {
     operationId: 'ctxSchemeScopes',
     method: 'GET',
     path: '/v1/ctx/:ctxId/:version/scheme/scopes',

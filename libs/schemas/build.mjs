@@ -28,6 +28,7 @@ import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
+import { constrainResults } from './result-constraints.mjs';
 import { createGeneratedJsonWriter } from './generated-json-writer.mjs';
 import { validationSchema } from './validation-schema.mjs';
 
@@ -75,11 +76,10 @@ const types = [
     { type: 'ScanResult', path: 'libs/types/src/engine.ts' },
     { type: 'ScanLimits', path: 'libs/types/src/engine.ts' },
     { type: 'UnreadMark', path: 'libs/types/src/engine.ts' },
-    { type: 'ScanUnmarkedSpan', path: 'libs/types/src/engine.ts' },
+    { type: 'TextSpan', path: 'libs/types/src/provenance.ts' },
     // libs/types/src/access.ts
     { type: 'AccessRuleResult', path: 'libs/types/src/access.ts' },
     { type: 'AccessDecision', path: 'libs/types/src/access.ts' },
-    { type: 'CategoryAccessResult', path: 'libs/types/src/access.ts' },
     // libs/types/src/guide.ts
     { type: 'GuideBreakdownEntry', path: 'libs/types/src/guide.ts' },
     { type: 'EvaluationResult', path: 'libs/types/src/guide.ts' },
@@ -123,7 +123,9 @@ for (const { type, path: srcPath } of types) {
             encoding: 'utf8',
             stdio: ['pipe', 'pipe', 'pipe'],
         });
-        await writeGeneratedJson(outFile, json);
+        const result = JSON.parse(json);
+        constrainResults({ ...result.definitions, [type]: result });
+        await writeGeneratedJson(outFile, JSON.stringify(result));
         console.log(`✓ ${type} → ${path.relative(engineRoot, outFile)}`);
         ok++;
     } catch (err) {

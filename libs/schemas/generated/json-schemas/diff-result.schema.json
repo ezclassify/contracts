@@ -29,7 +29,7 @@
                     "type": "string"
                 },
                 "value": {
-                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `_invalid_assertion_value`, and a concept that takes a value, handed in with none, as `_missing_assertion_value`. See `ValidationError`.",
+                    "description": "The value of a concept that takes one (`text_input`).\n\nA value handed in is read the way a value in text is: it settles in the spelling the concept's encoding stores. One the encoding cannot read is reported as the error `invalid-assertion-value`, and a concept that takes a value, handed in with none, as `missing-assertion-value`. See `ValidationError`.",
                     "type": "string"
                 }
             },
@@ -46,23 +46,17 @@
     "properties": {
         "added": {
             "description": "Assertions in the second marking and not the first.",
-            "items": {
-                "$ref": "#/definitions/Assertion"
-            },
+            "items": { "$ref": "#/definitions/Assertion" },
             "type": "array"
         },
         "common": {
             "description": "Assertions in both markings, as the first marking holds them. Concept and category decide sameness; confidence, source and value are not compared.",
-            "items": {
-                "$ref": "#/definitions/Assertion"
-            },
+            "items": { "$ref": "#/definitions/Assertion" },
             "type": "array"
         },
         "removed": {
             "description": "Assertions in the first marking and not the second.",
-            "items": {
-                "$ref": "#/definitions/Assertion"
-            },
+            "items": { "$ref": "#/definitions/Assertion" },
             "type": "array"
         }
     },

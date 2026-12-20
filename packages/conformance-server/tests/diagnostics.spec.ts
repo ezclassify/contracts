@@ -69,7 +69,7 @@ describe('unmatched requests', () => {
 
     it('answers 501 so nothing can mistake it for a wire status', async () => {
         const response = await post('/v1/ctx/ez-full/1.0.0/scheme/process', {
-            input: 'OPEN',
+            marking: 'OPEN',
             inputFormat: 'banner',
         });
         expect(response.status).toBe(501);
@@ -82,7 +82,7 @@ describe('unmatched requests', () => {
 
     it('names the nearest recording and the fields that differ', async () => {
         const response = await post('/v1/ctx/ez-full/1.0.0/scheme/process', {
-            input: 'OPEN',
+            marking: 'OPEN',
             inputFormat: 'banner',
         });
         const report = await diagnose(response);
@@ -113,7 +113,7 @@ describe('unmatched requests', () => {
 
     it('separates a legal request nobody recorded from a broken one', async () => {
         const response = await post('/v1/ctx/ez-full/1.0.0/scheme/process', {
-            input: 'A legal marking nobody recorded',
+            marking: 'A legal marking nobody recorded',
         });
         const report = await diagnose(response);
         expect(report.operationId).toBe('ctxSchemeProcess');
@@ -162,20 +162,20 @@ describe('spec validation of an incoming request', () => {
 
     it('names the field the contract actually declares', async () => {
         const response = await post('/v1/ctx/ez-full/1.0.0/scheme/process', {
-            inpt: 'OPEN',
+            markng: 'OPEN',
         });
         const report = await diagnose(response);
         const finding = report.specValidation?.find(
-            (entry) => entry.field === 'inpt',
+            (entry) => entry.field === 'markng',
         );
         expect(finding?.keyword).toBe('additionalProperties');
-        expect(finding?.message).toContain('The contract calls it "input"');
-        expect(finding?.declared).toContain('input');
+        expect(finding?.message).toContain('The contract calls it "marking"');
+        expect(finding?.declared).toContain('marking');
     });
 
     it('suggests nothing when the field resembles nothing', async () => {
         const response = await post('/v1/ctx/ez-full/1.0.0/scheme/process', {
-            input: 'OPEN',
+            marking: 'OPEN',
             zzzzzzzzzzzz: 1,
         });
         const report = await diagnose(response);
@@ -187,7 +187,7 @@ describe('spec validation of an incoming request', () => {
 
     it('reports a field of the wrong type', async () => {
         const response = await post('/v1/ctx/ez-full/1.0.0/scheme/process', {
-            input: 42,
+            marking: 42,
         });
         const report = await diagnose(response);
         expect(
@@ -255,7 +255,7 @@ describe('a request body over the ceiling', () => {
             `${server.url}/v1/ctx/ez-full/1.0.0/scheme/process`,
             {
                 body: JSON.stringify({
-                    input: 'OPEN '.repeat(400),
+                    marking: 'OPEN '.repeat(400),
                 }),
                 headers: { 'content-type': 'application/json' },
                 method: 'POST',

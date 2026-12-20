@@ -17,6 +17,15 @@
 import type { Documented } from './authoring.js';
 
 /**
+ * A fully qualified dependency of a layer. Its version identifies the exact
+ * artifact in the stack, so a different version cannot satisfy the binding.
+ *
+ * @pattern ^[^@\s]+@[^@\s]+$
+ * @minLength 3
+ */
+export type LayerDependency = `${string}@${string}`;
+
+/**
  * What every layer block carries, whatever family it belongs to.
  *
  * ## The envelope
@@ -75,12 +84,12 @@ import type { Documented } from './authoring.js';
  */
 export interface LayerBinding extends Documented {
     /** The artifact or layer this one stacks on, as `id@version`. */
-    base: string;
+    base: LayerDependency;
     /**
-     * Layers that must be present AND composed before this one. A layer that
+     * Layers that must precede this one, each as `id@version`. A layer that
      * builds on what another layer introduced, or restores what another layer
      * removed, only means anything on top of that layer, so the ordering is a
      * load-time constraint rather than a hint.
      */
-    requires?: string[];
+    requires?: LayerDependency[];
 }

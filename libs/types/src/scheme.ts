@@ -1,4 +1,6 @@
 import type { LayerRemovalDoc, RollupStepActionDoc } from './scheme-definition';
+import type { AssertionReference, TextSpan } from './provenance';
+import type { LayerDependency } from './layer';
 
 /** Structural role of a marking within a processing operation. */
 export type ProcessingRole = 'whole' | 'part';
@@ -7,15 +9,7 @@ export type ProcessingRole = 'whole' | 'part';
 export type AssertionConfidence = 'certain' | 'inferred' | 'repaired';
 
 /** Discrete mutation represented by an engine `Change`. */
-export type FixAction = 'add' | 'remove' | 'replace' | 'reorder';
-
-/** Stable reference to a concept a fix or change touches. */
-export interface FixConceptReference {
-    /** Concept identifier. */
-    conceptId: string;
-    /** Owning category identifier. */
-    categoryId: string;
-}
+export type ChangeAction = 'add' | 'remove' | 'replace' | 'reorder';
 
 /**
  * Non-blocking warning category: a deprecated concept, a scheme's authored
@@ -27,7 +21,7 @@ export type WarningKind = 'deprecation' | 'rule' | 'notice';
  * Assertion set a rule condition is evaluated against.
  *
  * - `'self'` (default): the assertions currently under evaluation.
- * - `'context'`: the assertions of the whole marking this one is part of. Such
+ * - `'whole'`: the assertions of the whole marking this one is part of. Such
  * a condition has an answer only when the part has a verified whole, one
  * that reads and is valid. Without one (no whole given, a whole that does
  * not read, or a whole that reads but is invalid) the condition is
@@ -36,9 +30,9 @@ export type WarningKind = 'deprecation' | 'rule' | 'notice';
  * value, reports no error and offers no fix; a check rule (`require`,
  * `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the
  * marking already meets still passes, and any other unresolved rule gives
- * the part the `_whole_unverified` notice. A part's stand-in for its whole's
+ * the part the `whole-unverified` notice. A part's stand-in for its whole's
  * values is not left open this way: without a verified whole it is a
- * `_stand_in_requires_whole` error. See `ProcessingContext.partOf`.
+ * `stand-in-requires-whole` error. See `MarkingDocument.whole`.
  * - `'contributors'`: each contributing assertion set that went into an
  * aggregate, evaluated separately. The condition holds only when EVERY
  * contributor satisfies it, and it is never satisfied outside aggregation,
@@ -46,7 +40,7 @@ export type WarningKind = 'deprecation' | 'rule' | 'notice';
  * true of every part of a document, which the merged set can no longer answer
  * once the parts have been collapsed into one.
  */
-export type RuleConditionTarget = 'self' | 'context' | 'contributors';
+export type RuleConditionTarget = 'self' | 'whole' | 'contributors';
 
 /** Quantifies a condition block over contributing assertion sets. */
 export type RuleContributorQuantifier = 'any' | 'all' | 'none';
@@ -102,9 +96,9 @@ export type LayerRemoval = RemovalTarget<LayerRemovalDoc>;
  */
 export interface LayerBlock {
     /** The scheme or layer this one stacks on, as `id@version`. */
-    base: string;
+    base: LayerDependency;
     /** Layers that must be composed before this one. */
-    requires?: string[];
+    requires?: LayerDependency[];
     /** Elements inherited from below that this layer takes away. */
     removes?: LayerRemoval[];
     /** Elements an earlier layer removed that this one brings back. */
@@ -149,12 +143,12 @@ export type RankSpec =
  */
 export interface Condition {
     /**
-     * Which assertion set to evaluate against: 'self' (default), 'context' (the
+     * Which assertion set to evaluate against: 'self' (default), 'whole' (the
      * whole marking), or 'contributors' (every set that fed an aggregate).
      */
     target?: RuleConditionTarget;
     /**
-     * Check the processing context role instead of assertions. When set,
+     * Check the processing role instead of assertions. When set,
      * category/operator are ignored.
      */
     role?: ProcessingRole;
@@ -333,8 +327,8 @@ export interface Assertion extends Selectable {
      *
      * A value handed in is read the way a value in text is: it settles in the
      * spelling the concept's encoding stores. One the encoding cannot read is
-     * reported as the error `_invalid_assertion_value`, and a concept that
-     * takes a value, handed in with none, as `_missing_assertion_value`. See
+     * reported as the error `invalid-assertion-value`, and a concept that
+     * takes a value, handed in with none, as `missing-assertion-value`. See
      * `ValidationError`.
      */
     value?: string;
@@ -356,55 +350,55 @@ export interface Assertion extends Selectable {
 }
 
 /**
- * A constraint violation detected during validation, referencing the constraint
- * ID and a human-readable message.
+ * One finding that makes the marking invalid. Use `kind` to classify it,
+ * `id` to relate it to fixes and `message` for display.
  *
- * Carried in the `errors` of every result that judges a marking.
- * `constraintId` identifies the rule that fired; `message` is human-readable.
- * Every entry sets `valid` to `false`; advisories are warnings, not errors.
- * Use `categoryId` and `affectedConcepts` to highlight the specific UI
- * elements involved.
- *
- * Two of the ids the engine keeps for itself are for a fact a caller hands in
- * that cannot be settled as given: `_missing_assertion_value`, a concept that
- * takes a value handed in with none, and `_invalid_assertion_value`, a value
- * the concept's encoding cannot read. Each is an error on the result, not a
- * refused request: the fact is left out of the settled marking and named in
- * `affectedConcepts`.
- *
- * Another, `_exceeds_whole`, is a part that carries more than the whole it is
- * read in: the whole does not cover a value the part holds, carries one the
- * part does not allow, or, in a category a rollup pipeline resolves, would
- * change if rolled up with the part. It is given only for a part that is valid
- * on its own, read in a whole that reads and is valid. `affectedConcepts`
- * names every finding, and no fix answers it. See `ProcessingContext.partOf`.
- *
- * And `_stand_in_requires_whole` is a part that leaves a category to a
- * stand-in, a concept that declares `stands_for_whole`, with no verified whole
- * to take the values from. `affectedConcepts` names the stand-in and
- * `categoryId` its category.
+ * A supplied fact with a missing or invalid value is excluded from the
+ * settled marking. Its error identifies the fact, including the rejected
+ * value when supplied. Other accepted values of the same concept survive.
+ * A part that needs a verified whole for a stand-in reports the stand-in
+ * in `affectedConcepts`. See `MarkingDocument.whole`.
  */
 export interface ValidationError {
     /**
-     * The id of the constraint that was violated: a scheme rule's id, or an
-     * engine-reserved id beginning with `_`.
+     * Opaque identifier unique within this report's errors. Deterministic
+     * for an identical report. Never use it to join separate calls.
+     *
+     * @minLength 1
      */
-    constraintId: string;
+    id: string;
+    /**
+     * Open set of stable names. `rule` identifies an authored rule failure.
+     * Engine findings include `required-category`, `single-category`,
+     * `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`,
+     * `stand-in-requires-whole`, `unmatched-token`,
+     * `missing-assertion-value` and `invalid-assertion-value`.
+     * Handle unfamiliar kinds by displaying the message.
+     *
+     * @minLength 1
+     */
+    kind: string;
+    /** The authored rule's id, present only for a `rule` finding. */
+    ruleId?: string;
+    /**
+     * Zero-based position in the supplied parts when the finding concerns
+     * one part in particular. Empty parts retain their positions.
+     *
+     * @asType integer
+     * @minimum 0
+     */
+    partIndex?: number;
     /** What is wrong, in words a person can act on. */
     message: string;
-    /**
-     * Category ID this error relates to (when determinable from the
-     * constraint).
-     */
+    /** Category the finding concerns, when it has a single category. */
     categoryId?: string;
-    /** Concept IDs involved in this validation failure. */
-    affectedConcepts?: string[];
+    /** Facts involved, qualified by category and by value where applicable. */
+    affectedConcepts?: AssertionReference[];
     /**
-     * The ids of the concepts the unread token was likely meant as. Never
-     * empty. They are ids for a program to act on, not spellings to show an
-     * author: `message` gives the same hint in words, naming the spellings.
+     * The concepts the unread token was likely meant as. Never empty.
+     * `message` gives the same hint in words, naming the spellings.
      *
-     * Set only on an `_unmatched_token` error, which is about one token the
+     * Set only on an `unmatched-token` error, which is about one token the
      * engine could not read, and only when that token reads as a misspelling
      * of some concept's spelling. The concepts named are tied for nearest, so
      * their order ranks none above another.
@@ -423,7 +417,7 @@ export interface ValidationError {
      *
      * @minItems 1
      */
-    didYouMean?: string[];
+    didYouMean?: AssertionReference[];
 }
 
 /**
@@ -446,22 +440,25 @@ export interface Fix {
      * For a wrapped scan occurrence this replaces the inner text only.
      */
     rendered: string;
+    /** Resolved color of the proposed marking, when the scheme supplies one. */
+    displayColor?: ConceptColor;
     /** Concepts of the author's marking this fix keeps. */
-    keeps: FixConceptReference[];
+    keeps: AssertionReference[];
     /** Concepts introduced by the correction. */
-    adds: FixConceptReference[];
+    adds: AssertionReference[];
     /**
      * Concepts of the author's marking this fix removes because an error names
      * them.
      */
-    removes: FixConceptReference[];
+    removes: AssertionReference[];
     /**
-     * The `constraintId` of each error of the same result this fix clears, in
-     * the order the errors are listed. An error with no fix naming it is one
-     * the engine cannot fix; its `categoryId`, when set, names the category
-     * the author must fill.
+     * The `ValidationError.id` of each error this step clears, in report order.
+     * Read these ids against the originating report. For a scan match that is
+     * its nested validation, and for an unread mark it is the mark itself.
+     * A finding left standing by this step can still have a fix of its own.
      *
      * @minItems 1
+     * @uniqueItems true
      */
     resolves: string[];
 }
@@ -473,21 +470,21 @@ export interface Change {
      * keeps for a change no scheme rule names.
      *
      * `_recognition_role` is one of them: the text was read as a view of one
-     * role, for a request whose context names the other. See
+     * role, for a request that names the other. See
      * `ValidateResult.inputWasValid`, and `ValidateResult.appliedFixes` for
      * how it is shown.
      */
     ruleId: string;
     /**
-     * 'add' (only `add` set), 'remove' (only `remove` set), 'replace' (both),
+     * 'add' (only `adds` set), 'remove' (only `removes` set), 'replace' (both),
      * 'reorder' (neither: the input parsed via a tolerant rule; the canonical
      * form is in the result's `rendered`).
      */
-    action: FixAction;
+    action: ChangeAction;
     /** Concepts the change added. Set for `add` and `replace`. */
-    add?: FixConceptReference[];
+    adds?: AssertionReference[];
     /** Concepts the change removed. Set for `remove` and `replace`. */
-    remove?: FixConceptReference[];
+    removes?: AssertionReference[];
     /** Concept IDs whose presence triggered the rule that made this change. */
     triggerConceptIds?: string[];
     /** What the change did, in words. */
@@ -501,10 +498,8 @@ export interface Change {
  * 'deprecation'` fires when a deprecated concept is asserted, and
  * `replacement` names a suggested successor concept. `kind: 'rule'` fires when
  * a scheme's authored `warn` rule matches the marking, with the rule's id as
- * `ruleId`. `kind: 'notice'` is the engine speaking about the operation itself
- * rather than about anything the scheme declares; its `ruleId`, when present,
- * is an engine-reserved id beginning with `_`, the same convention a
- * `ValidationError` follows.
+ * `ruleId`. A `notice` explains the operation itself and can carry a
+ * machine-readable code such as `whole-unverified`.
  *
  * A marking's warnings come in a fixed order: deprecations first, then the
  * scheme's rule warnings in the order the scheme declares its rules, then the
@@ -512,11 +507,10 @@ export interface Change {
  * not about each marking that fed it.
  */
 export interface Warning {
-    /**
-     * The scheme rule that gave a `rule` warning, or the engine-reserved id of
-     * a `notice`. Absent on a deprecation warning.
-     */
+    /** Authored rule id for a rule warning. */
     ruleId?: string;
+    /** Open engine code for a notice, when one is available. */
+    code?: string;
     /**
      * Concept this warning relates to (when applicable). A rule warning names
      * one when the rule's `when` names exactly one concept the marking holds.
@@ -606,7 +600,7 @@ export interface TraceEntry {
  */
 export interface ExplanationTrace {
     /**
-     * How the supplied `parts` combined for comparison with the whole.
+     * How `document.parts` combined for comparison with the whole.
      * Omitted when the engine made no rollup decisions for those parts.
      */
     explanations?: AggregateExplanation[];
@@ -629,6 +623,8 @@ export interface ExplanationTrace {
     finalAssertions: Assertion[];
     /** The settled marking, written in the output format. */
     rendered: string;
+    /** Resolved color of the settled marking, when available. */
+    displayColor?: ConceptColor;
 }
 
 /** Repair recorded in an explanation trace. */
@@ -655,8 +651,10 @@ export interface TraceRepair {
  * reports in `errors`.
  */
 export interface TraceValidationIssue {
-    /** The id of the constraint that failed. */
-    constraintId: string;
+    /** The same open classification as `ValidationError.kind`. */
+    kind: string;
+    /** The authored rule's id, present only for a rule failure. */
+    ruleId?: string;
     /** What is wrong, in words. */
     message: string;
 }
@@ -677,18 +675,31 @@ export interface TraceInference {
     explanation: string;
 }
 
-/**
- * A concept offered to the user in the suggest UI, with label, description,
- * group, and current selection state.
- *
- * Returned in `SuggestResult.suggestions`. `selected: true` means the concept
- * is already in the current marking; clicking it again removes it. `order`
- * controls display position within the group. `views` carries all render-format
- * representations so the UI can switch formats without a second query. `source`
- * distinguishes concepts from parsing the input (`'parse'`), preset shortcuts
- * (`'preset'`), or alias matches (`'alias'`).
- */
-export interface Suggestion {
+/** A picker row. Its kind identifies the operation that applies the choice. */
+export type Suggestion = ConceptSuggestion | PresetSuggestion;
+
+/** A shortcut the caller applies by passing `presetId` to `applyPreset`. */
+export interface PresetSuggestion {
+    /** A named label preset. */
+    kind: 'preset';
+    /** The id assigned by the scheme. */
+    presetId: string;
+    /** The preset marking as displayed in the picker. */
+    label: string;
+    /** Resolved color of the preset marking, when available. */
+    displayColor?: ConceptColor;
+    /** Human-readable preset name. */
+    name: string;
+    /** Supplementary text for the picker. */
+    description: string;
+    /** Display label of the group in which the shortcut appears. */
+    group: string;
+}
+
+/** A concept a picker may offer, with its selection state and display views. */
+export interface ConceptSuggestion {
+    /** A concept in one category. */
+    kind: 'concept';
     /** The id of the suggested concept. */
     conceptId: string;
     /** The category the concept belongs to. */
@@ -706,8 +717,10 @@ export interface Suggestion {
     /** True if this concept is already in the current marking. */
     selected: boolean;
     /**
-     * The concept's authored position.
+     * Zero-based dense ordinal of the concept's resolved position.
+     * Equal positions share an ordinal, including fractional positions.
      *
+     * @minimum 0
      * @asType integer
      */
     order: number;
@@ -718,11 +731,8 @@ export interface Suggestion {
      * @minimum 0
      */
     depth?: number;
-    /**
-     * `preset` on a row that offers a label preset, whose `conceptId` is
-     * `preset:` followed by the preset id. A concept row leaves it unset.
-     */
-    source?: 'parse' | 'preset' | 'alias';
+    /** How the concept matched the input, when reported. */
+    source?: 'parse' | 'alias';
     /**
      * True when this concept matches the active filter but cannot sit with
      * what the marking holds: a forbidden combination or an exclusive choice.
@@ -733,18 +743,19 @@ export interface Suggestion {
      */
     gated?: boolean;
     /**
-     * The concept ids choosing this concept would newly require, as a hint on
-     * the option. The concept stays selectable; once chosen, what it requires
-     * is an ordinary validation error until it is added. Omitted when choosing
-     * it would require nothing the marking does not already owe.
+     * Concepts this choice would newly require. The option stays selectable.
+     * Once chosen, each unmet requirement is an ordinary validation error.
+     * Omitted when the choice creates no new requirements.
      */
-    requires?: string[];
-    /**
-     * Resolved operational display (rendered marking view) for each id in
-     * `requires`, index-aligned, so the hint can read "also needs X" with the
-     * marking rather than the raw id. `requires` stays as the machine keys.
-     */
-    requiresDisplay?: string[];
+    requires?: SuggestionRequirement[];
+}
+
+/** A concept the choice would require and the spelling to show for it. */
+export interface SuggestionRequirement {
+    /** Required concept, before the author chooses where to state it. */
+    conceptId: string;
+    /** Operational display in the requested marking view. */
+    display: string;
 }
 
 /**
@@ -756,7 +767,7 @@ export interface Suggestion {
  * one round trip asks process for them with `suggestFor`.
  */
 export interface SuggestResult {
-    /** The concepts on offer, in display order. */
+    /** The concepts and label presets on offer, in display order. */
     suggestions: Suggestion[];
     /**
      * Advisories raised while building the options, such as a concept source
@@ -785,7 +796,7 @@ export type ConceptNoticeType = 'warning' | 'admonition';
  * Regulatory or handling notice attached to a concept: the text the marking
  * requires, what kind of notice it is, and whether showing it is mandatory.
  * Whether a notice applies to a marking is the engine's to decide; a result
- * carries the notices that apply as `CollectedNotice` entries.
+ * carries the notices that apply as `Notice` entries.
  *
  * Where the text appears and how it is styled are the host's to decide. A
  * scheme states what has to be said, not where the document says it.
@@ -843,7 +854,7 @@ export interface LoadedConceptNotice extends ConceptNotice {
  * represents a mandatory acknowledgment the UI must surface before the user can
  * submit the marking.
  */
-export interface CollectedNotice {
+export interface Notice {
     /** The concept the notice is attached to. */
     conceptId: string;
     /** The concept's display name, for showing beside the notice. */
@@ -943,11 +954,6 @@ export interface TextValueEncoding {
      * @asType integer
      */
     maxLength?: number;
-    /**
-     * A validation constraint: the value is rejected unless the whole of it
-     * matches. Never a recognition device, and nothing is extracted from it.
-     */
-    pattern?: string;
 }
 
 /**
@@ -1183,7 +1189,7 @@ export interface Concept {
      * holds in it. A part holding the concept takes them when it is read
      * against a whole, and keeps the concept so a format can write it back
      * the way it was read. A part that leaves the category to the concept and
-     * has no verified whole carries a `_stand_in_requires_whole` error.
+     * has no verified whole carries a `stand-in-requires-whole` error.
      * Authored as `stands_for_whole`.
      */
     standsForWhole?: string;
@@ -1396,7 +1402,7 @@ export interface ChildrenOfSelector {
 
 /**
  * A single condition in a rule's `when` block. Can test category contents,
- * processing context role, or concept presence.
+ * processing role, or concept presence.
  *
  * @internal
  */
@@ -1412,10 +1418,10 @@ export interface RuleCondition {
     operator?: RuleConditionOperator;
     /** Explicit value for the operator */
     value?: string | number;
-    /** Processing context role filter */
+    /** Processing role filter */
     role?: ProcessingRole;
     /**
-     * Which assertion set to evaluate: 'self' (default), 'context' (the whole
+     * Which assertion set to evaluate: 'self' (default), 'whole' (the whole
      * marking), or 'contributors' (every set that fed an aggregate).
      */
     target?: RuleConditionTarget;
@@ -2122,29 +2128,38 @@ export interface ConceptDescription {
 }
 
 /**
- * Caller-supplied context naming the role the marking being read plays. No
- * context, or `role: 'whole'`, means a whole: a marking that stands for
- * everything it covers. `role: 'part'` means a part that belongs to a whole,
- * named in `partOf` when it is known.
- *
- * On a rollup the context names the contributors' role, never the rollup's: the
- * rollup is always a whole. So no context rolls wholes up into an aggregate,
- * and `{ role: 'part', partOf }` rolls a whole's parts up. See
- * `SchemeEngineAdapter.aggregate`.
+ * One marking supplied as text, assertions or both. Supply at least one
+ * source. Each operation specifies whether its text and facts may coexist.
+ * A containing whole uses the assertions as its complete state whenever
+ * supplied, even when the text shows just one scope.
  */
-export interface ProcessingContext {
+export type MarkingInput =
+    | {
+          /** Text of the marking as written. */
+          marking: string;
+          /** Facts of the marking, with their values and provenance. */
+          assertions?: Assertion[];
+      }
+    | {
+          /** This source carries only assertions. */
+          marking?: never;
+          /** Facts supplied without a rendering. */
+          assertions: Assertion[];
+      };
+
+/**
+ * Other markings in the same document. The request's role describes the
+ * marking under judgment. A whole can have parts and a part can have a
+ * containing whole. A scheme without parts refuses either relationship.
+ */
+export interface MarkingDocument {
     /**
-     * Role of the marking being read: `'whole'` (the default) or `'part'`. On
-     * a rollup, the role of each contributor. `'part'` is refused with
-     * INVALID_INPUT under a scheme that has no parts, as is a `partOf`.
-     */
-    role?: ProcessingRole;
-    /**
-     * The whole marking this is part of (when role='part').
+     * The containing whole of a part. Supplied assertions take precedence
+     * over its text because the rendered view may omit facts.
      *
      * The whole does two jobs. In a scheme that reads parts with their whole
      * it is the reading context for the scheme's whole-aware rules: a rule
-     * condition with `target: 'context'` is answered from it. And in every
+     * condition with `target: 'whole'` is answered from it. And in every
      * scheme, whether or not it reads parts with their whole, `process`,
      * `validate` and `explain` compare a part that is valid on its own with
      * its whole. That is the comparison a whole is judged by
@@ -2155,7 +2170,7 @@ export interface ProcessingContext {
      * whose rollup has no direction one part can be judged by, such as
      * `first`, is left to the whole.
      *
-     * What the part carries beyond its whole is one `_exceeds_whole` error on
+     * What the part carries beyond its whole is one `exceeds-whole` error on
      * the part. Its `affectedConcepts` names every finding: first what the
      * whole does not cover, then what the whole carries that the part does not
      * allow. Its `categoryId` is set when every finding is in one category. It
@@ -2163,7 +2178,7 @@ export interface ProcessingContext {
      * author's call. A part that breaks its own rules reports those errors and
      * is not compared. Its own rules are the scheme's: an in-process engine's
      * `afterValidate` plugin runs after the comparison and does not change
-     * whether it happens. A call's `parts` and a document scan or audit read
+     * whether it happens. A call's `document.parts` and a document scan or audit read
      * each part in the whole without this comparison; they judge coverage on
      * the whole instead.
      *
@@ -2174,7 +2189,7 @@ export interface ProcessingContext {
      * whole's rules add is one the part is compared with.
      *
      * The same holds wherever a part meets its whole: here; for each of a
-     * call's `parts`, however the call's whole came, as text or as facts; and
+     * call's `document.parts`, however the call's whole came, as text or as facts; and
      * for each input `SchemeEngineAdapter.aggregate` reads against a whole. A
      * part that takes a value from its whole, such as a list it stands for,
      * takes it from that settled whole.
@@ -2185,29 +2200,27 @@ export interface ProcessingContext {
      * and `process`, `validate` and `explain` compare the part with it.
      * - A whole that reads but is invalid, or does not read, is not verified.
      * The part is still read and judged by its own rules but is not compared
-     * with the whole, so it never carries `_exceeds_whole`. It always carries
-     * the `_whole_unverified` notice.
+     * with the whole, so it never carries `exceeds-whole`. It always carries
+     * the `whole-unverified` notice.
      * - With no whole given, the part is judged by its own rules alone. It
-     * carries the `_whole_unverified` notice only when one of its rules was
+     * carries the `whole-unverified` notice only when one of its rules was
      * left unresolved.
      *
      * Without a verified whole, what needs the whole is left open instead of
-     * guessed: a rule condition with `target: 'context'` is unresolved, so its
+     * guessed: a rule condition with `target: 'whole'` is unresolved, so its
      * rule never fires, as `RuleConditionTarget` describes. A stand-in is the
      * exception, because it is shorthand for the whole's values and means
      * nothing without them: a part that leaves a category to a concept that
-     * declares `stands_for_whole` carries a `_stand_in_requires_whole` error
+     * declares `stands_for_whole` carries a `stand-in-requires-whole` error
      * naming it.
      */
-    partOf?: {
-        /** Rendered string of the whole marking */
-        rendered: string;
-        /**
-         * Pre-resolved assertions of the whole marking (populated by the
-         * engine)
-         */
-        assertions?: Assertion[];
-    };
+    whole?: MarkingInput;
+    /**
+     * Parts to read and compare against the whole being judged. An empty
+     * array requests document judgment with no parts. Omit the field to
+     * judge a standalone whole.
+     */
+    parts?: string[];
 }
 
 /**
@@ -2449,11 +2462,11 @@ export interface Scheme {
     scopeLabel?: string;
     /**
      * Whether parts are read with their whole, from `part.read_with_whole`: a
-     * part's rules read the whole in its `partOf`. False or absent, a marking
+     * part's rules read `document.whole`. False or absent, a marking
      * is read with no context, and always false without parts. Either way,
      * `process`, `validate` and `explain` compare a part that is
      * valid on its own with a whole that reads and is valid, as
-     * `ProcessingContext.partOf` describes.
+     * `MarkingDocument.whole` describes.
      */
     roleAware?: boolean;
     /**
@@ -2469,7 +2482,7 @@ export interface Scheme {
      * declared order and each format once. A view with no role adds
      * nothing.
      */
-    contextFormats?: {
+    roleFormats?: {
         /** Format ids a whole marking is read in. */
         whole: string[];
         /** Format ids a part marking is read in. */
@@ -2511,7 +2524,7 @@ export interface Scheme {
  */
 export interface ValidateResult {
     /**
-     * How the supplied `parts` combined for comparison with the whole.
+     * How `document.parts` combined for comparison with the whole.
      * Omitted when the engine made no rollup decisions for those parts.
      */
     explanations?: AggregateExplanation[];
@@ -2535,8 +2548,8 @@ export interface ValidateResult {
      * Reading is tolerant on purpose, so the engine settles what it can.
      * Whether the text was right as written is what `inputWasValid` and
      * `appliedFixes` answer; no request asks the engine to settle less, so
-     * validate and process give the same `valid` for the same input, context,
-     * surface and parts.
+     * validate and process give the same `valid` for the same input, role,
+     * scope and document.
      */
     valid: boolean;
     /**
@@ -2559,14 +2572,14 @@ export interface ValidateResult {
      * judged against what a request that names no output writes them in, by
      * the rule `rendered` follows.
      *
-     * Text is also not right as written when the request's context names a
+     * Text is also not right as written when the request names a
      * role and recognition decided the text is a view of the other role, as
      * `recognition.role` reports. The result carries that departure in
      * `appliedFixes` under `_recognition_role`, and `valid` is judged as it
      * would be without it. A request that names its input format has said
      * which view the text is: the text is judged as that view, and no role
      * departure is raised. On a scan region and on a marking a document audit
-     * judges, the role the marking's place gives it stands for the context's
+     * judges, the role the marking's place gives it stands for the request's
      * role: a region found inside a wrapper is a part, and an audit judges
      * each marking in the role it has in the document.
      */
@@ -2645,12 +2658,20 @@ export interface ValidateResult {
      * Always present, empty when the marking carries none, so a consumer can
      * read the field without checking that it exists.
      */
-    notices: CollectedNotice[];
+    notices: Notice[];
     /**
      * Portable scheme-derived display color for the settled marking. Embedding
      * hosts may override this presentation default.
      */
     displayColor?: ConceptColor;
+}
+
+/** One named condition evaluated against the settled marking. */
+export interface ConditionResult {
+    /** Condition name supplied in `evaluateConditions`. */
+    name: string;
+    /** Unsettled means that the required evidence was unavailable. */
+    outcome: 'holds' | 'fails' | 'unsettled';
 }
 
 /**
@@ -2675,8 +2696,8 @@ export interface ValidateResult {
  * what explain answers, from the same request.
  */
 export interface ProcessResult extends ValidateResult {
-    /** Results in evaluateConditions order. Null means the available evidence cannot settle the condition. */
-    conditionResults?: Array<boolean | null>;
+    /** One result per requested name in request order, including repeated names. */
+    conditionResults?: ConditionResult[];
     /**
      * What recognition made of the text, with the corrections that turn it
      * into canonical text. Present exactly when there was text to recognize.
@@ -2690,7 +2711,7 @@ export interface ProcessResult extends ValidateResult {
      * value valid come first. Empty when the marking is valid, or when no
      * change the engine could prove clears an error.
      *
-     * A request's `parts` go back in with each fix, as the caller will send
+     * A request's `document.parts` go back in with each fix, as the caller will send
      * them, so they are read again in the fix's whole and the fix is judged
      * with them: every part that read as a valid part marking in the call
      * still does, and the fix covers every part that does. A part that did
@@ -2717,7 +2738,7 @@ export interface ProcessResult extends ValidateResult {
     /**
      * The options for each category the request named in `suggestFor`,
      * answered against these settled facts exactly as `suggestForCategories`
-     * answers them, in the request's output format and surface.
+     * answers them, in the request's output format and scope.
      *
      * Computed only when asked. Present when the request named `suggestFor`,
      * with one entry per category named; absent otherwise. It is how a
@@ -2730,17 +2751,11 @@ export interface ProcessResult extends ValidateResult {
 /** One span of the input, by offset and text. */
 export interface InputSpan {
     /**
-     * Start offset in the input string.
-     *
-     * @asType integer
+     * UTF-8 byte range in the submitted marking. In a scan use the matched
+     * `marking` including its wrapper. In an audit use the part's `marking`
+     * or the report's combined `whole`.
      */
-    start: number;
-    /**
-     * End offset in the input string.
-     *
-     * @asType integer
-     */
-    end: number;
+    span: TextSpan;
     /** The text at that span. */
     text: string;
 }
@@ -2762,17 +2777,11 @@ export type RecognitionCorrectionReason =
 /** One span recognition rewrote, with what it was and what it became. */
 export interface RecognitionCorrection {
     /**
-     * Start offset in the input string.
-     *
-     * @asType integer
+     * UTF-8 byte range in the submitted marking. In a scan use the matched
+     * `marking` including its wrapper. In an audit use the part's `marking`
+     * or the report's combined `whole`.
      */
-    start: number;
-    /**
-     * End offset in the input string.
-     *
-     * @asType integer
-     */
-    end: number;
+    span: TextSpan;
     /** The text as supplied. */
     original: string;
     /** The canonical text it was read as. */
@@ -2841,23 +2850,17 @@ export interface RecognitionResult {
      *
      * Present only for a scheme that declares `render.surfaces`, and only
      * when that role is decided, as `RenderConfigDoc.surfaces` states. A
-     * request that names no output and gives no context role is written in
-     * its surfaces' defaults for this role. A context role the request gives,
+     * request that names no output and gives no role is written in
+     * its surfaces' defaults for this role. A role the request gives,
      * or the place a document gives the marking, decides the role it is
      * judged and written in.
      */
     role?: ProcessingRole;
     /**
-     * The surface the input was read as, by scheme scope id.
-     *
-     * A caller that named a surface gets it back. A caller that named none gets
-     * the surface the recognized format declares, or with `render.surfaces`
-     * the surface whose categories the text carries, which tells it which
-     * part of a marking the text turned out to be. Absent for text that
-     * carries the categories of more than one surface, unless the caller
-     * named one.
+     * Scheme scope the caller requested, or the one the recognized input
+     * identifies. Absent when neither supplies a unique scope.
      */
-    surface?: string;
+    scope?: string;
     /** Input not accounted for as content, syntax, or permitted whitespace. */
     unmatched: InputSpan[];
 }
@@ -2876,22 +2879,12 @@ export interface RecognitionWithCorrections extends RecognitionResult {
     corrections: RecognitionCorrection[];
 }
 
-/** A reference to one assertion of the state being rendered. */
-export interface AssertionRef {
-    /** The concept asserted. */
-    conceptId: string;
-    /** The category it was asserted in. */
-    categoryId: string;
-    /** Its value, for a concept that carries free text. */
-    value?: string;
-}
-
 /** Two fields of one format that both claim the same assertion. */
 export interface RenderFieldConflict {
     /** The field, by `name` or category id. */
     field: string;
     /** The assertions in conflict. */
-    assertions: AssertionRef[];
+    assertions: AssertionReference[];
 }
 
 /**
@@ -2938,9 +2931,7 @@ export type UnrepresentableReason =
 export type UnrepresentableValue = UnrepresentableFact | UnrepresentableOutput;
 
 /** A fact this format has no way to write. */
-export interface UnrepresentableFact {
-    /** The concept that cannot be written. */
-    conceptId: string;
+export interface UnrepresentableFact extends AssertionReference {
     /** Why this format cannot write it. */
     reason: UnrepresentableFactReason;
     /** Human-readable detail, for a message rather than a branch. */
@@ -2974,7 +2965,7 @@ export interface UnrepresentableOutput {
  */
 export interface RenderAssessment {
     /** Facts this render wrote. */
-    emitted: AssertionRef[];
+    emitted: AssertionReference[];
     /**
      * Facts this render did not write.
      *
@@ -2987,9 +2978,9 @@ export interface RenderAssessment {
      * string is a projection of the facts, and a `'full'` render refuses any
      * omission.
      */
-    omitted: AssertionRef[];
+    omitted: AssertionReference[];
     /** Groups of facts that collapsed into one written equivalent. */
-    collapsed: AssertionRef[][];
+    collapsed: AssertionReference[][];
     /** Fields that two assertions both claim. */
     conflicts: RenderFieldConflict[];
     /** Facts that cannot be written in this format at all, and outputs refused whole. */
@@ -3052,52 +3043,25 @@ export interface RenderResult {
  */
 export type RenderResultsByFormat = Record<string, RenderResult>;
 
-/**
- * One decision in a rollup. Later steps can replace an intermediate result.
- * Read the final marking from the result that carries these decisions.
- */
+/** A rollup outcome explained for a reader of the resulting marking. */
 export interface AggregateExplanation {
-    /** The rollup operator or pipeline action that made the decision. */
-    operation: string;
-    /** Id of the category the decision concerns. */
-    category: string;
-    /** Why the operation produced this outcome for the contributing markings. */
+    /** Category the explanation concerns. */
+    categoryId: string;
+    /** Why these markings produced this outcome. */
     reason: string;
-    /** Concept ids selected or affected by the operation. */
+    /** Resulting concepts in that category, when applicable. */
     concepts?: string[];
-    /**
-     * Concept ids common to the contributors before any fallback. An empty
-     * array means they shared no concept in the intersection.
-     */
-    intersection?: string[];
-    /** Category ids considered together by a cross-category operation. */
-    categories?: string[];
-    /** Id of the concept the scheme substituted for the intersection. */
-    fallbackApplied?: string;
-    /** Target scheme id when the evaluation combines results from several schemes. */
+    /** Target scheme when a guide evaluation combines several schemes. */
     schemeId?: string;
-    /** Id of the rollup pipeline that made this decision. */
-    pipelineId?: string;
-    /**
-     * One-based position of the step within its pipeline.
-     * @asType integer
-     * @minimum 1
-     */
-    step?: number;
 }
 
 /**
- * Output of SchemeEngine.aggregate(): the combined marking produced from
- * several input markings, always a whole. By design aggregate always produces
- * the proper rollup: fixes are applied, never proposed. Every field it shares
- * with `ValidateResult` means what it means there, `valid` included. It
- * differs in that:
- *
- * - There is no `inputWasValid` (input is N markings, not a single string)
- * - `proposedFixes` is always empty (aggregate applies what it can)
+ * The combined whole produced by rolling up several markings.
+ * The engine applies changes during the rollup and reports the verdict
+ * on that whole. Every shared field has the meaning in `ValidateResult`.
  */
 export interface AggregateResult {
-    /** Decisions that produced the combined marking, in execution order. */
+    /** Explanations of the combined marking by category. */
     explanations?: AggregateExplanation[];
     /**
      * The assertions of the combined marking, listed in print order as a
@@ -3125,8 +3089,6 @@ export interface AggregateResult {
     warnings: Warning[];
     /** The changes the rollup made to reach the combined marking. */
     appliedFixes: Change[];
-    /** Always empty: aggregate applies every fix it can. */
-    proposedFixes: Fix[];
 
     /**
      * The notices the scheme attaches to the concepts in `assertions`,
@@ -3134,7 +3096,7 @@ export interface AggregateResult {
      * Always present, empty when the aggregate carries none, so a consumer can
      * read the field without checking that it exists.
      */
-    notices: CollectedNotice[];
+    notices: Notice[];
 }
 
 /**
@@ -3154,13 +3116,13 @@ export interface DiffResult {
 }
 
 /**
- * Result of a coverage check. The engine is given a list of child markings and
- * a single parent marking, aggregates the children in the scheme's format, then
- * compares the parent with the children category by category.
+ * Result of a coverage check. The engine is given a list of part markings and
+ * a single whole marking, aggregates the parts in the scheme's format, then
+ * compares the whole with the parts category by category.
  *
- * A parent can fail to cover its children in two ways, and each has its own
- * field. `missing` is what the children need that the parent does not carry.
- * `excess` is what the parent carries that the children do not account for. A
+ * A whole can fail to cover its parts in two ways, and each has its own
+ * field. `missing` is what the parts need that the whole does not carry.
+ * `excess` is what the whole carries that the parts do not account for. A
  * caller tells "add this" from "remove this" by which field a concept is in,
  * not by reading error text.
  *
@@ -3169,77 +3131,77 @@ export interface DiffResult {
  * rollup it declares. Every other category is judged by the rollup it
  * declares.
  *
- * In a `union` category the parent must carry every value the children roll up
- * to, and anything it lacks is missing. A value no child carries is allowed on
- * the parent and is not excess.
+ * In a `union` category the whole must carry every value the parts roll up
+ * to, and anything it lacks is missing. A value no part carries is allowed on
+ * the whole and is not excess.
  *
- * In an `intersection` category the parent may carry only values every child
+ * In an `intersection` category the whole may carry only values every part
  * allows, and anything else it carries is excess. A shorter list, or none, is
  * allowed and is not missing.
  *
- * In a `max` or `min` category the children roll up to one value, ordered by
- * rank. The parent must sit at or above that value for `max`, and at or below
- * it for `min`. A parent anywhere else is reported once, under `missing`, and
- * never under `excess`. The value reported is the children's own value.
+ * In a `max` or `min` category the parts roll up to one value, ordered by
+ * rank. The whole must sit at or above that value for `max`, and at or below
+ * it for `min`. A whole anywhere else is reported once, under `missing`, and
+ * never under `excess`. The value reported is the parts' own value.
  *
- * In a `pipeline` category the parent covers when rolling it up with the
- * children leaves it unchanged. This relies on the pipeline leaving a parent
+ * In a `pipeline` category the whole covers when rolling it up with the
+ * parts leaves it unchanged. This relies on the pipeline leaving a whole
  * rolled up on its own unchanged, which the scheme author has to make true.
  *
  * The findings in `pipeline` categories are worked out for all the categories
- * one pipeline names together. First they are narrowed to what the children
- * roll up to on their own: a value the rollup of parent and children adds is
- * missing only when the children's own rollup carries it, and a parent value
- * that rollup drops is excess only when the children's own rollup does not
+ * one pipeline names together. First they are narrowed to what the parts
+ * roll up to on their own: a value the rollup of whole and parts adds is
+ * missing only when the parts' own rollup carries it, and a whole value
+ * that rollup drops is excess only when the parts' own rollup does not
  * carry it. The narrowed findings are then tested by acting on every finding
- * of the report: the excess is taken out of the parent and the missing is put
+ * of the report: the excess is taken out of the whole and the missing is put
  * in, replacing what a single-value category held. They are reported only when
- * that gives a parent that is valid under the scheme's rules and covers the
- * children in every category, judged against the children's rollup. Otherwise,
+ * that gives a whole that is valid under the scheme's rules and covers the
+ * parts in every category, judged against the parts' rollup. Otherwise,
  * and whenever narrowing would leave nothing, the findings are not narrowed:
- * every value the rollup of parent and children adds is missing, and every
- * parent value it drops is excess, including one the children carry.
+ * every value the rollup of whole and parts adds is missing, and every
+ * whole value it drops is excess, including one the parts carry.
  * Pipelines are decided one at a time, in the order the scheme lists them.
  * Each is judged with the findings already decided for the pipelines before it
  * and the full findings for those after it.
  *
- * In a `first` category the children roll up to one value and the
- * rollup has no restrictive direction, so the parent must state that value. A
- * parent that states a different one is reported once, under `missing`, as the
+ * In a `first` category the parts roll up to one value and the
+ * rollup has no restrictive direction, so the whole must state that value. A
+ * whole that states a different one is reported once, under `missing`, as the
  * value it should state, and never under `excess`. In such a category that
- * holds several values, values the parent states beyond the picked one are not
+ * holds several values, values the whole states beyond the picked one are not
  * reported.
  *
- * In a category where the scheme has an `expand_group` rule, a parent that
+ * In a category where the scheme has an `expand_group` rule, a whole that
  * carries every member a group declares in that category states the group,
  * and the group is not missing from it. This does not apply to a category
  * whose rollup has no restrictive direction (`first`), where the
- * parent must state what the children roll up to as it is.
+ * whole must state what the parts roll up to as it is.
  *
  * In a `union` or `pipeline` category the scheme marks as a hierarchy root, a
- * parent value ranked at or above a needed value also covers it.
+ * whole value ranked at or above a needed value also covers it.
  *
- * With no non-empty children, a valid parent is covered and both lists are
+ * With no non-empty parts, a valid whole is covered and both lists are
  * empty.
  *
- * `rendered` is the aggregate of the children rendered in the requested
+ * `rendered` is the aggregate of the parts rendered in the requested
  * format; the UI can display it directly as the computed rollup without a
  * separate aggregate() round-trip.
  */
-export interface CoverageReport {
-    /** Decisions that produced the children's rollup in `rendered`, in execution order. */
+export interface CheckCoverageResult {
+    /** Explanations of the rollup in `rendered` by category. */
     explanations?: AggregateExplanation[];
     /**
-     * Whether the parent covers the children. True when `missing` and `excess`
+     * Whether the whole covers the parts. True when `missing` and `excess`
      * are both empty and no rollup was refused. False otherwise; `missing`,
      * `excess` and `refusals` together say why.
      */
     covered: boolean;
     /**
-     * Concepts the children need that the parent does not carry, judged per
+     * Concepts the parts need that the whole does not carry, judged per
      * category as described on this type. In a `pipeline` category whose
      * findings are not narrowed, this can include a value the pipeline itself
-     * adds when it rolls the parent up with the children. Empty when the parent
+     * adds when it rolls the whole up with the parts. Empty when the whole
      * lacks nothing.
      */
     missing: Assertion[];
@@ -3252,18 +3214,18 @@ export interface CoverageReport {
      */
     missingLabels: string[];
     /**
-     * Concepts the parent carries that the children do not account for,
+     * Concepts the whole carries that the parts do not account for,
      * judged per category as described on this type. In a `pipeline`
-     * category whose findings are not narrowed it means every parent value the
-     * rollup of parent and children drops, which can include values the
-     * children carry. Everywhere else it means values the children do not
+     * category whose findings are not narrowed it means every whole value the
+     * rollup of whole and parts drops, which can include values the
+     * parts carry. Everywhere else it means values the parts do not
      * allow.
      *
      * Concepts appear as the author wrote them. When a written value brought
      * others with it, such as a group that stands for its members, only the
      * written value is listed, not the members. In a category where nothing in
      * excess was written by the author, every excess value is listed. `excess`
-     * is empty only when the parent carries nothing the children do not
+     * is empty only when the whole carries nothing the parts do not
      * account for.
      */
     excess: Assertion[];
@@ -3276,14 +3238,16 @@ export interface CoverageReport {
      */
     excessLabels: string[];
     /**
-     * The children's aggregate, written in the requested format, so a UI can
+     * The parts' aggregate, written in the requested format, so a UI can
      * show the computed rollup without a separate aggregate call. Empty when
-     * there are no child markings.
+     * there are no part markings.
      */
     rendered: string;
+    /** Resolved color of the computed rollup, when available. */
+    displayColor?: ConceptColor;
     /**
      * What the scheme said when it refused a rollup this check computed, in
-     * the scheme's own words: the children rolled up together, or the parent
+     * the scheme's own words: the parts rolled up together, or the whole
      * rolled up with them.
      *
      * Markings that are each valid can still combine into a state the scheme

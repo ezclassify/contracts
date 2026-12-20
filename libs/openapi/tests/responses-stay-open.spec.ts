@@ -66,10 +66,10 @@ describe('the published contract keeps responses open', () => {
         expect(closed).toEqual([]);
     });
 
-    it('opens the 429 body every operation declares', () => {
-        // The rate limiter answers ahead of route dispatch, so every
-        // operation declares the envelope and a client parses what it sends.
-        expect(responseReachableSchemas(spec)).toContain('RateLimitError');
+    it('opens the shared HTTP error and its structured detail', () => {
+        const reachable = responseReachableSchemas(spec);
+        expect(reachable).toContain('ErrorResponse');
+        expect(reachable).toContain('ErrorDetail');
     });
 
     it('keeps request-only bodies closed', () => {
@@ -77,7 +77,7 @@ describe('the published contract keeps responses open', () => {
         const requestOnly = Object.keys(schemas).filter(
             (name) => !reachable.has(name),
         );
-        expect(requestOnly).toContain('CtxSchemeProcessRequestBody');
+        expect(requestOnly).toContain('CtxSchemeProcessRequest');
         const open = requestOnly.filter(
             (name) =>
                 (schemas[name] as Record<string, unknown>)['type'] ===

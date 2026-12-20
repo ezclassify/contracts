@@ -3,7 +3,7 @@ import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
     ContextSchemeSuggestForCategoriesResult,
-    CtxSchemeSuggestForCategoriesRequestBody,
+    CtxSchemeSuggestForCategoriesRequest,
 } from '../wire.js';
 
 /**
@@ -12,7 +12,7 @@ import type {
  * wire name of the adapter's `suggestForCategories`.
  */
 export const decl: RouteDecl<
-    CtxSchemeSuggestForCategoriesRequestBody,
+    CtxSchemeSuggestForCategoriesRequest,
     ContextSchemeSuggestForCategoriesResult
 > = {
     operationId: 'ctxSchemeSuggestForCategories',
@@ -35,9 +35,16 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxSchemeSuggestForCategoriesRequestBody' },
+    requestSchema: { ref: 'CtxSchemeSuggestForCategoriesRequest' },
     requestExample: {
-        assertions: [{ categoryId: 'level', conceptId: 'level-high' }],
+        assertions: [
+            {
+                categoryId: 'level',
+                conceptId: 'level-high',
+                confidence: 'certain',
+                source: 'user',
+            },
+        ],
         categoryIds: ['level', 'audience'],
     },
     responseDescription: 'Suggestion results keyed by category id',

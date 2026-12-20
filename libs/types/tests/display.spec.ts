@@ -20,7 +20,12 @@ describe('describeOutcome', () => {
 
     it('lists concept ids in order when there is no rendered form', () => {
         expect(
-            describeOutcome({ concepts: [{ id: 'alpha' }, { id: 'beta' }] }),
+            describeOutcome({
+                concepts: [
+                    { categoryId: 'first', conceptId: 'alpha' },
+                    { categoryId: 'second', conceptId: 'beta', value: 'x' },
+                ],
+            }),
         ).toBe('alpha, beta');
     });
 
@@ -28,7 +33,7 @@ describe('describeOutcome', () => {
         expect(
             describeOutcome({
                 rendered: 'PUBLIC',
-                concepts: [{ id: 'alpha' }],
+                concepts: [{ categoryId: 'first', conceptId: 'alpha' }],
             }),
         ).toBe('PUBLIC');
     });

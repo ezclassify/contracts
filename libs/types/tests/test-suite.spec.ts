@@ -50,7 +50,7 @@ describe('portable test-suite contract', () => {
         const value: TestSuite = structuredClone(suite);
         value.cases[0].options = {
             inputFormat: 'banner',
-            parts: ['(L)'],
+            document: { parts: ['(L)'] },
         };
         value.cases[0].assertions = [
             { path: ['rendered'], matcher: 'exists' },
@@ -69,7 +69,7 @@ describe('portable test-suite contract', () => {
         expect(validate(withOptions({ note: true }))).toBe(false);
         // Positive control: an option the operation declares.
         expect(
-            validate(withOptions({ parts: ['(L)'] })),
+            validate(withOptions({ document: { parts: ['(L)'] } })),
             JSON.stringify(validate.errors),
         ).toBe(true);
     });

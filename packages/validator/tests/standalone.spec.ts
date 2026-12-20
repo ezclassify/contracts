@@ -181,8 +181,10 @@ describe('standalone raw-document validators', () => {
             };
         };
         layer.scheme.type = 'layer';
-        layer.scheme.layer = { base: 'base-scheme' };
         layer.scheme.data.categories = [];
+        layer.scheme.layer = { base: 'base-scheme' };
+        expect(validateSchemeShape(layer).ok).toBe(false);
+        layer.scheme.layer = { base: 'base-scheme@1.0.0' };
         expect(validateSchemeShape(layer).ok).toBe(true);
         expect(validateSchemeDocument(layer).ok).toBe(false);
     });

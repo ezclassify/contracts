@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import { schemeSelector } from './scheme-selector.js';
 import type {
-    ApplyPresetRequestBody,
+    ApplyPresetRequest,
     ContextSchemeValidateResult,
 } from '../wire.js';
 
@@ -10,7 +10,7 @@ import type {
  * POST /v1/ctx/:ctxId/:version/scheme/apply-preset: expand a named label preset
  * against the context's composed scheme.
  */
-export const decl: RouteDecl<ApplyPresetRequestBody, ContextSchemeValidateResult> =
+export const decl: RouteDecl<ApplyPresetRequest, ContextSchemeValidateResult> =
     {
         operationId: 'ctxSchemeApplyPreset',
         method: 'POST',

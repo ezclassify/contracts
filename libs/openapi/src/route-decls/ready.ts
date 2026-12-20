@@ -1,8 +1,8 @@
 import type { RouteDecl } from './types.js';
-import type { ReadyResponseBody } from '../wire.js';
+import type { ReadyResponse } from '../wire.js';
 
 /** GET /v1/ready: readiness probe. */
-export const decl: RouteDecl<unknown, ReadyResponseBody> = {
+export const decl: RouteDecl<unknown, ReadyResponse> = {
     operationId: 'getReady',
     method: 'GET',
     path: '/v1/ready',

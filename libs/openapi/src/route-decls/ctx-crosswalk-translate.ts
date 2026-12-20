@@ -2,7 +2,7 @@ import type { RouteDecl } from './types.js';
 import { payloadTooLarge } from './deployment-bounds.js';
 import type {
     ContextCrosswalkTranslationResult,
-    CtxCrosswalkTranslateRequestBody,
+    CtxCrosswalkTranslateRequest,
 } from '../wire.js';
 
 /**
@@ -10,7 +10,7 @@ import type {
  * crosswalk declared by the context.
  */
 export const decl: RouteDecl<
-    CtxCrosswalkTranslateRequestBody,
+    CtxCrosswalkTranslateRequest,
     ContextCrosswalkTranslationResult
 > = {
     operationId: 'ctxCrosswalkTranslate',
@@ -37,7 +37,7 @@ export const decl: RouteDecl<
         payloadTooLarge,
         { status: 500, ref: 'InternalError' },
     ],
-    requestSchema: { ref: 'CtxCrosswalkTranslateRequestBody' },
+    requestSchema: { ref: 'CtxCrosswalkTranslateRequest' },
     requestExample: {
         crosswalkId: 'state-to-district',
         marking: 'LEVEL-HIGH',

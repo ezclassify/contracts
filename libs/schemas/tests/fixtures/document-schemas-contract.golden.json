@@ -213,16 +213,14 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "minLength": 1,
-                        "type": "string"
+                        "$ref": "#/definitions/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
                     },
                     "requires": {
                         "items": {
-                            "minLength": 1,
-                            "type": "string"
+                            "$ref": "#/definitions/LayerDependency"
                         },
                         "type": "array"
                     }
@@ -337,6 +335,11 @@
                         "$ref": "#/definitions/AccessConditionBlockDoc"
                     }
                 ]
+            },
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
             },
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
@@ -642,7 +645,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "type": "string"
+                        "$ref": "#/$defs/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
@@ -655,7 +658,7 @@
                     },
                     "requires": {
                         "items": {
-                            "type": "string"
+                            "$ref": "#/$defs/LayerDependency"
                         },
                         "type": "array"
                     },
@@ -893,6 +896,11 @@
                 ],
                 "type": "object"
             },
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
+            },
             "MarkingSchemeRefDoc": {
                 "additionalProperties": false,
                 "properties": {
@@ -1011,6 +1019,11 @@
     },
     "guide.schema.json": {
         "$defs": {
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
+            },
             "character_window": {
                 "additionalProperties": false,
                 "properties": {
@@ -1126,8 +1139,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "minLength": 1,
-                        "type": "string"
+                        "$ref": "#/$defs/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
@@ -1140,8 +1152,7 @@
                     },
                     "requires": {
                         "items": {
-                            "minLength": 1,
-                            "type": "string"
+                            "$ref": "#/$defs/LayerDependency"
                         },
                         "type": "array"
                     },
@@ -3107,7 +3118,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "base": {
-                        "type": "string"
+                        "$ref": "#/definitions/LayerDependency"
                     },
                     "documentation": {
                         "type": "string"
@@ -3120,7 +3131,7 @@
                     },
                     "requires": {
                         "items": {
-                            "type": "string"
+                            "$ref": "#/definitions/LayerDependency"
                         },
                         "type": "array"
                     },
@@ -3135,6 +3146,11 @@
                     "base"
                 ],
                 "type": "object"
+            },
+            "LayerDependency": {
+                "minLength": 3,
+                "pattern": "^[^@\\s]+@[^@\\s]+$",
+                "type": "string"
             },
             "LayerRemovalDoc": {
                 "anyOf": [
@@ -4061,7 +4077,7 @@
             "RuleConditionTarget": {
                 "enum": [
                     "self",
-                    "context",
+                    "whole",
                     "contributors"
                 ],
                 "type": "string"
@@ -4966,6 +4982,7 @@
                 "additionalProperties": false,
                 "properties": {
                     "end": {
+                        "minimum": 0,
                         "type": "integer"
                     },
                     "matched": {
@@ -4979,14 +4996,15 @@
                         "$ref": "#/definitions/RuleReference"
                     },
                     "start": {
+                        "minimum": 0,
                         "type": "integer"
                     }
                 },
                 "required": [
-                    "start",
                     "end",
                     "offsetEncoding",
-                    "rule"
+                    "rule",
+                    "start"
                 ],
                 "type": "object"
             },
@@ -5099,30 +5117,43 @@
                 "type": "object"
             },
             "CrosswalkTranslationInput": {
-                "additionalProperties": false,
-                "properties": {
-                    "crosswalkId": {
-                        "type": "string"
-                    },
-                    "marking": {
-                        "anyOf": [
-                            {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "crosswalkId": {
                                 "type": "string"
                             },
-                            {
+                            "marking": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "crosswalkId",
+                            "marking"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "assertions": {
                                 "items": {
                                     "$ref": "#/definitions/Assertion"
                                 },
                                 "type": "array"
+                            },
+                            "crosswalkId": {
+                                "type": "string"
                             }
-                        ]
+                        },
+                        "required": [
+                            "assertions",
+                            "crosswalkId"
+                        ],
+                        "type": "object"
                     }
-                },
-                "required": [
-                    "crosswalkId",
-                    "marking"
-                ],
-                "type": "object"
+                ]
             },
             "DecisionProposalOrigin": {
                 "enum": [
@@ -5191,6 +5222,25 @@
                 ],
                 "type": "object"
             },
+            "GuideSelection": {
+                "additionalProperties": false,
+                "properties": {
+                    "guideId": {
+                        "type": "string"
+                    },
+                    "ruleIds": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "guideId",
+                    "ruleIds"
+                ],
+                "type": "object"
+            },
             "ManualGuideSelectionInput": {
                 "additionalProperties": false,
                 "properties": {
@@ -5221,10 +5271,24 @@
                 ],
                 "type": "object"
             },
-            "ProcessingContext": {
+            "MarkingDocument": {
                 "additionalProperties": false,
                 "properties": {
-                    "partOf": {
+                    "parts": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "whole": {
+                        "$ref": "#/definitions/MarkingInput"
+                    }
+                },
+                "type": "object"
+            },
+            "MarkingInput": {
+                "anyOf": [
+                    {
                         "additionalProperties": false,
                         "properties": {
                             "assertions": {
@@ -5233,20 +5297,31 @@
                                 },
                                 "type": "array"
                             },
-                            "rendered": {
+                            "marking": {
                                 "type": "string"
                             }
                         },
                         "required": [
-                            "rendered"
+                            "marking"
                         ],
                         "type": "object"
                     },
-                    "role": {
-                        "$ref": "#/definitions/ProcessingRole"
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "assertions": {
+                                "items": {
+                                    "$ref": "#/definitions/Assertion"
+                                },
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "assertions"
+                        ],
+                        "type": "object"
                     }
-                },
-                "type": "object"
+                ]
             },
             "ProcessingRole": {
                 "enum": [
@@ -5419,7 +5494,7 @@
                         },
                         "type": "array"
                     },
-                    "context": {
+                    "environment": {
                         "additionalProperties": {
                             "$ref": "#/definitions/TestValue"
                         },
@@ -5443,9 +5518,9 @@
                     "responseProfile": {
                         "$ref": "#/definitions/DocumentResponseProfile"
                     },
-                    "ruleIds": {
+                    "selections": {
                         "items": {
-                            "type": "string"
+                            "$ref": "#/definitions/GuideSelection"
                         },
                         "type": "array"
                     },
@@ -5485,8 +5560,8 @@
             "TestOptions": {
                 "additionalProperties": false,
                 "properties": {
-                    "context": {
-                        "$ref": "#/definitions/ProcessingContext"
+                    "document": {
+                        "$ref": "#/definitions/MarkingDocument"
                     },
                     "filter": {
                         "type": "string"
@@ -5506,12 +5581,6 @@
                         },
                         "type": "array"
                     },
-                    "parts": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
-                    },
                     "preservation": {
                         "enum": [
                             "projection",
@@ -5519,14 +5588,17 @@
                         ],
                         "type": "string"
                     },
+                    "role": {
+                        "$ref": "#/definitions/ProcessingRole"
+                    },
+                    "scope": {
+                        "type": "string"
+                    },
                     "suggestFor": {
                         "items": {
                             "type": "string"
                         },
                         "type": "array"
-                    },
-                    "surface": {
-                        "type": "string"
                     }
                 },
                 "type": "object"

@@ -31,7 +31,7 @@ The exchange count above is a snapshot of the banner this server actually prints
 curl -s http://127.0.0.1:4010/v1/health
 curl -s http://127.0.0.1:4010/v1/ctx/ez-full/1.0.0/scheme/process \
   -H 'content-type: application/json' \
-  -d '{"input":"OPEN"}'
+  -d '{"marking":"OPEN"}'
 ```
 
 In a test harness, start and stop it in process:
@@ -167,14 +167,14 @@ content-type: application/json
 cache-control: no-store
 x-content-type-options: nosniff
 
-{"error":"not_found"}
+{"code":"NOT_FOUND","message":"Not found."}
 ```
 
 That shape is why the mode exists. A deployment running authentication answers
 an unauthenticated request with HTTP 404 without revealing whether the target
 exists. Inspect the refusal shape before interpreting that status as a missing
-resource: the runtime answers a missing context with this same constant
-refusal, while its missing-version lookup response has its own body. An SDK
+resource. A refusal before routing carries no detail. An authenticated
+lookup may name the missing resource in `detail.resource`. An SDK
 can surface the constant refusal as "possibly not authenticated", and this is
 how you test that publicly. `/v1/health` and
 `/v1/ready` stay open, as the contract declares.

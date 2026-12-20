@@ -1,8 +1,8 @@
 import type { RouteDecl } from './types.js';
-import type { HealthResponseBody } from '../wire.js';
+import type { HealthResponse } from '../wire.js';
 
 /** GET /v1/health: liveness probe. */
-export const decl: RouteDecl<unknown, HealthResponseBody> = {
+export const decl: RouteDecl<unknown, HealthResponse> = {
     operationId: 'getHealth',
     method: 'GET',
     path: '/v1/health',
@@ -21,8 +21,6 @@ export const decl: RouteDecl<unknown, HealthResponseBody> = {
     responseExample: {
         status: 'ok',
         engineVersion: '1.0.0',
-        engineSha: '05159342c80cc5fb2506fc7adf3c511f6b3af4d9',
-        gitTag: 'v1.0.0',
         openapiVersion: '1.0.0',
         abiVersion: 'v1',
     },

@@ -129,7 +129,8 @@ describe('auth mode simulated', () => {
             headers: { authorization: TEST_AUTHORIZATION_HEADER },
         });
         await expect(routed.json()).resolves.toMatchObject({
-            code: 'route_not_found',
+            code: 'NOT_FOUND',
+            detail: { resource: { kind: 'route', id: '/v1/no-such-route' } },
         });
     });
 

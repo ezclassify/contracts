@@ -38,9 +38,10 @@ var require_ucs2length = __commonJS({
 // crosswalk.validator.mjs
 var validate = validate20;
 var crosswalk_validator_default = validate20;
-var schema31 = { "$defs": { "CrosswalkAssertionDoc": { "additionalProperties": false, "description": "A concept in a category, as a crosswalk document names it.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "CrosswalkDisposition": { "description": "Decision a reviewed crosswalk makes for one source assertion.", "enum": ["carry", "review", "omit", "forbid"], "type": "string" }, "CrosswalkLayer": { "additionalProperties": false, "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nA crosswalk layer is how an organization covers source assertions its base crosswalk has never seen. Concepts local to that organization arrive through its own scheme layer, and the sold crosswalk above it structurally could not have mapped them; without a layer they translate as `unmapped`, which is safe but leaves a reviewer holding the decision. The layer's own `mappings` and `selections` are the additions and overrides, written as an ordinary crosswalk document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A crosswalk layer may add, override, and remove; later wins on a colliding id. The layer's `source_scheme` and `target_scheme` must name the same pair its base does, since a mapping between one pair of schemes says nothing about another.", "properties": { "base": { "description": "The artifact or layer this one stacks on, as `id@version`.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "removes": { "description": "Mappings and selections inherited from below that this layer takes away.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" }, "requires": { "description": "Layers that must be present AND composed before this one. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.", "items": { "type": "string" }, "type": "array" }, "restores": { "description": "Mappings and selections an earlier layer removed that this one brings back, with the decision they carried below. Naming an element in both `removes` and `restores` is a load error.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" } }, "required": ["base"], "type": "object" }, "CrosswalkLayerRemoval": { "anyOf": [{ "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "mapping": { "description": "The id of the mapping to remove.", "type": "string" } }, "required": ["mapping"], "type": "object" }, { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "selection": { "description": "The id of the selection to remove.", "type": "string" } }, "required": ["selection"], "type": "object" }], "description": "One element a crosswalk layer takes away, named by kind and id. Exactly one target.\n\nThe same reference-not-a-path reasoning as the scheme family: a mapping or a selection is addressed by the id it was reviewed under, which survives a storage change and validates as a closed set." }, "CrosswalkMappingDoc": { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which writes the same decision as text for a reader of the crosswalk's handbook.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" }, "CrosswalkSelectionCandidateDoc": { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" }, "CrosswalkSelectionConditionDoc": { "additionalProperties": false, "description": "The test that chooses a selection candidate, as a crosswalk document authors it.", "properties": { "all": { "description": "Every one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "any": { "description": "At least one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "none": { "description": "None of these may be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" } }, "type": "object" }, "CrosswalkSelectionDoc": { "additionalProperties": false, "description": "A cross-field decision as a crosswalk document authors it.", "properties": { "candidates": { "description": "Ordered candidates; order breaks ties and places a fallback last.", "items": { "$ref": "#/$defs/CrosswalkSelectionCandidateDoc" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Stable selection identifier for audit and review.", "type": "string" }, "strategy": { "$ref": "#/$defs/CrosswalkSelectionStrategy", "description": "Deterministic candidate-selection strategy." } }, "required": ["id", "strategy", "candidates"], "type": "object" }, "CrosswalkSelectionStrategy": { "description": "Strategy for choosing one candidate from a reviewed cross-field decision.", "enum": ["first-match", "most-matches"], "type": "string" }, "CrosswalkTargetDoc": { "additionalProperties": false, "description": "A target a crosswalk document's mapping emits or proposes.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "copy_value": { "description": "Copy the source assertion's captured value onto this target.", "type": "boolean" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "MarkingSchemeRefDoc": { "additionalProperties": false, "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The marking scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The marking scheme's version. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "SchemeDependencyDoc": { "additionalProperties": false, "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The scheme version, or a semver range such as `>=2.0.0`. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" } }, "$id": "https://ezclassify.com/schemas/v1/crosswalk.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": false, "description": "Directional, versioned mapping between two schemes.\n\nA reverse operation requires a separate definition. Directionality is explicit because a safe source-to-target mapping is not necessarily safe in the other direction.", "properties": { "crosswalk": { "additionalProperties": false, "description": "Root `crosswalk:` envelope.", "properties": { "citation": { "description": "Primary citation for the crosswalk artifact.", "type": "string" }, "description": { "description": "Longer description of what this crosswalk translates.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "General usage and review guidance for this crosswalk.", "type": "string" }, "id": { "description": "Unique crosswalk identifier.", "type": "string" }, "layer": { "$ref": "#/$defs/CrosswalkLayer", "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise." }, "mappings": { "description": "How each source concept translates into the target scheme.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "marking": { "description": "The whole marking of this crosswalk document, written in the scheme `marking_scheme` names. Every `marking` on one of its mappings is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. The Context's description of the crosswalk reports it unchanged for display.", "type": "string" }, "marking_scheme": { "$ref": "#/$defs/MarkingSchemeRefDoc", "description": "The scheme this document's markings are written in. A crosswalk is not a scheme, so it always names one by reference.\n\nAuthoring data only: no engine resolves the scheme it names." }, "name": { "description": "Human-readable crosswalk name.", "type": "string" }, "selections": { "description": "Optional cross-field decisions whose selected mappings supplement `mappings`.", "items": { "$ref": "#/$defs/CrosswalkSelectionDoc" }, "type": "array" }, "source_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates from." }, "target_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates to." }, "type": { "description": "What kind of document this is. Absent means `'crosswalk'`. `type: 'layer'` requires the `layer` block and `type: 'crosswalk'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.", "enum": ["crosswalk", "layer"], "type": "string" }, "version": { "description": "Semantic version of this crosswalk.", "type": "string" } }, "required": ["id", "mappings", "name", "source_scheme", "target_scheme", "version"], "type": "object" } }, "required": ["crosswalk"], "title": "EzClassify Crosswalk Schema", "type": "object" };
+var schema31 = { "$defs": { "CrosswalkAssertionDoc": { "additionalProperties": false, "description": "A concept in a category, as a crosswalk document names it.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "CrosswalkDisposition": { "description": "Decision a reviewed crosswalk makes for one source assertion.", "enum": ["carry", "review", "omit", "forbid"], "type": "string" }, "CrosswalkLayer": { "additionalProperties": false, "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise.\n\nA crosswalk layer is how an organization covers source assertions its base crosswalk has never seen. Concepts local to that organization arrive through its own scheme layer, and the sold crosswalk above it structurally could not have mapped them; without a layer they translate as `unmapped`, which is safe but leaves a reviewer holding the decision. The layer's own `mappings` and `selections` are the additions and overrides, written as an ordinary crosswalk document; what it takes away is listed here.\n\nBinding and merge rules are the cross-family ones: see `LayerBinding`. A crosswalk layer may add, override, and remove; later wins on a colliding id. The layer's `source_scheme` and `target_scheme` must name the same pair its base does, since a mapping between one pair of schemes says nothing about another.", "properties": { "base": { "$ref": "#/$defs/LayerDependency", "description": "The artifact or layer this one stacks on, as `id@version`." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "removes": { "description": "Mappings and selections inherited from below that this layer takes away.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" }, "requires": { "description": "Layers that must precede this one, each as `id@version`. A layer that builds on what another layer introduced, or restores what another layer removed, only means anything on top of that layer, so the ordering is a load-time constraint rather than a hint.", "items": { "$ref": "#/$defs/LayerDependency" }, "type": "array" }, "restores": { "description": "Mappings and selections an earlier layer removed that this one brings back, with the decision they carried below. Naming an element in both `removes` and `restores` is a load error.", "items": { "$ref": "#/$defs/CrosswalkLayerRemoval" }, "type": "array" } }, "required": ["base"], "type": "object" }, "CrosswalkLayerRemoval": { "anyOf": [{ "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "mapping": { "description": "The id of the mapping to remove.", "type": "string" } }, "required": ["mapping"], "type": "object" }, { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "selection": { "description": "The id of the selection to remove.", "type": "string" } }, "required": ["selection"], "type": "object" }], "description": "One element a crosswalk layer takes away, named by kind and id. Exactly one target.\n\nThe same reference-not-a-path reasoning as the scheme family: a mapping or a selection is addressed by the id it was reviewed under, which survives a storage change and validates as a closed set." }, "CrosswalkMappingDoc": { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which writes the same decision as text for a reader of the crosswalk's handbook.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" }, "CrosswalkSelectionCandidateDoc": { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" }, "CrosswalkSelectionConditionDoc": { "additionalProperties": false, "description": "The test that chooses a selection candidate, as a crosswalk document authors it.", "properties": { "all": { "description": "Every one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "any": { "description": "At least one of these must be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "none": { "description": "None of these may be present.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" } }, "type": "object" }, "CrosswalkSelectionDoc": { "additionalProperties": false, "description": "A cross-field decision as a crosswalk document authors it.", "properties": { "candidates": { "description": "Ordered candidates; order breaks ties and places a fallback last.", "items": { "$ref": "#/$defs/CrosswalkSelectionCandidateDoc" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "Stable selection identifier for audit and review.", "type": "string" }, "strategy": { "$ref": "#/$defs/CrosswalkSelectionStrategy", "description": "Deterministic candidate-selection strategy." } }, "required": ["id", "strategy", "candidates"], "type": "object" }, "CrosswalkSelectionStrategy": { "description": "Strategy for choosing one candidate from a reviewed cross-field decision.", "enum": ["first-match", "most-matches"], "type": "string" }, "CrosswalkTargetDoc": { "additionalProperties": false, "description": "A target a crosswalk document's mapping emits or proposes.", "properties": { "category": { "description": "The category the concept is asserted in.", "type": "string" }, "concept": { "description": "The concept.", "type": "string" }, "copy_value": { "description": "Copy the source assertion's captured value onto this target.", "type": "boolean" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "value": { "description": "The captured value, for a value-bearing concept.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "LayerDependency": { "description": "A fully qualified dependency of a layer. Its version identifies the exact artifact in the stack, so a different version cannot satisfy the binding.", "minLength": 3, "pattern": "^[^@\\s]+@[^@\\s]+$", "type": "string" }, "MarkingSchemeRefDoc": { "additionalProperties": false, "description": "The scheme a document's markings are written in, named by id and, optionally, version. Every document that can be marked names one this way; a scheme document may also write `self`. See `SchemeBlock.marking_scheme`.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The marking scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The marking scheme's version. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" }, "SchemeDependencyDoc": { "additionalProperties": false, "description": "A scheme another document depends on: the scheme a guide's outcomes, an access policy's rules, or one side of a crosswalk are written in.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scheme's id.", "minLength": 1, "type": "string" }, "version": { "description": "The scheme version, or a semver range such as `>=2.0.0`. Omitted, any version.", "type": "string" } }, "required": ["id"], "type": "object" } }, "$id": "https://ezclassify.com/schemas/v1/crosswalk.schema.json", "$schema": "https://json-schema.org/draft/2020-12/schema", "additionalProperties": false, "description": "Directional, versioned mapping between two schemes.\n\nA reverse operation requires a separate definition. Directionality is explicit because a safe source-to-target mapping is not necessarily safe in the other direction.", "properties": { "crosswalk": { "additionalProperties": false, "description": "Root `crosswalk:` envelope.", "properties": { "citation": { "description": "Primary citation for the crosswalk artifact.", "type": "string" }, "description": { "description": "Longer description of what this crosswalk translates.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "General usage and review guidance for this crosswalk.", "type": "string" }, "id": { "description": "Unique crosswalk identifier.", "type": "string" }, "layer": { "$ref": "#/$defs/CrosswalkLayer", "description": "The crosswalk family's layer payload. Required when `type: 'layer'`, forbidden otherwise." }, "mappings": { "description": "How each source concept translates into the target scheme.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "marking": { "description": "The whole marking of this crosswalk document, written in the scheme `marking_scheme` names. Every `marking` on one of its mappings is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. The Context's description of the crosswalk reports it unchanged for display.", "type": "string" }, "marking_scheme": { "$ref": "#/$defs/MarkingSchemeRefDoc", "description": "The scheme this document's markings are written in. A crosswalk is not a scheme, so it always names one by reference.\n\nAuthoring data only: no engine resolves the scheme it names." }, "name": { "description": "Human-readable crosswalk name.", "type": "string" }, "selections": { "description": "Optional cross-field decisions whose selected mappings supplement `mappings`.", "items": { "$ref": "#/$defs/CrosswalkSelectionDoc" }, "type": "array" }, "source_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates from." }, "target_scheme": { "$ref": "#/$defs/SchemeDependencyDoc", "description": "The scheme this crosswalk translates to." }, "type": { "description": "What kind of document this is. Absent means `'crosswalk'`. `type: 'layer'` requires the `layer` block and `type: 'crosswalk'` forbids it, both enforced at load. Every layerable family wears this same envelope; see `LayerBinding`.", "enum": ["crosswalk", "layer"], "type": "string" }, "version": { "description": "Semantic version of this crosswalk.", "type": "string" } }, "required": ["id", "mappings", "name", "source_scheme", "target_scheme", "version"], "type": "object" } }, "required": ["crosswalk"], "title": "EzClassify Crosswalk Schema", "type": "object" };
 var func1 = Object.prototype.hasOwnProperty;
-var func3 = require_ucs2length().default;
+var func2 = require_ucs2length().default;
+var pattern4 = new RegExp("^[^@\\s]+@[^@\\s]+$", "u");
 function validate21(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -73,23 +74,43 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.base !== void 0) {
-      if (typeof data.base !== "string") {
-        const err2 = { instancePath: instancePath + "/base", schemaPath: "#/properties/base/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      let data0 = data.base;
+      if (typeof data0 === "string") {
+        if (func2(data0) < 3) {
+          const err2 = { instancePath: instancePath + "/base", schemaPath: "#/$defs/LayerDependency/minLength", keyword: "minLength", params: { limit: 3 }, message: "must NOT have fewer than 3 characters" };
+          if (vErrors === null) {
+            vErrors = [err2];
+          } else {
+            vErrors.push(err2);
+          }
+          errors++;
+        }
+        if (!pattern4.test(data0)) {
+          const err3 = { instancePath: instancePath + "/base", schemaPath: "#/$defs/LayerDependency/pattern", keyword: "pattern", params: { pattern: "^[^@\\s]+@[^@\\s]+$" }, message: 'must match pattern "^[^@\\s]+@[^@\\s]+$"' };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
+      } else {
+        const err4 = { instancePath: instancePath + "/base", schemaPath: "#/$defs/LayerDependency/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err2];
+          vErrors = [err4];
         } else {
-          vErrors.push(err2);
+          vErrors.push(err4);
         }
         errors++;
       }
     }
     if (data.documentation !== void 0) {
       if (typeof data.documentation !== "string") {
-        const err3 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err5 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err3];
+          vErrors = [err5];
         } else {
-          vErrors.push(err3);
+          vErrors.push(err5);
         }
         errors++;
       }
@@ -100,44 +121,22 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
         const len0 = data2.length;
         for (let i0 = 0; i0 < len0; i0++) {
           let data3 = data2[i0];
-          const _errs10 = errors;
-          let valid4 = false;
           const _errs11 = errors;
+          let valid5 = false;
+          const _errs12 = errors;
           if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
             if (data3.mapping === void 0) {
-              const err4 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
+              const err6 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
               if (vErrors === null) {
-                vErrors = [err4];
+                vErrors = [err6];
               } else {
-                vErrors.push(err4);
+                vErrors.push(err6);
               }
               errors++;
             }
             for (const key1 in data3) {
               if (!(key1 === "documentation" || key1 === "mapping")) {
-                const err5 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err5];
-                } else {
-                  vErrors.push(err5);
-                }
-                errors++;
-              }
-            }
-            if (data3.documentation !== void 0) {
-              if (typeof data3.documentation !== "string") {
-                const err6 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err6];
-                } else {
-                  vErrors.push(err6);
-                }
-                errors++;
-              }
-            }
-            if (data3.mapping !== void 0) {
-              if (typeof data3.mapping !== "string") {
-                const err7 = { instancePath: instancePath + "/removes/" + i0 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err7 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err7];
                 } else {
@@ -146,56 +145,56 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data3.documentation !== void 0) {
+              if (typeof data3.documentation !== "string") {
+                const err8 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err8];
+                } else {
+                  vErrors.push(err8);
+                }
+                errors++;
+              }
+            }
+            if (data3.mapping !== void 0) {
+              if (typeof data3.mapping !== "string") {
+                const err9 = { instancePath: instancePath + "/removes/" + i0 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err9];
+                } else {
+                  vErrors.push(err9);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err8 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err10 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err8];
+              vErrors = [err10];
             } else {
-              vErrors.push(err8);
+              vErrors.push(err10);
             }
             errors++;
           }
-          var _valid0 = _errs11 === errors;
-          valid4 = valid4 || _valid0;
+          var _valid0 = _errs12 === errors;
+          valid5 = valid5 || _valid0;
           if (_valid0) {
             var props0 = true;
           }
-          const _errs18 = errors;
+          const _errs19 = errors;
           if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
             if (data3.selection === void 0) {
-              const err9 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
+              const err11 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
               if (vErrors === null) {
-                vErrors = [err9];
+                vErrors = [err11];
               } else {
-                vErrors.push(err9);
+                vErrors.push(err11);
               }
               errors++;
             }
             for (const key2 in data3) {
               if (!(key2 === "documentation" || key2 === "selection")) {
-                const err10 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err10];
-                } else {
-                  vErrors.push(err10);
-                }
-                errors++;
-              }
-            }
-            if (data3.documentation !== void 0) {
-              if (typeof data3.documentation !== "string") {
-                const err11 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err11];
-                } else {
-                  vErrors.push(err11);
-                }
-                errors++;
-              }
-            }
-            if (data3.selection !== void 0) {
-              if (typeof data3.selection !== "string") {
-                const err12 = { instancePath: instancePath + "/removes/" + i0 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err12 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key2 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err12];
                 } else {
@@ -204,35 +203,57 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data3.documentation !== void 0) {
+              if (typeof data3.documentation !== "string") {
+                const err13 = { instancePath: instancePath + "/removes/" + i0 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err13];
+                } else {
+                  vErrors.push(err13);
+                }
+                errors++;
+              }
+            }
+            if (data3.selection !== void 0) {
+              if (typeof data3.selection !== "string") {
+                const err14 = { instancePath: instancePath + "/removes/" + i0 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err14];
+                } else {
+                  vErrors.push(err14);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err13 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err15 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err13];
+              vErrors = [err15];
             } else {
-              vErrors.push(err13);
+              vErrors.push(err15);
             }
             errors++;
           }
-          var _valid0 = _errs18 === errors;
-          valid4 = valid4 || _valid0;
+          var _valid0 = _errs19 === errors;
+          valid5 = valid5 || _valid0;
           if (_valid0) {
             if (props0 !== true) {
               props0 = true;
             }
           }
-          if (!valid4) {
-            const err14 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+          if (!valid5) {
+            const err16 = { instancePath: instancePath + "/removes/" + i0, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
             if (vErrors === null) {
-              vErrors = [err14];
+              vErrors = [err16];
             } else {
-              vErrors.push(err14);
+              vErrors.push(err16);
             }
             errors++;
           } else {
-            errors = _errs10;
+            errors = _errs11;
             if (vErrors !== null) {
-              if (_errs10) {
-                vErrors.length = _errs10;
+              if (_errs11) {
+                vErrors.length = _errs11;
               } else {
                 vErrors = null;
               }
@@ -240,11 +261,11 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
           }
         }
       } else {
-        const err15 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err17 = { instancePath: instancePath + "/removes", schemaPath: "#/properties/removes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err15];
+          vErrors = [err17];
         } else {
-          vErrors.push(err15);
+          vErrors.push(err17);
         }
         errors++;
       }
@@ -254,22 +275,42 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
       if (Array.isArray(data8)) {
         const len1 = data8.length;
         for (let i1 = 0; i1 < len1; i1++) {
-          if (typeof data8[i1] !== "string") {
-            const err16 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/properties/requires/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          let data9 = data8[i1];
+          if (typeof data9 === "string") {
+            if (func2(data9) < 3) {
+              const err18 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/$defs/LayerDependency/minLength", keyword: "minLength", params: { limit: 3 }, message: "must NOT have fewer than 3 characters" };
+              if (vErrors === null) {
+                vErrors = [err18];
+              } else {
+                vErrors.push(err18);
+              }
+              errors++;
+            }
+            if (!pattern4.test(data9)) {
+              const err19 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/$defs/LayerDependency/pattern", keyword: "pattern", params: { pattern: "^[^@\\s]+@[^@\\s]+$" }, message: 'must match pattern "^[^@\\s]+@[^@\\s]+$"' };
+              if (vErrors === null) {
+                vErrors = [err19];
+              } else {
+                vErrors.push(err19);
+              }
+              errors++;
+            }
+          } else {
+            const err20 = { instancePath: instancePath + "/requires/" + i1, schemaPath: "#/$defs/LayerDependency/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err16];
+              vErrors = [err20];
             } else {
-              vErrors.push(err16);
+              vErrors.push(err20);
             }
             errors++;
           }
         }
       } else {
-        const err17 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err21 = { instancePath: instancePath + "/requires", schemaPath: "#/properties/requires/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err17];
+          vErrors = [err21];
         } else {
-          vErrors.push(err17);
+          vErrors.push(err21);
         }
         errors++;
       }
@@ -280,80 +321,33 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
         const len2 = data10.length;
         for (let i2 = 0; i2 < len2; i2++) {
           let data11 = data10[i2];
-          const _errs33 = errors;
-          let valid12 = false;
-          const _errs34 = errors;
+          const _errs35 = errors;
+          let valid14 = false;
+          const _errs36 = errors;
           if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
             if (data11.mapping === void 0) {
-              const err18 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
+              const err22 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/required", keyword: "required", params: { missingProperty: "mapping" }, message: "must have required property 'mapping'" };
               if (vErrors === null) {
-                vErrors = [err18];
+                vErrors = [err22];
               } else {
-                vErrors.push(err18);
+                vErrors.push(err22);
               }
               errors++;
             }
             for (const key3 in data11) {
               if (!(key3 === "documentation" || key3 === "mapping")) {
-                const err19 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
+                const err23 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
-                  vErrors = [err19];
+                  vErrors = [err23];
                 } else {
-                  vErrors.push(err19);
+                  vErrors.push(err23);
                 }
                 errors++;
               }
             }
             if (data11.documentation !== void 0) {
               if (typeof data11.documentation !== "string") {
-                const err20 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err20];
-                } else {
-                  vErrors.push(err20);
-                }
-                errors++;
-              }
-            }
-            if (data11.mapping !== void 0) {
-              if (typeof data11.mapping !== "string") {
-                const err21 = { instancePath: instancePath + "/restores/" + i2 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                if (vErrors === null) {
-                  vErrors = [err21];
-                } else {
-                  vErrors.push(err21);
-                }
-                errors++;
-              }
-            }
-          } else {
-            const err22 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
-            if (vErrors === null) {
-              vErrors = [err22];
-            } else {
-              vErrors.push(err22);
-            }
-            errors++;
-          }
-          var _valid1 = _errs34 === errors;
-          valid12 = valid12 || _valid1;
-          if (_valid1) {
-            var props1 = true;
-          }
-          const _errs41 = errors;
-          if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
-            if (data11.selection === void 0) {
-              const err23 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
-              if (vErrors === null) {
-                vErrors = [err23];
-              } else {
-                vErrors.push(err23);
-              }
-              errors++;
-            }
-            for (const key4 in data11) {
-              if (!(key4 === "documentation" || key4 === "selection")) {
-                const err24 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
+                const err24 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err24];
                 } else {
@@ -362,9 +356,9 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data11.documentation !== void 0) {
-              if (typeof data11.documentation !== "string") {
-                const err25 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data11.mapping !== void 0) {
+              if (typeof data11.mapping !== "string") {
+                const err25 = { instancePath: instancePath + "/restores/" + i2 + "/mapping", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/properties/mapping/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err25];
                 } else {
@@ -373,46 +367,93 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+          } else {
+            const err26 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            if (vErrors === null) {
+              vErrors = [err26];
+            } else {
+              vErrors.push(err26);
+            }
+            errors++;
+          }
+          var _valid1 = _errs36 === errors;
+          valid14 = valid14 || _valid1;
+          if (_valid1) {
+            var props1 = true;
+          }
+          const _errs43 = errors;
+          if (data11 && typeof data11 == "object" && !Array.isArray(data11)) {
+            if (data11.selection === void 0) {
+              const err27 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/required", keyword: "required", params: { missingProperty: "selection" }, message: "must have required property 'selection'" };
+              if (vErrors === null) {
+                vErrors = [err27];
+              } else {
+                vErrors.push(err27);
+              }
+              errors++;
+            }
+            for (const key4 in data11) {
+              if (!(key4 === "documentation" || key4 === "selection")) {
+                const err28 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
+                if (vErrors === null) {
+                  vErrors = [err28];
+                } else {
+                  vErrors.push(err28);
+                }
+                errors++;
+              }
+            }
+            if (data11.documentation !== void 0) {
+              if (typeof data11.documentation !== "string") {
+                const err29 = { instancePath: instancePath + "/restores/" + i2 + "/documentation", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err29];
+                } else {
+                  vErrors.push(err29);
+                }
+                errors++;
+              }
+            }
             if (data11.selection !== void 0) {
               if (typeof data11.selection !== "string") {
-                const err26 = { instancePath: instancePath + "/restores/" + i2 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err30 = { instancePath: instancePath + "/restores/" + i2 + "/selection", schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/properties/selection/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err26];
+                  vErrors = [err30];
                 } else {
-                  vErrors.push(err26);
+                  vErrors.push(err30);
                 }
                 errors++;
               }
             }
           } else {
-            const err27 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err31 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err27];
+              vErrors = [err31];
             } else {
-              vErrors.push(err27);
+              vErrors.push(err31);
             }
             errors++;
           }
-          var _valid1 = _errs41 === errors;
-          valid12 = valid12 || _valid1;
+          var _valid1 = _errs43 === errors;
+          valid14 = valid14 || _valid1;
           if (_valid1) {
             if (props1 !== true) {
               props1 = true;
             }
           }
-          if (!valid12) {
-            const err28 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+          if (!valid14) {
+            const err32 = { instancePath: instancePath + "/restores/" + i2, schemaPath: "#/$defs/CrosswalkLayerRemoval/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
             if (vErrors === null) {
-              vErrors = [err28];
+              vErrors = [err32];
             } else {
-              vErrors.push(err28);
+              vErrors.push(err32);
             }
             errors++;
           } else {
-            errors = _errs33;
+            errors = _errs35;
             if (vErrors !== null) {
-              if (_errs33) {
-                vErrors.length = _errs33;
+              if (_errs35) {
+                vErrors.length = _errs35;
               } else {
                 vErrors = null;
               }
@@ -420,21 +461,21 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
           }
         }
       } else {
-        const err29 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err33 = { instancePath: instancePath + "/restores", schemaPath: "#/properties/restores/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err29];
+          vErrors = [err33];
         } else {
-          vErrors.push(err29);
+          vErrors.push(err33);
         }
         errors++;
       }
     }
   } else {
-    const err30 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err34 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err30];
+      vErrors = [err34];
     } else {
-      vErrors.push(err30);
+      vErrors.push(err34);
     }
     errors++;
   }
@@ -442,8 +483,8 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate21.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema35 = { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which writes the same decision as text for a reader of the crosswalk's handbook.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" };
-var schema36 = { "description": "Decision a reviewed crosswalk makes for one source assertion.", "enum": ["carry", "review", "omit", "forbid"], "type": "string" };
+var schema37 = { "additionalProperties": false, "description": "A reviewed treatment of one source assertion, as a crosswalk document authors it. A mapping a Context describes is a `CrosswalkMapping`, which writes the same decision as text for a reader of the crosswalk's handbook.", "properties": { "authority": { "description": "Authority or reviewed source behind the mapping, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting this mapping decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Whether the value is carried, reviewed, omitted, or forbids translation." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for applying or reviewing this mapping.", "type": "string" }, "id": { "description": "Stable identifier for audit and review.", "type": "string" }, "marking": { "description": "This mapping's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it.", "type": "string" }, "reason": { "description": "Human-readable basis for the decision.", "type": "string" }, "source": { "$ref": "#/$defs/CrosswalkAssertionDoc", "description": "Source assertion matched by this mapping." }, "targets": { "description": "Target assertions. `carry` mappings emit these automatically; `review` mappings expose them only as proposals. `omit` and `forbid` mappings have no targets.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" } }, "required": ["id", "source", "disposition", "reason"], "type": "object" };
+var schema38 = { "description": "Decision a reviewed crosswalk makes for one source assertion.", "enum": ["carry", "review", "omit", "forbid"], "type": "string" };
 function validate23(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -492,7 +533,7 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func1.call(schema35.properties, key0)) {
+      if (!func1.call(schema37.properties, key0)) {
         const err4 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err4];
@@ -536,7 +577,7 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       if (!(data2 === "carry" || data2 === "review" || data2 === "omit" || data2 === "forbid")) {
-        const err8 = { instancePath: instancePath + "/disposition", schemaPath: "#/$defs/CrosswalkDisposition/enum", keyword: "enum", params: { allowedValues: schema36.enum }, message: "must be equal to one of the allowed values" };
+        const err8 = { instancePath: instancePath + "/disposition", schemaPath: "#/$defs/CrosswalkDisposition/enum", keyword: "enum", params: { allowedValues: schema38.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err8];
         } else {
@@ -810,8 +851,8 @@ function validate23(data, { instancePath = "", parentData, parentDataProperty, r
   return errors === 0;
 }
 validate23.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema50 = { "description": "Strategy for choosing one candidate from a reviewed cross-field decision.", "enum": ["first-match", "most-matches"], "type": "string" };
-var schema41 = { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" };
+var schema52 = { "description": "Strategy for choosing one candidate from a reviewed cross-field decision.", "enum": ["first-match", "most-matches"], "type": "string" };
+var schema43 = { "additionalProperties": false, "description": "A selection candidate as a crosswalk document authors it.", "properties": { "authority": { "description": "Authority behind the candidate decision, when one exists.", "type": "string" }, "citation": { "description": "Citation supporting the candidate decision.", "type": "string" }, "disposition": { "$ref": "#/$defs/CrosswalkDisposition", "description": "Treatment applied when this candidate is selected. Omitted, the candidate carries (`carry`)." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Operator guidance for the candidate decision.", "type": "string" }, "id": { "description": "Stable candidate identifier within its selection.", "type": "string" }, "mappings": { "description": "Per-assertion mappings activated when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkMappingDoc" }, "type": "array" }, "reason": { "description": "Human-readable basis for selecting and applying this candidate.", "type": "string" }, "score": { "description": "Assertions counted by a `most-matches` selection.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "sources": { "description": "Source assertions covered when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkAssertionDoc" }, "type": "array" }, "targets": { "description": "Targets emitted once when this candidate is selected.", "items": { "$ref": "#/$defs/CrosswalkTargetDoc" }, "type": "array" }, "when": { "$ref": "#/$defs/CrosswalkSelectionConditionDoc", "description": "Predicate used by a `first-match` selection; omission makes this the fallback." } }, "required": ["id", "reason"], "type": "object" };
 function validate28(data, { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -1188,7 +1229,7 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
       errors++;
     }
     for (const key0 in data) {
-      if (!func1.call(schema41.properties, key0)) {
+      if (!func1.call(schema43.properties, key0)) {
         const err2 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err2];
@@ -1232,7 +1273,7 @@ function validate26(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       if (!(data2 === "carry" || data2 === "review" || data2 === "omit" || data2 === "forbid")) {
-        const err6 = { instancePath: instancePath + "/disposition", schemaPath: "#/$defs/CrosswalkDisposition/enum", keyword: "enum", params: { allowedValues: schema36.enum }, message: "must be equal to one of the allowed values" };
+        const err6 = { instancePath: instancePath + "/disposition", schemaPath: "#/$defs/CrosswalkDisposition/enum", keyword: "enum", params: { allowedValues: schema38.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err6];
         } else {
@@ -1738,7 +1779,7 @@ function validate25(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
       if (!(data4 === "first-match" || data4 === "most-matches")) {
-        const err8 = { instancePath: instancePath + "/strategy", schemaPath: "#/$defs/CrosswalkSelectionStrategy/enum", keyword: "enum", params: { allowedValues: schema50.enum }, message: "must be equal to one of the allowed values" };
+        const err8 = { instancePath: instancePath + "/strategy", schemaPath: "#/$defs/CrosswalkSelectionStrategy/enum", keyword: "enum", params: { allowedValues: schema52.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err8];
         } else {
@@ -1989,7 +2030,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             if (data10.id !== void 0) {
               let data12 = data10.id;
               if (typeof data12 === "string") {
-                if (func3(data12) < 1) {
+                if (func2(data12) < 1) {
                   const err19 = { instancePath: instancePath + "/crosswalk/marking_scheme/id", schemaPath: "#/$defs/MarkingSchemeRefDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
                   if (vErrors === null) {
                     vErrors = [err19];
@@ -2097,7 +2138,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             if (data17.id !== void 0) {
               let data19 = data17.id;
               if (typeof data19 === "string") {
-                if (func3(data19) < 1) {
+                if (func2(data19) < 1) {
                   const err28 = { instancePath: instancePath + "/crosswalk/source_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
                   if (vErrors === null) {
                     vErrors = [err28];
@@ -2174,7 +2215,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             if (data21.id !== void 0) {
               let data23 = data21.id;
               if (typeof data23 === "string") {
-                if (func3(data23) < 1) {
+                if (func2(data23) < 1) {
                   const err35 = { instancePath: instancePath + "/crosswalk/target_scheme/id", schemaPath: "#/$defs/SchemeDependencyDoc/properties/id/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
                   if (vErrors === null) {
                     vErrors = [err35];

@@ -1,8 +1,8 @@
 import type { RouteDecl } from './types.js';
-import type { CtxVersionsResponseBody } from '../wire.js';
+import type { ContextVersions } from '../wire.js';
 
 /** GET /v1/ctx/:ctxId: list available versions for a single context id. */
-export const decl: RouteDecl<undefined, CtxVersionsResponseBody> = {
+export const decl: RouteDecl<undefined, ContextVersions> = {
     operationId: 'ctxVersions',
     method: 'GET',
     path: '/v1/ctx/:ctxId',
@@ -16,6 +16,6 @@ export const decl: RouteDecl<undefined, CtxVersionsResponseBody> = {
         { status: 500, ref: 'InternalError' },
     ],
     responseDescription: 'Available versions for the context',
-    responseSchema: { ref: 'CtxVersionsResponseBody' },
+    responseSchema: { ref: 'ContextVersions' },
     responseExample: { id: 'corp-default', versions: ['2.0.0'] }, // version-literal:external
 } as const;

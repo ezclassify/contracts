@@ -1,8 +1,8 @@
 import type { RouteDecl } from './types.js';
-import type { CtxListResponseBody } from '../wire.js';
+import type { ContextList } from '../wire.js';
 
 /** GET /v1/ctx: list the context ids this caller may use. */
-export const decl: RouteDecl<undefined, CtxListResponseBody> = {
+export const decl: RouteDecl<undefined, ContextList> = {
     operationId: 'ctxList',
     method: 'GET',
     path: '/v1/ctx',
@@ -15,6 +15,6 @@ export const decl: RouteDecl<undefined, CtxListResponseBody> = {
         { status: 500, ref: 'InternalError' },
     ],
     responseDescription: 'List of context ids',
-    responseSchema: { ref: 'CtxListResponseBody' },
+    responseSchema: { ref: 'ContextList' },
     responseExample: { contexts: ['corp-default', 'corp-restricted'] },
 } as const;

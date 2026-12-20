@@ -39,12 +39,28 @@ export interface AssertionReference {
     value?: string;
 }
 
-/** Evidence range in the exact accepted UTF-8 document bytes. */
-export interface ContentEvidenceSpan {
-    /** Zero-based inclusive byte offset. @asType integer */
+/**
+ * Half-open UTF-8 byte range in the exact string identified at the use site.
+ * Count without normalization. Both offsets must be Unicode scalar boundaries
+ * in ascending order within the source. Equal offsets denote an empty range.
+ */
+export interface TextSpan {
+    /**
+     * Zero-based inclusive byte offset.
+     * @asType integer
+     * @minimum 0
+     */
     start: number;
-    /** Zero-based exclusive byte offset. @asType integer */
+    /**
+     * Zero-based exclusive byte offset.
+     * @asType integer
+     * @minimum 0
+     */
     end: number;
+}
+
+/** Evidence in the submitted document. Encoding participates in its identity. */
+export interface ContentEvidenceSpan extends TextSpan {
     /** Frozen offset encoding for document evidence. */
     offsetEncoding: 'utf-8-bytes';
     /** Qualified rule that produced the evidence. */

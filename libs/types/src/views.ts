@@ -15,7 +15,6 @@ import type {
     EmbeddedMarkingStyle,
     ProcessingRole,
     ReferenceSurfaceLabel,
-    Rollup,
     SortType,
     TierComposition,
     ValueEncoding,
@@ -23,6 +22,7 @@ import type {
 } from './scheme';
 import type { SyntaxDoc } from './scheme-definition';
 import type { GuideDuration } from './guide';
+import type { RuleReference } from './provenance';
 
 /**
  * One section of a structural view: a labeled bucket of Handbook concepts or
@@ -44,7 +44,7 @@ export interface StructuralViewCategory {
  * Render-ready tree produced by buildSchemeView / buildGuideView(s). Same shape
  * for both, only the item type changes. Components render categories in
  * declared order, items inside, with an uncategorized fallback bucket.
- * `SchemeStructuralView` and `GuideStructuralView` are this shape for each
+ * `SchemeViewResponse` and `GuideViewResponse` are this shape for each
  * kind, declared on their own so each documents what it holds.
  */
 export interface StructuralView<Item> {
@@ -152,7 +152,7 @@ export interface RenderFormatLayout {
      * `RenderConfigDoc.surfaces` says which forms that reads. Recognition
      * reports the view it read the text as in `recognition.inputFormat`, the
      * same address. These entries describe views; a view's forms are not
-     * entries of their own, and `contextFormats` lists them by role.
+     * entries of their own, and `roleFormats` lists them by role.
      */
     id: string;
     /**
@@ -160,7 +160,7 @@ export interface RenderFormatLayout {
      * format's surface, or for a scheme with `render.surfaces`, the surface
      * this output writes.
      */
-    surface: string;
+    scope: string;
     /**
      * The view part of `id`, for a scheme that declares `render.surfaces`. It
      * holds the plain view id, not the percent-encoded form `id` carries. Not
@@ -347,18 +347,18 @@ export interface SchemeMetaView {
     defaultRenderFormat?: string;
     /**
      * Resolved default render-format ID for part markings (the `part` role).
-     * Taken from `contextFormats.part[0]`, falling back to
+     * Taken from `roleFormats.part[0]`, falling back to
      * `defaultRenderFormat`. Absent when the scheme has no parts.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
      * of the default scope's surface's default for a part, from that
-     * surface's `default`. It does not depend on `contextFormats`, which lists
+     * surface's `default`. It does not depend on `roleFormats`, which lists
      * the formats each role is read in and says nothing about output.
      */
     defaultPartRenderFormat?: string;
     /**
      * Resolved default render-format ID for whole-document markings (the
-     * `whole` role). Derived from `contextFormats.whole[0]`; falls back to
+     * `whole` role). Derived from `roleFormats.whole[0]`; falls back to
      * `defaultRenderFormat`.
      *
      * For a scheme that declares `render.surfaces`, the `surface/view` address
@@ -495,14 +495,12 @@ export interface SchemePublicView {
      */
     defaultRenderFormat?: string;
     /**
-     * Present only for a scheme that declares `render.surfaces`: the output
-     * address a part marking is written in by default, resolved as
+     * The default output for a part, absent without parts. Resolved as
      * {@link SchemeMetaView.defaultPartRenderFormat} describes.
      */
     defaultPartRenderFormat?: string;
     /**
-     * Present only for a scheme that declares `render.surfaces`: the output
-     * address a whole marking is written in by default, resolved as
+     * The default output for a whole. Resolved as
      * {@link SchemeMetaView.defaultWholeRenderFormat} describes.
      */
     defaultWholeRenderFormat?: string;
@@ -538,7 +536,7 @@ export interface SchemePublicView {
      * case formats and `also_read_in` in that order, surfaces and views in
      * declared order and each format once.
      */
-    contextFormats?: {
+    roleFormats?: {
         /** Format ids a whole marking is read in. */
         whole: string[];
         /** Format ids a part marking is read in. */
@@ -581,10 +579,8 @@ export interface CategoryView {
     required?: boolean;
     /** Whether only one concept can be selected in this category. */
     single?: boolean;
-    /** Rollup operator used when aggregating multiple markings. */
-    rollup: Rollup;
-    /** Sort order for concepts within this category. */
-    sort?: SortType | SortType[];
+    /** Sort keys for this category, in priority order. */
+    sort?: SortType[];
     /** Concept positions used only by this category's position sort. */
     positionOverrides?: CategoryPositionOverrides;
     /** Scope IDs this category is visible in. */
@@ -695,6 +691,14 @@ export interface ConceptView {
     };
 }
 
+/** A related guide rule with its display name and qualified identity. */
+export interface GuideRuleLink {
+    /** Rule identified in the same guide. */
+    rule: RuleReference;
+    /** Resolved display name. */
+    name: string;
+}
+
 /**
  * Item row rendered by the Guidebook / GuideChecklist (one per rule in a
  * guide).
@@ -722,23 +726,10 @@ export interface GuideRuleView {
      * getMatcher.
      */
     matcherLabels: string[];
-    /** Rule ids this compound rule references. */
-    dependsOn: string[];
-    /**
-     * Resolved display names for each id in `dependsOn`, index-aligned, so a
-     * "depends on" line reads the rule's name rather than its raw id.
-     * `dependsOn` stays as the machine keys.
-     */
-    dependsOnNames: string[];
-    /** Rule ids this compound rule overrides when it fires. */
-    overrides: string[];
-    /**
-     * Resolved display names for each id in `overrides`, index-aligned, so the
-     * Guidebook "Overrides:" line reads rule names rather than raw ids,
-     * matching the sibling "When:" line which already resolves display.
-     * `overrides` stays as the machine keys.
-     */
-    overrideNames: string[];
+    /** Rules this compound rule references, in display order. */
+    dependsOn: GuideRuleLink[];
+    /** Rules this compound rule overrides when it fires. */
+    overrides: GuideRuleLink[];
     /** Optional rationale text from the rule definition. */
     rationale?: string;
     /** How long the rule's outcome lasts, as the guide states it. */
@@ -783,7 +774,7 @@ export interface GuideMetaView {
  * Render-ready Handbook tree for a scheme: its concepts grouped under the
  * scheme's categories.
  */
-export interface SchemeStructuralView {
+export interface SchemeViewResponse {
     /** The scheme id. */
     id: string;
     /** The scheme's display name. */
@@ -821,7 +812,7 @@ export interface SchemeStructuralView {
  * Render-ready Guidebook tree for a guide: its rules grouped under the guide's
  * categories, with every compound rule in one `_compound` category at the end.
  */
-export interface GuideStructuralView {
+export interface GuideViewResponse {
     /** The guide id. */
     id: string;
     /** The guide's display name. */
