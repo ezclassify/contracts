@@ -240,8 +240,9 @@ export interface ConditionDoc extends Documented {
     /**
      * Which assertion set to evaluate: 'self' (default), 'whole' (the whole
      * a part is read with; needs the scheme's part block), or 'contributors'
-     * (every set that fed an aggregate; the condition holds only when all of
-     * them satisfy it).
+     * (each input to an aggregate or each part supplied with a whole).
+     * A condition on contributors requires at least one contributor and
+     * must hold for each of them.
      */
     target?: RuleConditionTarget;
 }

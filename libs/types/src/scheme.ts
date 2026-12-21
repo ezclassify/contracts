@@ -33,12 +33,10 @@ export type WarningKind = 'deprecation' | 'rule' | 'notice';
  * the part the `whole-unverified` notice. A part's stand-in for its whole's
  * values is not left open this way: without a verified whole it is a
  * `stand-in-requires-whole` error. See `MarkingDocument.whole`.
- * - `'contributors'`: each contributing assertion set that went into an
- * aggregate, evaluated separately. The condition holds only when EVERY
- * contributor satisfies it, and it is never satisfied outside aggregation,
- * where there are no contributors to inspect. Use it to describe what must be
- * true of every part of a document, which the merged set can no longer answer
- * once the parts have been collapsed into one.
+ * - `'contributors'` evaluates each input to an aggregate or each part
+ * supplied with a document's whole separately. A condition on a category
+ * must hold for every contributor. A block can specify `any`, `all` or
+ * `none`. Without contributors, neither a condition nor a block holds.
  */
 export type RuleConditionTarget = 'self' | 'whole' | 'contributors';
 
