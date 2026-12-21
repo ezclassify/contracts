@@ -365,8 +365,6 @@ expectTypeOf<AccessRuleDescription>().toEqualTypeOf<{
     scheme: ArtifactReference;
     name: string;
     description?: string;
-    requirementText: string;
-    whenText?: string;
     attributesNeeded: string[];
     dependsOn: RuleReference[];
     overrides: RuleReference[];
@@ -379,7 +377,6 @@ expectTypeOf<AccessRequirementsDescription>().toEqualTypeOf<{
     scheme: ArtifactReference;
     appliedRules: RuleReference[];
     rules: AccessRuleDescription[];
-    combinedRequirementText: string;
     combinedAttributesNeeded: string[];
 }>();
 

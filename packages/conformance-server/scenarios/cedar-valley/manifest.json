@@ -9,7 +9,7 @@
         "operationsCovered": 26
     },
     "generation": {
-        "contentDigest": "sha256:213760b0c0c9ce46836cfaecf32fb70c9d9ea5b411d091ebb17de33d9e5d33cc",
+        "contentDigest": "sha256:fab3dd956f4400358f1500f1c0c804e1e5234c3aa53e26a783e5be8ed8bf2937",
         "generator": "ezclassify-integration-scenario-recorder",
         "generatorDigest": "sha256:2b8e2f9e470b470e09a10566b84c9d0929492b69c361474c05413c40066f4da4"
     },
@@ -27,9 +27,9 @@
         "engineVersion": "1.0.0-dev.30"
     },
     "spec": {
-        "digest": "sha256:d56b21dbc83ac15aded2294fb35eef106ac99d613829ea0844fdd669d64fd1c8",
+        "digest": "sha256:a028f72d2a786b01c1d58280e1cb0b4ecaccefb5f22e590915e6428697ad2858",
         "infoVersion": "1.0.0-dev.30",
         "package": "@ezclassify/openapi",
-        "validationJsonDigest": "sha256:aae3e84252e7e64f4d5d5c9ce7c6eb076287bba494f1b8730c5b48be858b6daf"
+        "validationJsonDigest": "sha256:f5df2df75b611f97268ad5bda21ac4be66ad424e6840b708691d2397036e6cb4"
     }
 }

@@ -6,6 +6,9 @@
             "AccessBlock": {
                 "additionalProperties": false,
                 "properties": {
+                    "description": {
+                        "type": "string"
+                    },
                     "documentation": {
                         "type": "string"
                     },
@@ -280,6 +283,9 @@
                     "deny_reason": {
                         "type": "string"
                     },
+                    "description": {
+                        "type": "string"
+                    },
                     "documentation": {
                         "type": "string"
                     },
@@ -487,6 +493,9 @@
                             "$ref": "#/definitions/ContextCrosswalkRef"
                         },
                         "type": "array"
+                    },
+                    "description": {
+                        "type": "string"
                     },
                     "documentation": {
                         "type": "string"
@@ -950,6 +959,9 @@
                     "citation": {
                         "type": "string"
                     },
+                    "description": {
+                        "type": "string"
+                    },
                     "documentation": {
                         "type": "string"
                     },
@@ -1065,6 +1077,9 @@
             "guide_category": {
                 "additionalProperties": false,
                 "properties": {
+                    "description": {
+                        "type": "string"
+                    },
                     "documentation": {
                         "type": "string"
                     },
@@ -1451,6 +1466,9 @@
                     "category": {
                         "type": "string"
                     },
+                    "description": {
+                        "type": "string"
+                    },
                     "documentation": {
                         "type": "string"
                     },
@@ -1776,6 +1794,9 @@
                         "type": "string"
                     },
                     "contact": {
+                        "type": "string"
+                    },
+                    "description": {
                         "type": "string"
                     },
                     "documentation": {
@@ -3513,6 +3534,9 @@
                     "correction": {
                         "type": "string"
                     },
+                    "description": {
+                        "type": "string"
+                    },
                     "documentation": {
                         "type": "string"
                     },
@@ -4346,6 +4370,9 @@
                         "type": "string"
                     },
                     "definition": {
+                        "type": "string"
+                    },
+                    "description": {
                         "type": "string"
                     },
                     "documentation": {
@@ -5640,6 +5667,9 @@
                         "minItems": 1,
                         "type": "array"
                     },
+                    "description": {
+                        "type": "string"
+                    },
                     "documentation": {
                         "type": "string"
                     },
@@ -5863,6 +5893,9 @@
             },
             "composition": {
                 "$ref": "#/definitions/TestComposition"
+            },
+            "description": {
+                "type": "string"
             },
             "documentation": {
                 "type": "string"

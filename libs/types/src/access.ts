@@ -89,11 +89,9 @@ export interface ConceptModernization {
 }
 
 /**
- * Human-readable description of a single access rule.
- *
- * Returned by `AccessEngineAdapter.describeAllAccessRules`. Tooling (LLM agents,
- * UI tooltips) can render `requirementText` directly or walk `attributesNeeded`
- * to know which `userAttributes` values a caller has to provide.
+ * Public information about an access rule. Show the name and any explanation
+ * the policy author supplied. Use `attributesNeeded` to collect inputs for
+ * an access check.
  */
 export interface AccessRuleDescription {
     /** Qualified rule being described. */
@@ -104,12 +102,8 @@ export interface AccessRuleDescription {
     scheme: ArtifactReference;
     /** Human-readable rule name. */
     name: string;
-    /** Optional policy-authored description. */
+    /** Public explanation supplied by the policy author. */
     description?: string;
-    /** Human-readable requirement expression. */
-    requirementText: string;
-    /** Human-readable activation expression. */
-    whenText?: string;
     /** Subject or environment paths required to evaluate the rule. */
     attributesNeeded: string[];
     /** Qualified rules this rule depends on. */
@@ -142,8 +136,6 @@ export interface AccessRequirementsDescription {
     appliedRules: RuleReference[];
     /** Per-rule immutable-policy descriptions. */
     rules: AccessRuleDescription[];
-    /** Combined human-readable requirement expression. */
-    combinedRequirementText: string;
     /** Union of subject and environment paths needed to evaluate the target. */
     combinedAttributesNeeded: string[];
 }

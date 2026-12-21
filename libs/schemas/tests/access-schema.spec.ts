@@ -453,11 +453,14 @@ describe('access-schema exports: sub-schema structure', () => {
         const rule = {
             id: 'r2',
             name: 'Classification level',
+            description: 'Your clearance must cover the report’s level.',
+            documentation: 'The source directory supplies the clearance.',
             attribute: 'clearance.level',
             category: 'classification',
             strategy: 'gte',
         };
         expect(validateRule(rule)).toBe(true);
+        expect(validateRule({ ...rule, description: 42 })).toBe(false);
         // Negative controls: a rule without its id, a rule with an unknown
         // key, and a list of rules are each refused.
         expect(validateRule({ name: 'Classification level' })).toBe(false);
