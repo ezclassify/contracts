@@ -186,6 +186,8 @@ export interface AccessRuleDoc extends Documented {
     id: string;
     /** Human-readable name for this rule, shown in access decision output. */
     name: string;
+    /** Public explanation for readers. Keep author notes in `documentation`. */
+    description?: string;
     /**
      * This rule's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,

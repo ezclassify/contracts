@@ -16,11 +16,8 @@ import { fileURLToPath } from 'url';
  * loosened enum: fails CI until someone deliberately regenerates the golden in
  * the same commit.
  *
- * The projection strips documentation fields so prose edits never trip the gate
- * (same philosophy as the engine's comment-stripped source-interface freeze):
- * `description` / `summary` / `example` / `examples` are documentation, not
- * contract. Everything else (properties, required-ness, enums, formats) is
- * frozen byte-for-byte in canonical key order.
+ * Ignore schema annotations so prose edits leave the projection unchanged.
+ * A field named `description` in a document is part of its public shape.
  *
  * To accept a reviewed contract change: UPDATE_WIRE_CONTRACT=1 npx vitest run
  * tests/wire-contract-freeze.spec.ts (run from libs/schemas) then commit the
@@ -38,18 +35,24 @@ const fixturesDir = path.join(packageRoot, 'tests', 'fixtures');
 
 const DOC_KEYS = new Set(['description', 'summary', 'example', 'examples']);
 
-/**
- * Strip documentation keys recursively and sort object keys so the projection
- * is stable regardless of generator emit order. Arrays keep their order:
- * `required` lists and enum member order are contract.
- */
-function project(value: unknown): unknown {
-    if (Array.isArray(value)) return value.map(project);
+const SCHEMA_MAPS = new Set([
+    'properties',
+    'patternProperties',
+    'definitions',
+    '$defs',
+    'dependentSchemas',
+]);
+
+function project(value: unknown, isSchemaMap = false): unknown {
+    if (Array.isArray(value)) return value.map((item) => project(item));
     if (value !== null && typeof value === 'object') {
         const out: Record<string, unknown> = {};
         for (const key of Object.keys(value as object).sort()) {
-            if (DOC_KEYS.has(key)) continue;
-            out[key] = project((value as Record<string, unknown>)[key]);
+            if (!isSchemaMap && DOC_KEYS.has(key)) continue;
+            out[key] = project(
+                (value as Record<string, unknown>)[key],
+                !isSchemaMap && SCHEMA_MAPS.has(key),
+            );
         }
         return out;
     }
@@ -88,6 +91,13 @@ function checkAgainstGolden(name: string, current: unknown): void {
 }
 
 describe('document JSON-schema freeze (scheme / guide / access / crosswalk / context / test suite)', () => {
+    it('keeps document fields that share a name with a schema annotation', () => {
+        const field = { type: 'string', description: 'Public guidance' };
+        expect(project({ description: 'A rule', properties: { description: field } })).toEqual({
+            properties: { description: { type: 'string' } },
+        });
+    });
+
     it('the full document-schema set matches the reviewed golden', () => {
         const current = loadDocumentSchemasProjection();
         // The set itself is contract: a definition schema appearing or

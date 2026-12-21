@@ -715,8 +715,6 @@ export interface GuideRuleView {
      * listed in order when it has none. Empty when the outcome carries neither.
      */
     outcomeText: string;
-    /** The rule's `when` condition in words. Set only on a computed rule. */
-    whenText?: string;
     /** True when the rule has a `when` condition and is activated by it. */
     isComputed: boolean;
     /**

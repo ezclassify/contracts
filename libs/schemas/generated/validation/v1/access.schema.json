@@ -269,6 +269,10 @@
                     "description": "The reason given when this rule denies access. `{variable}` names a value the decision fills in.",
                     "type": "string"
                 },
+                "description": {
+                    "description": "Public explanation for readers. Keep author notes in `documentation`.",
+                    "type": "string"
+                },
                 "documentation": {
                     "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
                     "type": "string"
