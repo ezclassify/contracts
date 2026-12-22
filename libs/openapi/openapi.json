@@ -4408,6 +4408,18 @@
             "type": "string",
             "description": "The concept's display name."
           },
+          "marking": {
+            "type": "string",
+            "description": "Authored part marking for the concept entry, for reference display."
+          },
+          "viewsMarking": {
+            "type": "string",
+            "description": "Part marking for view values. When absent, display the concept marking."
+          },
+          "membersMarking": {
+            "type": "string",
+            "description": "Part marking for membership. When absent, display the concept marking."
+          },
           "definition": {
             "type": "string",
             "description": "What the concept means, as the scheme defines it."
@@ -4604,6 +4616,18 @@
           "name": {
             "type": "string",
             "description": "Human-readable display name."
+          },
+          "marking": {
+            "type": "string",
+            "description": "Authored part marking for the concept entry, for reference display."
+          },
+          "viewsMarking": {
+            "type": "string",
+            "description": "Part marking for view values. When absent, display the concept marking."
+          },
+          "membersMarking": {
+            "type": "string",
+            "description": "Part marking for membership. When absent, display the concept marking."
           },
           "views": {
             "type": "object",
@@ -9137,7 +9161,7 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "The value a notice is registered under, keyed by view name, e.g. `{ ism: 'RD' }`.\n\nStructurally the same map as `ViewLabels` and deliberately not the same type. A view label is how a view spells something for a reader; this is the token a view's own vocabulary files the notice under, and one is never substitutable for the other."
+        "description": "The value a notice is registered under, keyed by view name, e.g. `{ xml: 'N1' }`.\n\nStructurally the same map as `ViewLabels` and deliberately not the same type. A view label is how a view spells something for a reader; this is the token a view's own vocabulary files the notice under, and one is never substitutable for the other."
       },
       "PresetSuggestion": {
         "type": "object",

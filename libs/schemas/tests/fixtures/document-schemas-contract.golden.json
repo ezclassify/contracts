@@ -2551,6 +2551,9 @@
                         },
                         "type": "array"
                     },
+                    "members_marking": {
+                        "type": "string"
+                    },
                     "metadata": {
                         "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E"
                     },
@@ -2610,6 +2613,9 @@
                                 "type": "object"
                             }
                         ]
+                    },
+                    "views_marking": {
+                        "type": "string"
                     }
                 },
                 "required": [

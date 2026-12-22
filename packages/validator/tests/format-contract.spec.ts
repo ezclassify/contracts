@@ -381,7 +381,7 @@ describe('compile-only plan walker', () => {
 
     it('frames an alternatives field with its own prefix', () => {
         // The prefix belongs to the field, not to the options: the line says
-        // `Declassify On: ` whichever instruction is written after it.
+        // `Review On: ` whichever instruction is written after it.
         const plan = compilePlan(load('design', 'block-alternatives.yaml'));
         expect(
             plan.diagnostics.filter(
@@ -390,7 +390,7 @@ describe('compile-only plan walker', () => {
         ).toEqual([]);
         const field = plan.formats[0].root.children[3];
         expect(field.kind).toBe('affix');
-        expect(field.prefix).toEqual([{ text: 'Declassify On: ' }]);
+        expect(field.prefix).toEqual([{ text: 'Review On: ' }]);
         expect(field.node.kind).toBe('alternatives');
     });
 
@@ -414,9 +414,9 @@ describe('compile-only plan walker', () => {
                     : [child.kind, child.attribute],
         );
         expect(named).toEqual([
-            ['binding', 'declassDate'],
-            ['binding', 'declassEvent'],
-            ['conditional', 'declassDate'],
+            ['binding', 'reviewDate'],
+            ['binding', 'reviewEvent'],
+            ['conditional', 'reviewDate'],
         ]);
     });
 
@@ -1183,32 +1183,32 @@ describe('compile-only plan walker', () => {
         it('the attribute pair stops being provable once its category is not the bound one', () => {
             const document = load('design', 'xml-attributes.yaml');
             expect(errorIds(document)).toEqual([]);
-            // Put DECLASS_DATE in a second category and bind the field to that
-            // one instead. The concepts still share `declass`, but the field no
+            // Put REVIEW_DATE in a second category and bind the field to that
+            // one instead. The concepts still share `review`, but the field no
             // longer writes it, so the reading this format produces is not the
             // one the cardinality constrains.
             const concepts = (document.scheme.data as any).concepts;
-            concepts[0].categories = ['declass', 'declass_date'];
+            concepts[0].categories = ['review', 'review_date'];
             (document.scheme.render as any).formats[0].fields[0].category =
-                'declass_date';
+                'review_date';
             expect(errorIds(document)).toContain('plan/duplicate-attribute');
         });
 
         it('a predicate concept in two categories is no longer bounded by one cardinality', () => {
-            // The `when` side of the proof. DECLASS_EVENT is a member of one
+            // The `when` side of the proof. REVIEW_EVENT is a member of one
             // single-valued category, so asserting it rules out the other
             // writer's concept. Give it a second category and it can be
             // asserted there instead, with both fields active.
             const document = load('design', 'xml-attributes.yaml');
             expect(errorIds(document)).toEqual([]);
             const concepts = (document.scheme.data as any).concepts;
-            concepts[1].categories = ['declass', 'declass_date'];
+            concepts[1].categories = ['review', 'review_date'];
             // The field that writes it now has to name its category too, so
             // pin that down and keep the attribute question the only one left.
             (document.scheme.render as any).formats[0].fields[1].category =
-                'declass';
+                'review';
             (document.scheme.render as any).formats[1].fields[1].category =
-                'declass';
+                'review';
             expect(errorIds(document)).toEqual([
                 'plan/duplicate-attribute',
                 'plan/duplicate-attribute',
@@ -1218,8 +1218,8 @@ describe('compile-only plan walker', () => {
         it('a concept in two categories has to say which one the field binds', () => {
             const document = load('design', 'xml-attributes.yaml');
             (document.scheme.data as any).concepts[1].categories = [
-                'declass',
-                'declass_date',
+                'review',
+                'review_date',
             ];
             expect(errorIds(document)).toContain('plan/unresolved-reference');
         });
@@ -1332,10 +1332,10 @@ describe('compile-only plan walker', () => {
             delete concepts[4].text_input.encoding;
             // One category now holds the free-text date and a fixed word.
             concepts.push({
-                id: 'DECLASS_RETIRED',
+                id: 'REVIEW_RETIRED',
                 name: 'Retired instruction',
-                views: { default: 'OADR' },
-                categories: ['declass'],
+                views: { default: 'RETIRED' },
+                categories: ['review'],
             });
             const collisions = compilePlan(document).diagnostics.filter(
                 (one: Diagnostic) =>
@@ -1370,8 +1370,8 @@ describe('compile-only plan walker', () => {
                 {
                     name: 'DelevelCode instruction',
                     alternatives: [
-                        { attribute: 'declassDate', concept: 'DECLASS_DATE' },
-                        { attribute: 'declassDate', concept: 'DECLASS_EVENT' },
+                        { attribute: 'reviewDate', concept: 'REVIEW_DATE' },
+                        { attribute: 'reviewDate', concept: 'REVIEW_EVENT' },
                     ],
                 },
             ];
@@ -1382,8 +1382,8 @@ describe('compile-only plan walker', () => {
             const document = load('design', 'xml-attributes.yaml');
             const format = (document.scheme.render as any).formats[0];
             format.fields = [
-                { attribute: 'declassDate', concept: 'DECLASS_DATE' },
-                { attribute: 'declassDate', concept: 'DECLASS_EVENT_DATE' },
+                { attribute: 'reviewDate', concept: 'REVIEW_DATE' },
+                { attribute: 'reviewDate', concept: 'REVIEW_EVENT_DATE' },
             ];
             expect(diagnosticIds(document)).toContain(
                 'plan/duplicate-attribute',

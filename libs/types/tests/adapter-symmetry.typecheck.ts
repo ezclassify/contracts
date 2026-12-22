@@ -136,12 +136,12 @@ async function pickAMarking(engine: SchemeEngineAdapter): Promise<string> {
     await engine.loadLayer('demo-layer');
 
     await engine.suggest('', {
-        filter: 'sec',
+        filter: 'hig',
         includeGated: true,
         signal: abort,
     });
 
-    const processed = await engine.process('SECRET', { signal: abort });
+    const processed = await engine.process('HIGH', { signal: abort });
     const facets = await engine.suggestForCategories(
         processed.assertions,
         ['classification'],
@@ -149,16 +149,16 @@ async function pickAMarking(engine: SchemeEngineAdapter): Promise<string> {
     );
     void facets;
 
-    await engine.validate('SECRET', { signal: abort });
-    await engine.aggregate(['SECRET', 'OFFICIAL'], { signal: abort });
+    await engine.validate('HIGH', { signal: abort });
+    await engine.aggregate(['HIGH', 'LOW'], { signal: abort });
     await engine.aggregateAssertions([processed.assertions], { signal: abort });
-    await engine.checkCoverage('SECRET', ['OFFICIAL'], { signal: abort });
+    await engine.checkCoverage('HIGH', ['LOW'], { signal: abort });
     await engine.render(processed.assertions, 'banner', undefined, {
         preservation: 'full',
         signal: abort,
     });
     await engine.scan('body text', { signal: abort });
-    await engine.diff('SECRET', 'OFFICIAL', { signal: abort });
+    await engine.diff('HIGH', 'LOW', { signal: abort });
     await engine.buildSchemeView();
 
     return processed.rendered;
@@ -284,12 +284,12 @@ expectTypeOf(remoteContext.decide(decision)).toEqualTypeOf<
     Promise<DocumentOperationResult<DocumentDecisionResult>>
 >();
 expectTypeOf(
-    context.translate({ crosswalkId: 'x', marking: 'SECRET' }),
+    context.translate({ crosswalkId: 'x', marking: 'HIGH' }),
 ).toEqualTypeOf<
     MaybePromise<ContextOperationResult<CrosswalkTranslationResult>>
 >();
 expectTypeOf(
-    remoteContext.translate({ crosswalkId: 'x', marking: 'SECRET' }),
+    remoteContext.translate({ crosswalkId: 'x', marking: 'HIGH' }),
 ).toEqualTypeOf<Promise<ContextOperationResult<CrosswalkTranslationResult>>>();
 
 // Crosswalks are described the way schemes are: bare descriptors, no

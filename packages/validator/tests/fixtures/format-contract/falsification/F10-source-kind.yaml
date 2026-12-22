@@ -47,4 +47,4 @@ scheme:
         view: default
         fields:
           - category: derivative_source_type
-            prefix: 'Derived From: '
+            prefix: 'Source: '

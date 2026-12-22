@@ -31,4 +31,4 @@ scheme:
         separator: "\n"
         fields:
           - category: source
-            prefix: 'Derived From: '
+            prefix: 'Source: '

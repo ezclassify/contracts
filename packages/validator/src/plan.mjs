@@ -2256,8 +2256,7 @@ class PlanBuilder {
         this.emptyOf.set(node, condition);
         node.canBeEmpty = condition.length > 0;
         // The field's own prefix and suffix frame whichever option is active.
-        // They belong to the field, not to the options: `Declassify On: ` is
-        // written once whether the line carries an instruction or a code.
+        // A line begins with `Review On: ` whether it carries a date or a code.
         const wrapped = this.affix(node, field, path, context);
         this.emptyOf.set(wrapped, condition);
         wrapped.canBeEmpty = node.canBeEmpty;

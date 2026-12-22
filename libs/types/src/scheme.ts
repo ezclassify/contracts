@@ -848,7 +848,7 @@ export interface ConceptNotice {
 
 /**
  * The value a notice is registered under, keyed by view name, e.g.
- * `{ ism: 'RD' }`.
+ * `{ xml: 'N1' }`.
  *
  * Structurally the same map as `ViewLabels` and deliberately not the same
  * type. A view label is how a view spells something for a reader; this is the
@@ -896,7 +896,7 @@ export interface Notice {
 }
 
 /**
- * Display labels keyed by view name, e.g. `{ default: 'SECRET', short: 'S' }`.
+ * Display labels keyed by view name, e.g. `{ default: 'MEDIUM', short: 'M' }`.
  *
  * Concepts and categories carry the identical shape, so they share one type
  * rather than each declaring a parallel map. Two structurally identical
@@ -2118,6 +2118,12 @@ export interface ConceptDescription {
     categoryId: string;
     /** The concept's display name. */
     name: string;
+    /** Authored part marking for the concept entry, for reference display. */
+    marking?: string;
+    /** Part marking for view values. When absent, display the concept marking. */
+    viewsMarking?: string;
+    /** Part marking for membership. When absent, display the concept marking. */
+    membersMarking?: string;
     /** What the concept means, as the scheme defines it. */
     definition?: string;
     /** How to apply the concept, as the scheme advises. */

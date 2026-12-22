@@ -8,21 +8,21 @@ scheme:
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
   requirements:
-    - id: declass-required
-      all_of: [declass]
+    - id: review-required
+      all_of: [review]
   data:
     categories:
-      - id: declass
-        label: Declassification instruction
+      - id: review
+        label: Review instruction
         rollup: first
         single: true
     concepts:
-      - id: DECLASS_DATE
+      - id: REVIEW_DATE
         name: Specific date
         views: { default: '{value}', portion: '{value}', structured: '{value}' }
-        categories: [declass]
+        categories: [review]
         text_input:
-          label: Declassification date
+          label: Review date
           required: true
           encoding:
             type: calendar-date
@@ -40,5 +40,5 @@ scheme:
         mode: block
         view: default
         fields:
-          - category: declass
-            prefix: 'Declassify On: '
+          - category: review
+            prefix: 'Review On: '

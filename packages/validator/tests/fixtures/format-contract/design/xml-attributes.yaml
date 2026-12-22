@@ -3,7 +3,7 @@ scheme:
   version: 1.0.0
   name: 'format fixture: XML attributes'
   documentation: >-
-    The declassDate attribute holds either the declassification date or the date
+    The reviewDate attribute holds either the review date or the date
     associated with an event. Only one can apply to a marking.
   default_scope: marking
   scopes:
@@ -11,35 +11,35 @@ scheme:
       label: Marking
   data:
     categories:
-      - id: declass
-        label: Declassification instruction
+      - id: review
+        label: Review instruction
         rollup: first
         single: true
-      - id: declass_date
+      - id: review_date
         label: Companion date
         rollup: first
         single: true
     concepts:
-      - id: DECLASS_DATE
+      - id: REVIEW_DATE
         name: Specific date
         views: { default: '{value}', structured: '{value}' }
-        categories: [declass]
+        categories: [review]
         text_input:
           label: Date
           encoding:
             type: calendar-date
             canonical: 'YYYY-MM-DD'
             accepts: ['YYYY-MM-DD']
-      - id: DECLASS_EVENT
+      - id: REVIEW_EVENT
         name: Event
         views: { default: '{value}', structured: '{value}' }
-        categories: [declass]
+        categories: [review]
         text_input:
           label: Event
-      - id: DECLASS_EVENT_DATE
+      - id: REVIEW_EVENT_DATE
         name: Companion date
         views: { default: '{value}', structured: '{value}' }
-        categories: [declass_date]
+        categories: [review_date]
         text_input:
           label: Companion date
           encoding:
@@ -47,12 +47,12 @@ scheme:
             canonical: 'YYYY-MM-DD'
             accepts: ['YYYY-MM-DD']
   rules:
-    - id: declass-event-requires-date
+    - id: review-event-requires-date
       name: Structured event instructions include a companion date
-      when: DECLASS_EVENT
+      when: REVIEW_EVENT
       action: require
-      target: DECLASS_EVENT_DATE
-      category: declass_date
+      target: REVIEW_EVENT_DATE
+      category: review_date
       message: Provide the companion date to export this event instruction.
   render:
     default: structured
@@ -64,13 +64,13 @@ scheme:
         syntax:
           type: xml-attributes
         fields:
-          - attribute: declassDate
-            concept: DECLASS_DATE
-          - attribute: declassEvent
-            concept: DECLASS_EVENT
-          - attribute: declassDate
-            concept: DECLASS_EVENT_DATE
-            when: DECLASS_EVENT
+          - attribute: reviewDate
+            concept: REVIEW_DATE
+          - attribute: reviewEvent
+            concept: REVIEW_EVENT
+          - attribute: reviewDate
+            concept: REVIEW_EVENT_DATE
+            when: REVIEW_EVENT
 
       - id: structured_namespaced
         surface: marking
@@ -82,10 +82,10 @@ scheme:
             prefix: ex
             uri: https://example.invalid/marking/v1
         fields:
-          - attribute: declassDate
-            concept: DECLASS_DATE
-          - attribute: declassEvent
-            concept: DECLASS_EVENT
-          - attribute: declassDate
-            concept: DECLASS_EVENT_DATE
-            when: DECLASS_EVENT
+          - attribute: reviewDate
+            concept: REVIEW_DATE
+          - attribute: reviewEvent
+            concept: REVIEW_EVENT
+          - attribute: reviewDate
+            concept: REVIEW_EVENT_DATE
+            when: REVIEW_EVENT

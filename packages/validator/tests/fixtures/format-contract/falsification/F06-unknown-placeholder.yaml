@@ -7,21 +7,21 @@ scheme:
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
   requirements:
-    - id: declass-required
-      all_of: [declass]
+    - id: review-required
+      all_of: [review]
   data:
     categories:
-      - id: declass
-        label: Declassification instruction
+      - id: review
+        label: Review instruction
         rollup: first
         single: true
     concepts:
-      - id: DECLASS_DATE
+      - id: REVIEW_DATE
         name: Specific date
         views:
           default: '{value}'
           hyphenated: '{year}-{month}-{day}'
-        categories: [declass]
+        categories: [review]
         text_input: { label: Date, required: true }
   render:
     default: hyphenated
@@ -31,5 +31,5 @@ scheme:
         mode: block
         view: hyphenated
         fields:
-          - category: declass
-            prefix: 'Declassify On: '
+          - category: review
+            prefix: 'Review On: '

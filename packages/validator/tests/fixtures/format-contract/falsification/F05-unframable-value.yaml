@@ -38,7 +38,7 @@ scheme:
           type: text
         fields:
           - category: source
-            prefix: 'Derived From: '
+            prefix: 'Source: '
           - category: reason
             prefix: 'Reason: '
             separator: ', '
