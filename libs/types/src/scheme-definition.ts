@@ -436,7 +436,7 @@ export interface SchemeRuleDoc extends Documented {
     explanation?: string;
     /**
      * Where in the governing document this rule was read from. Free text, e.g.
-     * `32 CFR 2002.20(b)(1)`.
+     * `Example Guide, p. 12`.
      *
      * Provenance only: nothing parses it, matches on it, or renders it.
      * Distinct from `explanation` (what the rule does) and `message` (what a
@@ -510,7 +510,7 @@ export interface ConceptNoticeDoc extends Documented {
     condition?: string;
     /**
      * The value this notice is registered under in a view's own notice
-     * vocabulary, keyed by view name, e.g. `{ ism: 'RD' }`.
+     * vocabulary, keyed by view name, e.g. `{ xml: 'N1' }`.
      *
      * Only for a view that has such a vocabulary. A view with no entry here
      * carries the notice unregistered, which is what a view says when its
@@ -663,12 +663,15 @@ export interface ConceptDoc extends Documented {
     /** Human-readable display name. */
     name: string;
     /**
-     * This concept's part marking, written in the scheme the document's
-     * `marking_scheme` names. Text, never interpreted: no engine parses it,
-     * checks it, acts on it, or reports it. Only when the marking scheme
-     * declares a part block.
+     * Part marking for the concept entry in the document's marking scheme.
+     * Reference displays use it for views and members without a more specific
+     * marking. Record requirements belong in scheme rules.
      */
     marking?: string;
+    /** Part marking for the view values, separate from their literal spellings. */
+    views_marking?: string;
+    /** Part marking for the group's membership, separate from its member ids. */
+    members_marking?: string;
     /**
      * Display representations keyed by view name; must include 'default'. A
      * plain string expands to all view keys.
@@ -730,8 +733,8 @@ export interface ConceptDoc extends Documented {
     guidance?: string;
     /**
      * Where in the governing document this concept was read from. Free text,
-     * e.g. `NARA CUI Registry, General Privacy, retrieved 2026-07-25` or `32
-     * CFR 2002.20(b)(1)`.
+     * e.g. `Example Policy Guide, Retention, retrieved 2026-07-25` or
+     * `Example Guide, rule 2.1`.
      *
      * Provenance only: nothing parses it, matches on it, or renders it.
      * Distinct from `definition` (what the concept means) and `guidance` (what
@@ -1294,8 +1297,8 @@ export interface FieldCommonDoc extends Documented {
      * Spellings of this field's prefix that are read and never written.
      *
      * A format writes one spelling of a line and documents in the wild carry
-     * more than one. A block whose classifier line opens `Classified By: ` also
-     * arrives spelled out for a derivative classifier, and a reader that
+     * more than one. A block whose reviewer line opens `Reviewed By: ` can also
+     * arrive with the longer prefix `First Reviewed By: `. A reader that
      * accounts for every character refuses that spelling unless the format
      * names it. Two `alternatives` that can both write one state are a
      * conflict by design and never a winner by order, and a `Recognizer`

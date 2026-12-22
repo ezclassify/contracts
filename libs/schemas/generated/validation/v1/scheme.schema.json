@@ -58,7 +58,7 @@
                     "description": "Written once before the field's nonempty result."
                 },
                 "prefix_aliases": {
-                    "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
+                    "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose reviewer line opens `Reviewed By: ` can also arrive with the longer prefix `First Reviewed By: `. A reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
                     "items": { "type": "string" },
                     "type": "array"
                 },
@@ -257,7 +257,7 @@
                             "description": "Written once before the field's nonempty result."
                         },
                         "prefix_aliases": {
-                            "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
+                            "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose reviewer line opens `Reviewed By: ` can also arrive with the longer prefix `First Reviewed By: `. A reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
                             "items": { "type": "string" },
                             "type": "array"
                         },
@@ -348,7 +348,7 @@
                             "description": "Written once before the field's nonempty result."
                         },
                         "prefix_aliases": {
-                            "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
+                            "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose reviewer line opens `Reviewed By: ` can also arrive with the longer prefix `First Reviewed By: `. A reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
                             "items": { "type": "string" },
                             "type": "array"
                         },
@@ -657,7 +657,7 @@
                     "type": "array"
                 },
                 "citation": {
-                    "description": "Where in the governing document this concept was read from. Free text, e.g. `NARA CUI Registry, General Privacy, retrieved 2026-07-25` or `32 CFR 2002.20(b)(1)`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `definition` (what the concept means) and `guidance` (what the controlling authority says about handling it).",
+                    "description": "Where in the governing document this concept was read from. Free text, e.g. `Example Policy Guide, Retention, retrieved 2026-07-25` or `Example Guide, rule 2.1`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `definition` (what the concept means) and `guidance` (what the controlling authority says about handling it).",
                     "type": "string"
                 },
                 "color": {
@@ -698,13 +698,17 @@
                     "type": "array"
                 },
                 "marking": {
-                    "description": "This concept's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.",
+                    "description": "Part marking for the concept entry in the document's marking scheme. Reference displays use it for views and members without a more specific marking. Record requirements belong in scheme rules.",
                     "type": "string"
                 },
                 "members": {
                     "description": "For group concepts: the member concept IDs.",
                     "items": { "type": "string" },
                     "type": "array"
+                },
+                "members_marking": {
+                    "description": "Part marking for the group's membership, separate from its member ids.",
+                    "type": "string"
                 },
                 "metadata": {
                     "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E",
@@ -765,6 +769,10 @@
                         }
                     ],
                     "description": "Display representations keyed by view name; must include 'default'. A plain string expands to all view keys.\n\nA view value may carry one placeholder, `{value}`, which the renderer fills with the assertion's free-text value. Any other placeholder is invalid and causes a compile error. Alternate representations live in typed text-input encodings, which define parsing and rendering per declared view.\n\nA value that has to print in more than one shape per view says so in its own `text_input.encoding`, which states both directions. A `calendar-date` stores one canonical spelling and names a per-view spelling; a `composite` names its components."
+                },
+                "views_marking": {
+                    "description": "Part marking for the view values, separate from their literal spellings.",
+                    "type": "string"
                 }
             },
             "required": ["id", "name", "views", "categories"],
@@ -949,7 +957,7 @@
                 },
                 "views": {
                     "$ref": "#/definitions/Record%3Cstring%2Cstring%3E",
-                    "description": "The value this notice is registered under in a view's own notice vocabulary, keyed by view name, e.g. `{ ism: 'RD' }`.\n\nOnly for a view that has such a vocabulary. A view with no entry here carries the notice unregistered, which is what a view says when its vocabulary does not enumerate this notice. The registration sits on the notice rather than on a format because it is a property of the notice: a concept carrying two notices registers each one separately, and a format that writes the notice is not the thing that names it."
+                    "description": "The value this notice is registered under in a view's own notice vocabulary, keyed by view name, e.g. `{ xml: 'N1' }`.\n\nOnly for a view that has such a vocabulary. A view with no entry here carries the notice unregistered, which is what a view says when its vocabulary does not enumerate this notice. The registration sits on the notice rather than on a format because it is a property of the notice: a concept carrying two notices registers each one separately, and a format that writes the notice is not the thing that names it."
                 }
             },
             "required": ["type", "required", "text"],
@@ -1343,7 +1351,7 @@
                     "description": "Written once before the field's nonempty result."
                 },
                 "prefix_aliases": {
-                    "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose classifier line opens `Classified By: ` also arrives spelled out for a derivative classifier, and a reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
+                    "description": "Spellings of this field's prefix that are read and never written.\n\nA format writes one spelling of a line and documents in the wild carry more than one. A block whose reviewer line opens `Reviewed By: ` can also arrive with the longer prefix `First Reviewed By: `. A reader that accounts for every character refuses that spelling unless the format names it. Two `alternatives` that can both write one state are a conflict by design and never a winner by order, and a `Recognizer` describes a whole region rather than one line inside a block.\n\nThis is the tolerant half of the tree, written down. The canonical pass reads `prefix` and nothing else; a spelling named here is admitted only by the tolerant pass, beside the case difference, the declared alias, a concept's spelling in another of its views and the separator substitution it already admits, and every use is reported as an `alias` correction against the characters it read. The render side never reads this, which is what \"never written\" means. A format that declares none reads only `prefix`.\n\nOnly meaningful beside `prefix`, and no two fields of one format may claim one spelling, as a prefix or as an alias of one. A line that opens two fields is not a reading a format can settle, and nothing here is settled by declaration order.",
                     "items": { "type": "string" },
                     "type": "array"
                 },
@@ -2746,7 +2754,7 @@
                     "type": "string"
                 },
                 "citation": {
-                    "description": "Where in the governing document this rule was read from. Free text, e.g. `32 CFR 2002.20(b)(1)`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `explanation` (what the rule does) and `message` (what a violation tells the author).",
+                    "description": "Where in the governing document this rule was read from. Free text, e.g. `Example Guide, p. 12`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `explanation` (what the rule does) and `message` (what a violation tells the author).",
                     "type": "string"
                 },
                 "documentation": {

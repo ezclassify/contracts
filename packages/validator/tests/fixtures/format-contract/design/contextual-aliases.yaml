@@ -3,7 +3,7 @@ scheme:
   version: 1.0.0
   name: 'format fixture: contextual aliases'
   documentation: >-
-    NC stands for NOCONTRACT only after the first token. H stands for H1 only after a
+    NC stands for NOCOPY only after the first token. H stands for H1 only after a
     handling instruction.
   default_scope: banner
   scopes:
@@ -27,10 +27,10 @@ scheme:
         views:
           default: ONE
         categories: [level]
-      - id: NOCONTRACT
-        name: No contractor handling
+      - id: NOCOPY
+        name: No copying
         views:
-          default: NOCONTRACT
+          default: NOCOPY
         categories: [handling]
         input_aliases:
           - text: NC

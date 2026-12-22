@@ -55,7 +55,7 @@ describe('portable test-suite contract', () => {
         value.cases[0].assertions = [
             { path: ['rendered'], matcher: 'exists' },
             { path: ['rendered'], matcher: 'equals', value: '' },
-            { path: ['rendered'], matcher: 'notEquals', value: 'SECRET' },
+            { path: ['rendered'], matcher: 'notEquals', value: 'HIGH' },
             {
                 path: ['errors', '0', 'kind'],
                 matcher: 'notEquals',

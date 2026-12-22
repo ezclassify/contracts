@@ -616,6 +616,12 @@ export interface ConceptView {
     id: string;
     /** Human-readable display name. */
     name: string;
+    /** Authored part marking for the concept entry, for reference display. */
+    marking?: string;
+    /** Part marking for view values. When absent, display the concept marking. */
+    viewsMarking?: string;
+    /** Part marking for membership. When absent, display the concept marking. */
+    membersMarking?: string;
     /**
      * Display representations keyed by view name; includes at least
      * `'default'`.

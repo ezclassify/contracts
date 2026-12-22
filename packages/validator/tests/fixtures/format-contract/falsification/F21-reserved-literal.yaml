@@ -4,7 +4,7 @@ scheme:
   name: 'F21: reserved literal collision'
   documentation: >-
     Multiple Sources can be the text of a citation or an instruction. Both appear on the
-    Derived From line.
+    Source line.
   default_scope: authority
   scopes: [{ id: authority, label: Authority }]
   requirements:
@@ -36,7 +36,7 @@ scheme:
         view: default
         fields:
           - name: Source
-            prefix: 'Derived From: '
+            prefix: 'Source: '
             alternatives:
               - category: source
               - category: source_instruction

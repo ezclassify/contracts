@@ -239,7 +239,7 @@ describe('guideSchema: reject paths', () => {
                 name: 'X',
                 target_schemes: [{ id: 'demo' }],
                 rules: [
-                    { id, name: 'Rule', outcome: { rendered: 'SECRET' } },
+                    { id, name: 'Rule', outcome: { rendered: 'HIGH' } },
                 ],
             },
         });

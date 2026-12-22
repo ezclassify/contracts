@@ -10,32 +10,32 @@ scheme:
     - { id: authority, label: Authority }
     - { id: marking, label: Marking }
   requirements:
-    - id: declass-required
-      all_of: [declass]
+    - id: review-required
+      all_of: [review]
   data:
     categories:
-      - id: declass
-        label: Declassification instruction
+      - id: review
+        label: Review instruction
         rollup: first
         single: true
-      - id: declass_event_date
+      - id: review_event_date
         label: Companion date
         rollup: first
         single: true
     concepts:
-      - id: DECLASS_EVENT
+      - id: REVIEW_EVENT
         name: Event
         views: { default: '{value}', structured: '{value}' }
-        categories: [declass]
+        categories: [review]
         text_input:
           label: Event description
           required: true
           recognition:
             begins_with_word: [Upon, Completion, End, Termination, When]
-      - id: DECLASS_EVENT_DATE
+      - id: REVIEW_EVENT_DATE
         name: Companion date
         views: { default: '{value}', structured: '{value}' }
-        categories: [declass_event_date]
+        categories: [review_event_date]
         text_input:
           label: Companion date
           encoding:
@@ -46,10 +46,10 @@ scheme:
     - id: event-requires-companion-date
       name: Structured event instructions include a companion date
       phases: [validate]
-      when: DECLASS_EVENT
+      when: REVIEW_EVENT
       action: require
-      target: DECLASS_EVENT_DATE
-      category: declass_event_date
+      target: REVIEW_EVENT_DATE
+      category: review_event_date
       message: Provide the companion date to export this event instruction.
   render:
     default: authority
@@ -59,8 +59,8 @@ scheme:
         mode: block
         view: default
         fields:
-          - category: declass
-            prefix: 'Declassify On: '
+          - category: review
+            prefix: 'Review On: '
 
       - id: structured
         surface: marking
@@ -68,10 +68,10 @@ scheme:
         view: structured
         syntax: { type: xml-attributes }
         fields:
-          - attribute: declassEvent
-            concept: DECLASS_EVENT
-            category: declass
-          - attribute: declassDate
-            concept: DECLASS_EVENT_DATE
-            category: declass_event_date
-            when: DECLASS_EVENT
+          - attribute: reviewEvent
+            concept: REVIEW_EVENT
+            category: review
+          - attribute: reviewDate
+            concept: REVIEW_EVENT_DATE
+            category: review_event_date
+            when: REVIEW_EVENT

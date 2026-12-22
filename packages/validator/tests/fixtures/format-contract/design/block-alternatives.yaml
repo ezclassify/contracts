@@ -3,7 +3,7 @@ scheme:
   version: 1.0.0
   name: 'format fixture: block fields and alternatives'
   documentation: >-
-    The Declassify On line gives either a date or an exemption code.
+    The Review On line gives either a date or an exemption code.
   default_scope: authority
   scopes:
     - id: authority
@@ -13,8 +13,8 @@ scheme:
       all_of: [source]
   data:
     categories:
-      - id: classifier
-        label: Classifier
+      - id: reviewer
+        label: Reviewer
         rollup: first
         single: true
       - id: source
@@ -24,8 +24,8 @@ scheme:
       - id: reason
         label: Reason
         rollup: union
-      - id: declass
-        label: Declassification instruction
+      - id: review
+        label: Review instruction
         rollup: first
         single: true
       - id: exemption
@@ -33,12 +33,12 @@ scheme:
         rollup: first
         single: true
     concepts:
-      - id: CLASSIFIER_NAME
-        name: Classifier name
+      - id: REVIEWER_NAME
+        name: Reviewer name
         views: { default: '{value}' }
-        categories: [classifier]
+        categories: [reviewer]
         text_input:
-          label: Classifier
+          label: Reviewer
           required: true
       - id: SOURCE_CITATION
         name: A named source
@@ -55,12 +55,12 @@ scheme:
         name: Reason two
         views: { default: R2 }
         categories: [reason]
-      - id: DECLASS_DATE
+      - id: REVIEW_DATE
         name: Specific date
         views: { default: '{value}' }
-        categories: [declass]
+        categories: [review]
         text_input:
-          label: Declassification date
+          label: Review date
           required: true
           encoding:
             type: calendar-date
@@ -79,15 +79,15 @@ scheme:
         view: default
         separator: "\n"
         fields:
-          - category: classifier
-            prefix: 'Classified By: '
+          - category: reviewer
+            prefix: 'Reviewed By: '
           - category: source
-            prefix: 'Derived From: '
+            prefix: 'Source: '
           - category: reason
             prefix: 'Reason: '
             separator: ', '
-          - name: Declassification instruction
-            prefix: 'Declassify On: '
+          - name: Review instruction
+            prefix: 'Review On: '
             alternatives:
-              - category: declass
+              - category: review
               - category: exemption

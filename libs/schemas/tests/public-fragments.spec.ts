@@ -106,6 +106,20 @@ describe('public scheme fragments', () => {
         },
     );
 
+    it('marks concept views and group membership independently', () => {
+        const validate = new Ajv({ strict: false }).compile(conceptSchema);
+        const group = {
+            ...schemeFragments[0].valid,
+            members: ['A', 'B'],
+            marking: '(HIGH)',
+            views_marking: '(LOW)',
+            members_marking: '(HIGH)',
+        };
+        expect(validate(group)).toBe(true);
+        expect(validate({ ...group, views_marking: false })).toBe(false);
+        expect(validate({ ...group, members_marking: ['A'] })).toBe(false);
+    });
+
     it('scheme metadata excludes complete document sections', () => {
         const validate = new Ajv({ strict: false }).compile(schemeMetaSchema);
         expect(validate({ id: 'demo', version: '1.0.0', name: 'Demo' })).toBe(
