@@ -33638,6 +33638,259 @@
                 "credential": "context-token",
                 "deployment": "open"
             },
+            "id": "document-form.browse-document.process.1",
+            "operationId": "ctxSchemeProcess",
+            "request": {
+                "body": {
+                    "assertions": [],
+                    "document": {
+                        "parts": [
+                            "P",
+                            "C",
+                            "P",
+                            "I",
+                            "P"
+                        ]
+                    },
+                    "marking": "",
+                    "outputFormat": "long",
+                    "scope": "marking",
+                    "suggestFor": [
+                        "level",
+                        "sensitive_content",
+                        "permitted_schools",
+                        "allow_sharing_with",
+                        "handling"
+                    ]
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/process",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/process"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "appliedFixes": [],
+                        "assertions": [],
+                        "assessment": {
+                            "collapsed": [],
+                            "conflicts": [],
+                            "emitted": [],
+                            "omitted": [],
+                            "unrepresentable": []
+                        },
+                        "errors": [
+                            {
+                                "categoryId": "level",
+                                "id": "e1",
+                                "kind": "required-category",
+                                "message": "Choose a protection level.",
+                                "ruleId": "protection-level-required"
+                            },
+                            {
+                                "affectedConcepts": [
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "CONFIDENTIAL"
+                                    }
+                                ],
+                                "categoryId": "level",
+                                "id": "e2",
+                                "kind": "part-coverage",
+                                "message": "The whole does not cover CONFIDENTIAL, which a part carries."
+                            },
+                            {
+                                "affectedConcepts": [
+                                    {
+                                        "categoryId": "allow_sharing_with",
+                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                    }
+                                ],
+                                "categoryId": "allow_sharing_with",
+                                "id": "e3",
+                                "kind": "part-coverage",
+                                "message": "The whole does not cover CEDAR VALLEY DISTRICT, which a part carries."
+                            }
+                        ],
+                        "explanations": [
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "concepts": [
+                                    "CEDAR_VALLEY_DISTRICT"
+                                ],
+                                "reason": "Matched because allow_sharing_with has content. Every nonpublic portion includes the implicit district recipient. External permissions survive only when every nonpublic portion permits them; Public portions are neutral. Found the concepts shared by every contributor with a participating list."
+                            },
+                            {
+                                "categoryId": "level",
+                                "concepts": [
+                                    "CONFIDENTIAL"
+                                ],
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
+                        "inputWasValid": false,
+                        "notices": [],
+                        "proposedFixes": [
+                            {
+                                "adds": [
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "CONFIDENTIAL"
+                                    }
+                                ],
+                                "displayColor": {
+                                    "background": "#6a1b9a",
+                                    "text": "#ffffff"
+                                },
+                                "keeps": [],
+                                "message": "Add CONFIDENTIAL.",
+                                "removes": [],
+                                "rendered": "CONFIDENTIAL",
+                                "resolves": [
+                                    "e1",
+                                    "e2",
+                                    "e3"
+                                ]
+                            }
+                        ],
+                        "rendered": "",
+                        "renders": {},
+                        "suggestionsFor": {
+                            "allow_sharing_with": {
+                                "suggestions": [],
+                                "warnings": []
+                            },
+                            "handling": {
+                                "suggestions": [],
+                                "warnings": []
+                            },
+                            "level": {
+                                "suggestions": [
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "PUBLIC",
+                                        "description": "Public",
+                                        "group": "Protection",
+                                        "kind": "concept",
+                                        "label": "PUBLIC",
+                                        "name": "Public",
+                                        "order": 0,
+                                        "selected": false,
+                                        "views": {
+                                            "default": "PUBLIC",
+                                            "long": "PUBLIC",
+                                            "short": "P"
+                                        }
+                                    },
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "INTERNAL",
+                                        "description": "Internal",
+                                        "group": "Protection",
+                                        "kind": "concept",
+                                        "label": "INTERNAL",
+                                        "name": "Internal",
+                                        "order": 0,
+                                        "selected": false,
+                                        "views": {
+                                            "default": "INTERNAL",
+                                            "long": "INTERNAL",
+                                            "short": "I"
+                                        }
+                                    },
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "CONFIDENTIAL",
+                                        "description": "Confidential",
+                                        "group": "Protection",
+                                        "kind": "concept",
+                                        "label": "CONFIDENTIAL",
+                                        "name": "Confidential",
+                                        "order": 0,
+                                        "selected": false,
+                                        "views": {
+                                            "default": "CONFIDENTIAL",
+                                            "long": "CONFIDENTIAL",
+                                            "short": "C"
+                                        }
+                                    },
+                                    {
+                                        "categoryId": "level",
+                                        "conceptId": "RESTRICTED",
+                                        "description": "Restricted",
+                                        "group": "Protection",
+                                        "kind": "concept",
+                                        "label": "RESTRICTED",
+                                        "name": "Restricted",
+                                        "order": 0,
+                                        "selected": false,
+                                        "views": {
+                                            "default": "RESTRICTED",
+                                            "long": "RESTRICTED",
+                                            "short": "R"
+                                        }
+                                    }
+                                ],
+                                "warnings": []
+                            },
+                            "permitted_schools": {
+                                "suggestions": [],
+                                "warnings": []
+                            },
+                            "sensitive_content": {
+                                "suggestions": [],
+                                "warnings": []
+                            }
+                        },
+                        "valid": false,
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "292849308ce2b5cbbff54236d6c91b23a2e975f589105f74b102442adc312c4f",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "document-form: browse-document: process: 1"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
             "id": "document-form.browse-document.describe-concept.1",
             "operationId": "ctxSchemeDescribeConcept",
             "request": {
@@ -37615,6 +37868,159 @@
                 "statusDeclaredInContract": true
             },
             "summary": "document-form: edit-body: process: 4"
+        },
+        {
+            "auth": {
+                "credential": "context-token",
+                "deployment": "open"
+            },
+            "id": "document-form.edit-body.process.5",
+            "operationId": "ctxSchemeProcess",
+            "request": {
+                "body": {
+                    "document": {
+                        "parts": [
+                            "P",
+                            "C",
+                            "P",
+                            "C",
+                            "P"
+                        ]
+                    },
+                    "marking": "CONFIDENTIAL",
+                    "outputFormat": "long"
+                },
+                "headers": {
+                    "content-type": "application/json"
+                },
+                "method": "POST",
+                "path": "/v1/ctx/cedar-valley/1.0.0/scheme/process",
+                "pathTemplate": "/v1/ctx/{ctxId}/{version}/scheme/process"
+            },
+            "response": {
+                "body": {
+                    "resolution": {
+                        "artifacts": [
+                            {
+                                "id": "cedar-valley",
+                                "kind": "scheme",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-guide",
+                                "kind": "guide",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley-access",
+                                "kind": "access",
+                                "version": "1.0.0"
+                            },
+                            {
+                                "id": "cedar-valley",
+                                "kind": "context",
+                                "version": "1.0.0"
+                            }
+                        ],
+                        "contextId": "cedar-valley",
+                        "requestedVersion": "1.0.0",
+                        "resolvedVersion": "1.0.0"
+                    },
+                    "result": {
+                        "appliedFixes": [
+                            {
+                                "action": "add",
+                                "adds": [
+                                    {
+                                        "categoryId": "allow_sharing_with",
+                                        "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                    }
+                                ],
+                                "kind": "rule",
+                                "message": "Rule \"nonpublic-is-internal-by-default\": added \"CEDAR_VALLEY_DISTRICT\" to category \"allow_sharing_with\"",
+                                "ruleId": "nonpublic-is-internal-by-default",
+                                "triggerConceptIds": [
+                                    "CONFIDENTIAL"
+                                ]
+                            }
+                        ],
+                        "assertions": [
+                            {
+                                "categoryId": "level",
+                                "conceptId": "CONFIDENTIAL",
+                                "confidence": "certain",
+                                "source": "parse"
+                            },
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "conceptId": "CEDAR_VALLEY_DISTRICT",
+                                "confidence": "inferred",
+                                "source": "infer",
+                                "sourceRule": "nonpublic-is-internal-by-default"
+                            }
+                        ],
+                        "assessment": {
+                            "collapsed": [],
+                            "conflicts": [],
+                            "emitted": [
+                                {
+                                    "categoryId": "level",
+                                    "conceptId": "CONFIDENTIAL"
+                                }
+                            ],
+                            "omitted": [
+                                {
+                                    "categoryId": "allow_sharing_with",
+                                    "conceptId": "CEDAR_VALLEY_DISTRICT"
+                                }
+                            ],
+                            "unrepresentable": []
+                        },
+                        "displayColor": {
+                            "background": "#6a1b9a",
+                            "text": "#ffffff"
+                        },
+                        "errors": [],
+                        "explanations": [
+                            {
+                                "categoryId": "allow_sharing_with",
+                                "concepts": [
+                                    "CEDAR_VALLEY_DISTRICT"
+                                ],
+                                "reason": "Matched because allow_sharing_with has content. Every nonpublic portion includes the implicit district recipient. External permissions survive only when every nonpublic portion permits them; Public portions are neutral. Found the concepts shared by every contributor with a participating list."
+                            },
+                            {
+                                "categoryId": "level",
+                                "concepts": [
+                                    "CONFIDENTIAL"
+                                ],
+                                "reason": "Selected the highest severity."
+                            }
+                        ],
+                        "inputWasValid": true,
+                        "notices": [],
+                        "proposedFixes": [],
+                        "recognition": {
+                            "corrections": [],
+                            "scope": "marking",
+                            "status": "complete",
+                            "unmatched": []
+                        },
+                        "rendered": "CONFIDENTIAL",
+                        "renders": {},
+                        "valid": true,
+                        "warnings": []
+                    }
+                },
+                "headers": {
+                    "content-type": "application/json",
+                    "x-ezclassify-resolved-composition": "292849308ce2b5cbbff54236d6c91b23a2e975f589105f74b102442adc312c4f",
+                    "x-ezclassify-resolved-version": "1.0.0"
+                },
+                "status": 200,
+                "statusDeclaredInContract": true
+            },
+            "summary": "document-form: edit-body: process: 5"
         },
         {
             "auth": {
