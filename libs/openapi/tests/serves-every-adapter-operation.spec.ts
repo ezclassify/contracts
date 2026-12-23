@@ -746,6 +746,13 @@ describe('the document lets a client name its application', () => {
                 expect(carries, `${method.toUpperCase()} ${route}`).toBe(
                     isContext,
                 );
+                expect(
+                    parameters.some(
+                        (parameter) =>
+                            parameter.$ref ===
+                            '#/components/parameters/ComponentId',
+                    ),
+                ).toBe(isContext);
                 if (isContext) contextOperations += 1;
             }
         }

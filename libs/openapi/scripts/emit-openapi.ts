@@ -507,6 +507,7 @@ export async function buildOpenApiSpec(): Promise<Record<string, unknown>> {
             operation['parameters'] = [
                 ...((operation['parameters'] as unknown[] | undefined) ?? []),
                 { $ref: APPLICATION_ID_PARAMETER },
+                { $ref: '#/components/parameters/ComponentId' },
             ];
         }
         paths[oapiPath][methodKey(decl.method)] = operation;
