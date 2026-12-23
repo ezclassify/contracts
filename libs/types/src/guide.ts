@@ -30,20 +30,13 @@ export interface GuideMatcher {
 
 /**
  * A named pattern matcher specification. Use built-in types like 'ipv4',
- * 'email', 'coordinates', or 'regex' with a custom pattern.
+ * 'email', 'uuid', or 'regex' with a custom pattern.
  *
  * @internal
  */
 export interface GuideMatchSpec {
-    /**
-     * Matcher type: a built-in name (ipv4, cidr, ipv6, mac_address, email,
-     * hostname, url, coordinates, mgrs, phone, ssn, credit_card, date, uuid)
-     * or 'regex' for custom. Domain-specific packs (usgov, healthcare,
-     * financial, ...) add further names when registered.
-     *
-     * @minLength 1
-     */
-    type: string;
+    /** A built-in matcher name or `regex` for a custom pattern. */
+    type: import('./guide-definition').GuideMatchLeafDoc['type'];
     /** Custom regex pattern: only used when type is 'regex'. */
     pattern?: string;
     /** Label to show for a scan match. Omit to report the span alone. */
@@ -55,12 +48,6 @@ export interface GuideMatchSpec {
      * non-`regex` leaves.
      */
     caseSensitive?: boolean;
-    /**
-     * `runtime: true` marks a matcher provided by the host at runtime. Such a
-     * leaf is always valid at load; if the named matcher is not registered it
-     * matches nothing here, and resolves normally where it is registered.
-     */
-    runtime?: boolean;
 }
 
 /**

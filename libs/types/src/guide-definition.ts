@@ -93,14 +93,37 @@ export type MatchWindowDoc = TokenWindowDoc | CharacterWindowDoc;
  * @public
  */
 export interface GuideMatchLeafDoc extends Documented {
-    /**
-     * Matcher type: a built-in name (ipv4, cidr, ipv6, mac_address, email,
-     * hostname, url, coordinates, mgrs, phone, ssn, credit_card, date, uuid)
-     * or `regex` for a custom pattern.
-     *
-     * @minLength 1
-     */
-    type: string;
+    /** A built-in matcher name or `regex` for a custom pattern. */
+    type:
+        | 'ipv4'
+        | 'cidr'
+        | 'ipv6'
+        | 'mac_address'
+        | 'email'
+        | 'hostname'
+        | 'url'
+        | 'mgrs'
+        | 'phone'
+        | 'ssn'
+        | 'credit_card'
+        | 'date'
+        | 'uuid'
+        | 'zip'
+        | 'vin'
+        | 'jwt'
+        | 'aws_access_key'
+        | 'private_key_block'
+        | 'github_token'
+        | 'slack_token'
+        | 'iban'
+        | 'btc_address'
+        | 'eth_address'
+        | 'itin'
+        | 'ein'
+        | 'e164'
+        | 'isbn'
+        | 'issn'
+        | 'regex';
     /** Custom regex pattern: only used when type is `regex`. */
     pattern?: string;
     /** Label to show for a scan match. Omit to report the span alone. */
@@ -111,12 +134,6 @@ export interface GuideMatchLeafDoc extends Documented {
      * the pattern matches case-insensitively. Ignored on other leaves.
      */
     case_sensitive?: boolean;
-    /**
-     * `runtime: true` marks a matcher the host provides at runtime. Such a
-     * leaf is always valid at load; if the named matcher is not registered it
-     * matches nothing, and it resolves normally where it is registered.
-     */
-    runtime?: boolean;
 }
 
 /**

@@ -138,7 +138,7 @@ describe('guide match expressions across validation surfaces', () => {
         ],
     });
     const leaf = { type: 'regex', pattern: '\\d{4}', case_sensitive: true };
-    const cue = { type: 'regex', pattern: 'due', runtime: true };
+    const cue = { type: 'regex', pattern: 'due' };
 
     it.each([
         { name: 'leaf', node: leaf },
@@ -208,6 +208,9 @@ describe('guide match expressions across validation surfaces', () => {
     );
 
     it.each([
+        { name: 'a runtime flag', node: { type: 'ipv4', runtime: true } },
+        { name: 'a nested runtime flag', node: { any: [{ ...cue, runtime: false }] } },
+        { name: 'an unknown matcher', node: { type: 'custom-matcher' } },
         { name: 'a bare matcher name', node: 'ipv4' },
         { name: 'an empty any', node: { any: [] } },
         {

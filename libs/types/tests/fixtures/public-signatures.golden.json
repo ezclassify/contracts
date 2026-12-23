@@ -197,7 +197,7 @@
     "GuideMatchAllDoc": "export interface GuideMatchAllDoc extends Documented { all: GuideMatchNodeDoc[]; within: MatchWindowDoc; label?: string; }",
     "GuideMatchAnyDoc": "export interface GuideMatchAnyDoc extends Documented { any: GuideMatchNodeDoc[]; label?: string; }",
     "GuideMatchContextDoc": "export interface GuideMatchContextDoc extends Documented { context: Documented & { candidate: GuideMatchNodeDoc; cue: GuideMatchNodeDoc; within: MatchWindowDoc; side?: MatchContextSide; }; label?: string; }",
-    "GuideMatchLeafDoc": "export interface GuideMatchLeafDoc extends Documented { type: string; pattern?: string; label?: string; case_sensitive?: boolean; runtime?: boolean; }",
+    "GuideMatchLeafDoc": "export interface GuideMatchLeafDoc extends Documented { type: 'ipv4' | 'cidr' | 'ipv6' | 'mac_address' | 'email' | 'hostname' | 'url' | 'mgrs' | 'phone' | 'ssn' | 'credit_card' | 'date' | 'uuid' | 'zip' | 'vin' | 'jwt' | 'aws_access_key' | 'private_key_block' | 'github_token' | 'slack_token' | 'iban' | 'btc_address' | 'eth_address' | 'itin' | 'ein' | 'e164' | 'isbn' | 'issn' | 'regex'; pattern?: string; label?: string; case_sensitive?: boolean; }",
     "GuideMatchNearDoc": "export interface GuideMatchNearDoc extends Documented { near: Documented & { a: GuideMatchNodeDoc; b: GuideMatchNodeDoc; within: MatchWindowDoc; emit?: MatchNearEmit; }; label?: string; }",
     "GuideMatchNodeDoc": "export type GuideMatchNodeDoc = GuideMatchLeafDoc | GuideMatchAnyDoc | GuideMatchAllDoc | GuideMatchNotDoc | GuideMatchNearDoc | GuideMatchContextDoc | GuideMatchValidateDoc;",
     "GuideMatchNotDoc": "export interface GuideMatchNotDoc extends Documented { not: GuideMatchNodeDoc; of: GuideMatchNodeDoc; within: MatchWindowDoc; label?: string; }",
