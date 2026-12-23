@@ -1316,11 +1316,38 @@
                     "pattern": {
                         "type": "string"
                     },
-                    "runtime": {
-                        "type": "boolean"
-                    },
                     "type": {
-                        "minLength": 1,
+                        "enum": [
+                            "ipv4",
+                            "cidr",
+                            "ipv6",
+                            "mac_address",
+                            "email",
+                            "hostname",
+                            "url",
+                            "mgrs",
+                            "phone",
+                            "ssn",
+                            "credit_card",
+                            "date",
+                            "uuid",
+                            "zip",
+                            "vin",
+                            "jwt",
+                            "aws_access_key",
+                            "private_key_block",
+                            "github_token",
+                            "slack_token",
+                            "iban",
+                            "btc_address",
+                            "eth_address",
+                            "itin",
+                            "ein",
+                            "e164",
+                            "isbn",
+                            "issn",
+                            "regex"
+                        ],
                         "type": "string"
                     }
                 },

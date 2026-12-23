@@ -292,13 +292,39 @@
                     "description": "Custom regex pattern: only used when type is `regex`.",
                     "type": "string"
                 },
-                "runtime": {
-                    "description": "`runtime: true` marks a matcher the host provides at runtime. Such a leaf is always valid at load; if the named matcher is not registered it matches nothing, and it resolves normally where it is registered.",
-                    "type": "boolean"
-                },
                 "type": {
-                    "description": "Matcher type: a built-in name (ipv4, cidr, ipv6, mac_address, email, hostname, url, coordinates, mgrs, phone, ssn, credit_card, date, uuid) or `regex` for a custom pattern.",
-                    "minLength": 1,
+                    "description": "A built-in matcher name or `regex` for a custom pattern.",
+                    "enum": [
+                        "ipv4",
+                        "cidr",
+                        "ipv6",
+                        "mac_address",
+                        "email",
+                        "hostname",
+                        "url",
+                        "mgrs",
+                        "phone",
+                        "ssn",
+                        "credit_card",
+                        "date",
+                        "uuid",
+                        "zip",
+                        "vin",
+                        "jwt",
+                        "aws_access_key",
+                        "private_key_block",
+                        "github_token",
+                        "slack_token",
+                        "iban",
+                        "btc_address",
+                        "eth_address",
+                        "itin",
+                        "ein",
+                        "e164",
+                        "isbn",
+                        "issn",
+                        "regex"
+                    ],
                     "type": "string"
                 }
             },
