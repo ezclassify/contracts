@@ -81,6 +81,21 @@ components:
         maxLength: 128
       example: 'case-intake-portal'
 
+    ComponentId:
+      name: x-ezclassify-component-id
+      in: header
+      required: false
+      description: >
+        Optional caller label for finding decisions in Studio. Use the same
+        application ID across a product and distinct component IDs such as
+        web and worker to narrow a search. Either header works independently.
+        Use stable, non-sensitive labels. Neither grants access.
+      schema:
+        type: string
+        pattern: '^[\x21-\x7e]{1,128}$'
+        maxLength: 128
+      example: 'worker'
+
     IfNoneMatch:
       name: If-None-Match
       in: header
