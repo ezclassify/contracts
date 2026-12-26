@@ -22,7 +22,7 @@ import type {
 } from './scheme';
 import type { SyntaxDoc } from './scheme-definition';
 import type { GuideDuration } from './guide';
-import type { RuleReference } from './provenance';
+import type { AssertionReference, RuleReference } from './provenance';
 
 /**
  * One section of a structural view: a labeled bucket of Handbook concepts or
@@ -136,8 +136,17 @@ export interface FormatHeaderAssociation {
 export interface FormatPhrase {
     /** What this format writes for the values, whether or not it is irregular. */
     text: string;
-    /** The concept ids the text stands for, in the order the format writes them. */
-    concepts: string[];
+    /**
+     * The concepts the text stands for, each with its category, in the order
+     * the format writes them.
+     *
+     * A scheme names the phrase by concept id alone. Each id is resolved here
+     * to the category of the group field that writes it, because a concept can
+     * belong to several categories, and the same concept in another of them is
+     * not part of this phrase. `value` is always absent: no concept of a phrase
+     * takes typed text.
+     */
+    concepts: AssertionReference[];
     /** Human-readable name of the phrase. */
     name?: string;
     /** Human-readable definition of the phrase from its governing authority. */

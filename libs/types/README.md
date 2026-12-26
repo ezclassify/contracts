@@ -201,6 +201,11 @@ policies keep naming `NORTH` and `LEVEL_TWO`. A row can also carry a
 `definition`, `guidance` and `citation`. Rows for the same values in other
 formats share these texts, so only one row states them.
 
+The public view lists a phrase under each format that writes it, in `phrases`.
+There every concept comes with its category, taken from the group field that
+writes it. A concept can belong to several categories, and `NORTH` in another
+category of the same marking is not part of this phrase.
+
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).

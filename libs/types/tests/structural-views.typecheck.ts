@@ -1,8 +1,10 @@
 import { expectTypeOf } from 'vitest';
 import type {
+    AssertionReference,
     CategoryRequirementDoc,
     CategoryView,
     ConceptView,
+    FormatPhrase,
     GuideRuleView,
     GuideStructuralView,
     RuleReference,
@@ -33,6 +35,19 @@ expectTypeOf<GuideRuleView['overrides']>().toEqualTypeOf<RelatedRule[]>();
 expectTypeOf<CategoryView['sort']>().toEqualTypeOf<SortType[] | undefined>();
 
 expectTypeOf<CategoryView['required']>().toEqualTypeOf<boolean>();
+
+// One concept can sit in several categories, so a phrase says which one it
+// means. An id alone would match the same concept written as something else.
+expectTypeOf<FormatPhrase['concepts']>().toEqualTypeOf<AssertionReference[]>();
+const phrase: FormatPhrase = {
+    text: 'N2',
+    concepts: [
+        { categoryId: 'region', conceptId: 'NORTH' },
+        { categoryId: 'level', conceptId: 'LEVEL_TWO' },
+    ],
+};
+// @ts-expect-error A concept id does not say which category it is in.
+const idsOnly: FormatPhrase = { ...phrase, concepts: ['NORTH', 'LEVEL_TWO'] };
 
 // A marking can be established by one of several independent categories.
 const level: CategoryRequirementDoc = {

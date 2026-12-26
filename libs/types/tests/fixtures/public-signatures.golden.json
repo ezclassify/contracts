@@ -162,7 +162,7 @@
     "FormatDoc": "export type FormatDoc = FormatCommonDoc & ({ surface: string; surfaces?: never; } | { surface?: never; surfaces: string[]; });",
     "FormatHeaderAssociation": "export interface FormatHeaderAssociation { concept: string; headerCategory: string; category: string; position: FormatHeaderPosition; }",
     "FormatHeaderPosition": "export type FormatHeaderPosition = 'prefix' | 'suffix';",
-    "FormatPhrase": "export interface FormatPhrase { text: string; concepts: string[]; name?: string; definition?: string; guidance?: string; citation?: string; }",
+    "FormatPhrase": "export interface FormatPhrase { text: string; concepts: AssertionReference[]; name?: string; definition?: string; guidance?: string; citation?: string; }",
     "FormatReconstruction": "export interface FormatReconstruction { status: ReconstructionStatus; reasons: string[]; }",
     "FormatSyntax": "export interface FormatSyntax { type: FormatSyntaxType; }",
     "FormatSyntaxType": "export type FormatSyntaxType = SyntaxDoc['type'];",
