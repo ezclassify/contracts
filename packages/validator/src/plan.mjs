@@ -46,6 +46,14 @@ export const PLAN_DIAGNOSTICS = Object.freeze({
     PHRASE_HEAD_NOT_BOUND: 'plan/phrase-head-not-bound',
     /** Two phrases of one field name the same head. */
     OVERLAPPING_PHRASES: 'plan/overlapping-phrases',
+    /** A replaced phrase is not values its group writes together. */
+    PHRASE_REPLACEMENT_NOT_WRITTEN: 'plan/phrase-replacement-not-written',
+    /** A replacement's written form is empty or holds the format's separator. */
+    PHRASE_REPLACEMENT_UNREADABLE: 'plan/phrase-replacement-unreadable',
+    /** A replacement's written form is already written for something else. */
+    PHRASE_REPLACEMENT_COLLISION: 'plan/phrase-replacement-collision',
+    /** Two rows give one phrase two written forms, or both describe it. */
+    OVERLAPPING_PHRASE_REPLACEMENTS: 'plan/overlapping-phrase-replacements',
     /** Two attribute fields write the same attribute and may both be active. */
     DUPLICATE_ATTRIBUTE: 'plan/duplicate-attribute',
     /**
@@ -340,6 +348,57 @@ function carriesValue(concept) {
     const views = concept?.views;
     const spelling = typeof views === 'string' ? views : views?.default;
     return typeof spelling === 'string' && spelling.includes('{value}');
+}
+
+/** The texts a `phrase_replacements` row may describe its phrase with. */
+const PHRASE_TEXTS = Object.freeze([
+    'name',
+    'definition',
+    'guidance',
+    'citation',
+]);
+
+/** One phrase as a set: the same values are the same phrase in any order. */
+function phraseKey(phrase) {
+    return JSON.stringify([...phrase].sort());
+}
+
+/** Ids as a diagnostic lists them. */
+function listed(ids) {
+    return ids.map((id) => `\`${id}\``).join(', ');
+}
+
+/** Whether a concept carries typed text in the view a category field writes. */
+function takesText({ view }, concept) {
+    return (
+        carriesValue(concept) ||
+        literalIn(concept, view)?.includes('{value}') === true
+    );
+}
+
+/** Whether a `view_only` field leaves a concept out because its view lacks it. */
+function leavesOut({ field, view }, concept) {
+    const declared = viewsOf(concept);
+    return field.view_only === true && declared !== null && !declared.has(view);
+}
+
+/**
+ * The text a category field writes for one of its concepts standing alone, or
+ * `undefined` when it has none: a `view_only` field leaves out a concept its
+ * view does not spell, and a tiered concept is written attached to its head.
+ */
+function writtenBy(binding, concept) {
+    const { field, view } = binding;
+    if (leavesOut(binding, concept)) return undefined;
+    if (
+        concept.tier !== undefined &&
+        (field.tiers ?? []).some((one) => one?.tier === concept.tier)
+    ) {
+        return undefined;
+    }
+    const text = literalIn(concept, view);
+    if (text === undefined) return undefined;
+    return `${field.each?.prefix ?? ''}${text}${field.each?.suffix ?? ''}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -716,6 +775,8 @@ class PlanBuilder {
         this.bindingsOf = new Map();
         /** View -> spelling key -> the concepts spelled that way in it. */
         this.spellersByView = new Map();
+        /** Every usable `phrase_replacements` row, with where it is written. */
+        this.replacements = [];
         this.impossible = (clause) => this.describesNoState(clause);
     }
 
@@ -794,6 +855,7 @@ class PlanBuilder {
                 this.buildFormat(format, `/scheme/render/formats/${index}`),
             );
         });
+        this.checkReplacementForms(formats);
         this.checkSurfaceOutputs(formats);
         this.checkRecognizers(formats);
         this.checkInputAliases();
@@ -1618,9 +1680,11 @@ class PlanBuilder {
             syntax: format?.syntax ?? { type: 'text' },
             mode: format?.mode ?? 'inline',
             formatId: format?.id,
+            separator: format?.separator,
             // Bindings claimed anywhere in this format, for the overlap check.
             claims: new Map(),
-            // Each category field: its category, its view, the concepts it writes.
+            // Each category field: its category, its view, the concepts it
+            // writes, and the field itself with where it is.
             bindings: [],
             // Attribute name -> the fields that write it.
             attributes: new Map(),
@@ -2061,6 +2125,7 @@ class PlanBuilder {
         } else if (kind === 'category') {
             node = this.buildBinding(field, view, context, path);
         } else if (kind === 'group') {
+            const outside = context.bindings.length;
             node = this.buildSequence(
                 field.fields ?? [],
                 {
@@ -2073,6 +2138,12 @@ class PlanBuilder {
                 { ...context, view },
                 path,
                 'group',
+            );
+            this.checkPhraseReplacements(
+                field,
+                context.bindings.slice(outside),
+                context,
+                path,
             );
             if (field.name === undefined) {
                 this.report(
@@ -2342,6 +2413,8 @@ class PlanBuilder {
             category: categoryId,
             view,
             concepts: eligible,
+            field,
+            path,
         });
         this.checkPlaceholders(eligible, view, path);
         this.checkTiers(field, eligible, view, path);
@@ -2486,6 +2559,358 @@ class PlanBuilder {
             });
         }
         return built;
+    }
+
+    /**
+     * The `phrase_replacements` of a group, each checked against the group.
+     *
+     * A row stands for exactly its values, so its phrase has to be one the
+     * group can write: two or more values, each from one category of the group,
+     * in the order the group writes them, none of them carrying typed text.
+     * What a written form collides with depends on every format of the surface,
+     * so a row that passes here is kept for `checkReplacementForms`.
+     *
+     * A layer may name values and categories only the stack below it declares,
+     * so its rows are held to what they say on their own. The ids a concept
+     * import produces are not in the document either, so in a scheme that has
+     * one an id it does not declare is left for the runtime to resolve.
+     *
+     * @param {object[]} bindings The category fields inside the group, at any
+     *   depth, in the order it writes them.
+     */
+    checkPhraseReplacements(field, bindings, context, path) {
+        const rows = field.phrase_replacements ?? [];
+        if (rows.length === 0) return;
+        if (context.syntax?.type === 'xml-attributes') {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_NOT_WRITTEN,
+                `${path}/phrase_replacements`,
+                'this format writes each value in an attribute of its own, so it writes no phrase to replace. Move `phrase_replacements` to a text format.',
+            );
+            return;
+        }
+        const layer = this.scheme?.type === 'layer';
+        const pathByPhrase = new Map();
+        for (const [at, row] of rows.entries()) {
+            const rowPath = `${path}/phrase_replacements/${at}`;
+            const phrase = row?.phrase ?? [];
+            const form = row?.written_as ?? '';
+            const written = this.checkReplacedPhrase(
+                phrase,
+                bindings,
+                layer,
+                `${rowPath}/phrase`,
+            );
+            const readable = this.checkWrittenForm(
+                form,
+                context.separator,
+                `${rowPath}/written_as`,
+            );
+            if (!written || !readable) continue;
+            const key = phraseKey(phrase);
+            const earlier = pathByPhrase.get(key);
+            if (earlier !== undefined) {
+                this.report(
+                    PLAN_DIAGNOSTICS.OVERLAPPING_PHRASE_REPLACEMENTS,
+                    `${rowPath}/phrase`,
+                    `${earlier} already says how this group writes ${listed(phrase)}. One phrase has one written form, so keep one of the two rows.`,
+                );
+                continue;
+            }
+            pathByPhrase.set(key, rowPath);
+            this.replacements.push({
+                row,
+                phrase,
+                key,
+                form,
+                regular: this.regularText(field, path, phrase, bindings),
+                formatId: context.formatId,
+                path: rowPath,
+            });
+        }
+    }
+
+    /** Whether `phrase` is values the group writes together, reporting why not. */
+    checkReplacedPhrase(phrase, bindings, layer, path) {
+        const refuse = (message, id) => {
+            this.report(
+                id ?? PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_NOT_WRITTEN,
+                path,
+                message,
+            );
+            return false;
+        };
+        if (phrase.length < 2) {
+            return refuse(
+                'a phrase is two or more values written together. To change how one value is written, give its concept another spelling in `views`.',
+            );
+        }
+        const repeated = phrase.find((id, at) => phrase.indexOf(id) !== at);
+        if (repeated !== undefined) {
+            return refuse(
+                `this phrase names \`${repeated}\` more than once, and a group writes a value once. Name each value once.`,
+            );
+        }
+        if (layer) return true;
+
+        const imports = (this.scheme?.data?.concept_imports ?? []).length > 0;
+        // The place of the last value, so the next one is looked for from there
+        // on. A category that two alternatives write has two places, and either
+        // order may then be one the group writes.
+        let from = 0;
+        const singles = new Map();
+        for (const id of phrase) {
+            const concept = this.index.concepts.get(id);
+            if (!concept && imports) continue;
+            if (!concept) {
+                return refuse(
+                    `no concept \`${id}\` in this scheme. A phrase names concept ids, not the text a marking shows.`,
+                    PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
+                );
+            }
+            const places = [...bindings.keys()].filter((at) =>
+                bindings[at].concepts.includes(concept),
+            );
+            const categories = [
+                ...new Set(places.map((at) => bindings[at].category)),
+            ];
+            if (categories.length === 0) {
+                return refuse(
+                    `no field of this group writes \`${id}\`, so the group never writes this phrase. Name values of the categories the group writes.`,
+                );
+            }
+            if (categories.length > 1) {
+                return refuse(
+                    `\`${id}\` belongs to more than one category this group writes (${listed(categories)}), so the written form would not say which one it is in. Name a value that only one of them holds.`,
+                );
+            }
+            if (places.every((at) => leavesOut(bindings[at], concept))) {
+                return refuse(
+                    `the field that holds \`${id}\` is \`view_only\` and its view does not spell it, so the group never writes this phrase. Give the concept a spelling in that view.`,
+                );
+            }
+            if (places.some((at) => takesText(bindings[at], concept))) {
+                return refuse(
+                    `\`${id}\` takes typed text, which a fixed written form has no place for. Name only values that take no text.`,
+                );
+            }
+            const [category] = categories;
+            if (this.index.categories.get(category)?.single === true) {
+                if (singles.has(category)) {
+                    return refuse(
+                        `\`${singles.get(category)}\` and \`${id}\` are both in \`${category}\`, which holds one value at a time, so no marking has this phrase. Name one of them.`,
+                    );
+                }
+                singles.set(category, id);
+            }
+            const place = places.find((at) => at >= from);
+            if (place === undefined) {
+                return refuse(
+                    `this group does not write ${listed(phrase)} in that order. List the values in the order the group's fields write them.`,
+                );
+            }
+            from = place;
+        }
+        return true;
+    }
+
+    /** Whether a reader could meet `form` in one piece, reporting why not. */
+    checkWrittenForm(form, separator, path) {
+        if (form.trim() === '') {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                path,
+                '`written_as` is empty, so the marking would lose these values. Give the text to write in their place.',
+            );
+            return false;
+        }
+        if (separator && form.includes(separator)) {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                path,
+                `\`${form}\` contains ${JSON.stringify(separator)}, which this format writes between its fields, so it would be read as more than one field. Choose a written form without it.`,
+            );
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * The text a group writes for a phrase with no replacement, or `undefined`
+     * when the document alone does not settle it: a conditional affix, a tier
+     * composition, a heading with its list, or alternatives that both write the
+     * phrase. The group's own prefix and suffix are left out because they frame
+     * the written form too.
+     */
+    regularText(group, groupPath, phrase, bindings) {
+        const concepts = phrase.map((id) => this.index.concepts.get(id));
+        if (concepts.includes(undefined)) return undefined;
+        const values = (field, path) => {
+            const binding = bindings.find((one) => one.path === path);
+            const headed = (field.phrases ?? []).some(
+                (one, at) =>
+                    phrase.includes(one?.head) ||
+                    bindings.some(
+                        (inner) =>
+                            inner.path.startsWith(`${path}/phrases/${at}/`) &&
+                            concepts.some((concept) =>
+                                inner.concepts.includes(concept),
+                            ),
+                    ),
+            );
+            if (headed) return undefined;
+            const texts = concepts
+                .filter((concept) => binding?.concepts.includes(concept))
+                .map((concept) => writtenBy(binding, concept));
+            return texts.includes(undefined)
+                ? undefined
+                : texts.join(field.separator ?? '');
+        };
+        const children = (field, path) => {
+            let text = '';
+            let last;
+            for (const [at, child] of field.fields.entries()) {
+                const own = textOf(child, `${path}/fields/${at}`);
+                if (own === undefined) return undefined;
+                if (own === '') continue;
+                if (last !== undefined) {
+                    const join = (field.joins ?? []).find(
+                        ({ between }) =>
+                            this.namesField(
+                                field.fields[last],
+                                last,
+                                between[0],
+                            ) && this.namesField(child, at, between[1]),
+                    );
+                    text += join?.separator ?? field.separator ?? '';
+                }
+                text += own;
+                last = at;
+            }
+            return text;
+        };
+        const textOf = (field, path) => {
+            const kind = fieldKind(field);
+            let text = '';
+            if (kind === 'category') text = values(field, path);
+            if (kind === 'group') text = children(field, path);
+            if (kind === 'alternatives') {
+                const options = field.alternatives
+                    .map((one, at) => textOf(one, `${path}/alternatives/${at}`))
+                    .filter((one) => one !== '');
+                if (options.length > 1) return undefined;
+                text = options.length === 0 ? '' : options[0];
+            }
+            if (text === undefined || text === '') return text;
+            const frame = [affixParts(field.prefix), affixParts(field.suffix)];
+            if (frame.flat().some((part) => part?.when !== undefined)) {
+                return undefined;
+            }
+            const [before, after] = frame.map(
+                (parts) => spellingOf(parts) ?? '',
+            );
+            return `${before}${text}${after}`;
+        };
+        return children(group, groupPath);
+    }
+
+    /**
+     * Each written form means its own values and nothing else.
+     *
+     * The formats of one surface are read as one set of spellings, so a form is
+     * compared with what every one of them writes: another row's written form,
+     * another row's regular phrase, and one value on its own. Text a field only
+     * reads, such as an alias, is left alone. The input can still be told apart
+     * by what else the marking holds, and nothing the scheme writes is lost.
+     *
+     * The texts of a phrase belong to its values, so rows for the same values
+     * share them wherever the rows are, and two rows that both state them would
+     * leave a reader to guess which to show.
+     */
+    checkReplacementForms(formats) {
+        if (this.replacements.length === 0) return;
+        const surfacesOf = new Map(
+            formats.map((format) => [format.id, new Set(format.surfaces)]),
+        );
+        const together = (one, other) =>
+            one === other ||
+            [...(surfacesOf.get(one) ?? [])].some((surface) =>
+                surfacesOf.get(other)?.has(surface),
+            );
+        const collide = (one, what) =>
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_COLLISION,
+                `${one.path}/written_as`,
+                `\`${one.form}\` stands for ${listed(one.phrase)} here, and ${what}. One text cannot mean both. Choose another written form.`,
+            );
+        const described = new Map();
+        for (const [at, one] of this.replacements.entries()) {
+            const form = this.spellingKey(one.form);
+            const others = this.replacements.filter(
+                (other) =>
+                    other.key !== one.key &&
+                    together(one.formatId, other.formatId),
+            );
+            // Reported on the later of the two rows, so a pair is one mistake.
+            const twin = others.find(
+                (other) =>
+                    this.replacements.indexOf(other) < at &&
+                    this.spellingKey(other.form) === form,
+            );
+            const spelled = others.find(
+                ({ regular }) =>
+                    regular !== undefined && this.spellingKey(regular) === form,
+            );
+            const value = this.writerOf(form, (id) =>
+                together(one.formatId, id),
+            );
+            if (twin) {
+                collide(
+                    one,
+                    `${twin.path} writes it for ${listed(twin.phrase)}`,
+                );
+            } else if (spelled) {
+                collide(
+                    one,
+                    `it is the regular way to write ${listed(spelled.phrase)}, the phrase of ${spelled.path}`,
+                );
+            } else if (value) {
+                collide(
+                    one,
+                    `${value.path} already writes it for \`${value.id}\``,
+                );
+            }
+
+            if (!PHRASE_TEXTS.some((name) => one.row[name] !== undefined)) {
+                continue;
+            }
+            const first = described.get(one.key);
+            if (first === undefined) {
+                described.set(one.key, one.path);
+                continue;
+            }
+            this.report(
+                PLAN_DIAGNOSTICS.OVERLAPPING_PHRASE_REPLACEMENTS,
+                one.path,
+                `${first} already describes ${listed(one.phrase)}, and rows for the same values share one description. Keep \`name\`, \`definition\`, \`guidance\` and \`citation\` on one of the two rows.`,
+            );
+        }
+    }
+
+    /** The first field, in the formats `reaches` accepts, that writes `form`. */
+    writerOf(form, reaches) {
+        for (const [formatId, bindings] of this.bindingsOf) {
+            if (!reaches(formatId)) continue;
+            for (const binding of bindings) {
+                for (const concept of binding.concepts) {
+                    const text = writtenBy(binding, concept);
+                    if (text !== undefined && this.spellingKey(text) === form) {
+                        return { path: binding.path, id: concept.id };
+                    }
+                }
+            }
+        }
+        return undefined;
     }
 
     /**

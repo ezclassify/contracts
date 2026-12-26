@@ -1,0 +1,35 @@
+scheme:
+  id: p1-f32e
+  version: 1.0.0
+  name: 'F32e: two phrases with one written form'
+  documentation: >-
+    Nothing says which level N1 stands for. Case does not tell two forms apart.
+  default_scope: marking
+  scopes: [{ id: marking, label: Marking }]
+  data:
+    categories:
+      - { id: region, label: Region, rollup: union, single: true }
+      - { id: level, label: Level, rollup: max, single: true }
+      - { id: handling, label: Handling, rollup: union }
+    concepts:
+      - { id: NORTH, name: North, views: { default: NORTH, short: N }, categories: [region] }
+      - { id: SOUTH, name: South, views: { default: SOUTH, short: S }, categories: [region] }
+      - { id: LEVEL_ONE, name: Level one, views: { default: LEVEL ONE, short: L1 }, categories: [level], rank: 1 }
+      - { id: LEVEL_TWO, name: Level two, views: { default: LEVEL TWO, short: L2 }, categories: [level], rank: 2 }
+      - { id: H_ONE, name: Handling one, views: { default: HANDLING ONE, short: H1 }, categories: [handling] }
+  render:
+    default: short
+    formats:
+      - id: short
+        surface: marking
+        mode: inline
+        view: short
+        separator: '//'
+        fields:
+          - name: Region and level
+            separator: ' '
+            fields: [{ category: region }, { category: level }]
+            phrase_replacements:
+              - { phrase: [NORTH, LEVEL_ONE], written_as: N1 }
+              - { phrase: [NORTH, LEVEL_TWO], written_as: n1 }
+          - { category: handling, separator: '/' }

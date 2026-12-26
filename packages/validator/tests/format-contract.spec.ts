@@ -246,6 +246,59 @@ const EXPECTED: Record<string, { errors: string[]; warnings: string[] }> = {
         errors: ['plan/ambiguous-tier-head'],
         warnings: [],
     },
+    'F32-phrase-replacements.yaml': { errors: [], warnings: [] },
+    'F32a-phrase-not-written.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: [],
+    },
+    'F32b-one-value-phrase.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: [],
+    },
+    'F32c-empty-written-form.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
+    'F32d-written-form-with-separator.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
+    'F32e-shared-written-form.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32f-written-form-is-a-regular-phrase.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32g-written-form-is-a-value.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32h-unknown-phrase-value.yaml': {
+        errors: ['plan/unresolved-reference'],
+        warnings: [],
+    },
+    'F32i-phrase-with-typed-text.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: ['plan/reserved-literal-collision'],
+    },
+    'F32j-repeated-phrase.yaml': {
+        errors: ['plan/overlapping-phrase-replacements'],
+        warnings: [],
+    },
+    'F32k-written-form-differs-by-format.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32l-phrase-described-twice.yaml': {
+        errors: ['plan/overlapping-phrase-replacements'],
+        warnings: [],
+    },
+    'F32m-phrase-in-attributes.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: [],
+    },
 };
 
 describe('scheme format examples', () => {
@@ -990,8 +1043,12 @@ describe('compile-only plan walker', () => {
                 'plan/indeterminate-separator',
                 'plan/non-adjacent-join',
                 'plan/overlapping-bindings',
+                'plan/overlapping-phrase-replacements',
                 'plan/overlapping-phrases',
                 'plan/phrase-head-not-bound',
+                'plan/phrase-replacement-collision',
+                'plan/phrase-replacement-not-written',
+                'plan/phrase-replacement-unreadable',
                 'plan/prefix-alias-collision',
                 'plan/reserved-literal-collision',
                 'plan/separator-alias-collision',
@@ -1456,6 +1513,173 @@ describe('a field that declares `unspelled`', () => {
                 severity: 'error',
                 path: '/scheme/render/formats/0/fields/0/unspelled',
             }),
+        ]);
+    });
+});
+
+describe('a group that declares `phrase_replacements`', () => {
+    const ROWS = '/scheme/render/formats/1/fields/0/phrase_replacements';
+
+    /** The accepted fixture, whose second format has a group at field 0. */
+    function accepted() {
+        const document = load(
+            'falsification',
+            'F32-phrase-replacements.yaml',
+        ) as any;
+        const [short, long] = document.scheme.render.formats;
+        return {
+            document,
+            concepts: document.scheme.data.concepts,
+            categories: document.scheme.data.categories,
+            short,
+            long,
+            group: long.fields[0],
+        };
+    }
+
+    it('accepts a valid document, texts and read-only spelling included', () => {
+        // `N2` is also an input alias of H_ONE, which writes other text.
+        const { document } = accepted();
+        expect(validateDocument(document)).toMatchObject({
+            ok: true,
+            errors: [],
+            warnings: [],
+        });
+    });
+
+    it('refuses the same form once the other field writes it', () => {
+        const { document, concepts } = accepted();
+        concepts.at(-1).views.short = 'N2';
+        const [found, ...rest] = diagnostics(document);
+        expect(rest).toEqual([]);
+        expect(found.id).toBe('plan/phrase-replacement-collision');
+        expect(found.message).toContain('already writes it for `H_ONE`');
+    });
+
+    it.each([
+        ['names a value twice', ['NORTH', 'NORTH'], 'more than once'],
+        [
+            'names two values of a category that holds one',
+            ['NORTH', 'SOUTH', 'LEVEL_ONE'],
+            'holds one value at a time',
+        ],
+        [
+            'lists values out of the order the group writes',
+            ['LEVEL_ONE', 'NORTH'],
+            'in that order',
+        ],
+    ])('refuses a phrase that %s', (_label, phrase, message) => {
+        const { document, group } = accepted();
+        group.phrase_replacements = [{ phrase, written_as: 'NEW' }];
+        expect(diagnostics(document)).toEqual([
+            expect.objectContaining({
+                id: 'plan/phrase-replacement-not-written',
+                path: `${ROWS}/0/phrase`,
+                message: expect.stringContaining(message),
+            }),
+        ]);
+    });
+
+    it('refuses a value that two categories of the group hold', () => {
+        const { document, concepts } = accepted();
+        concepts[0].categories = ['region', 'level'];
+        expect(
+            diagnostics(document).map((entry) => [entry.id, entry.path]),
+        ).toContainEqual([
+            'plan/phrase-replacement-not-written',
+            `${ROWS}/0/phrase`,
+        ]);
+    });
+
+    it('refuses a value that a view_only field leaves out', () => {
+        const { document, long, group } = accepted();
+        long.view = 'formal';
+        group.fields[0].view_only = true;
+        const [found, ...rest] = diagnostics(document);
+        expect(rest).toEqual([]);
+        expect(found.id).toBe('plan/phrase-replacement-not-written');
+        expect(found.message).toContain('does not spell it');
+    });
+
+    it('refuses a written form of nothing but spaces', () => {
+        const { document, group } = accepted();
+        group.phrase_replacements[0].written_as = '  ';
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-unreadable',
+        ]);
+    });
+
+    it('refuses the value a form of another format on the surface writes', () => {
+        // `L2` is LEVEL_TWO in the short format, and one surface is read as
+        // one set of spellings.
+        const { document, group } = accepted();
+        group.phrase_replacements[0].written_as = 'L2';
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-collision',
+        ]);
+    });
+
+    it('compares nothing between formats of different surfaces', () => {
+        const { document, long, group } = accepted();
+        document.scheme.scopes.push({ id: 'notice', label: 'Notice' });
+        long.surface = 'notice';
+        group.phrase_replacements[0].written_as = 'L2';
+        expect(diagnostics(document)).toEqual([]);
+    });
+
+    it('works out a regular phrase from joins, affixes and per-value text', () => {
+        const { document, group } = accepted();
+        group.joins = [{ between: ['region', 'level'], separator: '-' }];
+        group.fields[0].each = { prefix: '<', suffix: '>' };
+        group.fields[1].prefix = 'at ';
+        group.phrase_replacements = [
+            { phrase: ['SOUTH', 'LEVEL_ONE'], written_as: 'LOWER SOUTH' },
+            {
+                phrase: ['NORTH', 'LEVEL_TWO'],
+                written_as: '<SOUTH>-at LEVEL ONE',
+            },
+        ];
+        expect(diagnostics(document)).toEqual([
+            expect.objectContaining({
+                id: 'plan/phrase-replacement-collision',
+                path: `${ROWS}/1/written_as`,
+            }),
+        ]);
+    });
+
+    it('leaves an id a concept import may produce to the runtime', () => {
+        const { document, group } = accepted();
+        document.scheme.data.concept_imports = [
+            {
+                id: 'regions',
+                attribution: { name: 'Example list', license: 'CC0-1.0' },
+                records: [{ code: 'EAST' }],
+                mapping: { concept: { id: 'code', categories: "'region'" } },
+            },
+        ];
+        group.phrase_replacements = [
+            { phrase: ['EAST', 'LEVEL_ONE'], written_as: 'LOWER EAST' },
+        ];
+        expect(validateDocument(document).errors).toEqual([]);
+        // The rest of the row is still checked.
+        group.phrase_replacements[0].written_as = 'LEVEL ONE';
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-collision',
+        ]);
+    });
+
+    it('holds a layer to what its rows say on their own', () => {
+        // The stack below a layer may declare EAST. No stack makes one value a
+        // phrase.
+        const { document, group } = accepted();
+        document.scheme.type = 'layer';
+        group.phrase_replacements = [
+            { phrase: ['EAST', 'LEVEL_ONE'], written_as: 'E1' },
+        ];
+        expect(diagnostics(document)).toEqual([]);
+        group.phrase_replacements[0].phrase = ['EAST'];
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-not-written',
         ]);
     });
 });
