@@ -988,8 +988,10 @@ export interface RollupStepActionDoc extends Documented {
     keep?: string | string[];
     /**
      * Remove these concepts from the result. A concept that declares a `list`
-     * takes it along: the step clears that category too, even when the concept
-     * was not in the result.
+     * takes it along: the step clears that category too, even when the step
+     * does not name the category in `clear_categories` and even when the
+     * concept was not in the result. A step that removes the control naming a
+     * source therefore also drops the sources it names.
      */
     remove?: string[];
     /**

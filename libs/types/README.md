@@ -147,7 +147,9 @@ The concept says which category that is:
 ```
 
 The two go together. A marking that holds a recipient also holds `SHARE_WITH`,
-and whatever removes `SHARE_WITH` removes the recipients.
+and whatever removes `SHARE_WITH` removes the recipients. That includes a rollup
+step that says `remove: [SHARE_WITH]` and nothing about the recipients: the
+combined marking has neither.
 
 A layout never decides this. When a format writes a concept in the same group
 as the values of another category, the concept has to say whether that category
