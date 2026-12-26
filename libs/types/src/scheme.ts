@@ -2797,9 +2797,10 @@ export interface InputSpan {
  * Why recognition rewrote one span of the input on the way to a reading.
  *
  * `alias` covers a concept read in a spelling the reading form does not
- * write, the spelling another of the concept's views gives among them, and a
- * prefix read in one of its `prefix_aliases`. The replacement is the spelling
- * the form writes.
+ * write, the spelling another of the concept's views gives among them, a
+ * prefix read in one of its `prefix_aliases`, and a regular phrase for which
+ * the form writes one of its `phrase_replacements`. The replacement is the
+ * spelling the form writes.
  */
 export type RecognitionCorrectionReason =
     | 'case'

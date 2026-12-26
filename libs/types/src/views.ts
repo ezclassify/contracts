@@ -126,6 +126,29 @@ export interface FormatHeaderAssociation {
 }
 
 /**
+ * Several values a format writes together that have a name or a written form of
+ * their own, with the text the format writes for them.
+ *
+ * A UI finds `text` in a rendered marking to show the values as one phrase
+ * instead of looking for each value's own spelling, which an irregular form
+ * does not contain.
+ */
+export interface FormatPhrase {
+    /** What this format writes for the values, whether or not it is irregular. */
+    text: string;
+    /** The concept ids the text stands for, in the order the format writes them. */
+    concepts: string[];
+    /** Human-readable name of the phrase. */
+    name?: string;
+    /** Human-readable definition of the phrase from its governing authority. */
+    definition?: string;
+    /** Usage guidance for when and how to apply the phrase. */
+    guidance?: string;
+    /** Where in the governing document the phrase was read from. */
+    citation?: string;
+}
+
+/**
  * How one format lays a marking out, for a surface that has to place the parts
  * itself rather than ask the server for a string.
  *
@@ -252,6 +275,11 @@ export interface RenderFormatLayout {
     categoryEach?: CategoryEachAffixMap;
     /** Headings this format writes, paired with the lists they head. */
     headers?: FormatHeaderAssociation[];
+    /**
+     * Phrases the scheme declares a written form for, in any format, that this
+     * format writes, each with the text this format writes for it.
+     */
+    phrases?: FormatPhrase[];
 }
 
 

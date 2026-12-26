@@ -743,6 +743,57 @@ describe('concept list schema', () => {
     });
 });
 
+describe('phrase replacement schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const row = { phrase: ['HIGH', 'LOW'], written_as: 'HL' };
+    const group = { name: 'Levels', fields: [{ category: 'level' }] };
+    const withField = (field: object) => ({
+        scheme: {
+            ...MINIMAL_VALID_SCHEME.scheme,
+            render: {
+                default: 'short',
+                formats: [
+                    { id: 'short', surface: 'marking', mode: 'inline', fields: [field] },
+                ],
+            },
+        },
+    });
+    const withRows = (rows: unknown) =>
+        withField({ ...group, phrase_replacements: rows });
+
+    it('accepts a row on a group, with and without its texts', () => {
+        const texts = {
+            name: 'High and low',
+            definition: 'Both levels.',
+            guidance: 'Use both.',
+            citation: 'Example Policy Guide, Table 3',
+            documentation: 'The guide writes this pair on its own.',
+        };
+        expect(validate(withRows([row, { ...row, ...texts }]))).toBe(true);
+    });
+
+    it.each([
+        ['no rows', []],
+        ['a phrase of one value', [{ ...row, phrase: ['HIGH'] }]],
+        ['a phrase written as text', [{ ...row, phrase: 'HIGH LOW' }]],
+        ['an empty written form', [{ ...row, written_as: '' }]],
+        ['no written form', [{ phrase: row.phrase }]],
+        ['a condition', [{ ...row, when: 'HIGH' }]],
+    ])('refuses %s', (_label, rows) => {
+        expect(validate(withRows(rows))).toBe(false);
+    });
+
+    it('refuses rows anywhere but on a group', () => {
+        expect(validate(withField(group))).toBe(true);
+        for (const field of [{ category: 'level' }, { alternatives: [group] }]) {
+            expect(validate(withField(field))).toBe(true);
+            expect(
+                validate(withField({ ...field, phrase_replacements: [row] })),
+            ).toBe(false);
+        }
+    });
+});
+
 describe('subset_of condition schema', () => {
     const validate = new Ajv({ strict: false }).compile(schemeSchema);
     const documentWith = (operand: unknown) => ({

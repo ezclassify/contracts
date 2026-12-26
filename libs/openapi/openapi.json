@@ -7693,6 +7693,43 @@
         ],
         "description": "Whether a heading is written before or after the values it heads."
       },
+      "FormatPhrase": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What this format writes for the values, whether or not it is irregular."
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The concept ids the text stands for, in the order the format writes them."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable name of the phrase."
+          },
+          "definition": {
+            "type": "string",
+            "description": "Human-readable definition of the phrase from its governing authority."
+          },
+          "guidance": {
+            "type": "string",
+            "description": "Usage guidance for when and how to apply the phrase."
+          },
+          "citation": {
+            "type": "string",
+            "description": "Where in the governing document the phrase was read from."
+          }
+        },
+        "required": [
+          "text",
+          "concepts"
+        ],
+        "description": "Several values a format writes together that have a name or a written form of their own, with the text the format writes for them.\n\nA UI finds `text` in a rendered marking to show the values as one phrase instead of looking for each value's own spelling, which an irregular form does not contain."
+      },
       "FormatSyntax": {
         "type": "object",
         "properties": {
@@ -7800,6 +7837,13 @@
               "$ref": "#/components/schemas/FormatHeaderAssociation"
             },
             "description": "Headings this format writes, paired with the lists they head."
+          },
+          "phrases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhrase"
+            },
+            "description": "Phrases the scheme declares a written form for, in any format, that this format writes, each with the text this format writes for it."
           },
           "syntax": {
             "$ref": "#/components/schemas/FormatSyntax",
@@ -9500,7 +9544,7 @@
           "order",
           "separator"
         ],
-        "description": "Why recognition rewrote one span of the input on the way to a reading.\n\n`alias` covers a concept read in a spelling the reading form does not write, the spelling another of the concept's views gives among them, and a prefix read in one of its `prefix_aliases`. The replacement is the spelling the form writes."
+        "description": "Why recognition rewrote one span of the input on the way to a reading.\n\n`alias` covers a concept read in a spelling the reading form does not write, the spelling another of the concept's views gives among them, a prefix read in one of its `prefix_aliases`, and a regular phrase for which the form writes one of its `phrase_replacements`. The replacement is the spelling the form writes."
       },
       "RecognitionLimit": {
         "type": "string",

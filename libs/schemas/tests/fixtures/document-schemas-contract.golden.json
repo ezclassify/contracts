@@ -3216,6 +3216,13 @@
                     "name": {
                         "type": "string"
                     },
+                    "phrase_replacements": {
+                        "items": {
+                            "$ref": "#/definitions/PhraseReplacementDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
                     "prefix": {
                         "$ref": "#/definitions/AffixDoc"
                     },
@@ -3917,6 +3924,42 @@
                 "required": [
                     "head",
                     "fields"
+                ],
+                "type": "object"
+            },
+            "PhraseReplacementDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "citation": {
+                        "type": "string"
+                    },
+                    "definition": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "guidance": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phrase": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                    },
+                    "written_as": {
+                        "minLength": 1,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "phrase",
+                    "written_as"
                 ],
                 "type": "object"
             },

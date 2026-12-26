@@ -177,6 +177,30 @@ A layout never decides this. When a format writes a concept in the same group
 as the values of another category, the concept has to say whether that category
 is its list. If they only sit together, write `list: none`.
 
+## Writing a phrase in an irregular form
+
+A group writes its values in their own spellings. Some values are written
+differently when they appear together, the way an irregular verb does not follow
+its conjugation. The group says which ones:
+
+```yaml
+- name: Region and level
+  separator: ' '
+  fields: [{ category: region }, { category: level }]
+  phrase_replacements:
+      - phrase: [NORTH, LEVEL_TWO]
+        written_as: N2
+        name: Northern two
+```
+
+A marking that holds `NORTH` and `LEVEL_TWO` is written `N2`, and `N2` is read
+as both values. Every other region and level is written as before.
+
+A row names concept ids. `N2` is a spelling and not a value, so rules and access
+policies keep naming `NORTH` and `LEVEL_TWO`. A row can also carry a
+`definition`, `guidance` and `citation`. Rows for the same values in other
+formats share these texts, so only one row states them.
+
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).

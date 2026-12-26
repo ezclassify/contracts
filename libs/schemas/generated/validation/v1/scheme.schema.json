@@ -1358,6 +1358,12 @@
                     "description": "Human label for the field. Required on groups and alternatives, because a `joins` entry and a diagnostic both have to be able to name them.",
                     "type": "string"
                 },
+                "phrase_replacements": {
+                    "description": "Phrases of this group that are written in an irregular form.\n\nWhen the group holds exactly the values of a row and no others, it writes the row's `written_as` in place of the values and what joins them. The group's own `prefix` and `suffix` still frame it. Read back, the written form stands for all of the row's values. The regular phrase is still read, and is reported as an `alias` correction.\n\nNot available under `xml-attributes` syntax, where each value is written in an attribute of its own. Not the same as a category field's `phrases`, which place a heading and its list; see `PhraseDoc`.",
+                    "items": { "$ref": "#/definitions/PhraseReplacementDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
                 "prefix": {
                     "$ref": "#/definitions/AffixDoc",
                     "description": "Written once before the field's nonempty result."
@@ -2044,7 +2050,7 @@
         },
         "PhraseDoc": {
             "additionalProperties": false,
-            "description": "One concept of a field's category, written together with the fields that belong to it.\n\nA category's own order says where each of its concepts is written. Some of them introduce something: a release control is written with the countries it releases to, and the control and the list are one phrase rather than two fields that happen to be adjacent. Written as two fields, the list has to sit somewhere in the format's own sequence, and the rest of the category has to sit beside it, which means the format has decided, once, whether the plain controls come before the list or after. A register that writes one control before the list and another after it has no such answer, and neither choice is right for more than half of them.\n\nA phrase is the sentence that says it. The head is a concept of this field's category, so the category's order already places it, and the phrase is written at the head's position among the field's other values. Nothing else moves: the plain controls keep their own places, before or after, because the order decides and no field had to know where a control sits.\n\nRead back as one unit, for the same reason. The head and its fields are one value of this field, so a reading that takes the head without its list, or the list without its head, is not a reading of this phrase.\n\nThe head is excluded from the field's plain values automatically. It is written here, and `exclude_concepts` is for a concept another field writes.",
+            "description": "One concept of a field's category, written together with the fields that belong to it.\n\nA category's own order says where each of its concepts is written. Some of them introduce something: a release control is written with the countries it releases to, and the control and the list are one phrase rather than two fields that happen to be adjacent. Written as two fields, the list has to sit somewhere in the format's own sequence, and the rest of the category has to sit beside it, which means the format has decided, once, whether the plain controls come before the list or after. A register that writes one control before the list and another after it has no such answer, and neither choice is right for more than half of them.\n\nA phrase is the sentence that says it. The head is a concept of this field's category, so the category's order already places it, and the phrase is written at the head's position among the field's other values. Nothing else moves: the plain controls keep their own places, before or after, because the order decides and no field had to know where a control sits.\n\nRead back as one unit, for the same reason. The head and its fields are one value of this field, so a reading that takes the head without its list, or the list without its head, is not a reading of this phrase.\n\nThe head is excluded from the field's plain values automatically. It is written here, and `exclude_concepts` is for a concept another field writes.\n\nThis says where a heading and its list are written. To write several values together as one irregular form, see `GroupFieldDoc.phrase_replacements`.",
             "properties": {
                 "documentation": {
                     "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
@@ -2078,6 +2084,45 @@
                 }
             },
             "required": ["head", "fields"],
+            "type": "object"
+        },
+        "PhraseReplacementDoc": {
+            "additionalProperties": false,
+            "description": "One phrase a group writes in an irregular form.\n\nA phrase is several values written together. Most phrases are regular: the group writes each value in its own spelling and joins them. A row names the one that is not, the way a concept's `views` name the spelling of one value. `{ phrase: [NORTH, LEVEL_TWO], written_as: N2 }` says that `NORTH` with `LEVEL_TWO` is written `N2`.\n\n`written_as` is a spelling and not a value. Rules, access policies and conditions name the values of the phrase, and never the written form.",
+            "properties": {
+                "citation": {
+                    "description": "Where in the governing document the phrase was read from. Free text, e.g. `Example Policy Guide, Table 3`.\n\nProvenance only: nothing parses it, matches on it, or renders it.",
+                    "type": "string"
+                },
+                "definition": {
+                    "description": "Human-readable definition of the phrase from its governing authority.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "guidance": {
+                    "description": "Usage guidance for when and how to apply the phrase.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Human-readable name of the phrase. This and the three texts below describe the values rather than one spelling of them, so rows for the same values in other formats share them and only one row states them.",
+                    "type": "string"
+                },
+                "phrase": {
+                    "description": "The concept ids that make up the phrase, in the order the group writes them. Each belongs to exactly one category of the group and takes no typed text. When a layer removes one of them, the row goes with it.",
+                    "items": { "type": "string" },
+                    "minItems": 2,
+                    "type": "array"
+                },
+                "written_as": {
+                    "description": "What is written in place of the phrase. It may not contain the format's `separator`, and may not be text the scheme already writes for something else on the same surface.",
+                    "minLength": 1,
+                    "type": "string"
+                }
+            },
+            "required": ["phrase", "written_as"],
             "type": "object"
         },
         "PositionSpecDoc": {

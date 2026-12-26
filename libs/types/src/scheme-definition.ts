@@ -1465,6 +1465,9 @@ export interface FieldCommonDoc extends Documented {
  *
  * The head is excluded from the field's plain values automatically. It is
  * written here, and `exclude_concepts` is for a concept another field writes.
+ *
+ * This says where a heading and its list are written. To write several values
+ * together as one irregular form, see `GroupFieldDoc.phrase_replacements`.
  */
 export interface PhraseDoc extends Documented {
     /**
@@ -1572,12 +1575,76 @@ export type CategoryFieldDoc =
           concept: string;
       });
 
+/**
+ * One phrase a group writes in an irregular form.
+ *
+ * A phrase is several values written together. Most phrases are regular: the
+ * group writes each value in its own spelling and joins them. A row names the
+ * one that is not, the way a concept's `views` name the spelling of one value.
+ * `{ phrase: [NORTH, LEVEL_TWO], written_as: N2 }` says that `NORTH` with
+ * `LEVEL_TWO` is written `N2`.
+ *
+ * `written_as` is a spelling and not a value. Rules, access policies and
+ * conditions name the values of the phrase, and never the written form.
+ */
+export interface PhraseReplacementDoc extends Documented {
+    /**
+     * The concept ids that make up the phrase, in the order the group writes
+     * them. Each belongs to exactly one category of the group and takes no
+     * typed text. When a layer removes one of them, the row goes with it.
+     *
+     * @minItems 2
+     */
+    phrase: string[];
+    /**
+     * What is written in place of the phrase. It may not contain the format's
+     * `separator`, and may not be text the scheme already writes for something
+     * else on the same surface.
+     *
+     * @minLength 1
+     */
+    written_as: string;
+    /**
+     * Human-readable name of the phrase. This and the three texts below
+     * describe the values rather than one spelling of them, so rows for the
+     * same values in other formats share them and only one row states them.
+     */
+    name?: string;
+    /** Human-readable definition of the phrase from its governing authority. */
+    definition?: string;
+    /** Usage guidance for when and how to apply the phrase. */
+    guidance?: string;
+    /**
+     * Where in the governing document the phrase was read from. Free text,
+     * e.g. `Example Policy Guide, Table 3`.
+     *
+     * Provenance only: nothing parses it, matches on it, or renders it.
+     */
+    citation?: string;
+}
+
 /** A field made of ordered child fields. */
 export interface GroupFieldDoc extends FieldCommonDoc {
     /** The children, in the order they are written. */
     fields: FieldDoc[];
     /** Separators for particular boundaries between adjacent children. */
     joins?: JoinDoc[];
+    /**
+     * Phrases of this group that are written in an irregular form.
+     *
+     * When the group holds exactly the values of a row and no others, it
+     * writes the row's `written_as` in place of the values and what joins
+     * them. The group's own `prefix` and `suffix` still frame it. Read back,
+     * the written form stands for all of the row's values. The regular phrase
+     * is still read, and is reported as an `alias` correction.
+     *
+     * Not available under `xml-attributes` syntax, where each value is written
+     * in an attribute of its own. Not the same as a category field's
+     * `phrases`, which place a heading and its list; see `PhraseDoc`.
+     *
+     * @minItems 1
+     */
+    phrase_replacements?: PhraseReplacementDoc[];
 }
 
 /**
