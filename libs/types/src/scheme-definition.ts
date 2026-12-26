@@ -371,6 +371,13 @@ export interface MarkingColorRuleDoc extends Documented {
  * `category`, and an empty category satisfies it. Permissive processing
  * removes the values the targets do not allow.
  *
+ * One of them says where a group stands for its members:
+ *
+ * - `expand_group`: a group in `category` is expanded to its `members` for
+ * conditions, other rules, roll-ups and coverage checks to compare. The group
+ * stays, and a member that only the expansion added is not written. Without
+ * this rule, a group in the category is compared as itself.
+ *
  * A `require` or `require_any` rule that runs in `suggest`, as one with no
  * `phases` does, is also a prerequisite in a picker: the targets it needs are
  * shown as still to choose. Naming a `category` on `require_any` does not
@@ -763,7 +770,11 @@ export interface ConceptDoc extends Documented {
      * parent.
      */
     tier?: string;
-    /** For group concepts: the member concept IDs. */
+    /**
+     * For group concepts: the member concept IDs. A group is expanded to its
+     * members only to compare it. A marking is written with the codes its
+     * author wrote, so a member stated beside its group is written too.
+     */
     members?: string[];
     /** Scope IDs this concept is visible in. */
     scopes?: string[];
@@ -905,7 +916,8 @@ export interface CategoryDoc extends Documented {
      * Rollup operator used when aggregating multiple markings.
      *
      * `pipeline` means the category is resolved by an entry in
-     * `scheme.rollup_pipelines[]`.
+     * `scheme.rollup_pipelines[]`. `intersection` treats groups as
+     * `RollupIntersectDoc` describes.
      */
     rollup: 'max' | 'min' | 'union' | 'intersection' | 'first' | 'pipeline';
     /** Sort order for concepts within this category during rendering. */
@@ -922,16 +934,6 @@ export interface CategoryDoc extends Documented {
     position_overrides?: Record<string, number>;
     /** Default concept when this category is empty; a string is unconditional. */
     default_concept?: string | ConditionalDefaultConceptDoc;
-    /**
-     * When true, a group concept present together with every one of its
-     * members is rendered alone, with the members folded into it. A member
-     * named by `group_exclude` does not count toward that check. A group
-     * missing any member is rendered as stated, beside whichever members are
-     * present.
-     */
-    collapse_groups?: boolean;
-    /** Concept ID excluded from the "all members present" check for collapse. */
-    group_exclude?: string;
     /**
      * When true, the category grades its concepts by severity `rank`: every
      * concept it grades must declare one or the scheme fails to load, and a
@@ -960,6 +962,11 @@ export interface CategoryDoc extends Documented {
 /**
  * One intersection a rollup step computes: what every contributing marking
  * holds in a category, or across several categories read together.
+ *
+ * Groups are expanded to their members only to compare the markings. The
+ * result keeps each code that some marking states and every marking fully
+ * covers; a group is covered when all of its members are. It then adds each
+ * common member that no kept code covers.
  *
  * Exactly one of `category` and `categories` is declared.
  */
@@ -1003,9 +1010,9 @@ export interface RollupStepActionDoc extends Documented {
     remove?: string[];
     /**
      * Intersect a category's concepts across the inputs, with an optional
-     * fallback. A group concept is expanded to its members before a single
-     * category is intersected. A list runs in order until one intersection
-     * falls back; the intersections after it are skipped.
+     * fallback. `RollupIntersectDoc` says how groups are compared. A list
+     * runs in order until one intersection falls back; the intersections after
+     * it are skipped.
      */
     intersect?: RollupIntersectDoc | RollupIntersectDoc[];
     /**

@@ -3781,7 +3781,9 @@ components:
           type: array
           items:
             type: string
-          description: "For group concepts: the member concept IDs."
+          description: >-
+            For group concepts: the member concept IDs. A group is expanded to its members only to compare it. A marking
+            is written with the codes its author wrote, so a member stated beside its group is written too.
         scopes:
           type: array
           items:
@@ -8319,7 +8321,9 @@ components:
             type: array
             items:
               $ref: "#/components/schemas/AssertionReference"
-          description: Groups of facts that collapsed into one written equivalent.
+          description: >-
+            Facts written as one, in lists: a concept with a broader one its text already implies, or a group with the
+            members only its expansion added. A member the author stated is written, so it is not listed here.
         conflicts:
           type: array
           items:

@@ -1171,9 +1171,9 @@ export interface Concept {
      */
     tier?: string;
     /**
-     * For group concepts: the member concept IDs. When the category has
-     * collapseGroups enabled and the group is present with all of its
-     * members, the group is rendered in place of them.
+     * For group concepts: the member concept IDs. A group is expanded to its
+     * members only to compare it. A marking is written with the codes its
+     * author wrote, so a member stated beside its group is written too.
      */
     members?: string[];
     /**
@@ -1270,7 +1270,7 @@ export type TextInputConcept = Concept & {
 };
 
 /**
- * A concept that groups other concepts and can collapse in rendering.
+ * A concept that groups other concepts, expanded to them only to compare.
  *
  * @internal
  */
@@ -1342,20 +1342,6 @@ export interface Category {
      * concept order. These values affect only this category and never severity.
      */
     positionOverrides?: Record<string, number>;
-    /**
-     * When true, a group concept present together with every one of its
-     * members is rendered alone, with the members folded into it. E.g., if
-     * group X has members A, B and C, and X, A, B and C are all present,
-     * render "X" instead of "X, A, B, C". A group missing any member is
-     * rendered as stated, beside whichever members are present.
-     */
-    collapseGroups?: boolean;
-    /**
-     * Concept ID to exclude from the "all members present" check for group
-     * collapsing. Useful when one member is a wildcard that should not prevent
-     * collapse.
-     */
-    groupExclude?: string;
     /**
      * When true, the category grades its concepts by severity `rank`: every
      * concept it grades must declare one or the scheme fails to load, and a
@@ -1651,9 +1637,9 @@ export type ConstraintRule = Rule & {
  *
  * An `InferenceRule` runs before validation and may change `assertions` in
  * `ProcessResult`. Actions: `copy` copies concepts from one category into
- * another, `inherit_parents` walks the concept hierarchy, `expand_group`
- * replaces a group concept with its members, and `supersede` replaces
- * deprecated concepts.
+ * another, `inherit_parents` walks the concept hierarchy, `expand_group` adds
+ * a group's members beside it so they can be compared, and `supersede`
+ * replaces deprecated concepts.
  *
  * @internal
  */
@@ -3013,7 +2999,11 @@ export interface RenderAssessment {
      * omission.
      */
     omitted: AssertionReference[];
-    /** Groups of facts that collapsed into one written equivalent. */
+    /**
+     * Facts written as one, in lists: a concept with a broader one its text
+     * already implies, or a group with the members only its expansion added. A
+     * member the author stated is written, so it is not listed here.
+     */
     collapsed: AssertionReference[][];
     /** Fields that two assertions both claim. */
     conflicts: RenderFieldConflict[];

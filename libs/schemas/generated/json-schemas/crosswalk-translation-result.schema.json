@@ -615,7 +615,7 @@
             "description": "What a render did to the state it was given, bound to that state and that format.\n\nAnswered against the state actually rendered: what was emitted, what was left out, what collapsed into an equivalent, and what could not be written at all.\n\nA caller that needs full-state preservation reads this. A caller that wants a human projection can ignore it and still get a useful string.",
             "properties": {
                 "collapsed": {
-                    "description": "Groups of facts that collapsed into one written equivalent.",
+                    "description": "Facts written as one, in lists: a concept with a broader one its text already implies, or a group with the members only its expansion added. A member the author stated is written, so it is not listed here.",
                     "items": {
                         "items": { "$ref": "#/definitions/AssertionReference" },
                         "type": "array"

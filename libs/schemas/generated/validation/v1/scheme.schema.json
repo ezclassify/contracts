@@ -127,10 +127,6 @@
                     "description": "Where in the governing document this category was read from. Free text, e.g. `2016 IC Markings Register, Table 3 row 24`.\n\nProvenance only: nothing parses it, matches on it, or renders it.",
                     "type": "string"
                 },
-                "collapse_groups": {
-                    "description": "When true, a group concept present together with every one of its members is rendered alone, with the members folded into it. A member named by `group_exclude` does not count toward that check. A group missing any member is rendered as stated, beside whichever members are present.",
-                    "type": "boolean"
-                },
                 "default_concept": {
                     "anyOf": [
                         { "type": "string" },
@@ -144,10 +140,6 @@
                 },
                 "format_hint": {
                     "description": "Advisory shape of this category's free-text values, for a host that wants to hint at the expected form in an input box. Provenance and UI only: nothing parses it, matches on it, or validates against it. A value's real shape is its concept's `text_input.encoding`.",
-                    "type": "string"
-                },
-                "group_exclude": {
-                    "description": "Concept ID excluded from the \"all members present\" check for collapse.",
                     "type": "string"
                 },
                 "hierarchy_root": {
@@ -176,7 +168,7 @@
                     "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity."
                 },
                 "rollup": {
-                    "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`.",
+                    "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`. `intersection` treats groups as `RollupIntersectDoc` describes.",
                     "enum": [
                         "max",
                         "min",
@@ -708,7 +700,7 @@
                     "type": "string"
                 },
                 "members": {
-                    "description": "For group concepts: the member concept IDs.",
+                    "description": "For group concepts: the member concept IDs. A group is expanded to its members only to compare it. A marking is written with the codes its author wrote, so a member stated beside its group is written too.",
                     "items": { "type": "string" },
                     "type": "array"
                 },
@@ -2471,7 +2463,7 @@
         },
         "RollupIntersectDoc": {
             "additionalProperties": false,
-            "description": "One intersection a rollup step computes: what every contributing marking holds in a category, or across several categories read together.\n\nExactly one of `category` and `categories` is declared.",
+            "description": "One intersection a rollup step computes: what every contributing marking holds in a category, or across several categories read together.\n\nGroups are expanded to their members only to compare the markings. The result keeps each code that some marking states and every marking fully covers; a group is covered when all of its members are. It then adds each common member that no kept code covers.\n\nExactly one of `category` and `categories` is declared.",
             "oneOf": [
                 { "required": ["category"] },
                 { "required": ["categories"] }
@@ -2631,7 +2623,7 @@
                             "type": "array"
                         }
                     ],
-                    "description": "Intersect a category's concepts across the inputs, with an optional fallback. A group concept is expanded to its members before a single category is intersected. A list runs in order until one intersection falls back; the intersections after it are skipped."
+                    "description": "Intersect a category's concepts across the inputs, with an optional fallback. `RollupIntersectDoc` says how groups are compared. A list runs in order until one intersection falls back; the intersections after it are skipped."
                 },
                 "keep": {
                     "anyOf": [
@@ -2691,7 +2683,7 @@
             "type": "object"
         },
         "RuleActionDoc": {
-            "description": "Rule actions recognized by the engine.\n\nOne of them puts values in:\n\n- `add`: every target is added to `category`, which the rule must name, and the marking is still checked for them. If a target could not be added, for example because another rule forbids it, the marking is refused with the rule's `message`. Nothing the author stated is removed to make room. A picker never asks for the targets first, since the engine supplies them. Values are added before and after parts are combined, so a rule that sets `phases` must name `pre-merge` or `post-merge`.\n\nThree of them check which of the targets a marking must or may hold:\n\n- `require`: every target must be present, in any category. It only checks and never adds a value; to add one, use `add`. A `require` rule names no `category`. To check for a target in one category, use `require_any` with that category, and one rule for each target when all of them are needed.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nA `require` or `require_any` rule that runs in `suggest`, as one with no `phases` does, is also a prerequisite in a picker: the targets it needs are shown as still to choose. Naming a `category` on `require_any` does not change that.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.",
+            "description": "Rule actions recognized by the engine.\n\nOne of them puts values in:\n\n- `add`: every target is added to `category`, which the rule must name, and the marking is still checked for them. If a target could not be added, for example because another rule forbids it, the marking is refused with the rule's `message`. Nothing the author stated is removed to make room. A picker never asks for the targets first, since the engine supplies them. Values are added before and after parts are combined, so a rule that sets `phases` must name `pre-merge` or `post-merge`.\n\nThree of them check which of the targets a marking must or may hold:\n\n- `require`: every target must be present, in any category. It only checks and never adds a value; to add one, use `add`. A `require` rule names no `category`. To check for a target in one category, use `require_any` with that category, and one rule for each target when all of them are needed.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them says where a group stands for its members:\n\n- `expand_group`: a group in `category` is expanded to its `members` for conditions, other rules, roll-ups and coverage checks to compare. The group stays, and a member that only the expansion added is not written. Without this rule, a group in the category is compared as itself.\n\nA `require` or `require_any` rule that runs in `suggest`, as one with no `phases` does, is also a prerequisite in a picker: the targets it needs are shown as still to choose. Naming a `category` on `require_any` does not change that.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.",
             "enum": [
                 "forbid",
                 "exclusive",

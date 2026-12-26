@@ -2017,9 +2017,6 @@
                     "citation": {
                         "type": "string"
                     },
-                    "collapse_groups": {
-                        "type": "boolean"
-                    },
                     "default_concept": {
                         "anyOf": [
                             {
@@ -2034,9 +2031,6 @@
                         "type": "string"
                     },
                     "format_hint": {
-                        "type": "string"
-                    },
-                    "group_exclude": {
                         "type": "string"
                     },
                     "hierarchy_root": {
