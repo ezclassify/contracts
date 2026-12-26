@@ -41,7 +41,7 @@ var scheme_validator_default = validate10;
 var schema12 = { "additionalProperties": false, "description": "The body inside the top-level `scheme:` envelope.", "properties": { "data": { "$ref": "#/definitions/SchemeDataDoc", "description": "Categories, concepts, and concept imports." }, "default_scope": { "description": "The scope a marking is in when nothing names one: one of `scopes`, by id.\n\nRequired whenever a scheme declares at least one scope, and the only way to name the default: the scheme names its default scope once, as a surface names its default view. A layer may leave it out and keep the default of the stack it sits on, or state it to name another; a layer that gives the stack its first scopes names one.", "type": "string" }, "definition": { "description": "Official description or definition of this scheme.", "type": "string" }, "description": { "description": "Longer description of what this scheme covers.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "filters": { "description": "View filters.", "items": { "$ref": "#/definitions/FilterDoc" }, "type": "array" }, "guidance": { "description": "Usage notes, restrictions, or guidelines for this scheme.", "type": "string" }, "id": { "description": "Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection').", "type": "string" }, "layer": { "$ref": "#/definitions/LayerBlockDoc", "description": "Required only for `type: layer` and forbidden otherwise." }, "marking": { "description": "The whole marking of this scheme document, written in the scheme `marking_scheme` names. Every `marking` on an element of this document is a part of it.\n\nText, never interpreted: no engine parses it, checks it, or acts on it. A scheme summary reports it unchanged for display.", "type": "string" }, "marking_scheme": { "anyOf": [{ "$ref": "#/definitions/MarkingSchemeRefDoc" }, { "const": "self", "type": "string" }], "description": "The scheme this document's markings are written in: a reference to another scheme, or `self` when this scheme marks itself.\n\nWith `self`, the markings are read against this scheme at this document's own version, so the id and version are not repeated and a version bump needs no edit here.\n\nAuthoring data only. Loading and compiling the scheme never read it, and no engine resolves the scheme it names." }, "name": { "description": "Human-readable scheme name.", "type": "string" }, "named_conditions": { "$ref": "#/definitions/Record%3Cstring%2CWhenDoc%3E", "description": "Reusable `when` trees referenced with `{ named_condition: <id> }`. A layer may also reference definitions inherited from its base and required layers." }, "parse": { "$ref": "#/definitions/ParseConfigDoc", "description": "Parse configuration." }, "part": { "$ref": "#/definitions/PartBlockDoc", "description": "Parts. Absent: this scheme has no parts." }, "provenance": { "$ref": "#/definitions/SchemeProvenanceDoc", "description": "Where this scheme records what guidance supplies." }, "render": { "$ref": "#/definitions/RenderConfigDoc", "description": "Render configuration." }, "requirements": { "description": "Required categories for markings, wholes and documents. Each entry names the categories it requires with either `all_of` or `any_of`.", "items": { "$ref": "#/definitions/CategoryRequirementDoc" }, "minItems": 1, "type": "array" }, "rollup_pipelines": { "description": "Rollup pipelines for categories with `rollup: pipeline`.", "items": { "$ref": "#/definitions/RollupPipelineDoc" }, "type": "array" }, "rules": { "description": "Scheme rules: conditions and the actions they trigger.", "items": { "$ref": "#/definitions/SchemeRuleDoc" }, "type": "array" }, "scope_label": { "description": "Display label for the scope selector.", "type": "string" }, "scopes": { "description": "Scope definitions, in the order a selector offers them.", "items": { "additionalProperties": false, "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "id": { "description": "The scope id.", "type": "string" }, "label": { "description": "The scope's display label.", "type": "string" } }, "required": ["id", "label"], "type": "object" }, "type": "array" }, "tier": { "description": "Distribution tier this document belongs to. Names which catalog carries it; it grants nothing and is read by packaging, not by the engine.", "type": "string" }, "type": { "description": "Defaults to `scheme`. Set `layer` to extend a base scheme.", "enum": ["scheme", "layer"], "type": "string" }, "ui": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E", "description": "UI metadata: the engine knows `label_presets`; other keys are opaque. `vocabulary` is a top-level SchemeBlock field, not a `ui` sub-key, so it is schema-validated the same way as guide's and access's." }, "version": { "description": "Semantic version (e.g. `3.0.0`, `20161231.0.0`).", "type": "string" }, "vocabulary": { "$ref": "#/definitions/VocabularyDoc", "description": 'Display terms keyed by name. Each declares `singular` and an optional `plural`, which defaults to the singular followed by `s`. `handbook` names the scheme reference and `marking` labels marking fields (default `Marking`). Use `whole.called` and `part.called` for roles. Example: `{ handbook: { singular: "Register" }, marking: { singular: "label" } }`.' }, "whole": { "$ref": "#/definitions/WholeBlockDoc", "description": "Wholes: what they are called, how they are read, and when one is required." } }, "required": ["id", "version", "name", "data"], "type": "object" };
 var func2 = Object.prototype.hasOwnProperty;
 var func5 = require_ucs2length().default;
-var schema14 = { "additionalProperties": false, "description": "A category: a dimension of a marking that groups related concepts.", "properties": { "citation": { "description": "Where in the governing document this category was read from. Free text, e.g. `2016 IC Markings Register, Table 3 row 24`.\n\nProvenance only: nothing parses it, matches on it, or renders it.", "type": "string" }, "collapse_groups": { "description": "When true, a group concept present together with every one of its members is rendered alone, with the members folded into it. A member named by `group_exclude` does not count toward that check. A group missing any member is rendered as stated, beside whichever members are present.", "type": "boolean" }, "default_concept": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/ConditionalDefaultConceptDoc" }], "description": "Default concept when this category is empty; a string is unconditional." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "format_hint": { "description": "Advisory shape of this category's free-text values, for a host that wants to hint at the expected form in an input box. Provenance and UI only: nothing parses it, matches on it, or validates against it. A value's real shape is its concept's `text_input.encoding`.", "type": "string" }, "group_exclude": { "description": 'Concept ID excluded from the "all members present" check for collapse.', "type": "string" }, "hierarchy_root": { "description": "When true, the category grades its concepts by severity `rank`: every concept it grades must declare one or the scheme fails to load, and a coverage comparison counts a whole-marking concept here as covering a part's concept of equal or lower rank. It does not change rendering.", "type": "boolean" }, "id": { "description": "Unique category identifier.", "type": "string" }, "label": { "$ref": "#/definitions/CategoryLabelDoc", "description": "Human-readable label for UI display." }, "marking": { "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "position": { "description": "Position of the category within the rendered output (lower = earlier).\n\nAny number, not only a whole one: a fraction is how a category is slotted between two others without renumbering the rest.", "type": "number" }, "position_overrides": { "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E", "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity." }, "rollup": { "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`.", "enum": ["max", "min", "union", "intersection", "first", "pipeline"], "type": "string" }, "scopes": { "description": "Scope IDs this category is visible in.", "items": { "type": "string" }, "type": "array" }, "single": { "description": "When true, only one concept can be selected.", "type": "boolean" }, "sort": { "anyOf": [{ "const": "position", "type": "string" }, { "const": "alphabetical", "type": "string" }, { "items": { "enum": ["position", "alphabetical"], "type": "string" }, "type": "array" }], "description": "Sort order for concepts within this category during rendering." } }, "required": ["id", "label", "rollup"], "type": "object" };
+var schema14 = { "additionalProperties": false, "description": "A category: a dimension of a marking that groups related concepts.", "properties": { "citation": { "description": "Where in the governing document this category was read from. Free text, e.g. `2016 IC Markings Register, Table 3 row 24`.\n\nProvenance only: nothing parses it, matches on it, or renders it.", "type": "string" }, "collapse_groups": { "description": "When true, a group concept present together with every one of its members is rendered alone, with the members folded into it. A member named by `group_exclude` does not count toward that check. A group missing any member is rendered as stated, beside whichever members are present.", "type": "boolean" }, "default_concept": { "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/ConditionalDefaultConceptDoc" }], "description": "Default concept when this category is empty; a string is unconditional." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "format_hint": { "description": "Advisory shape of this category's free-text values, for a host that wants to hint at the expected form in an input box. Provenance and UI only: nothing parses it, matches on it, or validates against it. A value's real shape is its concept's `text_input.encoding`.", "type": "string" }, "group_exclude": { "description": 'Concept ID excluded from the "all members present" check for collapse.', "type": "string" }, "hierarchy_root": { "description": "When true, the category grades its concepts by severity `rank`: every concept it grades must declare one or the scheme fails to load, and a coverage comparison counts a whole-marking concept here as covering a part's concept of equal or lower rank. It does not change rendering.", "type": "boolean" }, "id": { "description": "Unique category identifier. `none` is reserved: a concept writes `list: none` to say it has no list.", "not": { "const": "none" }, "type": "string" }, "label": { "$ref": "#/definitions/CategoryLabelDoc", "description": "Human-readable label for UI display." }, "marking": { "description": "This category's part marking, written in the scheme the document's `marking_scheme` names. Text, never interpreted: no engine parses it, checks it, acts on it, or reports it. Only when the marking scheme declares a part block.", "type": "string" }, "position": { "description": "Position of the category within the rendered output (lower = earlier).\n\nAny number, not only a whole one: a fraction is how a category is slotted between two others without renumbering the rest.", "type": "number" }, "position_overrides": { "$ref": "#/definitions/Record%3Cstring%2Cnumber%3E", "description": "Numeric positions keyed by concept ID, used by this category's `position` sort instead of the concept's resolved position. Other concepts retain their own positions. Equal positions use the next sort key, then declared concept order. These values affect only this category and never severity." }, "rollup": { "description": "Rollup operator used when aggregating multiple markings.\n\n`pipeline` means the category is resolved by an entry in `scheme.rollup_pipelines[]`.", "enum": ["max", "min", "union", "intersection", "first", "pipeline"], "type": "string" }, "scopes": { "description": "Scope IDs this category is visible in.", "items": { "type": "string" }, "type": "array" }, "single": { "description": "When true, only one concept can be selected.", "type": "boolean" }, "sort": { "anyOf": [{ "const": "position", "type": "string" }, { "const": "alphabetical", "type": "string" }, { "items": { "enum": ["position", "alphabetical"], "type": "string" }, "type": "array" }], "description": "Sort order for concepts within this category during rendering." } }, "required": ["id", "label", "rollup"], "type": "object" };
 var schema17 = { "additionalProperties": false, "description": "A single condition in a `when:` block.\n\nEvery condition names its category with `category`, wherever the `when:` sits: a rule, a category default, a render format, a rollup pipeline or a filter. The shorthand `is:` packs an operator+value into one string (e.g. `'has_content'`, `'count_eq 1'`). `has:` is shorthand for `operator: has_concept, value: <id>`.", "properties": { "category": { "description": "Category ID to evaluate against.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "has": { "description": "Shorthand: equivalent to `operator: has_concept, value: <concept-id>`.", "type": "string" }, "is": { "description": "Combined operator+value shorthand (e.g. `'has_content'`, `'count_eq 1'`).", "type": "string" }, "operator": { "$ref": "#/definitions/ConditionOperator", "description": "Explicit operator (used when `is`/`has` is not a fit)." }, "role": { "$ref": "#/definitions/ProcessingRole", "description": "Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block." }, "target": { "$ref": "#/definitions/RuleConditionTarget", "description": "Which assertion set to evaluate: 'self' (default), 'whole' (the whole a part is read with; needs the scheme's part block), or 'contributors' (each input to an aggregate or each part supplied with a whole). A condition on contributors requires at least one contributor and must hold for each of them." }, "value": { "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.", "type": ["string", "number"] }, "values": { "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.\n\nBecause an empty category satisfies it, a rule that relaxes something when only the listed concepts are present needs a `has_content` condition beside this one.", "items": { "type": "string" }, "minItems": 1, "type": "array" } }, "type": "object" };
 var schema18 = { "description": "Comparison operator for a structured `when:` condition.", "enum": ["has_content", "has_concept", "not_has_concept", "every_has_concept", "any_lacks_concept", "count_gt", "count_gte", "count_eq", "count_lt", "count_lte", "min_rank", "subset_of", "shares_concept_with"], "type": "string" };
 var schema19 = { "description": "Structural role of a marking within a processing operation.", "enum": ["whole", "part"], "type": "string" };
@@ -1139,7 +1139,8 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.id !== void 0) {
-      if (typeof data.id !== "string") {
+      let data7 = data.id;
+      if (typeof data7 !== "string") {
         const err12 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err12];
@@ -1148,14 +1149,10 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-    }
-    if (data.label !== void 0) {
-      let data8 = data.label;
-      const _errs23 = errors;
-      let valid3 = false;
-      const _errs24 = errors;
-      if (typeof data8 !== "string") {
-        const err13 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      const _errs21 = errors;
+      const _errs22 = errors;
+      if ("none" !== data7) {
+        const err13 = {};
         if (vErrors === null) {
           vErrors = [err13];
         } else {
@@ -1163,28 +1160,62 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      var _valid1 = _errs24 === errors;
-      valid3 = valid3 || _valid1;
-      if (!valid3) {
-        const _errs26 = errors;
+      var valid2 = _errs22 === errors;
+      if (valid2) {
+        const err14 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/not", keyword: "not", params: {}, message: "must NOT be valid" };
+        if (vErrors === null) {
+          vErrors = [err14];
+        } else {
+          vErrors.push(err14);
+        }
+        errors++;
+      } else {
+        errors = _errs21;
+        if (vErrors !== null) {
+          if (_errs21) {
+            vErrors.length = _errs21;
+          } else {
+            vErrors = null;
+          }
+        }
+      }
+    }
+    if (data.label !== void 0) {
+      let data8 = data.label;
+      const _errs25 = errors;
+      let valid4 = false;
+      const _errs26 = errors;
+      if (typeof data8 !== "string") {
+        const err15 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err15];
+        } else {
+          vErrors.push(err15);
+        }
+        errors++;
+      }
+      var _valid1 = _errs26 === errors;
+      valid4 = valid4 || _valid1;
+      if (!valid4) {
+        const _errs28 = errors;
         if (data8 && typeof data8 == "object" && !Array.isArray(data8)) {
           if (data8.default === void 0) {
-            const err14 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/required", keyword: "required", params: { missingProperty: "default" }, message: "must have required property 'default'" };
+            const err16 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/required", keyword: "required", params: { missingProperty: "default" }, message: "must have required property 'default'" };
             if (vErrors === null) {
-              vErrors = [err14];
+              vErrors = [err16];
             } else {
-              vErrors.push(err14);
+              vErrors.push(err16);
             }
             errors++;
           }
           for (const key1 in data8) {
             if (!(key1 === "default")) {
               if (typeof data8[key1] !== "string") {
-                const err15 = { instancePath: instancePath + "/label/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/additionalProperties/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err17 = { instancePath: instancePath + "/label/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/additionalProperties/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err15];
+                  vErrors = [err17];
                 } else {
-                  vErrors.push(err15);
+                  vErrors.push(err17);
                 }
                 errors++;
               }
@@ -1192,40 +1223,40 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
           }
           if (data8.default !== void 0) {
             if (typeof data8.default !== "string") {
-              const err16 = { instancePath: instancePath + "/label/default", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/properties/default/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              const err18 = { instancePath: instancePath + "/label/default", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/properties/default/type", keyword: "type", params: { type: "string" }, message: "must be string" };
               if (vErrors === null) {
-                vErrors = [err16];
+                vErrors = [err18];
               } else {
-                vErrors.push(err16);
+                vErrors.push(err18);
               }
               errors++;
             }
           }
         } else {
-          const err17 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+          const err19 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
           if (vErrors === null) {
-            vErrors = [err17];
+            vErrors = [err19];
           } else {
-            vErrors.push(err17);
+            vErrors.push(err19);
           }
           errors++;
         }
-        var _valid1 = _errs26 === errors;
-        valid3 = valid3 || _valid1;
+        var _valid1 = _errs28 === errors;
+        valid4 = valid4 || _valid1;
       }
-      if (!valid3) {
-        const err18 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+      if (!valid4) {
+        const err20 = { instancePath: instancePath + "/label", schemaPath: "#/definitions/CategoryLabelDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err18];
+          vErrors = [err20];
         } else {
-          vErrors.push(err18);
+          vErrors.push(err20);
         }
         errors++;
       } else {
-        errors = _errs23;
+        errors = _errs25;
         if (vErrors !== null) {
-          if (_errs23) {
-            vErrors.length = _errs23;
+          if (_errs25) {
+            vErrors.length = _errs25;
           } else {
             vErrors = null;
           }
@@ -1234,22 +1265,22 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
     }
     if (data.marking !== void 0) {
       if (typeof data.marking !== "string") {
-        const err19 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err21 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err19];
+          vErrors = [err21];
         } else {
-          vErrors.push(err19);
+          vErrors.push(err21);
         }
         errors++;
       }
     }
     if (data.position !== void 0) {
       if (!(typeof data.position == "number")) {
-        const err20 = { instancePath: instancePath + "/position", schemaPath: "#/properties/position/type", keyword: "type", params: { type: "number" }, message: "must be number" };
+        const err22 = { instancePath: instancePath + "/position", schemaPath: "#/properties/position/type", keyword: "type", params: { type: "number" }, message: "must be number" };
         if (vErrors === null) {
-          vErrors = [err20];
+          vErrors = [err22];
         } else {
-          vErrors.push(err20);
+          vErrors.push(err22);
         }
         errors++;
       }
@@ -1259,21 +1290,21 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
       if (data13 && typeof data13 == "object" && !Array.isArray(data13)) {
         for (const key2 in data13) {
           if (!(typeof data13[key2] == "number")) {
-            const err21 = { instancePath: instancePath + "/position_overrides/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/definitions/Record%3Cstring%2Cnumber%3E/additionalProperties/type", keyword: "type", params: { type: "number" }, message: "must be number" };
+            const err23 = { instancePath: instancePath + "/position_overrides/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/definitions/Record%3Cstring%2Cnumber%3E/additionalProperties/type", keyword: "type", params: { type: "number" }, message: "must be number" };
             if (vErrors === null) {
-              vErrors = [err21];
+              vErrors = [err23];
             } else {
-              vErrors.push(err21);
+              vErrors.push(err23);
             }
             errors++;
           }
         }
       } else {
-        const err22 = { instancePath: instancePath + "/position_overrides", schemaPath: "#/definitions/Record%3Cstring%2Cnumber%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err24 = { instancePath: instancePath + "/position_overrides", schemaPath: "#/definitions/Record%3Cstring%2Cnumber%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
-          vErrors = [err22];
+          vErrors = [err24];
         } else {
-          vErrors.push(err22);
+          vErrors.push(err24);
         }
         errors++;
       }
@@ -1281,20 +1312,20 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
     if (data.rollup !== void 0) {
       let data15 = data.rollup;
       if (typeof data15 !== "string") {
-        const err23 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err25 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err23];
+          vErrors = [err25];
         } else {
-          vErrors.push(err23);
+          vErrors.push(err25);
         }
         errors++;
       }
       if (!(data15 === "max" || data15 === "min" || data15 === "union" || data15 === "intersection" || data15 === "first" || data15 === "pipeline")) {
-        const err24 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/enum", keyword: "enum", params: { allowedValues: schema14.properties.rollup.enum }, message: "must be equal to one of the allowed values" };
+        const err26 = { instancePath: instancePath + "/rollup", schemaPath: "#/properties/rollup/enum", keyword: "enum", params: { allowedValues: schema14.properties.rollup.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
-          vErrors = [err24];
+          vErrors = [err26];
         } else {
-          vErrors.push(err24);
+          vErrors.push(err26);
         }
         errors++;
       }
@@ -1305,43 +1336,17 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         const len0 = data16.length;
         for (let i0 = 0; i0 < len0; i0++) {
           if (typeof data16[i0] !== "string") {
-            const err25 = { instancePath: instancePath + "/scopes/" + i0, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            const err27 = { instancePath: instancePath + "/scopes/" + i0, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err25];
+              vErrors = [err27];
             } else {
-              vErrors.push(err25);
+              vErrors.push(err27);
             }
             errors++;
           }
         }
       } else {
-        const err26 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err26];
-        } else {
-          vErrors.push(err26);
-        }
-        errors++;
-      }
-    }
-    if (data.single !== void 0) {
-      if (typeof data.single !== "boolean") {
-        const err27 = { instancePath: instancePath + "/single", schemaPath: "#/properties/single/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
-        if (vErrors === null) {
-          vErrors = [err27];
-        } else {
-          vErrors.push(err27);
-        }
-        errors++;
-      }
-    }
-    if (data.sort !== void 0) {
-      let data19 = data.sort;
-      const _errs52 = errors;
-      let valid10 = false;
-      const _errs53 = errors;
-      if (typeof data19 !== "string") {
-        const err28 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err28 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err28];
         } else {
@@ -1349,8 +1354,10 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      if ("position" !== data19) {
-        const err29 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/const", keyword: "const", params: { allowedValue: "position" }, message: "must be equal to constant" };
+    }
+    if (data.single !== void 0) {
+      if (typeof data.single !== "boolean") {
+        const err29 = { instancePath: instancePath + "/single", schemaPath: "#/properties/single/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
         if (vErrors === null) {
           vErrors = [err29];
         } else {
@@ -1358,81 +1365,105 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      var _valid2 = _errs53 === errors;
-      valid10 = valid10 || _valid2;
-      if (!valid10) {
-        const _errs55 = errors;
+    }
+    if (data.sort !== void 0) {
+      let data19 = data.sort;
+      const _errs54 = errors;
+      let valid11 = false;
+      const _errs55 = errors;
+      if (typeof data19 !== "string") {
+        const err30 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err30];
+        } else {
+          vErrors.push(err30);
+        }
+        errors++;
+      }
+      if ("position" !== data19) {
+        const err31 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/0/const", keyword: "const", params: { allowedValue: "position" }, message: "must be equal to constant" };
+        if (vErrors === null) {
+          vErrors = [err31];
+        } else {
+          vErrors.push(err31);
+        }
+        errors++;
+      }
+      var _valid2 = _errs55 === errors;
+      valid11 = valid11 || _valid2;
+      if (!valid11) {
+        const _errs57 = errors;
         if (typeof data19 !== "string") {
-          const err30 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          const err32 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
           if (vErrors === null) {
-            vErrors = [err30];
+            vErrors = [err32];
           } else {
-            vErrors.push(err30);
+            vErrors.push(err32);
           }
           errors++;
         }
         if ("alphabetical" !== data19) {
-          const err31 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/const", keyword: "const", params: { allowedValue: "alphabetical" }, message: "must be equal to constant" };
+          const err33 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/1/const", keyword: "const", params: { allowedValue: "alphabetical" }, message: "must be equal to constant" };
           if (vErrors === null) {
-            vErrors = [err31];
+            vErrors = [err33];
           } else {
-            vErrors.push(err31);
+            vErrors.push(err33);
           }
           errors++;
         }
-        var _valid2 = _errs55 === errors;
-        valid10 = valid10 || _valid2;
-        if (!valid10) {
-          const _errs57 = errors;
+        var _valid2 = _errs57 === errors;
+        valid11 = valid11 || _valid2;
+        if (!valid11) {
+          const _errs59 = errors;
           if (Array.isArray(data19)) {
             const len1 = data19.length;
             for (let i1 = 0; i1 < len1; i1++) {
               let data20 = data19[i1];
               if (typeof data20 !== "string") {
-                const err32 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err34 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err32];
+                  vErrors = [err34];
                 } else {
-                  vErrors.push(err32);
+                  vErrors.push(err34);
                 }
                 errors++;
               }
               if (!(data20 === "position" || data20 === "alphabetical")) {
-                const err33 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/enum", keyword: "enum", params: { allowedValues: schema14.properties.sort.anyOf[2].items.enum }, message: "must be equal to one of the allowed values" };
+                const err35 = { instancePath: instancePath + "/sort/" + i1, schemaPath: "#/properties/sort/anyOf/2/items/enum", keyword: "enum", params: { allowedValues: schema14.properties.sort.anyOf[2].items.enum }, message: "must be equal to one of the allowed values" };
                 if (vErrors === null) {
-                  vErrors = [err33];
+                  vErrors = [err35];
                 } else {
-                  vErrors.push(err33);
+                  vErrors.push(err35);
                 }
                 errors++;
               }
             }
           } else {
-            const err34 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/2/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+            const err36 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf/2/type", keyword: "type", params: { type: "array" }, message: "must be array" };
             if (vErrors === null) {
-              vErrors = [err34];
+              vErrors = [err36];
             } else {
-              vErrors.push(err34);
+              vErrors.push(err36);
             }
             errors++;
           }
-          var _valid2 = _errs57 === errors;
-          valid10 = valid10 || _valid2;
+          var _valid2 = _errs59 === errors;
+          valid11 = valid11 || _valid2;
         }
       }
-      if (!valid10) {
-        const err35 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+      if (!valid11) {
+        const err37 = { instancePath: instancePath + "/sort", schemaPath: "#/properties/sort/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err35];
+          vErrors = [err37];
         } else {
-          vErrors.push(err35);
+          vErrors.push(err37);
         }
         errors++;
       } else {
-        errors = _errs52;
+        errors = _errs54;
         if (vErrors !== null) {
-          if (_errs52) {
-            vErrors.length = _errs52;
+          if (_errs54) {
+            vErrors.length = _errs54;
           } else {
             vErrors = null;
           }
@@ -1440,11 +1471,11 @@ function validate13(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
   } else {
-    const err36 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err38 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err36];
+      vErrors = [err38];
     } else {
-      vErrors.push(err36);
+      vErrors.push(err38);
     }
     errors++;
   }
@@ -2125,7 +2156,7 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
   validate28.errors = vErrors;
   return errors === 0;
 }
-var schema36 = { "additionalProperties": false, "description": "A concept: the core unit of a scheme.", "properties": { "aliases": { "description": "Alternative strings that parse to this concept (case-insensitive).", "items": { "type": "string" }, "type": "array" }, "applicability": { "$ref": "#/definitions/ConceptApplicabilityDoc", "description": "Applicability metadata." }, "categories": { "description": "Category IDs this concept belongs to.", "items": { "type": "string" }, "type": "array" }, "citation": { "description": "Where in the governing document this concept was read from. Free text, e.g. `Example Policy Guide, Retention, retrieved 2026-07-25` or `Example Guide, rule 2.1`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `definition` (what the concept means) and `guidance` (what the controlling authority says about handling it).", "type": "string" }, "color": { "$ref": "#/definitions/ConceptColor", "description": "Portable scheme-default display color pair (`{ background, text }`, both CSS hex). In category mode it is allowed only on concepts in the category named by `render.color_from`. Hosts may override it." }, "definition": { "description": "Human-readable definition of this concept from its governing authority.", "type": "string" }, "deprecated": { "description": "Whether this concept is deprecated.", "type": "boolean" }, "deprecated_message": { "description": "Human-readable deprecation message.", "type": "string" }, "deprecated_replacement": { "description": "Concept ID that should be used instead of this deprecated concept.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Usage guidance for when and how to apply this concept.", "type": "string" }, "id": { "description": "Unique concept identifier within the scheme.", "type": "string" }, "input_aliases": { "description": "Aliases that mean this concept only in a stated position.", "items": { "$ref": "#/definitions/InputAliasDoc" }, "type": "array" }, "marking": { "description": "Part marking for the concept entry in the document's marking scheme. Reference displays use it for views and members without a more specific marking. Record requirements belong in scheme rules.", "type": "string" }, "members": { "description": "For group concepts: the member concept IDs.", "items": { "type": "string" }, "type": "array" }, "members_marking": { "description": "Part marking for the group's membership, separate from its member ids.", "type": "string" }, "metadata": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E", "description": "Opaque host metadata carried with the concept. The engine neither reads nor interprets it; it travels so a host can hang its own record on a concept without a second file keyed by id." }, "name": { "description": "Human-readable display name.", "type": "string" }, "notices": { "description": "Regulatory or handling notices attached to this concept.", "items": { "$ref": "#/definitions/ConceptNoticeDoc" }, "type": "array" }, "parents": { "description": "Broader concept IDs forming a hierarchy chain.", "items": { "type": "string" }, "type": "array" }, "position": { "$ref": "#/definitions/PositionSpecDoc", "description": "Position spec: relative ordering within a category." }, "rank": { "$ref": "#/definitions/RankSpecDoc", "description": "Rank spec: severity ordering for max/min rollup." }, "scopes": { "description": "Scope IDs this concept is visible in.", "items": { "type": "string" }, "type": "array" }, "stands_for_whole": { "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `stand-in-requires-whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme. Only in a scheme with a part block.", "type": "string" }, "text_input": { "$ref": "#/definitions/TextInputDoc", "description": "Free-text input configuration." }, "tier": { "description": "Tier label. Marks this concept as a partial marking that must attach to a parent.", "type": "string" }, "views": { "anyOf": [{ "type": "string" }, { "additionalProperties": { "type": "string" }, "properties": { "default": { "description": "The representation used when no other view is asked for.", "type": "string" } }, "required": ["default"], "type": "object" }], "description": "Display representations keyed by view name; must include 'default'. A plain string expands to all view keys.\n\nA view value may carry one placeholder, `{value}`, which the renderer fills with the assertion's free-text value. Any other placeholder is invalid and causes a compile error. Alternate representations live in typed text-input encodings, which define parsing and rendering per declared view.\n\nA value that has to print in more than one shape per view says so in its own `text_input.encoding`, which states both directions. A `calendar-date` stores one canonical spelling and names a per-view spelling; a `composite` names its components." }, "views_marking": { "description": "Part marking for the view values, separate from their literal spellings.", "type": "string" } }, "required": ["id", "name", "views", "categories"], "type": "object" };
+var schema36 = { "additionalProperties": false, "description": "A concept: the core unit of a scheme.", "properties": { "aliases": { "description": "Alternative strings that parse to this concept (case-insensitive).", "items": { "type": "string" }, "type": "array" }, "applicability": { "$ref": "#/definitions/ConceptApplicabilityDoc", "description": "Applicability metadata." }, "categories": { "description": "Category IDs this concept belongs to.", "items": { "type": "string" }, "type": "array" }, "citation": { "description": "Where in the governing document this concept was read from. Free text, e.g. `Example Policy Guide, Retention, retrieved 2026-07-25` or `Example Guide, rule 2.1`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `definition` (what the concept means) and `guidance` (what the controlling authority says about handling it).", "type": "string" }, "color": { "$ref": "#/definitions/ConceptColor", "description": "Portable scheme-default display color pair (`{ background, text }`, both CSS hex). In category mode it is allowed only on concepts in the category named by `render.color_from`. Hosts may override it." }, "definition": { "description": "Human-readable definition of this concept from its governing authority.", "type": "string" }, "deprecated": { "description": "Whether this concept is deprecated.", "type": "boolean" }, "deprecated_message": { "description": "Human-readable deprecation message.", "type": "string" }, "deprecated_replacement": { "description": "Concept ID that should be used instead of this deprecated concept.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Usage guidance for when and how to apply this concept.", "type": "string" }, "id": { "description": "Unique concept identifier within the scheme.", "type": "string" }, "input_aliases": { "description": "Aliases that mean this concept only in a stated position.", "items": { "$ref": "#/definitions/InputAliasDoc" }, "type": "array" }, "list": { "description": "The category that is this concept's list, or `none`. `list: recipients` on a concept says that the concept has a list, the recipients.\n\nThe concept and its list go together. When the category holds a value, the engine asserts the concept too. When something takes the concept out of a marking, whether a rule, a rollup step or an offered fix, its list goes with it. The list may be empty; a rule says when that is wrong.\n\nA layout only says where things are written, so it never decides this. Where a format writes a concept in the same group as the values of another category, the concept must say whether that category is its list. Write `list: none` when the two only sit together. A concept that declares a list may sit beside other categories as well. A concept that heads a phrase must name a category the phrase writes.\n\nNames a category declared in the same scheme or in its base, and not one the concept belongs to. Different from `stands_for_whole`, which is for a word a part writes in place of its whole's values.", "minLength": 1, "type": "string" }, "marking": { "description": "Part marking for the concept entry in the document's marking scheme. Reference displays use it for views and members without a more specific marking. Record requirements belong in scheme rules.", "type": "string" }, "members": { "description": "For group concepts: the member concept IDs.", "items": { "type": "string" }, "type": "array" }, "members_marking": { "description": "Part marking for the group's membership, separate from its member ids.", "type": "string" }, "metadata": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E", "description": "Opaque host metadata carried with the concept. The engine neither reads nor interprets it; it travels so a host can hang its own record on a concept without a second file keyed by id." }, "name": { "description": "Human-readable display name.", "type": "string" }, "notices": { "description": "Regulatory or handling notices attached to this concept.", "items": { "$ref": "#/definitions/ConceptNoticeDoc" }, "type": "array" }, "parents": { "description": "Broader concept IDs forming a hierarchy chain.", "items": { "type": "string" }, "type": "array" }, "position": { "$ref": "#/definitions/PositionSpecDoc", "description": "Position spec: relative ordering within a category." }, "rank": { "$ref": "#/definitions/RankSpecDoc", "description": "Rank spec: severity ordering for max/min rollup." }, "scopes": { "description": "Scope IDs this concept is visible in.", "items": { "type": "string" }, "type": "array" }, "stands_for_whole": { "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `stand-in-requires-whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme. Only in a scheme with a part block.", "type": "string" }, "text_input": { "$ref": "#/definitions/TextInputDoc", "description": "Free-text input configuration." }, "tier": { "description": "Tier label. Marks this concept as a partial marking that must attach to a parent.", "type": "string" }, "views": { "anyOf": [{ "type": "string" }, { "additionalProperties": { "type": "string" }, "properties": { "default": { "description": "The representation used when no other view is asked for.", "type": "string" } }, "required": ["default"], "type": "object" }], "description": "Display representations keyed by view name; must include 'default'. A plain string expands to all view keys.\n\nA view value may carry one placeholder, `{value}`, which the renderer fills with the assertion's free-text value. Any other placeholder is invalid and causes a compile error. Alternate representations live in typed text-input encodings, which define parsing and rendering per declared view.\n\nA value that has to print in more than one shape per view says so in its own `text_input.encoding`, which states both directions. A `calendar-date` stores one canonical spelling and names a per-view spelling; a `composite` names its components." }, "views_marking": { "description": "Part marking for the view values, separate from their literal spellings.", "type": "string" } }, "required": ["id", "name", "views", "categories"], "type": "object" };
 var schema39 = { "additionalProperties": false, "description": "An alias that only means this concept in a particular position.\n\nThe plain `aliases` list is unconditional. This one carries the condition the domain actually states, so a two-letter token that means one thing at the head of a marking and another after a category does not have to be guessed at by the engine. `position` is measured in the original recognized region, after any wrapper is stripped and before any reordering.", "properties": { "after_category": { "description": "The category this text must follow, when that is the domain's rule.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "position": { "description": "Where in the marking region the text must appear.", "enum": ["leading", "non-leading"], "type": "string" }, "text": { "description": "The text recognized as this concept.", "type": "string" } }, "required": ["text"], "type": "object" };
 var pattern1 = new RegExp("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", "u");
 var schema41 = { "additionalProperties": false, "description": "A regulatory or handling notice attached to a concept: the text the marking requires, plus how it is categorized, whether it is mandatory, and an optional condition. Where the text is placed in a document is the host's convention, not part of the scheme.", "properties": { "condition": { "description": "Concept ID: only show this notice when this concept is also present.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "required": { "description": "Whether this notice MUST be displayed (regulatory requirement).", "type": "boolean" }, "text": { "description": "The notice text to display.", "type": "string" }, "type": { "description": "Notice category.", "enum": ["warning", "admonition"], "type": "string" }, "views": { "$ref": "#/definitions/Record%3Cstring%2Cstring%3E", "description": "The value this notice is registered under in a view's own notice vocabulary, keyed by view name, e.g. `{ xml: 'N1' }`.\n\nOnly for a view that has such a vocabulary. A view with no entry here carries the notice unregistered, which is what a view says when its vocabulary does not enumerate this notice. The registration sits on the notice rather than on a format because it is a property of the notice: a concept carrying two notices registers each one separately, and a format that writes the notice is not the thing that names it." } }, "required": ["type", "required", "text"], "type": "object" };
@@ -3414,34 +3445,31 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.marking !== void 0) {
-      if (typeof data.marking !== "string") {
-        const err41 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.list !== void 0) {
+      let data27 = data.list;
+      if (typeof data27 === "string") {
+        if (func5(data27) < 1) {
+          const err41 = { instancePath: instancePath + "/list", schemaPath: "#/properties/list/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+          if (vErrors === null) {
+            vErrors = [err41];
+          } else {
+            vErrors.push(err41);
+          }
+          errors++;
+        }
+      } else {
+        const err42 = { instancePath: instancePath + "/list", schemaPath: "#/properties/list/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err41];
+          vErrors = [err42];
         } else {
-          vErrors.push(err41);
+          vErrors.push(err42);
         }
         errors++;
       }
     }
-    if (data.members !== void 0) {
-      let data28 = data.members;
-      if (Array.isArray(data28)) {
-        const len4 = data28.length;
-        for (let i4 = 0; i4 < len4; i4++) {
-          if (typeof data28[i4] !== "string") {
-            const err42 = { instancePath: instancePath + "/members/" + i4, schemaPath: "#/properties/members/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-            if (vErrors === null) {
-              vErrors = [err42];
-            } else {
-              vErrors.push(err42);
-            }
-            errors++;
-          }
-        }
-      } else {
-        const err43 = { instancePath: instancePath + "/members", schemaPath: "#/properties/members/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+    if (data.marking !== void 0) {
+      if (typeof data.marking !== "string") {
+        const err43 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err43];
         } else {
@@ -3450,22 +3478,23 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.members_marking !== void 0) {
-      if (typeof data.members_marking !== "string") {
-        const err44 = { instancePath: instancePath + "/members_marking", schemaPath: "#/properties/members_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err44];
-        } else {
-          vErrors.push(err44);
+    if (data.members !== void 0) {
+      let data29 = data.members;
+      if (Array.isArray(data29)) {
+        const len4 = data29.length;
+        for (let i4 = 0; i4 < len4; i4++) {
+          if (typeof data29[i4] !== "string") {
+            const err44 = { instancePath: instancePath + "/members/" + i4, schemaPath: "#/properties/members/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err44];
+            } else {
+              vErrors.push(err44);
+            }
+            errors++;
+          }
         }
-        errors++;
-      }
-    }
-    if (data.metadata !== void 0) {
-      let data31 = data.metadata;
-      if (data31 && typeof data31 == "object" && !Array.isArray(data31)) {
       } else {
-        const err45 = { instancePath: instancePath + "/metadata", schemaPath: "#/definitions/Record%3Cstring%2Cunknown%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+        const err45 = { instancePath: instancePath + "/members", schemaPath: "#/properties/members/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err45];
         } else {
@@ -3474,9 +3503,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.name !== void 0) {
-      if (typeof data.name !== "string") {
-        const err46 = { instancePath: instancePath + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.members_marking !== void 0) {
+      if (typeof data.members_marking !== "string") {
+        const err46 = { instancePath: instancePath + "/members_marking", schemaPath: "#/properties/members_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err46];
         } else {
@@ -3485,18 +3514,11 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.notices !== void 0) {
-      let data33 = data.notices;
-      if (Array.isArray(data33)) {
-        const len5 = data33.length;
-        for (let i5 = 0; i5 < len5; i5++) {
-          if (!validate33(data33[i5], { instancePath: instancePath + "/notices/" + i5, parentData: data33, parentDataProperty: i5, rootData })) {
-            vErrors = vErrors === null ? validate33.errors : vErrors.concat(validate33.errors);
-            errors = vErrors.length;
-          }
-        }
+    if (data.metadata !== void 0) {
+      let data32 = data.metadata;
+      if (data32 && typeof data32 == "object" && !Array.isArray(data32)) {
       } else {
-        const err47 = { instancePath: instancePath + "/notices", schemaPath: "#/properties/notices/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err47 = { instancePath: instancePath + "/metadata", schemaPath: "#/definitions/Record%3Cstring%2Cunknown%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
           vErrors = [err47];
         } else {
@@ -3505,23 +3527,29 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.parents !== void 0) {
-      let data35 = data.parents;
-      if (Array.isArray(data35)) {
-        const len6 = data35.length;
-        for (let i6 = 0; i6 < len6; i6++) {
-          if (typeof data35[i6] !== "string") {
-            const err48 = { instancePath: instancePath + "/parents/" + i6, schemaPath: "#/properties/parents/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-            if (vErrors === null) {
-              vErrors = [err48];
-            } else {
-              vErrors.push(err48);
-            }
-            errors++;
+    if (data.name !== void 0) {
+      if (typeof data.name !== "string") {
+        const err48 = { instancePath: instancePath + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err48];
+        } else {
+          vErrors.push(err48);
+        }
+        errors++;
+      }
+    }
+    if (data.notices !== void 0) {
+      let data34 = data.notices;
+      if (Array.isArray(data34)) {
+        const len5 = data34.length;
+        for (let i5 = 0; i5 < len5; i5++) {
+          if (!validate33(data34[i5], { instancePath: instancePath + "/notices/" + i5, parentData: data34, parentDataProperty: i5, rootData })) {
+            vErrors = vErrors === null ? validate33.errors : vErrors.concat(validate33.errors);
+            errors = vErrors.length;
           }
         }
       } else {
-        const err49 = { instancePath: instancePath + "/parents", schemaPath: "#/properties/parents/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err49 = { instancePath: instancePath + "/notices", schemaPath: "#/properties/notices/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err49];
         } else {
@@ -3530,22 +3558,23 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.position !== void 0) {
-      let data37 = data.position;
-      const _errs85 = errors;
-      let valid23 = false;
-      const _errs86 = errors;
-      if (typeof data37 !== "string") {
-        const err50 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err50];
-        } else {
-          vErrors.push(err50);
+    if (data.parents !== void 0) {
+      let data36 = data.parents;
+      if (Array.isArray(data36)) {
+        const len6 = data36.length;
+        for (let i6 = 0; i6 < len6; i6++) {
+          if (typeof data36[i6] !== "string") {
+            const err50 = { instancePath: instancePath + "/parents/" + i6, schemaPath: "#/properties/parents/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (vErrors === null) {
+              vErrors = [err50];
+            } else {
+              vErrors.push(err50);
+            }
+            errors++;
+          }
         }
-        errors++;
-      }
-      if ("first" !== data37) {
-        const err51 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "first" }, message: "must be equal to constant" };
+      } else {
+        const err51 = { instancePath: instancePath + "/parents", schemaPath: "#/properties/parents/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err51];
         } else {
@@ -3553,80 +3582,82 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      var _valid0 = _errs86 === errors;
+    }
+    if (data.position !== void 0) {
+      let data38 = data.position;
+      const _errs87 = errors;
+      let valid23 = false;
+      const _errs88 = errors;
+      if (typeof data38 !== "string") {
+        const err52 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err52];
+        } else {
+          vErrors.push(err52);
+        }
+        errors++;
+      }
+      if ("first" !== data38) {
+        const err53 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "first" }, message: "must be equal to constant" };
+        if (vErrors === null) {
+          vErrors = [err53];
+        } else {
+          vErrors.push(err53);
+        }
+        errors++;
+      }
+      var _valid0 = _errs88 === errors;
       valid23 = valid23 || _valid0;
       if (!valid23) {
-        const _errs88 = errors;
-        if (typeof data37 !== "string") {
-          const err52 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const _errs90 = errors;
+        if (typeof data38 !== "string") {
+          const err54 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
           if (vErrors === null) {
-            vErrors = [err52];
+            vErrors = [err54];
           } else {
-            vErrors.push(err52);
+            vErrors.push(err54);
           }
           errors++;
         }
-        if ("last" !== data37) {
-          const err53 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "last" }, message: "must be equal to constant" };
+        if ("last" !== data38) {
+          const err55 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "last" }, message: "must be equal to constant" };
           if (vErrors === null) {
-            vErrors = [err53];
+            vErrors = [err55];
           } else {
-            vErrors.push(err53);
+            vErrors.push(err55);
           }
           errors++;
         }
-        var _valid0 = _errs88 === errors;
+        var _valid0 = _errs90 === errors;
         valid23 = valid23 || _valid0;
         if (!valid23) {
-          const _errs90 = errors;
-          if (!(typeof data37 == "number")) {
-            const err54 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
+          const _errs92 = errors;
+          if (!(typeof data38 == "number")) {
+            const err56 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
             if (vErrors === null) {
-              vErrors = [err54];
+              vErrors = [err56];
             } else {
-              vErrors.push(err54);
+              vErrors.push(err56);
             }
             errors++;
           }
-          var _valid0 = _errs90 === errors;
+          var _valid0 = _errs92 === errors;
           valid23 = valid23 || _valid0;
           if (!valid23) {
-            const _errs92 = errors;
-            if (data37 && typeof data37 == "object" && !Array.isArray(data37)) {
-              if (data37.after === void 0) {
-                const err55 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "after" }, message: "must have required property 'after'" };
+            const _errs94 = errors;
+            if (data38 && typeof data38 == "object" && !Array.isArray(data38)) {
+              if (data38.after === void 0) {
+                const err57 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "after" }, message: "must have required property 'after'" };
                 if (vErrors === null) {
-                  vErrors = [err55];
+                  vErrors = [err57];
                 } else {
-                  vErrors.push(err55);
+                  vErrors.push(err57);
                 }
                 errors++;
               }
-              for (const key4 in data37) {
+              for (const key4 in data38) {
                 if (!(key4 === "after" || key4 === "documentation")) {
-                  const err56 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
-                  if (vErrors === null) {
-                    vErrors = [err56];
-                  } else {
-                    vErrors.push(err56);
-                  }
-                  errors++;
-                }
-              }
-              if (data37.after !== void 0) {
-                if (typeof data37.after !== "string") {
-                  const err57 = { instancePath: instancePath + "/position/after", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/after/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err57];
-                  } else {
-                    vErrors.push(err57);
-                  }
-                  errors++;
-                }
-              }
-              if (data37.documentation !== void 0) {
-                if (typeof data37.documentation !== "string") {
-                  const err58 = { instancePath: instancePath + "/position/documentation", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  const err58 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
                   if (vErrors === null) {
                     vErrors = [err58];
                   } else {
@@ -3635,33 +3666,55 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                   errors++;
                 }
               }
+              if (data38.after !== void 0) {
+                if (typeof data38.after !== "string") {
+                  const err59 = { instancePath: instancePath + "/position/after", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/after/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err59];
+                  } else {
+                    vErrors.push(err59);
+                  }
+                  errors++;
+                }
+              }
+              if (data38.documentation !== void 0) {
+                if (typeof data38.documentation !== "string") {
+                  const err60 = { instancePath: instancePath + "/position/documentation", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err60];
+                  } else {
+                    vErrors.push(err60);
+                  }
+                  errors++;
+                }
+              }
             } else {
-              const err59 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              const err61 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
               if (vErrors === null) {
-                vErrors = [err59];
+                vErrors = [err61];
               } else {
-                vErrors.push(err59);
+                vErrors.push(err61);
               }
               errors++;
             }
-            var _valid0 = _errs92 === errors;
+            var _valid0 = _errs94 === errors;
             valid23 = valid23 || _valid0;
           }
         }
       }
       if (!valid23) {
-        const err60 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+        const err62 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err60];
+          vErrors = [err62];
         } else {
-          vErrors.push(err60);
+          vErrors.push(err62);
         }
         errors++;
       } else {
-        errors = _errs85;
+        errors = _errs87;
         if (vErrors !== null) {
-          if (_errs85) {
-            vErrors.length = _errs85;
+          if (_errs87) {
+            vErrors.length = _errs87;
           } else {
             vErrors = null;
           }
@@ -3669,102 +3722,80 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.rank !== void 0) {
-      let data40 = data.rank;
-      const _errs101 = errors;
+      let data41 = data.rank;
+      const _errs103 = errors;
       let valid26 = false;
-      const _errs102 = errors;
-      if (typeof data40 !== "string") {
-        const err61 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      const _errs104 = errors;
+      if (typeof data41 !== "string") {
+        const err63 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err61];
+          vErrors = [err63];
         } else {
-          vErrors.push(err61);
+          vErrors.push(err63);
         }
         errors++;
       }
-      if ("top" !== data40) {
-        const err62 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "top" }, message: "must be equal to constant" };
+      if ("top" !== data41) {
+        const err64 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "top" }, message: "must be equal to constant" };
         if (vErrors === null) {
-          vErrors = [err62];
+          vErrors = [err64];
         } else {
-          vErrors.push(err62);
+          vErrors.push(err64);
         }
         errors++;
       }
-      var _valid1 = _errs102 === errors;
+      var _valid1 = _errs104 === errors;
       valid26 = valid26 || _valid1;
       if (!valid26) {
-        const _errs104 = errors;
-        if (typeof data40 !== "string") {
-          const err63 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const _errs106 = errors;
+        if (typeof data41 !== "string") {
+          const err65 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
           if (vErrors === null) {
-            vErrors = [err63];
+            vErrors = [err65];
           } else {
-            vErrors.push(err63);
+            vErrors.push(err65);
           }
           errors++;
         }
-        if ("bottom" !== data40) {
-          const err64 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "bottom" }, message: "must be equal to constant" };
+        if ("bottom" !== data41) {
+          const err66 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "bottom" }, message: "must be equal to constant" };
           if (vErrors === null) {
-            vErrors = [err64];
+            vErrors = [err66];
           } else {
-            vErrors.push(err64);
+            vErrors.push(err66);
           }
           errors++;
         }
-        var _valid1 = _errs104 === errors;
+        var _valid1 = _errs106 === errors;
         valid26 = valid26 || _valid1;
         if (!valid26) {
-          const _errs106 = errors;
-          if (!(typeof data40 == "number")) {
-            const err65 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
+          const _errs108 = errors;
+          if (!(typeof data41 == "number")) {
+            const err67 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
             if (vErrors === null) {
-              vErrors = [err65];
+              vErrors = [err67];
             } else {
-              vErrors.push(err65);
+              vErrors.push(err67);
             }
             errors++;
           }
-          var _valid1 = _errs106 === errors;
+          var _valid1 = _errs108 === errors;
           valid26 = valid26 || _valid1;
           if (!valid26) {
-            const _errs108 = errors;
-            if (data40 && typeof data40 == "object" && !Array.isArray(data40)) {
-              if (data40.above === void 0) {
-                const err66 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "above" }, message: "must have required property 'above'" };
+            const _errs110 = errors;
+            if (data41 && typeof data41 == "object" && !Array.isArray(data41)) {
+              if (data41.above === void 0) {
+                const err68 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "above" }, message: "must have required property 'above'" };
                 if (vErrors === null) {
-                  vErrors = [err66];
+                  vErrors = [err68];
                 } else {
-                  vErrors.push(err66);
+                  vErrors.push(err68);
                 }
                 errors++;
               }
-              for (const key5 in data40) {
+              for (const key5 in data41) {
                 if (!(key5 === "above" || key5 === "documentation")) {
-                  const err67 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key5 }, message: "must NOT have additional properties" };
-                  if (vErrors === null) {
-                    vErrors = [err67];
-                  } else {
-                    vErrors.push(err67);
-                  }
-                  errors++;
-                }
-              }
-              if (data40.above !== void 0) {
-                if (typeof data40.above !== "string") {
-                  const err68 = { instancePath: instancePath + "/rank/above", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/above/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                  if (vErrors === null) {
-                    vErrors = [err68];
-                  } else {
-                    vErrors.push(err68);
-                  }
-                  errors++;
-                }
-              }
-              if (data40.documentation !== void 0) {
-                if (typeof data40.documentation !== "string") {
-                  const err69 = { instancePath: instancePath + "/rank/documentation", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  const err69 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key5 }, message: "must NOT have additional properties" };
                   if (vErrors === null) {
                     vErrors = [err69];
                   } else {
@@ -3773,33 +3804,55 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                   errors++;
                 }
               }
+              if (data41.above !== void 0) {
+                if (typeof data41.above !== "string") {
+                  const err70 = { instancePath: instancePath + "/rank/above", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/above/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err70];
+                  } else {
+                    vErrors.push(err70);
+                  }
+                  errors++;
+                }
+              }
+              if (data41.documentation !== void 0) {
+                if (typeof data41.documentation !== "string") {
+                  const err71 = { instancePath: instancePath + "/rank/documentation", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err71];
+                  } else {
+                    vErrors.push(err71);
+                  }
+                  errors++;
+                }
+              }
             } else {
-              const err70 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              const err72 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
               if (vErrors === null) {
-                vErrors = [err70];
+                vErrors = [err72];
               } else {
-                vErrors.push(err70);
+                vErrors.push(err72);
               }
               errors++;
             }
-            var _valid1 = _errs108 === errors;
+            var _valid1 = _errs110 === errors;
             valid26 = valid26 || _valid1;
           }
         }
       }
       if (!valid26) {
-        const err71 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+        const err73 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err71];
+          vErrors = [err73];
         } else {
-          vErrors.push(err71);
+          vErrors.push(err73);
         }
         errors++;
       } else {
-        errors = _errs101;
+        errors = _errs103;
         if (vErrors !== null) {
-          if (_errs101) {
-            vErrors.length = _errs101;
+          if (_errs103) {
+            vErrors.length = _errs103;
           } else {
             vErrors = null;
           }
@@ -3807,37 +3860,37 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.scopes !== void 0) {
-      let data43 = data.scopes;
-      if (Array.isArray(data43)) {
-        const len7 = data43.length;
+      let data44 = data.scopes;
+      if (Array.isArray(data44)) {
+        const len7 = data44.length;
         for (let i7 = 0; i7 < len7; i7++) {
-          if (typeof data43[i7] !== "string") {
-            const err72 = { instancePath: instancePath + "/scopes/" + i7, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (typeof data44[i7] !== "string") {
+            const err74 = { instancePath: instancePath + "/scopes/" + i7, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err72];
+              vErrors = [err74];
             } else {
-              vErrors.push(err72);
+              vErrors.push(err74);
             }
             errors++;
           }
         }
       } else {
-        const err73 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err75 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err73];
+          vErrors = [err75];
         } else {
-          vErrors.push(err73);
+          vErrors.push(err75);
         }
         errors++;
       }
     }
     if (data.stands_for_whole !== void 0) {
       if (typeof data.stands_for_whole !== "string") {
-        const err74 = { instancePath: instancePath + "/stands_for_whole", schemaPath: "#/properties/stands_for_whole/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err76 = { instancePath: instancePath + "/stands_for_whole", schemaPath: "#/properties/stands_for_whole/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err74];
+          vErrors = [err76];
         } else {
-          vErrors.push(err74);
+          vErrors.push(err76);
         }
         errors++;
       }
@@ -3850,92 +3903,92 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
     }
     if (data.tier !== void 0) {
       if (typeof data.tier !== "string") {
-        const err75 = { instancePath: instancePath + "/tier", schemaPath: "#/properties/tier/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err77 = { instancePath: instancePath + "/tier", schemaPath: "#/properties/tier/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err75];
+          vErrors = [err77];
         } else {
-          vErrors.push(err75);
+          vErrors.push(err77);
         }
         errors++;
       }
     }
     if (data.views !== void 0) {
-      let data48 = data.views;
-      const _errs125 = errors;
+      let data49 = data.views;
+      const _errs127 = errors;
       let valid30 = false;
-      const _errs126 = errors;
-      if (typeof data48 !== "string") {
-        const err76 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+      const _errs128 = errors;
+      if (typeof data49 !== "string") {
+        const err78 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err76];
+          vErrors = [err78];
         } else {
-          vErrors.push(err76);
+          vErrors.push(err78);
         }
         errors++;
       }
-      var _valid2 = _errs126 === errors;
+      var _valid2 = _errs128 === errors;
       valid30 = valid30 || _valid2;
       if (!valid30) {
-        const _errs128 = errors;
-        if (data48 && typeof data48 == "object" && !Array.isArray(data48)) {
-          if (data48.default === void 0) {
-            const err77 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/required", keyword: "required", params: { missingProperty: "default" }, message: "must have required property 'default'" };
+        const _errs130 = errors;
+        if (data49 && typeof data49 == "object" && !Array.isArray(data49)) {
+          if (data49.default === void 0) {
+            const err79 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/required", keyword: "required", params: { missingProperty: "default" }, message: "must have required property 'default'" };
             if (vErrors === null) {
-              vErrors = [err77];
+              vErrors = [err79];
             } else {
-              vErrors.push(err77);
+              vErrors.push(err79);
             }
             errors++;
           }
-          for (const key6 in data48) {
+          for (const key6 in data49) {
             if (!(key6 === "default")) {
-              if (typeof data48[key6] !== "string") {
-                const err78 = { instancePath: instancePath + "/views/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/properties/views/anyOf/1/additionalProperties/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (typeof data49[key6] !== "string") {
+                const err80 = { instancePath: instancePath + "/views/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/properties/views/anyOf/1/additionalProperties/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err78];
+                  vErrors = [err80];
                 } else {
-                  vErrors.push(err78);
+                  vErrors.push(err80);
                 }
                 errors++;
               }
             }
           }
-          if (data48.default !== void 0) {
-            if (typeof data48.default !== "string") {
-              const err79 = { instancePath: instancePath + "/views/default", schemaPath: "#/properties/views/anyOf/1/properties/default/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (data49.default !== void 0) {
+            if (typeof data49.default !== "string") {
+              const err81 = { instancePath: instancePath + "/views/default", schemaPath: "#/properties/views/anyOf/1/properties/default/type", keyword: "type", params: { type: "string" }, message: "must be string" };
               if (vErrors === null) {
-                vErrors = [err79];
+                vErrors = [err81];
               } else {
-                vErrors.push(err79);
+                vErrors.push(err81);
               }
               errors++;
             }
           }
         } else {
-          const err80 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+          const err82 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
           if (vErrors === null) {
-            vErrors = [err80];
+            vErrors = [err82];
           } else {
-            vErrors.push(err80);
+            vErrors.push(err82);
           }
           errors++;
         }
-        var _valid2 = _errs128 === errors;
+        var _valid2 = _errs130 === errors;
         valid30 = valid30 || _valid2;
       }
       if (!valid30) {
-        const err81 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+        const err83 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err81];
+          vErrors = [err83];
         } else {
-          vErrors.push(err81);
+          vErrors.push(err83);
         }
         errors++;
       } else {
-        errors = _errs125;
+        errors = _errs127;
         if (vErrors !== null) {
-          if (_errs125) {
-            vErrors.length = _errs125;
+          if (_errs127) {
+            vErrors.length = _errs127;
           } else {
             vErrors = null;
           }
@@ -3944,21 +3997,21 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
     }
     if (data.views_marking !== void 0) {
       if (typeof data.views_marking !== "string") {
-        const err82 = { instancePath: instancePath + "/views_marking", schemaPath: "#/properties/views_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err84 = { instancePath: instancePath + "/views_marking", schemaPath: "#/properties/views_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err82];
+          vErrors = [err84];
         } else {
-          vErrors.push(err82);
+          vErrors.push(err84);
         }
         errors++;
       }
     }
   } else {
-    const err83 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err85 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err83];
+      vErrors = [err85];
     } else {
-      vErrors.push(err83);
+      vErrors.push(err85);
     }
     errors++;
   }
@@ -11991,7 +12044,7 @@ function validate114(data, { instancePath = "", parentData, parentDataProperty, 
   return errors === 0;
 }
 var schema106 = { "additionalProperties": false, "description": "A rollup pipeline: resolves one or more pipeline-rolled categories.", "properties": { "categories": { "description": "Category IDs resolved together by this pipeline.", "items": { "type": "string" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "explanation": { "description": "Human-readable explanation.", "type": "string" }, "id": { "description": "Unique pipeline identifier.", "type": "string" }, "mode": { "description": "`ordered` (default) or `all`; see SchemeDefinition.", "enum": ["ordered", "all"], "type": "string" }, "steps": { "description": "Pipeline steps. Evaluation order depends on `mode`.", "items": { "$ref": "#/definitions/RollupPipelineStepDoc" }, "type": "array" } }, "required": ["id", "categories", "steps"], "type": "object" };
-var schema108 = { "additionalProperties": false, "description": "What a rollup step does to the merged result when it fires.", "properties": { "add": { "description": "Add concepts to specific categories in the result, to re-home a concept into a scheme-defined category during merge.", "items": { "additionalProperties": false, "properties": { "category": { "description": "Id of the category to add them to.", "type": "string" }, "concept": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Id of the concept or concepts to add." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "type": "array" }, "clear_categories": { "description": "Also clear these categories from the result.", "items": { "type": "string" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "intersect": { "anyOf": [{ "$ref": "#/definitions/RollupIntersectDoc" }, { "items": { "$ref": "#/definitions/RollupIntersectDoc" }, "type": "array" }], "description": "Intersect a category's concepts across the inputs, with an optional fallback. A group concept is expanded to its members before a single category is intersected. A list runs in order until one intersection falls back; the intersections after it are skipped." }, "keep": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Assert these concepts in the pipeline's primary category, replacing every other concept in that category." }, "latest": { "$ref": "#/definitions/RollupLatestDoc", "description": "Decide every category of the pipeline from one contributing marking, so facts that belong together stay together.\n\nA contributor is one input's facts in the pipeline's categories; an input that holds none is skipped, and inputs with the same facts count once, where one day written in two forms its concept accepts is the same end. Contributors are compared by rank first, category by category in the pipeline's `categories` order, as a `max` rollup ranks; a contributor that holds nothing in a category ranks there as the category's lowest concept. Among contributors equal in rank, the one whose end is latest wins. A contributor's end is the day its facts of the `ends` concepts name, read in any form each concept's encoding accepts; a concept not listed in `ends` gives no end. The winner supplies all of its facts in the pipeline's categories. A winner with no end that outranks the rest wins.\n\nNothing is chosen, and every contributor's facts stay for the scheme's own checks to judge, when:\n\n- a contributor holds an end concept whose value names no day, or its   ends name different days;\n- contributors equal in rank share the latest end, or one of them has   no end;\n- the winner has an end and a contributor it outranks ends later, or   holds no end to compare.\n\nWhere the scheme lets a category hold several values, facts kept this way may still make a valid marking. Every category of the pipeline uses `rollup: pipeline`, and each ranks all of its concepts or none of them." }, "move": { "additionalProperties": false, "description": "Move concepts from one category into another in the result (copy, then remove from the source). Concepts named in `exclude` are not moved; they stay in the source category. `keep_intersection: true` also keeps in the source every concept that appears in the source category on every contributing part, but only when at least one concept named in `exclude` is among them. That shared excluded concept anchors the parts as one joint source. When no excluded concept is on every part, every concept not named in `exclude` moves, shared or not.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "exclude": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Ids of concepts that stay in the source category." }, "from": { "description": "Id of the source category.", "type": "string" }, "keep_intersection": { "description": "Also keep in the source the concepts every contributing part shares, as described above.", "type": "boolean" }, "to": { "description": "Id of the destination category.", "type": "string" } }, "required": ["from", "to"], "type": "object" }, "remove": { "description": "Remove these concepts from the result.", "items": { "type": "string" }, "type": "array" }, "union": { "description": "Union all assertions from the inputs for the primary category.", "type": "boolean" } }, "type": "object" };
+var schema108 = { "additionalProperties": false, "description": "What a rollup step does to the merged result when it fires.", "properties": { "add": { "description": "Add concepts to specific categories in the result, to re-home a concept into a scheme-defined category during merge.", "items": { "additionalProperties": false, "properties": { "category": { "description": "Id of the category to add them to.", "type": "string" }, "concept": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Id of the concept or concepts to add." }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" } }, "required": ["category", "concept"], "type": "object" }, "type": "array" }, "clear_categories": { "description": "Also clear these categories from the result. Not needed for the list of a concept the step removes. Use it to clear a list whose concept stays.", "items": { "type": "string" }, "type": "array" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "intersect": { "anyOf": [{ "$ref": "#/definitions/RollupIntersectDoc" }, { "items": { "$ref": "#/definitions/RollupIntersectDoc" }, "type": "array" }], "description": "Intersect a category's concepts across the inputs, with an optional fallback. A group concept is expanded to its members before a single category is intersected. A list runs in order until one intersection falls back; the intersections after it are skipped." }, "keep": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Assert these concepts in the pipeline's primary category, replacing every other concept in that category. A concept it replaces takes its `list` along." }, "latest": { "$ref": "#/definitions/RollupLatestDoc", "description": "Decide every category of the pipeline from one contributing marking, so facts that belong together stay together.\n\nA contributor is one input's facts in the pipeline's categories; an input that holds none is skipped, and inputs with the same facts count once, where one day written in two forms its concept accepts is the same end. Contributors are compared by rank first, category by category in the pipeline's `categories` order, as a `max` rollup ranks; a contributor that holds nothing in a category ranks there as the category's lowest concept. Among contributors equal in rank, the one whose end is latest wins. A contributor's end is the day its facts of the `ends` concepts name, read in any form each concept's encoding accepts; a concept not listed in `ends` gives no end. The winner supplies all of its facts in the pipeline's categories. A winner with no end that outranks the rest wins.\n\nNothing is chosen, and every contributor's facts stay for the scheme's own checks to judge, when:\n\n- a contributor holds an end concept whose value names no day, or its   ends name different days;\n- contributors equal in rank share the latest end, or one of them has   no end;\n- the winner has an end and a contributor it outranks ends later, or   holds no end to compare.\n\nWhere the scheme lets a category hold several values, facts kept this way may still make a valid marking. Every category of the pipeline uses `rollup: pipeline`, and each ranks all of its concepts or none of them." }, "move": { "additionalProperties": false, "description": "Move concepts from one category into another in the result (copy, then remove from the source). Concepts named in `exclude` are not moved; they stay in the source category. `keep_intersection: true` also keeps in the source every concept that appears in the source category on every contributing part, but only when at least one concept named in `exclude` is among them. That shared excluded concept anchors the parts as one joint source. When no excluded concept is on every part, every concept not named in `exclude` moves, shared or not.", "properties": { "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "exclude": { "anyOf": [{ "type": "string" }, { "items": { "type": "string" }, "type": "array" }], "description": "Ids of concepts that stay in the source category." }, "from": { "description": "Id of the source category.", "type": "string" }, "keep_intersection": { "description": "Also keep in the source the concepts every contributing part shares, as described above.", "type": "boolean" }, "to": { "description": "Id of the destination category.", "type": "string" } }, "required": ["from", "to"], "type": "object" }, "remove": { "description": "Remove these concepts from the result. A concept that declares a `list` takes it along: the step clears that category too, even when the concept was not in the result.", "items": { "type": "string" }, "type": "array" }, "union": { "description": "Union all assertions from the inputs for the primary category.", "type": "boolean" } }, "type": "object" };
 function validate127(data, { instancePath = "", parentData, parentDataProperty, rootData = data } = {}) {
   let vErrors = null;
   let errors = 0;

@@ -223,7 +223,8 @@ function accessView(schema) {
 
 /**
  * The scheme view adds what the generated types cannot say: a rollup
- * intersection names exactly one of `category` and `categories`.
+ * intersection names exactly one of `category` and `categories`, and no
+ * category takes the id a concept's `list` uses to say it has none.
  */
 function schemeView(schema) {
     for (const branch of schema.definitions.CategoryRequirementDoc.anyOf) {
@@ -243,6 +244,7 @@ function schemeView(schema) {
         { required: ['category'] },
         { required: ['categories'] },
     ];
+    schema.definitions.CategoryDoc.properties.id.not = { const: 'none' };
     // Keep the published color fragment name when adding an author-only type.
     return publish(schema, { ConceptColorDoc: 'ConceptColor' }, 'definitions');
 }

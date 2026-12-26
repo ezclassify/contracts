@@ -100,6 +100,26 @@ when:
         - { category: handling, operator: subset_of, values: [SHARE, INTERNAL] }
 ```
 
+## A concept and its list
+
+Some concepts come with a list: a sharing control and the recipients it names.
+The concept says which category that is:
+
+```yaml
+- id: SHARE_WITH
+  name: Share with
+  categories: [handling]
+  views: { default: SHARE WITH }
+  list: recipients
+```
+
+The two go together. A marking that holds a recipient also holds `SHARE_WITH`,
+and whatever removes `SHARE_WITH` removes the recipients.
+
+A layout never decides this. When a format writes a concept in the same group
+as the values of another category, the concept has to say whether that category
+is its list. If they only sit together, write `list: none`.
+
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).

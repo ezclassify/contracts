@@ -29,6 +29,7 @@ scheme:
             name: Handling two,
             views: { default: HTWO },
             categories: [handling],
+            list: recipients,
             position: 2,
         }
       - {

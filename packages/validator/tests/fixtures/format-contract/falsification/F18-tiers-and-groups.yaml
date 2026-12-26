@@ -29,7 +29,7 @@ scheme:
         categories: [program]
         parents: [PROGRAM_ROOT]
         tier: subprogram
-      - { id: RELEASE_HEADER, name: Authorized release, views: { default: RELEASE }, categories: [handling] }
+      - { id: RELEASE_HEADER, name: Authorized release, views: { default: RELEASE }, categories: [handling], list: release }
       - { id: HANDLING_A, name: Handling A, views: { default: HA }, categories: [handling] }
       - { id: PARTNER_A, name: Partner A, views: { default: PA }, categories: [release] }
   render:

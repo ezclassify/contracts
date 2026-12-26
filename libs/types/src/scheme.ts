@@ -1215,6 +1215,13 @@ export interface Concept {
      * Authored as `stands_for_whole`.
      */
     standsForWhole?: string;
+    /**
+     * The category that is this concept's list. The engine asserts the concept
+     * when the category holds a value, and clears the category when the concept
+     * is removed. Absent when the concept has no list, which a scheme may state
+     * as `none`. Authored as `list`.
+     */
+    list?: string;
 }
 
 /**

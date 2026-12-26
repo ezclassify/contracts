@@ -32,6 +32,7 @@ scheme:
         name: Named viewers only
         views: { default: VIEWERS ONLY }
         categories: [handling]
+        list: partner
       - id: PARTNER_A
         name: Partner A
         views: { default: PA }

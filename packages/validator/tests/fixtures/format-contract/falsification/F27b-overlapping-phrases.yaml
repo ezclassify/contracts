@@ -26,6 +26,7 @@ scheme:
             name: Handling one,
             views: { default: HONE },
             categories: [handling],
+            list: recipients,
             position: 1,
         }
       - {

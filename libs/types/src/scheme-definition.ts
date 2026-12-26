@@ -114,6 +114,12 @@ export type LayerRemovalDoc = Documented & (
  * `surface/view`, including its role, format, cases and `also_read_in`.
  * Unlisted views remain available.
  *
+ * A layer that replaces a concept restates all of it, its `list` included. A
+ * layer that only adds a format may have to restate a concept from the base.
+ * If the format writes that concept beside the values of another category and
+ * the base says nothing about its `list`, the layer restates the concept with
+ * the category that is its list, or with `list: none`.
+ *
  * ## Removals
  *
  * Removing a category narrows the lists in requirements. If an `any_of`
@@ -123,6 +129,7 @@ export type LayerRemovalDoc = Documented & (
  * replacement tables. Conditions treat a removed concept as absent and a
  * removed category as empty. Restate a condition if the loader cannot resolve
  * it after removal. Concepts that lose all categories or all parents disappear.
+ * A concept whose `list` names a removed category stays and has no list.
  *
  * Rules with an impossible trigger or a missing operating category disappear.
  * An `exclusive` rule needs at least two members. Other rules with empty
@@ -785,6 +792,29 @@ export interface ConceptDoc extends Documented {
      */
     stands_for_whole?: string;
     /**
+     * The category that is this concept's list, or `none`. `list: recipients`
+     * on a concept says that the concept has a list, the recipients.
+     *
+     * The concept and its list go together. When the category holds a value,
+     * the engine asserts the concept too. When something takes the concept out
+     * of a marking, whether a rule, a rollup step or an offered fix, its list
+     * goes with it. The list may be empty; a rule says when that is wrong.
+     *
+     * A layout only says where things are written, so it never decides this.
+     * Where a format writes a concept in the same group as the values of
+     * another category, the concept must say whether that category is its list.
+     * Write `list: none` when the two only sit together. A concept that
+     * declares a list may sit beside other categories as well. A concept that
+     * heads a phrase must name a category the phrase writes.
+     *
+     * Names a category declared in the same scheme or in its base, and not one
+     * the concept belongs to. Different from `stands_for_whole`, which is for a
+     * word a part writes in place of its whole's values.
+     *
+     * @minLength 1
+     */
+    list?: string;
+    /**
      * Opaque host metadata carried with the concept. The engine neither reads
      * nor interprets it; it travels so a host can hang its own record on a
      * concept without a second file keyed by id.
@@ -820,7 +850,10 @@ export interface ConditionalDefaultConceptDoc extends Documented {
 
 /** A category: a dimension of a marking that groups related concepts. */
 export interface CategoryDoc extends Documented {
-    /** Unique category identifier. */
+    /**
+     * Unique category identifier. `none` is reserved: a concept writes
+     * `list: none` to say it has no list.
+     */
     id: string;
     /** Human-readable label for UI display. */
     label: CategoryLabelDoc;
@@ -928,10 +961,15 @@ export interface RollupIntersectDoc extends Documented {
 export interface RollupStepActionDoc extends Documented {
     /**
      * Assert these concepts in the pipeline's primary category, replacing
-     * every other concept in that category.
+     * every other concept in that category. A concept it replaces takes its
+     * `list` along.
      */
     keep?: string | string[];
-    /** Remove these concepts from the result. */
+    /**
+     * Remove these concepts from the result. A concept that declares a `list`
+     * takes it along: the step clears that category too, even when the concept
+     * was not in the result.
+     */
     remove?: string[];
     /**
      * Intersect a category's concepts across the inputs, with an optional
@@ -940,7 +978,10 @@ export interface RollupStepActionDoc extends Documented {
      * falls back; the intersections after it are skipped.
      */
     intersect?: RollupIntersectDoc | RollupIntersectDoc[];
-    /** Also clear these categories from the result. */
+    /**
+     * Also clear these categories from the result. Not needed for the list of
+     * a concept the step removes. Use it to clear a list whose concept stays.
+     */
     clear_categories?: string[];
     /** Union all assertions from the inputs for the primary category. */
     union?: boolean;

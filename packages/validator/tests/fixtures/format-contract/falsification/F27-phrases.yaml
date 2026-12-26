@@ -43,6 +43,7 @@ scheme:
             name: Handling two,
             views: { default: HTWO },
             categories: [handling],
+            list: recipients,
             position: 2,
         }
       - {
@@ -57,6 +58,7 @@ scheme:
             name: Handling four,
             views: { default: HFOUR },
             categories: [handling],
+            list: reviewers,
             position: 4,
         }
       - {

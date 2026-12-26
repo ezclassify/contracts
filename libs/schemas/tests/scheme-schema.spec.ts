@@ -614,6 +614,42 @@ describe('rule phases schema', () => {
     });
 });
 
+describe('concept list schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const { data } = MINIMAL_VALID_SCHEME.scheme;
+    const documentWithData = (change: object) => ({
+        scheme: {
+            ...MINIMAL_VALID_SCHEME.scheme,
+            data: { ...data, ...change },
+        },
+    });
+    const withList = (list: unknown) =>
+        documentWithData({ concepts: [{ ...data.concepts[0], list }] });
+
+    it.each(['recipients', 'none'])('accepts list: %s', (list) => {
+        expect(validate(withList(list))).toBe(true);
+    });
+
+    it.each([[''], [['recipients']], [null], [true]])(
+        'refuses list: %j',
+        (list) => {
+            expect(validate(withList(list))).toBe(false);
+        },
+    );
+
+    it('keeps the category id none for a concept with no list', () => {
+        const withCategory = (id: string) =>
+            documentWithData({
+                categories: [
+                    ...data.categories,
+                    { id, label: 'Other', rollup: 'union' },
+                ],
+            });
+        expect(validate(withCategory('nonetheless'))).toBe(true);
+        expect(validate(withCategory('none'))).toBe(false);
+    });
+});
+
 describe('subset_of condition schema', () => {
     const validate = new Ajv({ strict: false }).compile(schemeSchema);
     const documentWith = (operand: unknown) => ({
