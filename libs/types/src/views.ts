@@ -109,11 +109,10 @@ export type CategoryEachAffixMap = Record<string, EachAffix>;
  * heads.
  *
  * A format writes some categories as a named heading followed by the values it
- * introduces. The pairing lives in the authored field tree, which stays
- * server-side, so it is resolved here: which concept is the heading, which
- * category that concept belongs to, and which category's values it heads. A UI
- * that groups values under their heading needs all three; nothing about the
- * grammar that produced them comes with it.
+ * introduces. The pairing is the one the scheme declares: the heading is a
+ * concept whose `list` names the category. The format supplies only the
+ * position. A concept written beside values that are not its list is not a
+ * heading and is not published here.
  */
 export interface FormatHeaderAssociation {
     /** The concept written as the heading. */
