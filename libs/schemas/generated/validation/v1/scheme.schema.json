@@ -1446,7 +1446,7 @@
         },
         "LayerBlockDoc": {
             "additionalProperties": false,
-            "description": "A scheme layer identifies the base scheme in `layer.base`. Declare new elements in their usual sections. To replace an element in place, supply its complete definition with the same id. Use `removes` to exclude inherited elements and `restores` to reinstate earlier definitions.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `requirement`     | `requirements`          | yes       | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA layer replaces a surface's entire default, whether it names one view or a view per role. Each listed view replaces all fields of the matching `surface/view`, including its role, format, cases and `also_read_in`. Unlisted views remain available.\n\nA layer that replaces a concept restates all of it, its `list` included. A layer that only adds a format may have to restate a concept from the base. If the format writes that concept beside the values of another category and the base says nothing about its `list`, the layer restates the concept with the category that is its list, or with `list: none`.\n\n## Removals\n\nRemoving a category narrows the lists in requirements. If an `any_of` would lose its last member, remove the requirement in the same layer.\n\nThe loader removes references to deleted elements from rules, ranks and replacement tables. Conditions treat a removed concept as absent and a removed category as empty. Restate a condition if the loader cannot resolve it after removal. Concepts that lose all categories or all parents disappear. A concept whose `list` names a removed category stays and has no list.\n\nRules with an impossible trigger or a missing operating category disappear. An `exclusive` rule needs at least two members. Other rules with empty targets disappear with three exceptions. A `restrict` rule with no targets allows nothing. If a `require` or `require_any` rule can still trigger but cannot be satisfied, the loader rejects the stack.\n\nA removed element takes its bound format fields with it. Empty groups and joins disappear. Removing a format also removes the views, cases and `also_read_in` entries that use it. A surface disappears with its last view. If the surface survives but loses its default view, declare a new default in the same layer.\n\nRemoving a view removes any formats only that view used. Replacing a view leaves those formats in place. Each must still have a view or be explicitly removed in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
+            "description": "A scheme layer identifies the base scheme in `layer.base`. Declare new elements in their usual sections. To replace an element in place, supply its complete definition with the same id. Use `removes` to exclude inherited elements and `restores` to reinstate earlier definitions.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `requirement`     | `requirements`          | yes       | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA layer replaces a surface's entire default, whether it names one view or a view per role. Each listed view replaces all fields of the matching `surface/view`, including its role, format, cases and `also_read_in`. Unlisted views remain available.\n\nA layer that replaces a concept restates all of it, its `list` included. A layer that only adds a format may have to restate a concept from the base. If the format writes that concept beside the values of another category and the base says nothing about its `list`, the layer restates the concept with the category that is its list, or with `list: none`.\n\n## Removals\n\nRemoving a category narrows the lists in requirements. If an `any_of` would lose its last member, remove the requirement in the same layer.\n\nThe loader removes references to deleted elements from rules, ranks and replacement tables. Conditions treat a removed concept as absent and a removed category as empty. Restate a condition if the loader cannot resolve it after removal. Concepts that lose all categories or all parents disappear. A concept whose `list` names a removed category stays and has no list.\n\nRules with an impossible trigger or a missing operating category disappear. An `exclusive` rule needs at least two members. Other rules with empty targets disappear, with these exceptions. A `restrict` rule with no targets allows nothing. If an `add`, `require` or `require_any` rule can still trigger but cannot be satisfied, the loader rejects the stack.\n\nA removed element takes its bound format fields with it. Empty groups and joins disappear. Removing a format also removes the views, cases and `also_read_in` entries that use it. A surface disappears with its last view. If the surface survives but loses its default view, declare a new default in the same layer.\n\nRemoving a view removes any formats only that view used. Replacing a view leaves those formats in place. Each must still have a view or be explicitly removed in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
             "properties": {
                 "base": {
                     "$ref": "#/definitions/LayerDependency",
@@ -2479,10 +2479,11 @@
             "type": "object"
         },
         "RuleActionDoc": {
-            "description": "Rule actions recognized by the engine.\n\nThree of them say which of the targets a marking must or may hold:\n\n- `require`: every target must be present. When the rule names `category`, the targets are added there.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.",
+            "description": "Rule actions recognized by the engine.\n\nOne of them puts values in:\n\n- `add`: every target is added to `category`, which the rule must name, and the marking is still checked for them. If a target could not be added, for example because another rule forbids it, the marking is refused with the rule's `message`. Nothing the author stated is removed to make room. A picker never asks for the targets first, since the engine supplies them. Values are added before and after parts are combined, so a rule that sets `phases` must name `pre-merge` or `post-merge`.\n\nThree of them check which of the targets a marking must or may hold:\n\n- `require`: every target must be present, in any category. It only checks and never adds a value; to add one, use `add`. A `require` rule names no `category`. To check for a target in one category, use `require_any` with that category, and one rule for each target when all of them are needed.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nA `require` or `require_any` rule that runs in `suggest`, as one with no `phases` does, is also a prerequisite in a picker: the targets it needs are shown as still to choose. Naming a `category` on `require_any` does not change that.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.",
             "enum": [
                 "forbid",
                 "exclusive",
+                "add",
                 "require",
                 "require_any",
                 "restrict",
@@ -2496,7 +2497,7 @@
             "type": "string"
         },
         "RuleConditionTarget": {
-            "description": "Assertion set a rule condition is evaluated against.\n\n- `'self'` (default): the assertions currently under evaluation.\n- `'whole'`: the assertions of the whole marking this one is part of. Such a condition has an answer only when the part has a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the condition is unresolved, and so is any `all`, `any` or `none` around it whose answer depends on it. A rule whose `when` is unresolved never fires, changes no value, reports no error and offers no fix; a check rule (`require`, `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the marking already meets still passes, and any other unresolved rule gives the part the `whole-unverified` notice. A part's stand-in for its whole's values is not left open this way: without a verified whole it is a `stand-in-requires-whole` error. See `MarkingDocument.whole`.\n- `'contributors'` evaluates each input to an aggregate or each part supplied with a document's whole separately. A condition on a category must hold for every contributor. A block can specify `any`, `all` or `none`. Without contributors, neither a condition nor a block holds.",
+            "description": "Assertion set a rule condition is evaluated against.\n\n- `'self'` (default): the assertions currently under evaluation.\n- `'whole'`: the assertions of the whole marking this one is part of. Such a condition has an answer only when the part has a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the condition is unresolved, and so is any `all`, `any` or `none` around it whose answer depends on it. A rule whose `when` is unresolved never fires, changes no value, reports no error and offers no fix; a check rule (`add`, `require`, `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the marking already meets still passes, and any other unresolved rule gives the part the `whole-unverified` notice. A part's stand-in for its whole's values is not left open this way: without a verified whole it is a `stand-in-requires-whole` error. See `MarkingDocument.whole`.\n- `'contributors'` evaluates each input to an aggregate or each part supplied with a document's whole separately. A condition on a category must hold for every contributor. A block can specify `any`, `all` or `none`. Without contributors, neither a condition nor a block holds.",
             "enum": ["self", "whole", "contributors"],
             "type": "string"
         },
@@ -2761,6 +2762,38 @@
         },
         "SchemeRuleDoc": {
             "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": { "action": { "const": "add" } },
+                        "required": ["action"]
+                    },
+                    "then": { "required": ["category"] }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "action": { "const": "add" },
+                            "phases": {
+                                "not": {
+                                    "contains": {
+                                        "enum": ["pre-merge", "post-merge"]
+                                    }
+                                }
+                            }
+                        },
+                        "required": ["action", "phases"]
+                    },
+                    "then": false
+                },
+                {
+                    "if": {
+                        "properties": { "action": { "const": "require" } },
+                        "required": ["action"]
+                    },
+                    "then": { "not": { "required": ["category"] } }
+                }
+            ],
             "description": "A scheme rule: a trigger condition, an action, and action-specific parameters.",
             "properties": {
                 "action": {
@@ -2768,7 +2801,7 @@
                     "description": "What to do when the rule fires."
                 },
                 "category": {
-                    "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nA `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear.",
+                    "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nAn `add` rule requires it: it is the category the targets are added to, and each target belongs to it. A `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear. A `require` rule may not name one, because it looks for its targets in every category.",
                     "type": "string"
                 },
                 "citation": {
@@ -2806,7 +2839,7 @@
                     "type": "integer"
                 },
                 "message": {
-                    "description": "Validation error message for the constraint actions (forbid, require, require_any, restrict, exclusive, cardinality), and the warning a `warn` rule gives, which it requires.",
+                    "description": "Validation error message for the constraint actions (forbid, add, require, require_any, restrict, exclusive, cardinality), and the warning a `warn` rule gives, which it requires.",
                     "type": "string"
                 },
                 "min": {

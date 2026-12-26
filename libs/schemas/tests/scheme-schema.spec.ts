@@ -614,6 +614,43 @@ describe('rule phases schema', () => {
     });
 });
 
+describe('add and require rule schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const accepts = (rule: object) => validate(documentWithRule(rule));
+    const add = { action: 'add', category: 'handling' };
+
+    it('accepts an add rule that names its category', () => {
+        expect(accepts(add)).toBe(true);
+        expect(accepts({ ...add, phases: ['pre-merge', 'suggest'] })).toBe(true);
+        expect(accepts({ ...add, phases: ['post-merge'] })).toBe(true);
+    });
+
+    it('refuses an add rule that does not say where to add', () => {
+        expect(accepts({ action: 'add' })).toBe(false);
+    });
+
+    it.each([[['validate']], [['suggest']], [['validate', 'suggest']], [[]]])(
+        'refuses an add rule that runs only in %j',
+        (phases) => {
+            expect(accepts({ ...add, phases })).toBe(false);
+        },
+    );
+
+    it('accepts a require rule and refuses a category on it', () => {
+        expect(accepts({ action: 'require' })).toBe(true);
+        expect(accepts({ action: 'require', phases: ['validate'] })).toBe(true);
+        expect(accepts({ action: 'require', category: 'handling' })).toBe(
+            false,
+        );
+    });
+
+    it('accepts a category on require_any', () => {
+        expect(accepts({ action: 'require_any', category: 'handling' })).toBe(
+            true,
+        );
+    });
+});
+
 describe('concept list schema', () => {
     const validate = new Ajv({ strict: false }).compile(schemeSchema);
     const { data } = MINIMAL_VALID_SCHEME.scheme;

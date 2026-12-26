@@ -27,7 +27,7 @@ export type WarningKind = 'deprecation' | 'rule' | 'notice';
  * not read, or a whole that reads but is invalid) the condition is
  * unresolved, and so is any `all`, `any` or `none` around it whose answer
  * depends on it. A rule whose `when` is unresolved never fires, changes no
- * value, reports no error and offers no fix; a check rule (`require`,
+ * value, reports no error and offers no fix; a check rule (`add`, `require`,
  * `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the
  * marking already meets still passes, and any other unresolved rule gives
  * the part the `whole-unverified` notice. A part's stand-in for its whole's
@@ -1390,6 +1390,7 @@ export interface Category {
 export type RuleAction =
     | 'forbid'
     | 'exclusive'
+    | 'add'
     | 'require'
     | 'require_any'
     | 'restrict'
@@ -1564,8 +1565,10 @@ export interface Rule {
      * remove, cardinality, expand_group, inherit_parents) or to disambiguate
      * multi-category concepts.
      *
+     * An `add` rule requires it: it is the category the targets are added to.
      * A `restrict` rule requires it: it is the category the rule restricts to
      * the targets. On a `require_any` rule it says where a target must appear.
+     * A `require` rule has none.
      */
     category?: string;
     /**
@@ -1611,10 +1614,11 @@ export interface Rule {
  *
  * A `ConstraintRule` fires during the validate stage and populates
  * `ProcessResult.errors` when its `when` condition matches. Two of them also
- * change assertions before validation: a `require` that names `category` adds
- * its targets, and permissive processing removes the values a `restrict` does
+ * change assertions before validation: an `add` puts its targets in its
+ * `category`, and permissive processing removes the values a `restrict` does
  * not allow. Actions: `forbid` (concept pair must
- * not co-exist), `require` (every target must be present), `require_any` (at
+ * not co-exist), `add` (every target is added to `category` and must then be
+ * present), `require` (every target must be present), `require_any` (at
  * least one target must be present, in `category` when the rule names one and
  * anywhere in the marking otherwise), `restrict` (`category` may hold only the
  * targets, and an empty category satisfies it), `exclusive` (only one concept
@@ -1626,6 +1630,7 @@ export type ConstraintRule = Rule & {
     /** One of the constraint actions. */
     action:
         | 'forbid'
+        | 'add'
         | 'require'
         | 'require_any'
         | 'restrict'

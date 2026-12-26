@@ -100,6 +100,39 @@ when:
         - { category: handling, operator: subset_of, values: [SHARE, INTERNAL] }
 ```
 
+## Adding a value and checking for one
+
+`add` puts a value in. `require` only checks:
+
+```yaml
+rules:
+    - id: secret-adds-seal
+      when: SECRET
+      action: add
+      target: SEALED
+      category: handling
+      message: A secret marking is sealed.
+    - id: event-requires-date
+      when: REVIEW_EVENT
+      action: require
+      target: REVIEW_DATE
+      message: Provide the date of the event.
+```
+
+The first adds `SEALED` to `handling`, and the marking is still checked for it.
+If another rule forbids `SEALED`, the marking is refused with the message. The
+second never adds a date; it asks for one, and finds it in any category.
+
+`category` belongs on `add` and is refused on `require`. To check for a value
+in one category without adding it, use `require_any` with that category. This
+matters for a concept in several categories: a country may own a document and
+also be on its sharing list, and only one of the two is what the rule needs.
+`require_any` passes when one target is there, so write one rule for each target
+when all of them are needed.
+
+`require_any` never adds a value. Like `require`, it is a prerequisite in a
+picker unless its `phases` leave out `suggest`.
+
 ## A concept and its list
 
 Some concepts come with a list: a sharing control and the recipients it names.

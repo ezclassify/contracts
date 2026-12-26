@@ -305,7 +305,7 @@
     "RollupPipelineDoc": "export interface RollupPipelineDoc extends Documented { id: string; categories: string[]; steps: RollupPipelineStepDoc[]; mode?: 'ordered' | 'all'; explanation?: string; }",
     "RollupPipelineStepDoc": "export interface RollupPipelineStepDoc extends Documented { when?: WhenDoc; then?: RollupStepActionDoc; }",
     "RollupStepActionDoc": "export interface RollupStepActionDoc extends Documented { keep?: string | string[]; remove?: string[]; intersect?: RollupIntersectDoc | RollupIntersectDoc[]; clear_categories?: string[]; union?: boolean; add?: Array<Documented & { concept: string | string[]; category: string; }>; move?: Documented & { from: string; to: string; exclude?: string | string[]; keep_intersection?: boolean; }; latest?: RollupLatestDoc; }",
-    "RuleActionDoc": "export type RuleActionDoc = 'forbid' | 'exclusive' | 'require' | 'require_any' | 'restrict' | 'copy' | 'inherit_parents' | 'expand_group' | 'cardinality' | 'supersede' | 'warn';",
+    "RuleActionDoc": "export type RuleActionDoc = 'forbid' | 'exclusive' | 'add' | 'require' | 'require_any' | 'restrict' | 'copy' | 'inherit_parents' | 'expand_group' | 'cardinality' | 'supersede' | 'warn';",
     "RuleConditionOperator": "export type RuleConditionOperator = 'has_content' | 'has_concept' | 'not_has_concept' | 'count_gt' | 'count_gte' | 'count_eq' | 'count_lt' | 'count_lte' | 'min_rank' | 'subset_of' | 'shares_concept_with' | 'every_has_concept' | 'any_lacks_concept';",
     "RuleConditionTarget": "export type RuleConditionTarget = 'self' | 'whole' | 'contributors';",
     "RuleContributorQuantifier": "export type RuleContributorQuantifier = 'any' | 'all' | 'none';",

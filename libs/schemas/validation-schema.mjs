@@ -223,8 +223,9 @@ function accessView(schema) {
 
 /**
  * The scheme view adds what the generated types cannot say: a rollup
- * intersection names exactly one of `category` and `categories`, and no
- * category takes the id a concept's `list` uses to say it has none.
+ * intersection names exactly one of `category` and `categories`, no category
+ * takes the id a concept's `list` uses to say it has none, and `add` and
+ * `require` rules keep to the fields and contexts each one can use.
  */
 function schemeView(schema) {
     for (const branch of schema.definitions.CategoryRequirementDoc.anyOf) {
@@ -245,6 +246,34 @@ function schemeView(schema) {
         { required: ['categories'] },
     ];
     schema.definitions.CategoryDoc.properties.id.not = { const: 'none' };
+    const action = (name) => ({ action: { const: name } });
+    schema.definitions.SchemeRuleDoc.allOf = [
+        // `add` says where its targets go.
+        {
+            if: { properties: action('add'), required: ['action'] },
+            then: { required: ['category'] },
+        },
+        // Nothing is added while a marking is validated or a value suggested.
+        {
+            if: {
+                properties: {
+                    ...action('add'),
+                    phases: {
+                        not: {
+                            contains: { enum: ['pre-merge', 'post-merge'] },
+                        },
+                    },
+                },
+                required: ['action', 'phases'],
+            },
+            then: false,
+        },
+        // `require` only checks, so it has nowhere to put a value.
+        {
+            if: { properties: action('require'), required: ['action'] },
+            then: { not: { required: ['category'] } },
+        },
+    ];
     // Keep the published color fragment name when adding an author-only type.
     return publish(schema, { ConceptColorDoc: 'ConceptColor' }, 'definitions');
 }

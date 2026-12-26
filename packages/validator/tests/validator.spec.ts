@@ -413,6 +413,85 @@ describe('the rule actions that say what a category may hold', () => {
         );
     });
 
+    const addSharing = {
+        id: 'high-adds-control',
+        when: 'HIGH',
+        action: 'add',
+        category: 'controls',
+        target: 'CTRL-A',
+    };
+    const messagesFor = (rule: object) =>
+        validateFile(schemeFileWithRules([rule])).errors.filter(
+            (error: { id?: string }) => error.id,
+        );
+
+    it('accepts an add rule and a require rule that only checks', () => {
+        const { category: _dropped, ...onlyChecks } = addSharing;
+        const result = validateFile(
+            schemeFileWithRules([
+                addSharing,
+                { ...onlyChecks, id: 'high-needs-control', action: 'require' },
+            ]),
+        );
+        expect(result.errors).toEqual([]);
+        expect(result.ok).toBe(true);
+    });
+
+    it('refuses a category on a require rule and names both replacements', () => {
+        expect(messagesFor({ ...addSharing, action: 'require' })).toEqual([
+            {
+                id: RULE_DIAGNOSTICS.REQUIRE_WITH_CATEGORY,
+                path: '/scheme/rules/0',
+                message:
+                    'rule `high-adds-control` uses `require` with a `category`, but `require` looks in every category and never adds a value. If the rule should put the targets in that category, use `action: add`. If it should only check that they are there, use `action: require_any` with the category, and one rule for each target when all of them are needed.',
+            },
+        ]);
+    });
+
+    it('names only the check for a require rule that runs where nothing is added', () => {
+        expect(
+            messagesFor({
+                ...addSharing,
+                action: 'require',
+                phases: ['validate', 'suggest'],
+            }),
+        ).toEqual([
+            {
+                id: RULE_DIAGNOSTICS.REQUIRE_WITH_CATEGORY,
+                path: '/scheme/rules/0',
+                message:
+                    'rule `high-adds-control` uses `require` with a `category`, but `require` looks in every category and never adds a value. To check for the targets in that category, use `action: require_any` with the category, and one rule for each target when all of them are needed.',
+            },
+        ]);
+    });
+
+    it('refuses an add rule with no category', () => {
+        const { category: _dropped, ...withoutCategory } = addSharing;
+        for (const rule of [withoutCategory, { ...addSharing, category: '' }]) {
+            expect(messagesFor(rule)).toEqual([
+                {
+                    id: RULE_DIAGNOSTICS.ADD_WITHOUT_CATEGORY,
+                    path: '/scheme/rules/0',
+                    message:
+                        'rule `high-adds-control` uses `add` without a `category`. Name the category the targets are added to. To only check that they are present, in any category, use `action: require`.',
+                },
+            ]);
+        }
+    });
+
+    it('refuses an add rule that runs only where nothing is added', () => {
+        expect(
+            messagesFor({ ...addSharing, phases: ['validate', 'suggest'] }),
+        ).toEqual([
+            {
+                id: RULE_DIAGNOSTICS.ADD_WHERE_NOTHING_IS_ADDED,
+                path: '/scheme/rules/0',
+                message:
+                    'rule `high-adds-control` uses `add` but its `phases` name neither `pre-merge` nor `post-merge`, so it would never add anything. Name one of them. To only check for the targets in that category, use `action: require_any` with the category, and one rule for each target when all of them are needed.',
+            },
+        ]);
+    });
+
     it('reports the missing category through the bin', () => {
         const { category: _dropped, ...withoutCategory } = restrictControls;
         const { status, output } = runBin([

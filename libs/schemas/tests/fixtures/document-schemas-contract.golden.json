@@ -4383,6 +4383,7 @@
                 "enum": [
                     "forbid",
                     "exclusive",
+                    "add",
                     "require",
                     "require_any",
                     "restrict",
@@ -4669,6 +4670,68 @@
             },
             "SchemeRuleDoc": {
                 "additionalProperties": false,
+                "allOf": [
+                    {
+                        "if": {
+                            "properties": {
+                                "action": {
+                                    "const": "add"
+                                }
+                            },
+                            "required": [
+                                "action"
+                            ]
+                        },
+                        "then": {
+                            "required": [
+                                "category"
+                            ]
+                        }
+                    },
+                    {
+                        "if": {
+                            "properties": {
+                                "action": {
+                                    "const": "add"
+                                },
+                                "phases": {
+                                    "not": {
+                                        "contains": {
+                                            "enum": [
+                                                "pre-merge",
+                                                "post-merge"
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "action",
+                                "phases"
+                            ]
+                        },
+                        "then": false
+                    },
+                    {
+                        "if": {
+                            "properties": {
+                                "action": {
+                                    "const": "require"
+                                }
+                            },
+                            "required": [
+                                "action"
+                            ]
+                        },
+                        "then": {
+                            "not": {
+                                "required": [
+                                    "category"
+                                ]
+                            }
+                        }
+                    }
+                ],
                 "properties": {
                     "action": {
                         "$ref": "#/definitions/RuleActionDoc"

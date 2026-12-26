@@ -133,9 +133,9 @@ export type LayerRemovalDoc = Documented & (
  *
  * Rules with an impossible trigger or a missing operating category disappear.
  * An `exclusive` rule needs at least two members. Other rules with empty
- * targets disappear with three exceptions. A `restrict` rule with no targets
- * allows nothing. If a `require` or `require_any` rule can still trigger but
- * cannot be satisfied, the loader rejects the stack.
+ * targets disappear, with these exceptions. A `restrict` rule with no targets
+ * allows nothing. If an `add`, `require` or `require_any` rule can still
+ * trigger but cannot be satisfied, the loader rejects the stack.
  *
  * A removed element takes its bound format fields with it. Empty groups and
  * joins disappear. Removing a format also removes the views, cases and
@@ -337,16 +337,33 @@ export interface MarkingColorRuleDoc extends Documented {
 /**
  * Rule actions recognized by the engine.
  *
- * Three of them say which of the targets a marking must or may hold:
+ * One of them puts values in:
  *
- * - `require`: every target must be present. When the rule names `category`,
- * the targets are added there.
+ * - `add`: every target is added to `category`, which the rule must name, and
+ * the marking is still checked for them. If a target could not be added, for
+ * example because another rule forbids it, the marking is refused with the
+ * rule's `message`. Nothing the author stated is removed to make room. A
+ * picker never asks for the targets first, since the engine supplies them.
+ * Values are added before and after parts are combined, so a rule that sets
+ * `phases` must name `pre-merge` or `post-merge`.
+ *
+ * Three of them check which of the targets a marking must or may hold:
+ *
+ * - `require`: every target must be present, in any category. It only checks
+ * and never adds a value; to add one, use `add`. A `require` rule names no
+ * `category`. To check for a target in one category, use `require_any` with
+ * that category, and one rule for each target when all of them are needed.
  * - `require_any`: at least one target must be present, in `category` when the
  * rule names one and anywhere in the marking otherwise. It only checks; it
  * never adds a value.
  * - `restrict`: `category` may hold only the targets. The rule must name
  * `category`, and an empty category satisfies it. Permissive processing
  * removes the values the targets do not allow.
+ *
+ * A `require` or `require_any` rule that runs in `suggest`, as one with no
+ * `phases` does, is also a prerequisite in a picker: the targets it needs are
+ * shown as still to choose. Naming a `category` on `require_any` does not
+ * change that.
  *
  * One of them only advises:
  *
@@ -359,6 +376,7 @@ export interface MarkingColorRuleDoc extends Documented {
 export type RuleActionDoc =
     | 'forbid'
     | 'exclusive'
+    | 'add'
     | 'require'
     | 'require_any'
     | 'restrict'
@@ -462,9 +480,9 @@ export interface SchemeRuleDoc extends Documented {
      */
     citation?: string;
     /**
-     * Validation error message for the constraint actions (forbid, require,
-     * require_any, restrict, exclusive, cardinality), and the warning a `warn`
-     * rule gives, which it requires.
+     * Validation error message for the constraint actions (forbid, add,
+     * require, require_any, restrict, exclusive, cardinality), and the warning
+     * a `warn` rule gives, which it requires.
      */
     message?: string;
     /**
@@ -477,8 +495,11 @@ export interface SchemeRuleDoc extends Documented {
      * Target category: disambiguates multi-category concepts or specifies the
      * operating category.
      *
-     * A `restrict` rule requires it: it is the category the rule restricts to
-     * the targets. On a `require_any` rule it says where a target must appear.
+     * An `add` rule requires it: it is the category the targets are added to,
+     * and each target belongs to it. A `restrict` rule requires it: it is the
+     * category the rule restricts to the targets. On a `require_any` rule it
+     * says where a target must appear. A `require` rule may not name one,
+     * because it looks for its targets in every category.
      */
     category?: string;
     /** For supersede: what replaces the target. */
