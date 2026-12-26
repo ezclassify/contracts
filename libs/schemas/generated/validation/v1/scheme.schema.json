@@ -1707,6 +1707,167 @@
             "required": ["id"],
             "type": "object"
         },
+        "NamedConditionDoc": {
+            "anyOf": [
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "category": {
+                            "description": "Category ID to evaluate against.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "explanation": {
+                            "description": "One sentence saying what the declaration does or tests, e.g. `The marking names at least one recipient.`",
+                            "type": "string"
+                        },
+                        "has": {
+                            "description": "Shorthand: equivalent to `operator: has_concept, value: <concept-id>`.",
+                            "type": "string"
+                        },
+                        "is": {
+                            "description": "Combined operator+value shorthand (e.g. `'has_content'`, `'count_eq 1'`).",
+                            "type": "string"
+                        },
+                        "name": {
+                            "description": "Short human-readable name, e.g. `Has a recipient`.",
+                            "type": "string"
+                        },
+                        "operator": {
+                            "$ref": "#/definitions/ConditionOperator",
+                            "description": "Explicit operator (used when `is`/`has` is not a fit)."
+                        },
+                        "role": {
+                            "$ref": "#/definitions/ProcessingRole",
+                            "description": "Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block."
+                        },
+                        "target": {
+                            "$ref": "#/definitions/RuleConditionTarget",
+                            "description": "Which assertion set to evaluate: 'self' (default), 'whole' (the whole a part is read with; needs the scheme's part block), or 'contributors' (each input to an aggregate or each part supplied with a whole). A condition on contributors requires at least one contributor and must hold for each of them."
+                        },
+                        "value": {
+                            "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.",
+                            "type": ["string", "number"]
+                        },
+                        "values": {
+                            "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.\n\nBecause an empty category satisfies it, a rule that relaxes something when only the listed concepts are present needs a `has_content` condition beside this one.",
+                            "items": { "type": "string" },
+                            "minItems": 1,
+                            "type": "array"
+                        }
+                    },
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "explanation": {
+                            "description": "One sentence saying what the declaration does or tests, e.g. `The marking names at least one recipient.`",
+                            "type": "string"
+                        },
+                        "name": {
+                            "description": "Short human-readable name, e.g. `Has a recipient`.",
+                            "type": "string"
+                        },
+                        "named_condition": {
+                            "description": "Named-condition ID from this document or from a base/required layer.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["named_condition"],
+                    "type": "object"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "all": {
+                            "description": "Quantifier: every item must hold.",
+                            "items": {
+                                "anyOf": [
+                                    { "$ref": "#/definitions/ConditionDoc" },
+                                    {
+                                        "$ref": "#/definitions/NamedConditionRefDoc"
+                                    },
+                                    {
+                                        "$ref": "#/definitions/WhenQuantifierDoc"
+                                    }
+                                ]
+                            },
+                            "type": "array"
+                        },
+                        "any": {
+                            "description": "Quantifier: at least one item must hold. Items are conditions or nested quantifiers.",
+                            "items": {
+                                "anyOf": [
+                                    { "$ref": "#/definitions/ConditionDoc" },
+                                    {
+                                        "$ref": "#/definitions/NamedConditionRefDoc"
+                                    },
+                                    {
+                                        "$ref": "#/definitions/WhenQuantifierDoc"
+                                    }
+                                ]
+                            },
+                            "type": "array"
+                        },
+                        "category": {
+                            "description": "Category-shorthand: any concept in this category triggers the rule.",
+                            "type": "string"
+                        },
+                        "documentation": {
+                            "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                            "type": "string"
+                        },
+                        "explanation": {
+                            "description": "One sentence saying what the declaration does or tests, e.g. `The marking names at least one recipient.`",
+                            "type": "string"
+                        },
+                        "name": {
+                            "description": "Short human-readable name, e.g. `Has a recipient`.",
+                            "type": "string"
+                        },
+                        "none": {
+                            "description": "Quantifier: no item may hold.",
+                            "items": {
+                                "anyOf": [
+                                    { "$ref": "#/definitions/ConditionDoc" },
+                                    {
+                                        "$ref": "#/definitions/NamedConditionRefDoc"
+                                    },
+                                    {
+                                        "$ref": "#/definitions/WhenQuantifierDoc"
+                                    }
+                                ]
+                            },
+                            "type": "array"
+                        },
+                        "quantifier": {
+                            "$ref": "#/definitions/RuleContributorQuantifier",
+                            "description": "Combine contributor results using any, all (default), or none. Valid only with target: contributors. A missing or empty contributor set never satisfies the block, including when quantifier is all or none."
+                        },
+                        "scope": {
+                            "description": "Restrict the contexts in which this `when` block applies. Recognized context names include `'render'` and `'suggest'`. Omit (or use the array form of `when:`) to apply in every context.",
+                            "items": { "type": "string" },
+                            "type": "array"
+                        },
+                        "target": {
+                            "const": "contributors",
+                            "description": "Evaluate the complete boolean expression separately for each contributor.",
+                            "type": "string"
+                        }
+                    },
+                    "type": "object"
+                }
+            ],
+            "description": "A reusable condition: its test, and a name and a sentence for people.\n\nThe test is a single condition or an `any`, `all` or `none` block, written beside the name. The string and list forms of `when` are not accepted here, because they leave no place for the name. A condition written inline, in a rule or inside a block, carries neither field."
+        },
         "NamedConditionRefDoc": {
             "additionalProperties": false,
             "description": "A reference to a reusable condition declared in `scheme.named_conditions`.",
@@ -2044,12 +2205,14 @@
             },
             "type": "object"
         },
-        "Record<string,TermDoc>": {
-            "additionalProperties": { "$ref": "#/definitions/TermDoc" },
+        "Record<string,NamedConditionDoc>": {
+            "additionalProperties": {
+                "$ref": "#/definitions/NamedConditionDoc"
+            },
             "type": "object"
         },
-        "Record<string,WhenDoc>": {
-            "additionalProperties": { "$ref": "#/definitions/WhenDoc" },
+        "Record<string,TermDoc>": {
+            "additionalProperties": { "$ref": "#/definitions/TermDoc" },
             "type": "object"
         },
         "Record<string,number>": {
@@ -2327,7 +2490,7 @@
                     "type": "string"
                 },
                 "explanation": {
-                    "description": "Human-readable explanation.",
+                    "description": "One sentence saying what the declaration does or tests, e.g. `The marking names at least one recipient.`",
                     "type": "string"
                 },
                 "id": {
@@ -2337,6 +2500,10 @@
                 "mode": {
                     "description": "`ordered` (default) or `all`; see SchemeDefinition.",
                     "enum": ["ordered", "all"],
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Short human-readable name, e.g. `Has a recipient`.",
                     "type": "string"
                 },
                 "steps": {
@@ -2567,8 +2734,8 @@
                     "type": "string"
                 },
                 "named_conditions": {
-                    "$ref": "#/definitions/Record%3Cstring%2CWhenDoc%3E",
-                    "description": "Reusable `when` trees referenced with `{ named_condition: <id> }`. A layer may also reference definitions inherited from its base and required layers."
+                    "$ref": "#/definitions/Record%3Cstring%2CNamedConditionDoc%3E",
+                    "description": "Reusable conditions referenced with `{ named_condition: <id> }`. Each is one condition or one `any`, `all` or `none` block, and may carry a `name` and an `explanation`. A layer may also reference definitions inherited from its base and required layers."
                 },
                 "parse": {
                     "$ref": "#/definitions/ParseConfigDoc",
@@ -2817,7 +2984,7 @@
                     "type": "string"
                 },
                 "explanation": {
-                    "description": "Human-readable explanation of what this rule does.",
+                    "description": "One sentence saying what the declaration does or tests, e.g. `The marking names at least one recipient.`",
                     "type": "string"
                 },
                 "from": {
@@ -2847,7 +3014,7 @@
                     "type": "integer"
                 },
                 "name": {
-                    "description": "Human-readable rule name for UI and audit provenance.",
+                    "description": "Short human-readable name, e.g. `Has a recipient`.",
                     "type": "string"
                 },
                 "phases": {

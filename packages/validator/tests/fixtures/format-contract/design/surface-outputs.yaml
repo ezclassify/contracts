@@ -14,7 +14,8 @@ scheme:
     - id: retention
       label: Retention
   named_conditions:
-    shared-with-partners: PARTNERS
+    shared-with-partners:
+      has: PARTNERS
   requirements:
     - id: level-required
       all_of: [level]

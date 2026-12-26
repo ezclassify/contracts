@@ -614,6 +614,62 @@ describe('rule phases schema', () => {
     });
 });
 
+describe('name and explanation schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const text = {
+        name: 'Is high',
+        explanation: 'The marking is at the HIGH level.',
+    };
+    const accepts = (change: object) =>
+        validate({
+            scheme: { ...MINIMAL_VALID_SCHEME.scheme, ...change },
+        });
+    const named = (condition: unknown) =>
+        accepts({ named_conditions: { 'is-high': condition } });
+    const high = { category: 'level', has: 'HIGH' };
+
+    it.each([
+        ['a condition', high],
+        ['a block', { any: [high, { has: 'LOW' }] }],
+        ['a reference', { named_condition: 'other' }],
+    ])('accepts both on a named condition that is %s', (_form, condition) => {
+        expect(named({ ...text, ...condition })).toBe(true);
+        expect(named(condition)).toBe(true);
+    });
+
+    it.each([['HIGH'], [['HIGH']], [[high]]])(
+        'refuses the named condition %j, which has no place for a name',
+        (condition) => {
+            expect(named(condition)).toBe(false);
+        },
+    );
+
+    it('refuses both on a condition written inline', () => {
+        const when = { all: [{ ...high, ...text }] };
+        expect(named(when)).toBe(false);
+        expect(validate(documentWithRule({ action: 'forbid', when }))).toBe(
+            false,
+        );
+        expect(
+            validate(
+                documentWithRule({
+                    action: 'forbid',
+                    when: { all: [high], ...text },
+                }),
+            ),
+        ).toBe(false);
+    });
+
+    it('accepts both on a rollup pipeline and refuses text of another type', () => {
+        const pipeline = { id: 'levels', categories: ['level'], steps: [] };
+        const withPipeline = (change: object) =>
+            accepts({ rollup_pipelines: [{ ...pipeline, ...change }] });
+        expect(withPipeline(text)).toBe(true);
+        expect(withPipeline({ name: 1 })).toBe(false);
+        expect(named({ ...high, explanation: ['HIGH'] })).toBe(false);
+    });
+});
+
 describe('add and require rule schema', () => {
     const validate = new Ajv({ strict: false }).compile(schemeSchema);
     const accepts = (rule: object) => validate(documentWithRule(rule));

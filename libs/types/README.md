@@ -100,6 +100,28 @@ when:
         - { category: handling, operator: subset_of, values: [SHARE, INTERNAL] }
 ```
 
+## Naming a condition
+
+A named condition can carry a name and a sentence, the same two fields a rule
+and a rollup pipeline have. Tools show them in place of the id:
+
+```yaml
+named_conditions:
+    has-recipient:
+        name: Has a recipient
+        explanation: The marking names at least one recipient.
+        category: recipients
+        is: has_content
+rules:
+    - id: recipient-forbids-seal
+      when: { named_condition: has-recipient }
+      action: forbid
+      target: SEALED
+```
+
+Write the test as one condition or as an `any`, `all` or `none` block. Neither
+field changes a result, and a condition written inline in a rule has neither.
+
 ## Adding a value and checking for one
 
 `add` puts a value in. `require` only checks:

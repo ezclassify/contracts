@@ -13,7 +13,7 @@
  * post-loader, resolved/flattened representation.
  */
 
-import type { Documented } from './authoring.js';
+import type { Documented, Explained } from './authoring.js';
 import type { LayerBinding } from './layer';
 import type {
     ConceptColor,
@@ -320,6 +320,17 @@ export type WhenDoc =
     | NamedConditionRefDoc
     | WhenQuantifierDoc;
 
+/**
+ * A reusable condition: its test, and a name and a sentence for people.
+ *
+ * The test is a single condition or an `any`, `all` or `none` block, written
+ * beside the name. The string and list forms of `when` are not accepted here,
+ * because they leave no place for the name. A condition written inline, in a
+ * rule or inside a block, carries neither field.
+ */
+export type NamedConditionDoc = Explained &
+    (ConditionDoc | NamedConditionRefDoc | WhenQuantifierDoc);
+
 /** The display color pair as authored on a concept or a color rule. */
 export interface ConceptColorDoc extends ConceptColor, Documented {}
 
@@ -425,7 +436,7 @@ export interface ChildrenOfSelectorDoc extends Documented {
  * A scheme rule: a trigger condition, an action, and action-specific
  * parameters.
  */
-export interface SchemeRuleDoc extends Documented {
+export interface SchemeRuleDoc extends Documented, Explained {
     /**
      * Unique rule identifier within the scheme. The prefix `_` is reserved.
      *
@@ -433,8 +444,6 @@ export interface SchemeRuleDoc extends Documented {
      * @pattern ^[^_]
      */
     id: string;
-    /** Human-readable rule name for UI and audit provenance. */
-    name?: string;
     /**
      * This rule's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
@@ -468,8 +477,6 @@ export interface SchemeRuleDoc extends Documented {
      * writable and one way to say a thing keeps a scope readable.
      */
     phases?: Array<'pre-merge' | 'post-merge' | 'validate' | 'suggest'>;
-    /** Human-readable explanation of what this rule does. */
-    explanation?: string;
     /**
      * Where in the governing document this rule was read from. Free text, e.g.
      * `Example Guide, p. 12`.
@@ -1097,7 +1104,7 @@ export interface RollupPipelineStepDoc extends Documented {
 }
 
 /** A rollup pipeline: resolves one or more pipeline-rolled categories. */
-export interface RollupPipelineDoc extends Documented {
+export interface RollupPipelineDoc extends Documented, Explained {
     /** Unique pipeline identifier. */
     id: string;
     /** Category IDs resolved together by this pipeline. */
@@ -1106,8 +1113,6 @@ export interface RollupPipelineDoc extends Documented {
     steps: RollupPipelineStepDoc[];
     /** `ordered` (default) or `all`; see SchemeDefinition. */
     mode?: 'ordered' | 'all';
-    /** Human-readable explanation. */
-    explanation?: string;
 }
 
 /** One way a part is written inside running text: the pattern that finds it and the template that writes it. */
@@ -2695,11 +2700,12 @@ export interface SchemeBlock extends Documented {
         label: string;
     }>;
     /**
-     * Reusable `when` trees referenced with `{ named_condition: <id> }`. A
-     * layer may also reference definitions inherited from its base and required
+     * Reusable conditions referenced with `{ named_condition: <id> }`. Each is
+     * one condition or one `any`, `all` or `none` block, and may carry a `name`
+     * and an `explanation`. A layer may also reference definitions inherited from its base and required
      * layers.
      */
-    named_conditions?: Record<string, WhenDoc>;
+    named_conditions?: Record<string, NamedConditionDoc>;
     /**
      * Required categories for markings, wholes and documents. Each entry
      * names the categories it requires with either `all_of` or `any_of`.

@@ -249,6 +249,8 @@ export type Rollup =
 export interface RollupPipeline {
     /** Pipeline id. */
     id: string;
+    /** Human-readable pipeline name. */
+    name?: string;
     /** Ids of the categories the pipeline resolves; the first is primary. */
     categories: string[];
     /** Conditional steps, evaluated in order. */
