@@ -67,6 +67,28 @@ valid only with `target: contributors`; the runtime rejects other combinations.
 A leaf condition with `target: contributors` requires every contributor to
 satisfy it.
 
+## Conditions against a list of values
+
+`subset_of` compares a category with another category named in `value`, or with
+the concepts listed in `values`. This condition holds when `handling` holds
+nothing except `SHARE` and `INTERNAL`:
+
+```yaml
+when: { category: handling, operator: subset_of, values: [SHARE, INTERNAL] }
+```
+
+Put it under `none` to ask whether the category holds a concept outside the
+list:
+
+```yaml
+when:
+    none:
+        - { category: handling, operator: subset_of, values: [SHARE, INTERNAL] }
+```
+
+An empty category satisfies the first form and not the second. A group concept
+is compared as it stands in the marking and is not expanded to its members.
+
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).

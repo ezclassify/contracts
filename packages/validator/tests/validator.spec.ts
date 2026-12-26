@@ -815,3 +815,35 @@ describe('the minimum rank test', () => {
         expect(validateFile(accessWithMinimum('min_order')).ok).toBe(false);
     });
 });
+
+describe('a condition against a list of values', () => {
+    function schemeWithOperand(operand: object): string {
+        const document = JSON.parse(readFileSync(referenceScheme, 'utf8'));
+        document.scheme.rules = [
+            {
+                id: 'limited',
+                when: {
+                    category: 'controls',
+                    operator: 'subset_of',
+                    ...operand,
+                },
+                action: 'warn',
+                message: 'Only the listed control is present.',
+            },
+        ];
+        return scratchFile('scheme-values.yaml', yaml.dump(document));
+    }
+
+    it('accepts a list of concepts in values', () => {
+        const result = validateFile(schemeWithOperand({ values: ['CTRL-A'] }));
+        expect(result.errors).toEqual([]);
+        expect(result.ok).toBe(true);
+    });
+
+    it.each([{ values: [] }, { value: ['CTRL-A'] }])(
+        'refuses %j',
+        (operand) => {
+            expect(validateFile(schemeWithOperand(operand)).ok).toBe(false);
+        },
+    );
+});

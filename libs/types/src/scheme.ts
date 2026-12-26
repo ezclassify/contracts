@@ -52,8 +52,9 @@ export type RuleContributorQuantifier = 'any' | 'all' | 'none';
  * `min_rank` holds when the category holds a concept ranked at or above the
  * rank in `value`;
  * `subset_of` holds when this category's concepts are a subset of the
- * category named in `value`, and `shares_concept_with` when the two share a
- * concept; `every_has_concept` and `any_lacks_concept` ask whether every
+ * category named in `value`, or of the concepts listed in `values`, and
+ * `shares_concept_with` when this category and the one named in `value` share
+ * a concept; `every_has_concept` and `any_lacks_concept` ask whether every
  * assertion set, or at least one, holds the concept named in `value`.
  */
 export type RuleConditionOperator =
@@ -160,6 +161,11 @@ export interface Condition {
      * `count_*` and `min_rank` tests.
      */
     value?: string | number;
+    /**
+     * For `subset_of`, in place of `value`: the concepts the category may hold
+     * for the condition to hold.
+     */
+    values?: string[];
 }
 
 /**

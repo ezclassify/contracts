@@ -235,6 +235,16 @@ export interface ConditionDoc extends Documented {
      * `count_*` and `min_rank` tests.
      */
     value?: string | number;
+    /**
+     * For `subset_of`, in place of `value`: the concepts the category may hold
+     * for the condition to hold. Each must belong to the category. An empty
+     * category satisfies it. Under `none`, the condition says the category
+     * holds a concept outside the list. Concepts are compared as they stand in
+     * the marking; a group concept is not expanded to its members.
+     *
+     * @minItems 1
+     */
+    values?: string[];
     /** Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block. */
     role?: ProcessingRole;
     /**

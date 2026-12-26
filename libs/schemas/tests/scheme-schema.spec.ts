@@ -591,6 +591,42 @@ describe('contributor condition block schema', () => {
     });
 });
 
+describe('subset_of condition schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const documentWith = (operand: unknown) => ({
+        scheme: {
+            ...MINIMAL_VALID_SCHEME.scheme,
+            named_conditions: {
+                limited: {
+                    none: [
+                        {
+                            category: 'handling',
+                            operator: 'subset_of',
+                            ...(operand as object),
+                        },
+                    ],
+                },
+            },
+        },
+    });
+
+    it.each([{ value: 'level' }, { values: ['SHARE'] }, { values: ['A', 'B'] }])(
+        'accepts %j',
+        (operand) => {
+            expect(validate(documentWith(operand))).toBe(true);
+        },
+    );
+
+    it.each([
+        { values: [] },
+        { values: 'SHARE' },
+        { values: [1] },
+        { value: ['SHARE'] },
+    ])('refuses %j', (operand) => {
+        expect(validate(documentWith(operand))).toBe(false);
+    });
+});
+
 describe('category-specific concept positions', () => {
     const validate = new Ajv({ strict: false }).compile(categorySchema);
     const category = { id: 'labels', label: 'Labels', rollup: 'union' };

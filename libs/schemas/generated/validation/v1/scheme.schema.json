@@ -998,6 +998,12 @@
                 "value": {
                     "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.",
                     "type": ["string", "number"]
+                },
+                "values": {
+                    "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.",
+                    "items": { "type": "string" },
+                    "minItems": 1,
+                    "type": "array"
                 }
             },
             "type": "object"
@@ -2188,6 +2194,12 @@
                 "value": {
                     "description": "Operand for the operator: a concept id for the concept tests, a category id for `subset_of` and `shares_concept_with`, and a number for the `count_*` and `min_rank` tests.",
                     "type": ["string", "number"]
+                },
+                "values": {
+                    "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.",
+                    "items": { "type": "string" },
+                    "minItems": 1,
+                    "type": "array"
                 }
             },
             "type": "object"
