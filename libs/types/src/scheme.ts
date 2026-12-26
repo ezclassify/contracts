@@ -312,6 +312,11 @@ export interface Assertion extends Selectable {
      * one of them is set aside and comes back only if the engine derives it
      * again, so no label can make a removal silent.
      *
+     * `replacement` marks a value a rule wrote in place of one the author wrote,
+     * with the rule in `sourceRule`. Unlike `infer`, the engine cannot derive it
+     * again, because the value that triggered the rule is gone. It is kept as
+     * given when a result's facts are handed back.
+     *
      * Every other label is the author's statement and is kept as given:
      * `parse` (read from text), `user` (handed in by a caller), `aggregate`
      * (a value a rollup states as its own, even one a contributor derived or
