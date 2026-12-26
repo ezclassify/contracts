@@ -591,6 +591,29 @@ describe('contributor condition block schema', () => {
     });
 });
 
+/** The reference scheme with one rule in it. */
+const documentWithRule = (rule: object) => ({
+    scheme: {
+        ...MINIMAL_VALID_SCHEME.scheme,
+        rules: [{ id: 'the-rule', when: 'HIGH', target: 'SHARE', ...rule }],
+    },
+});
+
+describe('rule phases schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const forbidIn = (phases: string[]) =>
+        documentWithRule({ action: 'forbid', phases });
+
+    it('accepts every context a rule can run in', () => {
+        const phases = ['pre-merge', 'post-merge', 'validate', 'suggest'];
+        expect(validate(forbidIn(phases))).toBe(true);
+    });
+
+    it('refuses a context no rule runs in', () => {
+        expect(validate(forbidIn(['validate', 'render']))).toBe(false);
+    });
+});
+
 describe('subset_of condition schema', () => {
     const validate = new Ajv({ strict: false }).compile(schemeSchema);
     const documentWith = (operand: unknown) => ({

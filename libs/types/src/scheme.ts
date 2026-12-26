@@ -1521,7 +1521,6 @@ export interface Rule {
      *   1), and a standalone `process()` call
      * - 'post-merge': the merged whole, after rollup
      * - 'validate': an explicit `validate()` call
-     * - 'render': the render-time visibility check
      * - 'suggest': suggestion generation
      *
      * When in processing the rule applies, which is a different question from
@@ -1533,9 +1532,7 @@ export interface Rule {
      * made every reader of a rule guess, and it made a scheme that named a
      * scope after a context unreadable. Two questions, two fields.
      */
-    phases?: Array<
-        'pre-merge' | 'post-merge' | 'validate' | 'render' | 'suggest'
-    >;
+    phases?: Array<'pre-merge' | 'post-merge' | 'validate' | 'suggest'>;
     /** Human-readable explanation of what this rule does */
     explanation?: string;
     /**

@@ -4710,7 +4710,6 @@
                                 "pre-merge",
                                 "post-merge",
                                 "validate",
-                                "render",
                                 "suggest"
                             ],
                             "type": "string"

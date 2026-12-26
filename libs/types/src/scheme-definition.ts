@@ -436,16 +436,13 @@ export interface SchemeRuleDoc extends Documented {
      * `process()` call
      * - `post-merge`: the merged whole, after rollup
      * - `validate`: an explicit `validate()` call
-     * - `render`: the render-time visibility check
      * - `suggest`: suggestion generation
      *
      * Inclusion only. A rule that names contexts runs in those and no others;
      * there is no `!` form, because the closed list makes the complement
      * writable and one way to say a thing keeps a scope readable.
      */
-    phases?: Array<
-        'pre-merge' | 'post-merge' | 'validate' | 'render' | 'suggest'
-    >;
+    phases?: Array<'pre-merge' | 'post-merge' | 'validate' | 'suggest'>;
     /** Human-readable explanation of what this rule does. */
     explanation?: string;
     /**
