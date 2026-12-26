@@ -1000,7 +1000,7 @@
                     "type": ["string", "number"]
                 },
                 "values": {
-                    "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.",
+                    "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.\n\nBecause an empty category satisfies it, a rule that relaxes something when only the listed concepts are present needs a `has_content` condition beside this one.",
                     "items": { "type": "string" },
                     "minItems": 1,
                     "type": "array"
@@ -2196,7 +2196,7 @@
                     "type": ["string", "number"]
                 },
                 "values": {
-                    "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.",
+                    "description": "For `subset_of`, in place of `value`: the concepts the category may hold for the condition to hold. Each must belong to the category. An empty category satisfies it. Under `none`, the condition says the category holds a concept outside the list. Concepts are compared as they stand in the marking; a group concept is not expanded to its members.\n\nBecause an empty category satisfies it, a rule that relaxes something when only the listed concepts are present needs a `has_content` condition beside this one.",
                     "items": { "type": "string" },
                     "minItems": 1,
                     "type": "array"

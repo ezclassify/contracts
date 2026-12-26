@@ -89,6 +89,17 @@ when:
 An empty category satisfies the first form and not the second. A group concept
 is compared as it stands in the marking and is not expanded to its members.
 
+A rule that relaxes something when only the listed concepts are present needs a
+`has_content` condition beside the list, or it also relaxes a marking that says
+nothing about the category:
+
+```yaml
+when:
+    all:
+        - { category: handling, is: has_content }
+        - { category: handling, operator: subset_of, values: [SHARE, INTERNAL] }
+```
+
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE).

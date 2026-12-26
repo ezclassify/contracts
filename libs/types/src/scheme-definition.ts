@@ -242,6 +242,10 @@ export interface ConditionDoc extends Documented {
      * holds a concept outside the list. Concepts are compared as they stand in
      * the marking; a group concept is not expanded to its members.
      *
+     * Because an empty category satisfies it, a rule that relaxes something
+     * when only the listed concepts are present needs a `has_content`
+     * condition beside this one.
+     *
      * @minItems 1
      */
     values?: string[];

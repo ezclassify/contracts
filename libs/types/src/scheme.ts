@@ -1433,6 +1433,8 @@ export interface RuleCondition {
     operator?: RuleConditionOperator;
     /** Explicit value for the operator */
     value?: string | number;
+    /** The concepts `subset_of` compares with, in place of `value`. */
+    values?: string[];
     /** Processing role filter */
     role?: ProcessingRole;
     /**
