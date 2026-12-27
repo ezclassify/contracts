@@ -120,6 +120,13 @@ export type LayerRemovalDoc = Documented & (
  * the base says nothing about its `list`, the layer restates the concept with
  * the category that is its list, or with `list: none`.
  *
+ * A layer that replaces a format keeps a field for every category the format
+ * wrote below it, and that field writes each value wherever it was written
+ * before: not only under a new `when`, behind another alternative or in a
+ * `view_only` view that does not spell it. Otherwise a marking would lose the
+ * value with nothing said, so the loader refuses the layer. Removing the
+ * category lifts this.
+ *
  * ## Removals
  *
  * Removing a category narrows the lists in requirements. If an `any_of`
@@ -1604,14 +1611,17 @@ export interface PhraseReplacementDoc extends Documented {
     /**
      * The concept ids that make up the phrase, in the order the group writes
      * them. Each belongs to exactly one category of the group and takes no
-     * typed text. When a layer removes one of them, the row goes with it.
+     * typed text. None is written in the list of a heading (`phrases`), which
+     * is read as one phrase already. When a layer removes one of them, the row
+     * goes with it.
      *
      * @minItems 2
      */
     phrase: string[];
     /**
      * What is written in place of the phrase. It may not contain the format's
-     * `separator`, and may not be text a format of the same surface already
+     * `separator`, and may not start or end with text a format of the same
+     * surface writes between values. It may not be text such a format already
      * writes for something else, whether for one value or for several.
      *
      * @minLength 1

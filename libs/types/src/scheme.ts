@@ -362,8 +362,16 @@ export interface Assertion extends Selectable {
      * not valid or was not read completely. Every fact of such a result has it,
      * and no fact of a marking that stands does.
      *
-     * An access check refuses facts that have it. Every other operation ignores
-     * it and judges the facts it is given afresh, so an editor can show, correct
+     * An answer made from facts that have it does not stand either:
+     *
+     * - A result that says whether it stands says it does not, and its facts
+     *   have the mark too: a rollup of assertion sets, a translation, and a
+     *   part read against its whole's facts. The error is `refused-assertion`.
+     * - An operation whose answer cannot say so throws `INVALID_INPUT`: an
+     *   access check, access requirements, rendering and collecting notices.
+     *
+     * Processing, validating, explaining and suggesting judge the facts as a
+     * marking of their own and ignore the mark, so an editor can show, correct
      * and submit what was read.
      */
     refused?: boolean;
@@ -392,7 +400,7 @@ export interface ValidationError {
      * category or an unmet group has kind `required-category`. Both carry
      * the authored id in `ruleId`. Other kinds include `single-category`,
      * `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`,
-     * `stand-in-requires-whole`, `unmatched-token`,
+     * `stand-in-requires-whole`, `unmatched-token`, `refused-assertion`,
      * `missing-assertion-value` and `invalid-assertion-value`.
      * The set is open. Display `message` for an unfamiliar kind.
      *
@@ -3140,13 +3148,20 @@ export interface AggregateResult {
  * shared.
  */
 export interface DiffResult {
-    /** Assertions in the second marking and not the first. */
+    /**
+     * Assertions in the second marking and not the first. They are marked
+     * `refused` when the second marking does not stand.
+     */
     added: Assertion[];
-    /** Assertions in the first marking and not the second. */
+    /**
+     * Assertions in the first marking and not the second. They are marked
+     * `refused` when the first marking does not stand.
+     */
     removed: Assertion[];
     /**
      * Assertions in both markings, as the first marking holds them. Concept and
      * category decide sameness; confidence, source and value are not compared.
+     * They are marked `refused` when either marking does not stand.
      */
     common: Assertion[];
 }
@@ -3238,7 +3253,8 @@ export interface CheckCoverageResult {
      * category as described on this type. In a `pipeline` category whose
      * findings are not narrowed, this can include a value the pipeline itself
      * adds when it rolls the whole up with the parts. Empty when the whole
-     * lacks nothing.
+     * lacks nothing. They are marked `refused` when the marking the parts come
+     * to does not stand.
      */
     missing: Assertion[];
     /**

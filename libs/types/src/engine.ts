@@ -564,8 +564,8 @@ export interface AccessEngineAdapter {
      *   mark, and an empty array is also how a blank marking is written. A
      *   policy that asks nothing of a blank marking grants access to it.
      * - Facts you rebuild, such as copies of only the ids and the value.
-     * - Facts you process or roll up again, which are judged without the text
-     *   that was refused.
+     * - Facts you process again, which are judged as a marking of their own
+     *   without the text that was refused.
      * - Facts that pass through an SDK version without the `refused` field.
      *
      * When in doubt, check the result's `valid` first, or check the marking
@@ -1075,6 +1075,10 @@ export interface SchemeEngineAdapter {
      * transport state gets an error instead of a plausible string, which is the
      * whole point of naming the request.
      *
+     * Throws `INVALID_INPUT` when an assertion is marked `refused`. To write
+     * what a refused marking says, process its facts and read the result's
+     * `rendered` beside its `valid`.
+     *
      * @param assertions - Assertions to render.
      * @param format - Output to write. Omit it for the default output.
      * @param schemeId - Scheme to render with. Omit it for the default scheme.
@@ -1322,6 +1326,9 @@ export interface SchemeEngineAdapter {
      * that parse cleanly through the scheme's default render format, both APIs
      * return equivalent results.
      *
+     * A set with a fact marked `refused` is a contributor that is not valid, so
+     * the result is not valid and its facts are marked too.
+     *
      * Required on every adapter. The remote path carries `assertionSets` over
      * the Context scheme aggregate request, so marking state travels end to end
      * as the structured assertion array; scope-only assertions and capture
@@ -1407,7 +1414,8 @@ export interface SchemeEngineAdapter {
     /**
      * Collect concept-attached notices for the given assertions. Results that
      * describe a marking, such as process, validate and aggregate, already
-     * carry the same list on their `notices` field.
+     * carry the same list on their `notices` field. Throws `INVALID_INPUT` when
+     * an assertion is marked `refused`.
      *
      * @param assertions - Assertions whose concepts' notices to collect.
      * @param schemeId - Scheme to use. Omit it for the default scheme.
@@ -2756,6 +2764,8 @@ export interface ContextAdapter {
     ): MaybePromise<ContextOperationResult<AccessDecision>>;
     /**
      * Describe immutable access requirements for a trusted target.
+     *
+     * Throws `INVALID_INPUT` when an assertion is marked `refused`.
      *
      * @param input - The marking to describe requirements for.
      */

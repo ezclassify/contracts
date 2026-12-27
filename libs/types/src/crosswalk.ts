@@ -347,7 +347,13 @@ export interface CrosswalkSelectionOutcome {
     citation?: string;
 }
 
-/** Completion state of a crosswalk that reached target-scheme processing. */
+/**
+ * Completion state of a crosswalk that reached target-scheme processing.
+ *
+ * With `invalid-source` the source marking does not stand, so neither does the
+ * translation: the target is not valid, and its facts are marked `refused` as
+ * the source's are. They show what the parts that were read map to.
+ */
 export type CrosswalkCompletedTranslationStatus =
     | 'complete'
     | 'partial'

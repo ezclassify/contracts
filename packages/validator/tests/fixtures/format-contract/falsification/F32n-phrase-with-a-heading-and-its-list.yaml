@@ -1,10 +1,10 @@
 scheme:
   id: p1-f32n
   version: 1.0.0
-  name: 'F32n: a phrase with a heading written after its list'
+  name: 'F32n: a phrase that takes a value from a heading and its list'
   documentation: >-
-    SHARE is written after its recipients and LEND after both, so the order of the values is
-    the order they are written in and not the order the fields are declared in.
+    SHARE and its recipients are read as one phrase, so a written form that takes a
+    recipient would not be read back as its values. SHARE on its own could be taken.
   default_scope: marking
   scopes: [{ id: marking, label: Marking }]
   data:
@@ -39,4 +39,3 @@ scheme:
                     fields: [{ category: recipients, separator: ', ' }]
             phrase_replacements:
               - { phrase: [LOW, ANN, SHARE], written_as: LAS }
-              - { phrase: [LOW, BOB, SHARE, LEND], written_as: LBSL }

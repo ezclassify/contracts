@@ -384,6 +384,32 @@ function phraseKey(phrase) {
     return JSON.stringify([...phrase].sort());
 }
 
+/**
+ * Every text a format writes or reads between two values, at any depth.
+ *
+ * @param {object} node A format, or a node of its fields.
+ */
+function separatorsIn(node) {
+    if (Array.isArray(node)) return node.flatMap(separatorsIn);
+    if (node === null || typeof node !== 'object') return [];
+    return Object.entries(node).flatMap(([key, value]) => {
+        if (key === 'separator' || key === 'attached_by') return [value];
+        if (key === 'separator_aliases') return value ?? [];
+        return separatorsIn(value);
+    });
+}
+
+/** Whether `form` starts or ends with `part` as whole words, both as keys. */
+function isAtAnEdge(form, part) {
+    const isWord = (char) => /[\p{L}\p{N}_]/u.test(char ?? '');
+    const apart = (outside, inside) => !(isWord(outside) && isWord(inside));
+    return (
+        part !== '' &&
+        ((form.startsWith(part) && apart(form[part.length], part.at(-1))) ||
+            (form.endsWith(part) && apart(form.at(-part.length - 1), part[0])))
+    );
+}
+
 /** Ids as a diagnostic lists them. */
 function listed(ids) {
     return ids.map((id) => `\`${id}\``).join(', ');
@@ -2737,9 +2763,9 @@ class PlanBuilder {
      * so a row that passes here is kept for `checkReplacementForms`.
      *
      * The runtime asks more of a row when it loads the scheme: that conditions
-     * let the group write the phrase, that values of one category and the
-     * values of a heading's list are in the order they are written, and that no
-     * reading of the form, however many values it takes, means something else.
+     * let the group write the phrase, that values of one category are in the
+     * order they are written, and that no reading of the form, however many
+     * values it takes and whatever stands beside it, means something else.
      *
      * A layer may name values and categories only the stack below it declares,
      * so its rows are held to what they say on their own. The ids a concept
@@ -2830,9 +2856,7 @@ class PlanBuilder {
         // order may then be one the group writes.
         let from = 0;
         const singles = new Map();
-        // A heading is written with its list, before it or after it, so the
-        // order the fields are declared in is not the order they are written.
-        const headed = bindings.some(({ field }) => field.phrases?.length > 0);
+        const inside = path.lastIndexOf('/phrase_replacements/');
         for (const id of phrase) {
             const concept = this.index.concepts.get(id);
             if (!concept && imports) continue;
@@ -2877,7 +2901,18 @@ class PlanBuilder {
                 }
                 singles.set(category, id);
             }
-            const place = headed ? from : places.find((at) => at >= from);
+            // A heading and its list are read as one phrase of their own, so a
+            // form that stood for them would not be read back as its values.
+            const apart = places.filter(
+                (at) => !bindings[at].path.includes('/phrases/', inside),
+            );
+            if (apart.length === 0) {
+                return refuse(
+                    `\`${id}\` is written in the list of a heading, so the written form would not be read back as these values. Name values the group writes in fields of their own.`,
+                    PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                );
+            }
+            const place = apart.find((at) => at >= from);
             if (place === undefined) {
                 return refuse(
                     `this group does not write ${listed(phrase)} in that order. List the values in the order the group's fields write them.`,
@@ -3033,8 +3068,26 @@ class PlanBuilder {
             );
         const described = new Map();
         const earlier = new Set();
+        const between = new Map(
+            (this.scheme?.render?.formats ?? [])
+                .filter((format) => format?.syntax?.type !== 'xml-attributes')
+                .map((format) => [format?.id, separatorsIn(format)]),
+        );
         for (const one of this.replacements) {
             const form = this.spellingKey(one.form);
+            const edge = [...between]
+                .filter(([id]) => together(one.formatId, id))
+                .flatMap(([, texts]) => texts)
+                .find((text) => isAtAnEdge(form, this.spellingKey(text)));
+            if (edge !== undefined) {
+                this.report(
+                    PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                    `${one.path}/written_as`,
+                    `\`${one.form}\` starts or ends with ${JSON.stringify(edge)}, which a format of this scheme writes between values, so it would take the place of the value beside it. Choose a written form without it.`,
+                );
+                earlier.add(one);
+                continue;
+            }
             const others = this.replacements.filter(
                 (other) =>
                     other.key !== one.key &&

@@ -299,7 +299,10 @@ const EXPECTED: Record<string, { errors: string[]; warnings: string[] }> = {
         errors: ['plan/phrase-replacement-not-written'],
         warnings: [],
     },
-    'F32n-heading-written-after-its-list.yaml': { errors: [], warnings: [] },
+    'F32n-phrase-with-a-heading-and-its-list.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
     'F32o-written-form-with-join.yaml': {
         errors: ['plan/phrase-replacement-unreadable'],
         warnings: [],
@@ -1616,6 +1619,39 @@ describe('a group that declares `phrase_replacements`', () => {
         expect(found.message).toContain('does not spell it');
     });
 
+    it.each([
+        ['the separator of a field beside it', 'NEW/', {}],
+        ['a join of another format', 'NEW-', { joins: '-' }],
+        ['another spelling of a separator', 'and new', { alias: ' AND ' }],
+        ['what another format writes between values', '+NEW', { short: '+' }],
+    ])(
+        'refuses a written form that starts or ends with %s',
+        (_label, form, { joins, alias, short: other }: any) => {
+            const { document, group, short, long } = accepted();
+            if (joins !== undefined)
+                short.fields[0].alternatives[1].joins = [
+                    { between: ['region', 'level'], separator: joins },
+                ];
+            if (alias !== undefined) long.separator_aliases = [alias];
+            if (other !== undefined) short.fields[1].separator = other;
+            group.phrase_replacements[0].written_as = form;
+            expect(diagnostics(document)).toEqual([
+                expect.objectContaining({
+                    id: 'plan/phrase-replacement-unreadable',
+                    path: `${ROWS}/0/written_as`,
+                    message: expect.stringContaining('starts or ends with'),
+                }),
+            ]);
+        },
+    );
+
+    it('accepts a form that only ends in the letters of a separator', () => {
+        const { document, group, long } = accepted();
+        long.separator_aliases = [' AND '];
+        group.phrase_replacements[0].written_as = 'HIGHLAND';
+        expect(diagnostics(document)).toEqual([]);
+    });
+
     it('refuses a written form of nothing but spaces', () => {
         const { document, group } = accepted();
         group.phrase_replacements[0].written_as = '  ';
@@ -1743,20 +1779,34 @@ describe('a group that declares `phrase_replacements`', () => {
         return parts;
     }
 
-    // The runtime settles these, by writing the phrase.
     it.each([
         ['last', ['LEVEL_ONE', 'ANN', 'SHARE']],
         [undefined, ['SHARE', 'ANN', 'ZED']],
+        [undefined, ['LEVEL_ONE', 'ANN']],
     ] as const)(
-        'leaves the order around a heading written %s to the runtime',
+        'refuses a value of the list of a heading written %s: %j',
         (position, phrase) => {
             const { document, group } = headed(position as any);
             group.phrase_replacements = [
                 { phrase: [...phrase], written_as: 'NEW' },
             ];
-            expect(diagnostics(document)).toEqual([]);
+            expect(diagnostics(document)).toEqual([
+                expect.objectContaining({
+                    id: 'plan/phrase-replacement-unreadable',
+                    path: `${ROWS}/0/phrase`,
+                    message: expect.stringContaining('`ANN` is written in the'),
+                }),
+            ]);
         },
     );
+
+    it('accepts a heading without its list', () => {
+        const { document, group } = headed();
+        group.phrase_replacements = [
+            { phrase: ['LEVEL_ONE', 'SHARE'], written_as: 'NEW' },
+        ];
+        expect(diagnostics(document)).toEqual([]);
+    });
 
     it('leaves an id a concept import may produce to the runtime', () => {
         const { document, group } = accepted();
