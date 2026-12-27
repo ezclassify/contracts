@@ -48,7 +48,9 @@ export type RuleContributorQuantifier = 'any' | 'all' | 'none';
  * `has_concept` and `not_has_concept` name a concept in `value`;
  * `has_content` holds when the category holds anything; the `count_*` tests
  * (greater than, greater than or equal, equal, less than, less than or equal)
- * compare the number of concepts in the category with the number in `value`;
+ * compare the number of different values in the category with the number in
+ * `value`, and a group counts as its members there, each once, while the
+ * marking keeps the group as written;
  * `min_rank` holds when the category holds a concept ranked at or above the
  * rank in `value`;
  * `subset_of` holds when this category's concepts are a subset of the
