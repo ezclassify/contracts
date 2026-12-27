@@ -553,6 +553,10 @@ export interface AccessEngineAdapter {
     /**
      * Decides whether a subject may access data carrying a marking.
      *
+     * The decision is about the facts given and nothing else. The facts of a
+     * result whose `valid` is false are only what could be read, so check
+     * `valid` first and give no access to a marking that did not stand.
+     *
      * @param dataAssertions - The data's marking, as assertions.
      * @param userAttributes - The subject's attributes, as the policy's rules
      *   read them.

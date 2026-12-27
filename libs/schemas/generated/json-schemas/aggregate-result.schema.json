@@ -372,7 +372,7 @@
             "type": "array"
         },
         "rendered": {
-            "description": "The combined marking, written in the output format.",
+            "description": "The combined marking, written in the output format. When `valid` is false it shows only what could be combined, and is not a marking to use.",
             "type": "string"
         },
         "valid": {

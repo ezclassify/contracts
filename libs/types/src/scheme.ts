@@ -3091,7 +3091,10 @@ export interface AggregateResult {
      * concept; a concept the rendering leaves out appears where it would print.
      */
     assertions: Assertion[];
-    /** The combined marking, written in the output format. */
+    /**
+     * The combined marking, written in the output format. When `valid` is
+     * false it shows only what could be combined, and is not a marking to use.
+     */
     rendered: string;
     /**
      * Portable scheme-derived display color for the final post-rollup marking.

@@ -299,6 +299,15 @@ const EXPECTED: Record<string, { errors: string[]; warnings: string[] }> = {
         errors: ['plan/phrase-replacement-not-written'],
         warnings: [],
     },
+    'F32n-heading-written-after-its-list.yaml': { errors: [], warnings: [] },
+    'F32o-written-form-with-join.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
+    'F34-list-with-two-owners.yaml': {
+        errors: ['plan/unsettled-list'],
+        warnings: [],
+    },
     'F33-layer-restates-format.yaml': { errors: [], warnings: [] },
     'F33a-layer-unreadable-written-form.yaml': {
         errors: ['plan/phrase-replacement-unreadable'],
@@ -1062,6 +1071,7 @@ describe('compile-only plan walker', () => {
                 'plan/unknown-placeholder',
                 'plan/unresolved-condition',
                 'plan/unresolved-reference',
+                'plan/unsettled-list',
             ].sort(),
         );
     });
@@ -1634,14 +1644,15 @@ describe('a group that declares `phrase_replacements`', () => {
 
     it('works out a regular phrase from joins, affixes and per-value text', () => {
         const { document, group } = accepted();
-        group.joins = [{ between: ['region', 'level'], separator: '-' }];
+        group.separator = '~';
+        group.joins = [{ between: ['region', 'level'], separator: ' ' }];
         group.fields[0].each = { prefix: '<', suffix: '>' };
         group.fields[1].prefix = 'at ';
         group.phrase_replacements = [
             { phrase: ['SOUTH', 'LEVEL_ONE'], written_as: 'LOWER SOUTH' },
             {
                 phrase: ['NORTH', 'LEVEL_TWO'],
-                written_as: '<SOUTH>-at LEVEL ONE',
+                written_as: '<SOUTH> at LEVEL ONE',
             },
         ];
         expect(diagnostics(document)).toEqual([
@@ -1651,6 +1662,101 @@ describe('a group that declares `phrase_replacements`', () => {
             }),
         ]);
     });
+
+    it('refuses a form that holds what a join or `surface_separator` writes', () => {
+        const { document, long, group } = accepted();
+        const refused = () =>
+            diagnostics(document).map(({ id, message }) => [
+                id,
+                /contains "(.*?)"/.exec(message)?.[1],
+            ]);
+        const unreadable = 'plan/phrase-replacement-unreadable';
+        group.phrase_replacements[0].written_as = 'N-L';
+        group.joins = [{ between: ['region', 'level'], separator: '-' }];
+        expect(refused()).toEqual([[unreadable, '-']]);
+        group.joins = undefined;
+        long.fields.push({ name: 'Rest', fields: [] });
+        long.joins = [
+            { between: ['Region and level', 'handling'], separator: '-' },
+        ];
+        expect(refused()).toEqual([[unreadable, '-']]);
+        long.fields.pop();
+        long.joins = undefined;
+        document.scheme.render.surface_separator = '-';
+        expect(diagnostics(document)).toContainEqual(
+            expect.objectContaining({
+                id: unreadable,
+                message: expect.stringContaining('surface_separator'),
+            }),
+        );
+    });
+
+    /** The group with a heading, its list and another value after them. */
+    function headed(position?: 'last') {
+        const parts = accepted();
+        const { document, categories, concepts, group } = parts;
+        categories.push(
+            { id: 'sharing', label: 'Sharing', rollup: 'union' },
+            { id: 'recipients', label: 'Recipients', rollup: 'union' },
+        );
+        concepts.push(
+            {
+                id: 'SHARE',
+                name: 'Share',
+                views: 'SHARE',
+                categories: ['sharing'],
+                list: 'recipients',
+            },
+            {
+                id: 'ZED',
+                name: 'Zed',
+                views: 'ZED',
+                categories: ['sharing'],
+            },
+            {
+                id: 'ANN',
+                name: 'Ann',
+                views: 'ANN',
+                categories: ['recipients'],
+            },
+        );
+        group.fields = [
+            { category: 'level' },
+            {
+                category: 'sharing',
+                separator: ' ',
+                phrases: [
+                    {
+                        head: 'SHARE',
+                        separator: ' ',
+                        head_position: position,
+                        fields: [{ category: 'recipients', separator: ', ' }],
+                    },
+                ],
+            },
+        ];
+        for (const format of document.scheme.render.formats) {
+            format.fields = format.fields.filter(
+                (field: any) => field.category !== 'handling',
+            );
+        }
+        return parts;
+    }
+
+    // The runtime settles these, by writing the phrase.
+    it.each([
+        ['last', ['LEVEL_ONE', 'ANN', 'SHARE']],
+        [undefined, ['SHARE', 'ANN', 'ZED']],
+    ] as const)(
+        'leaves the order around a heading written %s to the runtime',
+        (position, phrase) => {
+            const { document, group } = headed(position as any);
+            group.phrase_replacements = [
+                { phrase: [...phrase], written_as: 'NEW' },
+            ];
+            expect(diagnostics(document)).toEqual([]);
+        },
+    );
 
     it('leaves an id a concept import may produce to the runtime', () => {
         const { document, group } = accepted();
@@ -1686,6 +1792,123 @@ describe('a group that declares `phrase_replacements`', () => {
         expect(errorIds(document)).toEqual([
             'plan/phrase-replacement-not-written',
         ]);
+    });
+});
+
+describe('the `list` of a concept', () => {
+    /** Two concepts that may head the list `who`, laid out in one format. */
+    function laidOut(fields: object[]) {
+        const document = load('falsification', 'F01-canonical-inline.yaml');
+        const { scheme } = document as any;
+        scheme.data = {
+            categories: ['tag', 'who', 'where'].map((id) => ({
+                id,
+                label: id,
+                rollup: 'union',
+            })),
+            concepts: [
+                { id: 'XX', name: 'X', views: 'XX', categories: ['tag'] },
+                { id: 'YY', name: 'Y', views: 'YY', categories: ['tag'] },
+                { id: 'ANN', name: 'Ann', views: 'ANN', categories: ['who'] },
+                { id: 'BAY', name: 'Bay', views: 'BAY', categories: ['where'] },
+            ],
+        };
+        delete scheme.rules;
+        delete scheme.requirements;
+        scheme.render.formats = [
+            { ...scheme.render.formats[0], id: 'one', fields },
+        ];
+        scheme.render.default = 'one';
+        return {
+            document: scheme,
+            concepts: scheme.data.concepts,
+            whole: document,
+        };
+    }
+    const found = (document: any) =>
+        diagnostics(document).map(({ id, path }) => [id, path]);
+    const plain = ['tag', 'who', 'where'].map((category) => ({
+        category,
+        separator: ', ',
+    }));
+    const headed = (head: string) => ({
+        category: 'tag',
+        separator: '/',
+        phrases: [
+            {
+                head,
+                separator: ' ',
+                fields: [{ category: 'who', separator: ', ' }],
+            },
+        ],
+    });
+    const at = (concept: number) => `/scheme/data/concepts/${concept}/list`;
+
+    it.each([
+        ['no category', { XX: 'nope' }, 'plan/unresolved-reference', at(0)],
+        ['its own category', { XX: 'tag' }, 'plan/unsettled-list', at(0)],
+        [
+            'the list of another concept',
+            { XX: 'who', YY: 'who' },
+            'plan/unsettled-list',
+            at(1),
+        ],
+    ])('names %s', (_label, lists, id, path) => {
+        const { whole, concepts } = laidOut(plain);
+        for (const concept of concepts) {
+            Object.assign(concept, { list: (lists as any)[concept.id] });
+        }
+        expect(found(whole)).toEqual([[id, path]]);
+    });
+
+    it('is left open in a layer, but for what the layer says itself', () => {
+        const { document, whole, concepts } = laidOut([headed('XX')]);
+        document.type = 'layer';
+        concepts[0].list = 'inherited';
+        expect(found(whole)).toEqual([]);
+        concepts[0].list = 'tag';
+        expect(found(whole)).toEqual([['plan/unsettled-list', at(0)]]);
+    });
+
+    const group = (...fields: object[]) => ({
+        name: 'g',
+        separator: ' ',
+        fields,
+    });
+    const who = { category: 'who', separator: ', ' };
+    it.each([
+        ['a group', group({ concept: 'XX' }, who)],
+        [
+            'a group in it',
+            group({ concept: 'XX' }, { ...group(who), name: 'in' }),
+        ],
+        [
+            'an option in it',
+            group({ concept: 'XX' }, { name: 'either', alternatives: [who] }),
+        ],
+        ['a phrase', headed('XX')],
+        ['a phrase in an option', { name: 'o', alternatives: [headed('XX')] }],
+    ])('is asked for where %s writes the two together', (_label, field) => {
+        const { whole, concepts } = laidOut([field]);
+        expect(found(whole)).toEqual([['plan/unsettled-list', at(0)]]);
+        concepts[0].list = 'who';
+        expect(found(whole)).toEqual([]);
+    });
+
+    it('may be `none` beside a list and not at the head of a phrase', () => {
+        const beside = laidOut([group({ concept: 'XX' }, who)]);
+        beside.concepts[0].list = 'none';
+        expect(found(beside.whole)).toEqual([]);
+        for (const list of ['none', 'where']) {
+            const head = laidOut([headed('XX')]);
+            head.concepts[0].list = list;
+            expect(found(head.whole)).toEqual([
+                [
+                    'plan/unsettled-list',
+                    '/scheme/render/formats/0/fields/0/phrases/0/head',
+                ],
+            ]);
+        }
     });
 });
 

@@ -222,7 +222,9 @@ components:
             rendered marking places each concept; a concept the rendering leaves out appears where it would print.
         rendered:
           type: string
-          description: The combined marking, written in the output format.
+          description: >-
+            The combined marking, written in the output format. When `valid` is false it shows only what could be
+            combined, and is not a marking to use.
         displayColor:
           $ref: "#/components/schemas/ConceptColor"
           description: >-

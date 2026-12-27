@@ -48,12 +48,14 @@ export const PLAN_DIAGNOSTICS = Object.freeze({
     OVERLAPPING_PHRASES: 'plan/overlapping-phrases',
     /** A replaced phrase is not values its group writes together. */
     PHRASE_REPLACEMENT_NOT_WRITTEN: 'plan/phrase-replacement-not-written',
-    /** A replacement's written form is empty or holds the format's separator. */
+    /** A replacement's written form is empty or holds a separator. */
     PHRASE_REPLACEMENT_UNREADABLE: 'plan/phrase-replacement-unreadable',
     /** A replacement's written form is already written for something else. */
     PHRASE_REPLACEMENT_COLLISION: 'plan/phrase-replacement-collision',
     /** Two rows give one phrase two written forms, or both describe it. */
     OVERLAPPING_PHRASE_REPLACEMENTS: 'plan/overlapping-phrase-replacements',
+    /** A concept's `list` is missing, is its own category or has two owners. */
+    UNSETTLED_LIST: 'plan/unsettled-list',
     /** Two attribute fields write the same attribute and may both be active. */
     DUPLICATE_ATTRIBUTE: 'plan/duplicate-attribute',
     /**
@@ -348,6 +350,25 @@ function carriesValue(concept) {
     const views = concept?.views;
     const spelling = typeof views === 'string' ? views : views?.default;
     return typeof spelling === 'string' && spelling.includes('{value}');
+}
+
+/** What `list` says for a concept that only sits beside other values. */
+const NO_LIST = 'none';
+
+/** The texts the `joins` of a format or a group write. */
+function joinedBy(field) {
+    return (field?.joins ?? []).map((join) => join?.separator);
+}
+
+/** The categories `fields` write values of, at any depth. */
+function listsWritten(fields) {
+    return fields.flatMap((field) => [
+        ...(field?.category !== undefined && field.concept === undefined
+            ? [field.category]
+            : []),
+        ...listsWritten(field?.fields ?? []),
+        ...listsWritten(field?.alternatives ?? []),
+    ]);
 }
 
 /** The texts a `phrase_replacements` row may describe its phrase with. */
@@ -854,6 +875,7 @@ class PlanBuilder {
     build() {
         const formats = [];
         this.checkHierarchy();
+        this.checkLists();
         this.checkDefaultScope();
         const declared = this.scheme?.render?.formats ?? [];
         declared.forEach((format, index) => {
@@ -1002,6 +1024,126 @@ class PlanBuilder {
             state.set(id, 'done');
         };
         for (const id of this.index.concepts.keys()) walk(id, []);
+    }
+
+    /**
+     * Check what each concept says about its `list`: a declared category, not
+     * one of its own, and not the list of another concept. Then check that a
+     * concept a layout writes with the values of another category says whether
+     * they are its list.
+     *
+     * A layer is held to what it states. Whether a category it names exists,
+     * and what the concepts it lays out say, is settled on the composed
+     * scheme.
+     */
+    checkLists() {
+        const owners = new Map();
+        const concepts = this.scheme?.data?.concepts ?? [];
+        for (const [at, concept] of concepts.entries()) {
+            const list = concept?.list;
+            if (list === undefined || list === NO_LIST) continue;
+            const path = `/scheme/data/concepts/${at}/list`;
+            const owner = owners.get(list);
+            if (!this.isLayer && !this.index.categories.has(list)) {
+                this.report(
+                    PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
+                    path,
+                    `no category \`${list}\` in this scheme, so \`${concept.id}\` has no list to name.`,
+                );
+            } else if ((concept.categories ?? []).includes(list)) {
+                this.report(
+                    PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                    path,
+                    `\`${concept.id}\` names \`${list}\` as its list and belongs to that category itself. Name the category that holds its values.`,
+                );
+            } else if (owner !== undefined) {
+                this.report(
+                    PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                    path,
+                    `\`${owner}\` and \`${concept.id}\` both name \`${list}\` as their list. A list belongs to one concept, so keep it on one of them.`,
+                );
+            } else {
+                owners.set(list, concept.id);
+            }
+        }
+        if (this.isLayer) return;
+        const unstated = new Set();
+        const formats = this.scheme?.render?.formats ?? [];
+        for (const [at, format] of formats.entries()) {
+            this.checkListsLaidOut(
+                format?.fields ?? [],
+                format?.id,
+                `/scheme/render/formats/${at}`,
+                unstated,
+            );
+        }
+    }
+
+    /**
+     * Holds each phrase and each group among `fields`, at any depth, to the
+     * lists its concepts name. A concept that says nothing is reported once.
+     */
+    checkListsLaidOut(fields, layout, path, unstated) {
+        const stated = (id, list) => {
+            const concept = this.index.concepts.get(id);
+            if (concept.list !== undefined || unstated.has(id)) return;
+            unstated.add(id);
+            const at = this.scheme.data.concepts.indexOf(concept);
+            this.report(
+                PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                `/scheme/data/concepts/${at}/list`,
+                `layout \`${layout}\` writes \`${id}\` with the values of \`${list}\`, and \`${id}\` does not say whether \`${list}\` is its list. Give it \`list: ${list}\`, or \`list: none\` if the two only sit together.`,
+            );
+        };
+        const outside = (id, lists) => {
+            const own = this.index.concepts.get(id)?.categories ?? [];
+            return lists.filter((list) => !own.includes(list));
+        };
+        for (const [at, field] of fields.entries()) {
+            const fieldPath = `${path}/fields/${at}`;
+            const heads = new Set();
+            for (const [n, phrase] of (field?.phrases ?? []).entries()) {
+                const { head, fields: inner = [] } = phrase ?? {};
+                const phrasePath = `${fieldPath}/phrases/${n}`;
+                this.checkListsLaidOut(inner, layout, phrasePath, unstated);
+                const concept = this.index.concepts.get(head);
+                if (!concept || heads.has(head)) continue;
+                heads.add(head);
+                const lists = outside(head, listsWritten(inner));
+                if (lists.length === 0) continue;
+                if (concept.list === undefined) {
+                    stated(head, lists[0]);
+                } else if (!lists.includes(concept.list)) {
+                    this.report(
+                        PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                        `${phrasePath}/head`,
+                        `this phrase is headed by \`${head}\` and writes the values of \`${lists[0]}\`, but \`${head}\` says its list is \`${concept.list}\`. A phrase writes its head with its list.`,
+                    );
+                }
+            }
+            if (field?.fields !== undefined) {
+                const lists = listsWritten(field.fields);
+                for (const { concept: id } of field.fields) {
+                    if (!this.index.concepts.has(id)) continue;
+                    const [list] = outside(id, lists);
+                    if (list !== undefined) stated(id, list);
+                }
+                this.checkListsLaidOut(
+                    field.fields,
+                    layout,
+                    fieldPath,
+                    unstated,
+                );
+            }
+            for (const [n, option] of (field?.alternatives ?? []).entries()) {
+                this.checkListsLaidOut(
+                    [option],
+                    layout,
+                    `${fieldPath}/alternatives/${n}`,
+                    unstated,
+                );
+            }
+        }
     }
 
     /**
@@ -1689,6 +1831,9 @@ class PlanBuilder {
             mode: format?.mode ?? 'inline',
             formatId: format?.id,
             separator: format?.separator,
+            // What `joins` write between two fields of the format, or of a
+            // group around the field at hand.
+            joins: joinedBy(format),
             // Bindings claimed anywhere in this format, for the overlap check.
             claims: new Map(),
             // Each category field: its category, its view, the concepts it
@@ -2134,6 +2279,11 @@ class PlanBuilder {
             node = this.buildBinding(field, view, context, path);
         } else if (kind === 'group') {
             const outside = context.bindings.length;
+            const inside = {
+                ...context,
+                view,
+                joins: [...context.joins, ...joinedBy(field)],
+            };
             node = this.buildSequence(
                 field.fields ?? [],
                 {
@@ -2143,14 +2293,14 @@ class PlanBuilder {
                     prefix: field.prefix,
                     suffix: field.suffix,
                 },
-                { ...context, view },
+                inside,
                 path,
                 'group',
             );
             this.checkPhraseReplacements(
                 field,
                 context.bindings.slice(outside),
-                context,
+                inside,
                 path,
             );
             if (field.name === undefined) {
@@ -2586,6 +2736,11 @@ class PlanBuilder {
      * What a written form collides with depends on every format of the surface,
      * so a row that passes here is kept for `checkReplacementForms`.
      *
+     * The runtime asks more of a row when it loads the scheme: that conditions
+     * let the group write the phrase, that values of one category and the
+     * values of a heading's list are in the order they are written, and that no
+     * reading of the form, however many values it takes, means something else.
+     *
      * A layer may name values and categories only the stack below it declares,
      * so its rows are held to what they say on their own. The ids a concept
      * import produces are not in the document either, so in a scheme that has
@@ -2619,7 +2774,7 @@ class PlanBuilder {
             );
             const readable = this.checkWrittenForm(
                 form,
-                context.separator,
+                context,
                 `${rowPath}/written_as`,
             );
             if (!written || !readable) continue;
@@ -2675,6 +2830,9 @@ class PlanBuilder {
         // order may then be one the group writes.
         let from = 0;
         const singles = new Map();
+        // A heading is written with its list, before it or after it, so the
+        // order the fields are declared in is not the order they are written.
+        const headed = bindings.some(({ field }) => field.phrases?.length > 0);
         for (const id of phrase) {
             const concept = this.index.concepts.get(id);
             if (!concept && imports) continue;
@@ -2719,7 +2877,7 @@ class PlanBuilder {
                 }
                 singles.set(category, id);
             }
-            const place = places.find((at) => at >= from);
+            const place = headed ? from : places.find((at) => at >= from);
             if (place === undefined) {
                 return refuse(
                     `this group does not write ${listed(phrase)} in that order. List the values in the order the group's fields write them.`,
@@ -2731,7 +2889,7 @@ class PlanBuilder {
     }
 
     /** Whether a reader could meet `form` in one piece, reporting why not. */
-    checkWrittenForm(form, separator, path) {
+    checkWrittenForm(form, { separator, joins }, path) {
         if (form.trim() === '') {
             this.report(
                 PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
@@ -2740,11 +2898,25 @@ class PlanBuilder {
             );
             return false;
         }
-        if (separator && form.includes(separator)) {
+        // A form may hold a space, as spellings do, though a join writes one.
+        const cuts = (text) =>
+            typeof text === 'string' && text !== '' && form.includes(text);
+        const cutsWords = (text) => cuts(text) && text.trim() !== '';
+        const between = cuts(separator) ? separator : joins.find(cutsWords);
+        if (between !== undefined) {
             this.report(
                 PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
                 path,
-                `\`${form}\` contains ${JSON.stringify(separator)}, which this format writes between its fields, so it would be read as more than one field. Choose a written form without it.`,
+                `\`${form}\` contains ${JSON.stringify(between)}, which this format writes between its fields, so it would be read as more than one field. Choose a written form without it.`,
+            );
+            return false;
+        }
+        const outputs = this.scheme?.render?.surface_separator;
+        if (cutsWords(outputs)) {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                path,
+                `\`${form}\` contains ${JSON.stringify(outputs)}, which \`surface_separator\` writes between the outputs of two surfaces, so it would be read as more than one marking. Choose a written form without it.`,
             );
             return false;
         }
@@ -2860,7 +3032,8 @@ class PlanBuilder {
                 `\`${one.form}\` stands for ${listed(one.phrase)} here, and ${what}. One text cannot mean both. Choose another written form.`,
             );
         const described = new Map();
-        for (const [at, one] of this.replacements.entries()) {
+        const earlier = new Set();
+        for (const one of this.replacements) {
             const form = this.spellingKey(one.form);
             const others = this.replacements.filter(
                 (other) =>
@@ -2870,9 +3043,9 @@ class PlanBuilder {
             // Reported on the later of the two rows, so a pair is one mistake.
             const twin = others.find(
                 (other) =>
-                    this.replacements.indexOf(other) < at &&
-                    this.spellingKey(other.form) === form,
+                    earlier.has(other) && this.spellingKey(other.form) === form,
             );
+            earlier.add(one);
             const spelled = others.find(
                 ({ regular }) =>
                     regular !== undefined && this.spellingKey(regular) === form,

@@ -143,6 +143,11 @@ export type LayerRemovalDoc = Documented & (
  * If the surface survives but loses its default view, declare a new default
  * in the same layer.
  *
+ * A layer that states an inherited format again replaces its fields. The new
+ * fields must still write every category the format wrote before, unless the
+ * layer removes the category. Otherwise its values would disappear from the
+ * text with nothing said, so the loader rejects the stack.
+ *
  * Removing a view removes any formats only that view used. Replacing a view
  * leaves those formats in place. Each must still have a view or be explicitly
  * removed in the layer.
@@ -844,7 +849,8 @@ export interface ConceptDoc extends Documented {
      * another category, the concept must say whether that category is its list.
      * Write `list: none` when the two only sit together. A concept that
      * declares a list may sit beside other categories as well. A concept that
-     * heads a phrase must name a category the phrase writes.
+     * heads a phrase must name a category the phrase writes. A category is the
+     * list of one concept at most.
      *
      * Names a category declared in the same scheme or in its base, and not one
      * the concept belongs to. Different from `stands_for_whole`, which is for a
@@ -1605,8 +1611,8 @@ export interface PhraseReplacementDoc extends Documented {
     phrase: string[];
     /**
      * What is written in place of the phrase. It may not contain the format's
-     * `separator`, and may not be text the scheme already writes for something
-     * else on the same surface.
+     * `separator`, and may not be text a format of the same surface already
+     * writes for something else, whether for one value or for several.
      *
      * @minLength 1
      */
@@ -2776,8 +2782,8 @@ export interface SchemeBlock extends Documented {
     /**
      * Reusable conditions referenced with `{ named_condition: <id> }`. Each is
      * one condition or one `any`, `all` or `none` block, and may carry a `name`
-     * and an `explanation`. A layer may also reference definitions inherited from its base and required
-     * layers.
+     * and an `explanation`. A layer may also reference definitions inherited
+     * from its base and required layers.
      */
     named_conditions?: Record<string, NamedConditionDoc>;
     /**
