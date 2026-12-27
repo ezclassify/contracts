@@ -30104,7 +30104,6 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         }
                     ],
@@ -30373,14 +30372,12 @@
                                 "categoryId": "level",
                                 "conceptId": "CONFIDENTIAL",
                                 "confidence": "certain",
-                                "refused": true,
                                 "source": "parse"
                             },
                             {
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "refused": true,
                                 "source": "infer",
                                 "sourceRule": "nonpublic-is-internal-by-default"
                             }
@@ -31519,14 +31516,12 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         },
                         {
                             "categoryId": "allow_sharing_with",
                             "conceptId": "CEDAR_VALLEY_DISTRICT",
                             "confidence": "inferred",
-                            "refused": true,
                             "source": "infer",
                             "sourceRule": "nonpublic-is-internal-by-default"
                         }
@@ -31618,7 +31613,6 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         }
                     ],
@@ -35503,7 +35497,6 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         }
                     ],
@@ -35767,7 +35760,6 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         }
                     ],
@@ -35914,14 +35906,12 @@
                                     "categoryId": "level",
                                     "conceptId": "CONFIDENTIAL",
                                     "confidence": "certain",
-                                    "refused": true,
                                     "source": "parse"
                                 },
                                 {
                                     "categoryId": "allow_sharing_with",
                                     "conceptId": "CEDAR_VALLEY_DISTRICT",
                                     "confidence": "inferred",
-                                    "refused": true,
                                     "source": "infer",
                                     "sourceRule": "nonpublic-is-internal-by-default"
                                 }
@@ -37042,7 +37032,6 @@
                             "categoryId": "allow_sharing_with",
                             "conceptId": "CEDAR_VALLEY_DISTRICT",
                             "confidence": "inferred",
-                            "refused": true,
                             "source": "infer",
                             "sourceRule": "nonpublic-is-internal-by-default"
                         },
@@ -37050,7 +37039,6 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         }
                     ],
@@ -37061,14 +37049,12 @@
                                     "categoryId": "level",
                                     "conceptId": "CONFIDENTIAL",
                                     "confidence": "certain",
-                                    "refused": true,
                                     "source": "parse"
                                 },
                                 {
                                     "categoryId": "allow_sharing_with",
                                     "conceptId": "CEDAR_VALLEY_DISTRICT",
                                     "confidence": "inferred",
-                                    "refused": true,
                                     "source": "infer",
                                     "sourceRule": "nonpublic-is-internal-by-default"
                                 }
@@ -37203,14 +37189,12 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         },
                         {
                             "categoryId": "allow_sharing_with",
                             "conceptId": "CEDAR_VALLEY_DISTRICT",
                             "confidence": "inferred",
-                            "refused": true,
                             "source": "infer",
                             "sourceRule": "nonpublic-is-internal-by-default"
                         }
@@ -37311,14 +37295,12 @@
                                 "categoryId": "level",
                                 "conceptId": "CONFIDENTIAL",
                                 "confidence": "certain",
-                                "refused": true,
                                 "source": "parse"
                             },
                             {
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "refused": true,
                                 "source": "infer",
                                 "sourceRule": "nonpublic-is-internal-by-default"
                             }
@@ -37336,14 +37318,12 @@
                                 "categoryId": "level",
                                 "conceptId": "CONFIDENTIAL",
                                 "confidence": "certain",
-                                "refused": true,
                                 "source": "parse"
                             },
                             {
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "refused": true,
                                 "source": "infer",
                                 "sourceRule": "nonpublic-is-internal-by-default"
                             }
@@ -37364,14 +37344,12 @@
                                     "categoryId": "level",
                                     "conceptId": "CONFIDENTIAL",
                                     "confidence": "certain",
-                                    "refused": true,
                                     "source": "parse"
                                 },
                                 {
                                     "categoryId": "allow_sharing_with",
                                     "conceptId": "CEDAR_VALLEY_DISTRICT",
                                     "confidence": "inferred",
-                                    "refused": true,
                                     "source": "infer",
                                     "sourceRule": "nonpublic-is-internal-by-default"
                                 }
@@ -37493,14 +37471,12 @@
                                 "categoryId": "level",
                                 "conceptId": "CONFIDENTIAL",
                                 "confidence": "certain",
-                                "refused": true,
                                 "source": "parse"
                             },
                             {
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "refused": true,
                                 "source": "infer",
                                 "sourceRule": "nonpublic-is-internal-by-default"
                             }
@@ -37544,14 +37520,12 @@
                                     "categoryId": "level",
                                     "conceptId": "CONFIDENTIAL",
                                     "confidence": "certain",
-                                    "refused": true,
                                     "source": "parse"
                                 },
                                 {
                                     "categoryId": "allow_sharing_with",
                                     "conceptId": "CEDAR_VALLEY_DISTRICT",
                                     "confidence": "inferred",
-                                    "refused": true,
                                     "source": "infer",
                                     "sourceRule": "nonpublic-is-internal-by-default"
                                 }
@@ -37665,14 +37639,12 @@
                                 "categoryId": "level",
                                 "conceptId": "CONFIDENTIAL",
                                 "confidence": "certain",
-                                "refused": true,
                                 "source": "parse"
                             },
                             {
                                 "categoryId": "allow_sharing_with",
                                 "conceptId": "CEDAR_VALLEY_DISTRICT",
                                 "confidence": "inferred",
-                                "refused": true,
                                 "source": "infer",
                                 "sourceRule": "nonpublic-is-internal-by-default"
                             }
@@ -37796,7 +37768,6 @@
                             "categoryId": "level",
                             "conceptId": "CONFIDENTIAL",
                             "confidence": "certain",
-                            "refused": true,
                             "source": "parse"
                         }
                     ],

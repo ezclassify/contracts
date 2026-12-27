@@ -11,7 +11,7 @@
     "generation": {
         "contentDigest": "sha256:4828b33709be53b1396efb6807b6e786b32e5db99054d6f3c7c2b5c75d9c2602",
         "generator": "ezclassify-integration-scenario-recorder",
-        "generatorDigest": "sha256:74e1ed4f63de7aef782878a423c8509c79d86a2b49cae8913b54675aae440c8c"
+        "generatorDigest": "sha256:c0aed9f580923b878cb4326ba2affc6b9f0c5c7121f5277db88f97e03f12c19a"
     },
     "recordedResponseHeaders": [
         "allow",
