@@ -21,7 +21,7 @@ export function validateSchemeDocument(document) {
 }
 
 /**
- * Validate schema shape without resolving cross-layer plan references.
+ * Validate schema shape without compiling the scheme's formats.
  *
  * Shape includes the rule checks: a rule whose fields combine into something
  * the engine refuses is reported here, with a message that names the fix.

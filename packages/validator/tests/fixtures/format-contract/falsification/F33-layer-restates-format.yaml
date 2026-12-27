@@ -1,0 +1,34 @@
+scheme:
+  id: p1-f33
+  version: 1.0.0
+  name: 'F33: a layer that restates a format'
+  documentation: >-
+    The base declares every category, concept and named condition this format uses. The
+    layer changes only how the group writes North with a level.
+  type: layer
+  layer:
+    base: p1-f33-base@1.0.0
+  data:
+    categories: []
+  render:
+    formats:
+      - id: short
+        surface: marking
+        mode: inline
+        view: short
+        separator: '//'
+        fields:
+          - name: Region and level
+            when: { named_condition: has-a-region }
+            separator: ' '
+            fields: [{ category: region }, { category: level }]
+            phrase_replacements:
+              - { phrase: [NORTH, LEVEL_ONE], written_as: N1 }
+          - category: handling
+            separator: '/'
+            exclude_concepts: [H_TWO]
+            phrases:
+              - head: H_ONE
+                separator: ' '
+                fields: [{ category: recipient, separator: ', ' }]
+          - { concept: H_TWO }

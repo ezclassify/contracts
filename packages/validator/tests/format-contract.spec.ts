@@ -299,6 +299,11 @@ const EXPECTED: Record<string, { errors: string[]; warnings: string[] }> = {
         errors: ['plan/phrase-replacement-not-written'],
         warnings: [],
     },
+    'F33-layer-restates-format.yaml': { errors: [], warnings: [] },
+    'F33a-layer-unreadable-written-form.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
 };
 
 describe('scheme format examples', () => {
@@ -1681,5 +1686,101 @@ describe('a group that declares `phrase_replacements`', () => {
         expect(errorIds(document)).toEqual([
             'plan/phrase-replacement-not-written',
         ]);
+    });
+});
+
+describe('a layer that restates a format', () => {
+    /** The accepted layer, whose format names only what the base declares. */
+    function restated() {
+        const document = load(
+            'falsification',
+            'F33-layer-restates-format.yaml',
+        ) as any;
+        const [format] = document.scheme.render.formats;
+        return { document, format };
+    }
+
+    it.each(filesIn('design'))(
+        'accepts each format of %s with nothing it names declared',
+        (file) => {
+            const { render } = load('design', file).scheme as any;
+            for (const format of render.formats ?? []) {
+                const { document } = restated();
+                document.scheme.render.formats = [format];
+                expect(validateDocument(document).errors, format.id).toEqual(
+                    [],
+                );
+            }
+        },
+    );
+
+    it('refuses the same names in a scheme, which inherits nothing', () => {
+        const { document } = restated();
+        document.scheme.type = 'scheme';
+        delete document.scheme.layer;
+        const field = '/scheme/render/formats/0/fields';
+        expect(
+            diagnostics(document).map((entry) => [entry.id, entry.path]),
+        ).toEqual(
+            expect.arrayContaining([
+                ['plan/unresolved-condition', `${field}/0`],
+                ['plan/unresolved-reference', `${field}/0/fields/0/category`],
+                ['plan/unresolved-reference', `${field}/1/exclude_concepts`],
+                ['plan/unresolved-reference', `${field}/1/phrases/0/head`],
+                ['plan/unresolved-reference', `${field}/2/concept`],
+            ]),
+        );
+    });
+
+    it('may write a surface it inherits beside a scope it adds', () => {
+        const { document } = restated();
+        document.scheme.scopes = [{ id: 'notice', label: 'Notice' }];
+        expect(validateDocument(document).errors).toEqual([]);
+    });
+
+    it.each([
+        [
+            'two phrases with one head',
+            (fields: any[]) => fields[1].phrases.push(fields[1].phrases[0]),
+            'plan/overlapping-phrases',
+        ],
+        [
+            'a phrase whose head the field excludes',
+            (fields: any[]) => (fields[1].phrases[0].head = 'H_TWO'),
+            'plan/phrase-head-not-bound',
+        ],
+        [
+            'two fields that write one concept',
+            (fields: any[]) => fields.push(fields[2]),
+            'plan/overlapping-bindings',
+        ],
+        [
+            'a join between fields that are not adjacent',
+            (_fields: any[], format: any) =>
+                (format.joins = [
+                    { between: ['Region and level', 'H_TWO'], separator: ' ' },
+                ]),
+            'plan/non-adjacent-join',
+        ],
+    ])('still refuses %s', (_label, change, id) => {
+        const { document, format } = restated();
+        change(format.fields, format);
+        expect(errorIds(document)).toEqual([id]);
+    });
+
+    it('still refuses one attribute written twice for one concept', () => {
+        const { document, format } = restated();
+        delete format.separator;
+        format.syntax = { type: 'xml-attributes' };
+        const field = (concept: string) => ({
+            category: 'level',
+            concept,
+            attribute: 'level',
+        });
+        // The base may hold one level at a time, so two levels are left to it.
+        format.fields = [field('LEVEL_ONE'), field('LEVEL_TWO')];
+        expect(errorIds(document)).toEqual([]);
+        format.fields = [field('LEVEL_ONE'), field('LEVEL_ONE')];
+        expect(errorIds(document)).toContain('plan/duplicate-attribute');
     });
 });

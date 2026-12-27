@@ -174,7 +174,7 @@ describe('standalone raw-document validators', () => {
         expect(validateAccessDocument({ access: {} }).ok).toBe(false);
     });
 
-    it('defers cross-layer plan references until composition', () => {
+    it('leaves what a layer inherits to the composed scheme', () => {
         const layer = authoredScheme() as {
             scheme: Record<string, unknown> & {
                 data: { categories: unknown[] };
@@ -186,6 +186,9 @@ describe('standalone raw-document validators', () => {
         expect(validateSchemeShape(layer).ok).toBe(false);
         layer.scheme.layer = { base: 'base-scheme@1.0.0' };
         expect(validateSchemeShape(layer).ok).toBe(true);
+        expect(validateSchemeDocument(layer).ok).toBe(true);
+        delete layer.scheme.layer;
+        layer.scheme.type = 'scheme';
         expect(validateSchemeDocument(layer).ok).toBe(false);
     });
 });

@@ -758,6 +758,12 @@ class PlanBuilder {
     /** @param {object} scheme The `scheme:` block of a parsed document. */
     constructor(scheme) {
         this.scheme = scheme;
+        /**
+         * A layer states only what it changes, so an id it does not declare may
+         * sit in the stack below it. Whether one resolves is settled on the
+         * composed scheme.
+         */
+        this.isLayer = scheme.type === 'layer';
         this.index = indexDocument(scheme);
         this.roleNouns = {
             whole: diagnosticRoleNoun('whole', scheme.whole?.called),
@@ -1028,7 +1034,7 @@ class PlanBuilder {
      */
     checkSurfaceOutputs(formats) {
         const render = this.scheme?.render;
-        const layer = this.scheme?.type === 'layer';
+        const layer = this.isLayer;
         const report = (path, message) =>
             this.report(PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE, path, message);
         if (render?.surfaces === undefined) {
@@ -1182,14 +1188,11 @@ class PlanBuilder {
                 );
                 (view?.cases ?? []).forEach((option, i) => {
                     const casePath = `${viewPath}/cases/${i}`;
-                    // A layer's case may name a condition it inherits.
-                    if (!layer) {
-                        this.checkWhen(
-                            option?.when,
-                            `${casePath}/when`,
-                            'this case could never hold',
-                        );
-                    }
+                    this.checkWhen(
+                        option?.when,
+                        `${casePath}/when`,
+                        'this case could never hold',
+                    );
                     writesIn(
                         option?.format,
                         `${casePath}/format`,
@@ -1428,7 +1431,7 @@ class PlanBuilder {
      * the composed stack is.
      */
     checkDefaultScope() {
-        if (this.scheme?.type === 'layer') return;
+        if (this.isLayer) return;
         const named = this.scheme?.default_scope;
         const declared = [...this.index.scopes]
             .map((id) => `\`${id}\``)
@@ -1634,7 +1637,12 @@ class PlanBuilder {
             );
             return undefined;
         }
-        if (hasMany && this.scheme?.render?.surfaces === undefined) {
+        // A layer's format may write surfaces the stack below it declares.
+        if (
+            hasMany &&
+            !this.isLayer &&
+            this.scheme?.render?.surfaces === undefined
+        ) {
             report(
                 `${path}/surfaces`,
                 `format \`${format?.id}\` writes several surfaces, which only a scheme that declares its outputs by surface can use. Without \`render.surfaces\` every format is an output under its own id, and an output writes one surface. Declare \`render.surfaces\`, or give this format one \`surface\`.`,
@@ -1656,7 +1664,7 @@ class PlanBuilder {
             );
             return undefined;
         }
-        if (this.index.scopes.size > 0) {
+        if (!this.isLayer && this.index.scopes.size > 0) {
             surfaces.forEach((surface, at) => {
                 if (this.index.scopes.has(surface)) return;
                 report(
@@ -2388,7 +2396,8 @@ class PlanBuilder {
     buildBinding(field, view, context, path) {
         const categoryId = this.categoryOf(field, path);
         const category = this.index.categories.get(categoryId);
-        if (categoryId !== undefined && !category) {
+        // A layer that restates a format writes categories it inherits.
+        if (categoryId !== undefined && !category && !this.isLayer) {
             this.report(
                 PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                 `${path}/category`,
@@ -2499,13 +2508,20 @@ class PlanBuilder {
         for (const [at, phrase] of declared.entries()) {
             const phrasePath = `${path}/phrases/${at}`;
             const head = phrase?.head;
-            if (!this.index.concepts.has(head)) {
+            const declared = this.index.concepts.has(head);
+            // A layer may head a phrase with a concept it inherits, and then
+            // only the field's own narrowing says whether it writes it.
+            const written = declared
+                ? writes.has(head)
+                : (field.concept ?? head) === head &&
+                  !(field.exclude_concepts ?? []).includes(head);
+            if (!declared && !this.isLayer) {
                 this.report(
                     PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                     `${phrasePath}/head`,
                     `no concept \`${head}\` in this scheme, so nothing heads this phrase.`,
                 );
-            } else if (!writes.has(head)) {
+            } else if (!written) {
                 this.report(
                     PLAN_DIAGNOSTICS.PHRASE_HEAD_NOT_BOUND,
                     `${phrasePath}/head`,
@@ -2589,7 +2605,7 @@ class PlanBuilder {
             );
             return;
         }
-        const layer = this.scheme?.type === 'layer';
+        const layer = this.isLayer;
         const pathByPhrase = new Map();
         for (const [at, row] of rows.entries()) {
             const rowPath = `${path}/phrase_replacements/${at}`;
@@ -2943,6 +2959,8 @@ class PlanBuilder {
         if (field.concept !== undefined) {
             const one = this.index.concepts.get(field.concept);
             if (!one) {
+                // A layer may narrow a field to a concept it inherits.
+                if (this.isLayer) return [];
                 this.report(
                     PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                     `${path}/concept`,
@@ -2965,7 +2983,7 @@ class PlanBuilder {
         }
         const excluded = new Set(field.exclude_concepts ?? []);
         for (const id of excluded) {
-            if (!this.index.concepts.has(id)) {
+            if (!this.index.concepts.has(id) && !this.isLayer) {
                 this.report(
                     PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                     `${path}/exclude_concepts`,
@@ -2979,10 +2997,15 @@ class PlanBuilder {
     /**
      * Record what this field claims so the format can be checked for two fields
      * writing the same concept. Selection is what makes a second field legal:
-     * naming one concept, or excluding the ones a group already took.
+     * naming one concept, or excluding the ones a group already took. A concept
+     * a layer's field names is claimed even when the layer inherits it.
      */
     claim(field, eligible, context, path) {
-        for (const concept of eligible) {
+        const named =
+            this.isLayer &&
+            field.concept !== undefined &&
+            !this.index.concepts.has(field.concept);
+        for (const concept of named ? [{ id: field.concept }] : eligible) {
             // Both ids may contain ::. Serialize the ordered pair so distinct
             // (category, concept) claims cannot collapse into one map entry.
             const key = JSON.stringify([field.category, concept.id]);
@@ -3140,6 +3163,23 @@ class PlanBuilder {
             if (asserted.filter((id) => implied.has(id)).length > 1) {
                 return false;
             }
+        }
+
+        // A layer that does not declare one of these concepts, or a category of
+        // one, cannot say whether the category holds one value at a time.
+        if (
+            this.isLayer &&
+            asserted.some((id) => {
+                const concept = this.index.concepts.get(id);
+                return (
+                    !concept ||
+                    (concept.categories ?? []).some(
+                        (categoryId) => !this.index.categories.has(categoryId),
+                    )
+                );
+            })
+        ) {
+            return true;
         }
 
         // A category that holds one concept at a time, and in which every one
@@ -3461,12 +3501,14 @@ class PlanBuilder {
     }
 
     /**
-     * Each named condition `when` uses is one the scheme declares.
+     * Each named condition `when` uses is one the scheme declares. A layer may
+     * use one it inherits, so it is not asked.
      *
      * @param {string} [never] What a condition that is never true would mean
      *   for the declaration that carries it.
      */
     checkWhen(when, path, never = 'this field could never be written') {
+        if (this.isLayer) return;
         const walk = (node) => {
             if (Array.isArray(node)) return node.forEach(walk);
             if (!node || typeof node !== 'object') return;
