@@ -357,6 +357,16 @@ export interface Assertion extends Selectable {
      * transported assertions can still explain the substitution.
      */
     replacedConceptId?: string;
+    /**
+     * True when this fact comes from a marking that was refused: one that was
+     * not valid or was not read completely. Every fact of such a result has it,
+     * and no fact of a marking that stands does.
+     *
+     * An access check refuses facts that have it. Every other operation ignores
+     * it and judges the facts it is given afresh, so an editor can show, correct
+     * and submit what was read.
+     */
+    refused?: boolean;
 }
 
 /**
@@ -3094,6 +3104,7 @@ export interface AggregateResult {
     /**
      * The combined marking, written in the output format. When `valid` is
      * false it shows only what could be combined, and is not a marking to use.
+     * The `refused` mark is on `assertions`. This text cannot carry it.
      */
     rendered: string;
     /**

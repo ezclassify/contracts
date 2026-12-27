@@ -5476,6 +5476,9 @@
                     "confidence": {
                         "$ref": "#/definitions/AssertionConfidence"
                     },
+                    "refused": {
+                        "type": "boolean"
+                    },
                     "replacedConceptId": {
                         "type": "string"
                     },

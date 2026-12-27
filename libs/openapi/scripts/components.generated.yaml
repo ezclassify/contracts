@@ -224,7 +224,7 @@ components:
           type: string
           description: >-
             The combined marking, written in the output format. When `valid` is false it shows only what could be
-            combined, and is not a marking to use.
+            combined, and is not a marking to use. The `refused` mark is on `assertions`. This text cannot carry it.
         displayColor:
           $ref: "#/components/schemas/ConceptColor"
           description: >-
@@ -366,6 +366,15 @@ components:
 
             It travels on the assertion rather than alongside it because assertion arrays are the engine's state
             transport: an access check made from transported assertions can still explain the substitution.
+        refused:
+          type: boolean
+          description: >-
+            True when this fact comes from a marking that was refused: one that was not valid or was not read
+            completely. Every fact of such a result has it, and no fact of a marking that stands does.
+
+
+            An access check refuses facts that have it. Every other operation ignores it and judges the facts it is
+            given afresh, so an editor can show, correct and submit what was read.
       required:
         - categoryId
         - conceptId
@@ -1260,7 +1269,8 @@ components:
       additionalProperties: false
       description: >-
         Check access to a marking. Supply text, assertions or both. Additional assertions join the facts read from the
-        text. Nonblank text must read as one complete valid marking on its own.
+        text. Nonblank text must read as one complete valid marking on its own. An assertion marked `refused` is not
+        accepted: check the marking text instead.
       if:
         required:
           - marking
@@ -3933,7 +3943,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Assertion"
-          description: Effective compiled assertions, listed in print order as a validate result's are.
+          description: >-
+            Effective compiled assertions, listed in print order as a validate result's are. They cover every surface,
+            so they are marked `refused` when the marking does not stand on any of them, even where `valid` says its own
+            text does.
         rendered:
           type: string
           description: >-

@@ -553,9 +553,24 @@ export interface AccessEngineAdapter {
     /**
      * Decides whether a subject may access data carrying a marking.
      *
-     * The decision is about the facts given and nothing else. The facts of a
-     * result whose `valid` is false are only what could be read, so check
-     * `valid` first and give no access to a marking that did not stand.
+     * The facts of a refused result are only what could be read, so they are
+     * marked `refused`. A check that is given any fact with that mark throws
+     * `INVALID_INPUT`. It makes no decision and never grants.
+     *
+     * The mark protects facts taken from a refused result and passed on
+     * unchanged. It cannot protect:
+     *
+     * - An empty array. Text the engine cannot read at all gives no facts to
+     *   mark, and an empty array is also how a blank marking is written. A
+     *   policy that asks nothing of a blank marking grants access to it.
+     * - Facts you rebuild, such as copies of only the ids and the value.
+     * - Facts you process or roll up again, which are judged without the text
+     *   that was refused.
+     * - Facts that pass through an SDK version without the `refused` field.
+     *
+     * When in doubt, check the result's `valid` first, or check the marking
+     * text with `ContextAdapter.checkContextAccess`. Text that does not
+     * read as one complete valid marking is always refused.
      *
      * @param dataAssertions - The data's marking, as assertions.
      * @param userAttributes - The subject's attributes, as the policy's rules

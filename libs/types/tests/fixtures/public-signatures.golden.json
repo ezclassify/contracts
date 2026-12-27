@@ -25,7 +25,7 @@
     "AlternativesFieldDoc": "export interface AlternativesFieldDoc extends FieldCommonDoc { alternatives: FieldDoc[]; }",
     "ArtifactKind": "export type ArtifactKind = 'scheme' | 'layer' | 'guide' | 'access' | 'crosswalk' | 'context';",
     "ArtifactReference": "export interface ArtifactReference { kind: ArtifactKind; id: string; version: string; digest?: string; }",
-    "Assertion": "export interface Assertion extends Selectable { confidence: AssertionConfidence; source: string; sourceRule?: string; sourceCode?: string; value?: string; replacedConceptId?: string; }",
+    "Assertion": "export interface Assertion extends Selectable { confidence: AssertionConfidence; source: string; sourceRule?: string; sourceCode?: string; value?: string; replacedConceptId?: string; refused?: boolean; }",
     "AssertionConfidence": "export type AssertionConfidence = 'certain' | 'inferred' | 'repaired';",
     "AssertionReference": "export interface AssertionReference { categoryId: string; conceptId: string; value?: string; }",
     "AssertionSupport": "export interface AssertionSupport { supportId: string; assertion: AssertionReference; rules: RuleReference[]; evidence: ContentEvidenceSpan[]; factReferences: GuideFactReference[]; }",
