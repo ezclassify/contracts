@@ -2566,7 +2566,7 @@
                 },
                 "when": {
                     "$ref": "#/definitions/WhenDoc",
-                    "description": "Trigger condition for this step. Omit for unconditional fallback step."
+                    "description": "Trigger condition for this step. Omit for unconditional fallback step. It decides only whether the step runs: a step that runs acts on every contributing part, not only on the parts that met the condition."
                 }
             },
             "type": "object"
@@ -2623,7 +2623,7 @@
                             "type": "array"
                         }
                     ],
-                    "description": "Intersect a category's concepts across the inputs, with an optional fallback. `RollupIntersectDoc` says how groups are compared. A list runs in order until one intersection falls back; the intersections after it are skipped."
+                    "description": "Intersect a category's concepts across the inputs, with an optional fallback. `RollupIntersectDoc` says how groups are compared. A list runs in order until one intersection falls back; the intersections after it are skipped.\n\nWhat the intersection leaves is the result for every category it names, so the category's own `rollup` adds nothing back, whichever place the category has in the pipeline. A step cannot both intersect the primary category and `union` it, nor can two steps of a pipeline whose `mode` is `all`."
                 },
                 "keep": {
                     "anyOf": [

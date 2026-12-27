@@ -1026,6 +1026,12 @@ export interface RollupStepActionDoc extends Documented {
      * fallback. `RollupIntersectDoc` says how groups are compared. A list
      * runs in order until one intersection falls back; the intersections after
      * it are skipped.
+     *
+     * What the intersection leaves is the result for every category it names,
+     * so the category's own `rollup` adds nothing back, whichever place the
+     * category has in the pipeline. A step cannot both intersect the primary
+     * category and `union` it, nor can two steps of a pipeline whose `mode` is
+     * `all`.
      */
     intersect?: RollupIntersectDoc | RollupIntersectDoc[];
     /**
@@ -1122,7 +1128,11 @@ export interface RollupLatestDoc extends Documented {
 
 /** A rollup-pipeline step: a condition and what happens when it holds. */
 export interface RollupPipelineStepDoc extends Documented {
-    /** Trigger condition for this step. Omit for unconditional fallback step. */
+    /**
+     * Trigger condition for this step. Omit for unconditional fallback step.
+     * It decides only whether the step runs: a step that runs acts on every
+     * contributing part, not only on the parts that met the condition.
+     */
     when?: WhenDoc;
     /** How to combine and remove concepts when this step fires. */
     then?: RollupStepActionDoc;

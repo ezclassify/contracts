@@ -39,7 +39,7 @@
                     "description": "Reusable gates, referenced from a rule's `when.data` or from another condition with `{ named_condition: <id> }`. A reference to an unknown name and a cycle of references are load errors."
                 },
                 "rules": {
-                    "description": "The policy's rules, evaluated in order.",
+                    "description": "The policy's rules, evaluated in order. A policy with an empty list asks nothing of anyone, so it grants access.",
                     "items": { "$ref": "#/definitions/AccessRuleDoc" },
                     "type": "array"
                 },
