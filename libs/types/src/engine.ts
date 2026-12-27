@@ -1075,9 +1075,10 @@ export interface SchemeEngineAdapter {
      * transport state gets an error instead of a plausible string, which is the
      * whole point of naming the request.
      *
-     * Throws `INVALID_INPUT` when an assertion is marked `refused`. To write
-     * what a refused marking says, process its facts and read the result's
-     * `rendered` beside its `valid`.
+     * To show an unfinished marking, use `process`, not `render`: pass the text
+     * with an `outputFormat` and show the result's `rendered` beside its
+     * `valid`. `render` writes facts that stand, and throws `INVALID_INPUT`
+     * when an assertion is marked `refused`.
      *
      * @param assertions - Assertions to render.
      * @param format - Output to write. Omit it for the default output.
@@ -1414,8 +1415,9 @@ export interface SchemeEngineAdapter {
     /**
      * Collect concept-attached notices for the given assertions. Results that
      * describe a marking, such as process, validate and aggregate, already
-     * carry the same list on their `notices` field. Throws `INVALID_INPUT` when
-     * an assertion is marked `refused`.
+     * carry the same list on their `notices` field: for an unfinished marking,
+     * use `process` and read it there. Throws `INVALID_INPUT` when an assertion
+     * is marked `refused`.
      *
      * @param assertions - Assertions whose concepts' notices to collect.
      * @param schemeId - Scheme to use. Omit it for the default scheme.

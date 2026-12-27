@@ -19,7 +19,7 @@ export const decl: RouteDecl<
     path: '/v1/ctx/:ctxId/:version/scheme/render',
     summary: 'Render assertions in a context',
     description:
-        'Renders assertions to a marking string using the context\'s composed scheme. The :version segment may be omitted to default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header.',
+        'Renders assertions to a marking string using the context\'s composed scheme. To show an unfinished marking, use the process operation: this one refuses assertions marked `refused`. The :version segment may be omitted to default to "latest"; the resolved version is returned in the X-EzClassify-Resolved-Version response header.',
     tags: ['context', 'scheme'],
     pathParams: ['ctxId', 'version'],
     queryParams: [schemeSelector],
