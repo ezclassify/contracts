@@ -1054,6 +1054,11 @@ export interface RollupStepActionDoc extends Documented {
      * is among them. That shared excluded concept anchors the parts as one
      * joint source. When no excluded concept is on every part, every concept
      * not named in `exclude` moves, shared or not.
+     *
+     * A moved concept is part of its new category however the steps are
+     * ordered: when an earlier step already combined that category, the
+     * concept joins it in the result. Only a later step that combines or
+     * clears the category decides about it again.
      */
     move?: Documented & {
         /** Id of the source category. */
@@ -1129,7 +1134,11 @@ export interface RollupPipelineDoc extends Documented, Explained {
     id: string;
     /** Category IDs resolved together by this pipeline. */
     categories: string[];
-    /** Pipeline steps. Evaluation order depends on `mode`. */
+    /**
+     * Pipeline steps. Which steps run depends on `mode`. They run in the order
+     * written, and each condition reads the parts as they were marked, with
+     * the concepts earlier steps moved in their new category.
+     */
     steps: RollupPipelineStepDoc[];
     /** `ordered` (default) or `all`; see SchemeDefinition. */
     mode?: 'ordered' | 'all';

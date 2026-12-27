@@ -2544,7 +2544,7 @@
                     "type": "string"
                 },
                 "steps": {
-                    "description": "Pipeline steps. Evaluation order depends on `mode`.",
+                    "description": "Pipeline steps. Which steps run depends on `mode`. They run in the order written, and each condition reads the parts as they were marked, with the concepts earlier steps moved in their new category.",
                     "items": { "$ref": "#/definitions/RollupPipelineStepDoc" },
                     "type": "array"
                 }
@@ -2638,7 +2638,7 @@
                 },
                 "move": {
                     "additionalProperties": false,
-                    "description": "Move concepts from one category into another in the result (copy, then remove from the source). Concepts named in `exclude` are not moved; they stay in the source category. `keep_intersection: true` also keeps in the source every concept that appears in the source category on every contributing part, but only when at least one concept named in `exclude` is among them. That shared excluded concept anchors the parts as one joint source. When no excluded concept is on every part, every concept not named in `exclude` moves, shared or not.",
+                    "description": "Move concepts from one category into another in the result (copy, then remove from the source). Concepts named in `exclude` are not moved; they stay in the source category. `keep_intersection: true` also keeps in the source every concept that appears in the source category on every contributing part, but only when at least one concept named in `exclude` is among them. That shared excluded concept anchors the parts as one joint source. When no excluded concept is on every part, every concept not named in `exclude` moves, shared or not.\n\nA moved concept is part of its new category however the steps are ordered: when an earlier step already combined that category, the concept joins it in the result. Only a later step that combines or clears the category decides about it again.",
                     "properties": {
                         "documentation": {
                             "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
