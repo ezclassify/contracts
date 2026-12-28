@@ -392,10 +392,11 @@ export interface MarkingColorRuleDoc extends Documented {
  *
  * One of them says where a group stands for its members:
  *
- * - `expand_group`: a group in `category` is expanded to its `members` for
- * conditions, other rules, roll-ups and coverage checks to compare. The group
- * stays, and a member that only the expansion added is not written. Without
- * this rule, a group in the category is compared as itself.
+ * - `expand_group`: an `expandable` group in `category` is expanded to its
+ * `members` for conditions, other rules, roll-ups and coverage checks to
+ * compare. The group stays, and a member that only the expansion added is not
+ * written. Without this rule, a group in the category is compared as itself,
+ * and so is a group that is not `expandable`.
  *
  * A `require` or `require_any` rule that runs in `suggest`, as one with no
  * `phases` does, is also a prerequisite in a picker: the targets it needs are
@@ -790,28 +791,48 @@ export interface ConceptDoc extends Documented {
      */
     tier?: string;
     /**
-     * For group concepts: the member concept IDs. A group is expanded to its
-     * members only to compare it. A marking is written with the codes its
-     * author wrote, so a member stated beside its group is written too, unless
-     * the group sets `consumes_members_in_rollup`.
+     * For group concepts: the member concept IDs. This is who the group is
+     * made of. It does not by itself let the group stand for them: that is
+     * `expandable`.
      */
     members?: string[];
     /**
-     * Whether this group consumes its members in a rollup. When the finished
-     * rollup holds the group, a member that some part wrote is not written
-     * beside it, and the explanation names it in `leftOut`. The member stays
-     * among the assertions as one the group leads to, so conditions and
-     * comparisons read it as before. A single marking is never rewritten.
+     * Whether this group stands for its members when markings are compared. An
+     * `expand_group` rule says in which category and when; this says whether it
+     * applies to this group. Conditions, other rules, roll-ups, coverage and
+     * access then read the members, and the marking is still written with the
+     * codes its author wrote. A count of a category's values and an access
+     * check read them in every category the group is in.
      *
-     * A member of a member is consumed too. A value that a rule or a rollup
-     * step of the scheme puts in the result itself stays beside the group.
+     * Default false: the group is compared as itself, even where its `members`
+     * are listed, so a rollup shares it only when every part names it. A group
+     * inside another group is expanded only if it is expandable too.
      *
-     * Default false: a rollup writes the member beside the group. It applies in
-     * the categories an `expand_group` rule names. Elsewhere the group is
-     * compared as itself and does not stand for its members. The loader refuses
-     * it on a concept with no members, and on one in no such category.
+     * The loader refuses it on a concept with no members, and on one in no
+     * category an `expand_group` rule names.
      */
-    consumes_members_in_rollup?: boolean;
+    expandable?: boolean;
+    /**
+     * Whether this group consumes its members, which happens only when parts
+     * are combined: a single marking is never rewritten. When the combined
+     * marking holds the group, a member that some part wrote is not written
+     * beside it, and the explanation names it in `leftOut`.
+     *
+     * Default false: the member is written beside the group. The member stays
+     * among the assertions either way. When consumed, its source and
+     * confidence are those of a member its group leads to, as they are when
+     * the written result is read.
+     *
+     * A member stays beside the group when leaving it out would lose or change
+     * something: it has a value of its own, it heads a list that holds
+     * anything, a tier child is written on it, a rule or a rollup step of the
+     * scheme puts it in the result, or the written result would read back with
+     * other facts. In that last case the group consumes nothing in the
+     * category, and the explanation says so.
+     *
+     * The loader refuses it on a group that is not `expandable`.
+     */
+    consumes_members?: boolean;
     /** Scope IDs this concept is visible in. */
     scopes?: string[];
     /** Whether this concept is deprecated. */
@@ -1000,11 +1021,11 @@ export interface CategoryDoc extends Documented {
  * One intersection a rollup step computes: what every contributing marking
  * holds in a category, or across several categories read together.
  *
- * Groups are expanded to their members only to compare the markings. The
- * result keeps each code that some marking states and every marking fully
- * covers; a group is covered when all of its members are. It then adds each
- * common member that no kept code covers. A kept group that sets
- * `consumes_members_in_rollup` is then written without its members.
+ * Expandable groups are expanded to their members only to compare the
+ * markings. The result keeps each code that some marking states and every
+ * marking fully covers; an expandable group is covered when all of its members
+ * are. It then adds each common member that no kept code covers. A kept group
+ * that sets `consumes_members` is then written without its members.
  *
  * A marking that writes nothing in these categories takes no part: it does not
  * empty the result. To let such a marking decide, test for it in the step's

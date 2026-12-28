@@ -49,8 +49,8 @@ export type RuleContributorQuantifier = 'any' | 'all' | 'none';
  * `has_content` holds when the category holds anything; the `count_*` tests
  * (greater than, greater than or equal, equal, less than, less than or equal)
  * compare the number of different values in the category with the number in
- * `value`, and a group counts as its members there, each once, while the
- * marking keeps the group as written;
+ * `value`, and an expandable group counts as its members there, each once,
+ * while the marking keeps the group as written;
  * `min_rank` holds when the category holds a concept ranked at or above the
  * rank in `value`;
  * `subset_of` holds when this category's concepts are a subset of the
@@ -1195,18 +1195,10 @@ export interface Concept {
      */
     tier?: string;
     /**
-     * For group concepts: the member concept IDs. A group is expanded to its
-     * members only to compare it. A marking is written with the codes its
-     * author wrote, so a member stated beside its group is written too, unless
-     * the group sets `consumesMembersInRollup`.
+     * For group concepts: the member concept IDs. The authored `expandable`
+     * says whether the group stands for them when markings are compared.
      */
     members?: string[];
-    /**
-     * Whether this group consumes its members in a rollup: a member some part
-     * wrote is not written beside the group the rollup holds. Authored as
-     * `consumes_members_in_rollup`.
-     */
-    consumesMembersInRollup?: boolean;
     /**
      * Scope IDs this concept is visible in. Empty or undefined means visible in
      * all scopes.
@@ -1669,8 +1661,8 @@ export type ConstraintRule = Rule & {
  * An `InferenceRule` runs before validation and may change `assertions` in
  * `ProcessResult`. Actions: `copy` copies concepts from one category into
  * another, `inherit_parents` walks the concept hierarchy, `expand_group` adds
- * a group's members beside it so they can be compared, and `supersede`
- * replaces deprecated concepts.
+ * an expandable group's members beside it so they can be compared, and
+ * `supersede` replaces deprecated concepts.
  *
  * @internal
  */
@@ -3111,8 +3103,10 @@ export interface AggregateExplanation {
      * result: in a category the step decided, in a `list` that went with the
      * concept heading it, or in any category when the step removes the
      * concept. Also the members a group consumes, which stay in `assertions`
-     * and are not written. `reason` names the same concepts in words. Absent
-     * when nothing was left out.
+     * and are not written. `reason` names the same concepts in words, with the
+     * group that consumed them, and says so when a group consumed nothing
+     * because the result would read back differently. Absent when nothing was
+     * left out.
      */
     leftOut?: string[];
 }
@@ -3246,8 +3240,8 @@ export interface DiffResult {
  * reported.
  *
  * In a category where the scheme has an `expand_group` rule, a whole that
- * carries every member a group declares in that category states the group,
- * and the group is not missing from it. This does not apply to a category
+ * carries every member an expandable group declares in that category states the
+ * group, and the group is not missing from it. This does not apply to a category
  * whose rollup has no restrictive direction (`first`), where the
  * whole must state what the parts roll up to as it is.
  *

@@ -2539,7 +2539,7 @@
                     "color": {
                         "$ref": "#/definitions/ConceptColor"
                     },
-                    "consumes_members_in_rollup": {
+                    "consumes_members": {
                         "type": "boolean"
                     },
                     "definition": {
@@ -2556,6 +2556,9 @@
                     },
                     "documentation": {
                         "type": "string"
+                    },
+                    "expandable": {
+                        "type": "boolean"
                     },
                     "guidance": {
                         "type": "string"
