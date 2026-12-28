@@ -1050,6 +1050,21 @@
             "fixture": "ref-rollup-1",
             "method": "aggregate",
             "name": "aggregate-pipeline-removes-a-value-from-a-category-no-step-decided"
+        },
+        {
+            "args": [
+                [
+                    "HIGH//SHARE NORTH, SOUTH/AGREE",
+                    "LOW//AGREE"
+                ]
+            ],
+            "expect": {
+                "rendered": "HIGH//AGREE",
+                "valid": true
+            },
+            "fixture": "ref-rollup-1",
+            "method": "aggregate",
+            "name": "aggregate-pipeline-a-concept-left-out-takes-its-list-along"
         }
     ],
     "slice": "engine"

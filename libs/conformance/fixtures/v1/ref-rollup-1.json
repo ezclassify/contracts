@@ -90,6 +90,17 @@
         },
         {
           "categories": [
+            "control"
+          ],
+          "id": "AGREE",
+          "name": "Only what every part agrees on",
+          "position": 3,
+          "views": {
+            "default": "AGREE"
+          }
+        },
+        {
+          "categories": [
             "recipient"
           ],
           "id": "NORTH",
@@ -135,7 +146,7 @@
       ]
     },
     "default_scope": "banner",
-    "description": "Conformance scheme for what a rollup step decides. A document shares only with the recipients every sharing part names. A step decides only the categories it names, so a part that is not shared keeps its control beside the shared one, and the document says the two conflict. One control replaces every other, lists included. A draft note stays with its part.",
+    "description": "Conformance scheme for what a rollup step decides. A document shares only with the recipients every sharing part names. A step decides only the categories it names, so a part that is not shared keeps its control beside the shared one, and the document says the two conflict. One control replaces every other, lists included. A control the parts do not agree on goes with its list. A draft note stays with its part.",
     "id": "ref-rollup-1",
     "name": "Reference Rollup 1",
     "part": {
@@ -204,6 +215,22 @@
                   "category": "control",
                   "operator": "has_concept",
                   "value": "STOP"
+                }
+              ]
+            }
+          },
+          {
+            "then": {
+              "intersect": {
+                "category": "control"
+              }
+            },
+            "when": {
+              "all": [
+                {
+                  "category": "control",
+                  "operator": "has_concept",
+                  "value": "AGREE"
                 }
               ]
             }

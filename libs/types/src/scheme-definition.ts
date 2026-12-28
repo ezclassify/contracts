@@ -1041,7 +1041,9 @@ export interface RollupIntersectDoc extends Documented {
  *
  * What a step decided stands: no later rollup adds to it. A category no step
  * that ran decides, the first one included, rolls up by its own `rollup`. For
- * `pipeline` that keeps every value its parts hold.
+ * `pipeline` that keeps every value its parts hold. A concept a step leaves out
+ * takes its `list` along, so a list never brings back the concept that heads
+ * it.
  *
  * The loader refuses a scheme in which two actions of one run could decide one
  * category differently. A run is one step of each pipeline, or every step of a

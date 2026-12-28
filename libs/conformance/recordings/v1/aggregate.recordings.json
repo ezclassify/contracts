@@ -1128,6 +1128,53 @@
         "warnings": []
       }
     },
+    "dd8693e609441bc2b7c39b059bc6e66afb2eeed079bc51fb979147c4a18564f4": {
+      "argsSummary": "[[\"HIGH//SHARE NORTH, SOUTH/AGREE\",\"LOW//AGREE\"]]",
+      "method": "aggregate",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "level",
+            "conceptId": "HIGH",
+            "confidence": "certain",
+            "source": "aggregate"
+          },
+          {
+            "categoryId": "control",
+            "conceptId": "AGREE",
+            "confidence": "certain",
+            "source": "parse"
+          }
+        ],
+        "errors": [],
+        "explanations": [
+          {
+            "categoryId": "control",
+            "concepts": [
+              "AGREE"
+            ],
+            "leftOut": [
+              "SHARE",
+              "NORTH",
+              "SOUTH"
+            ],
+            "reason": "Matched because Control contains AGREE. A document is shared only with the recipients every part names. Left out of the result: SHARE, NORTH and SOUTH. Found the concepts shared by every contributor with a participating list."
+          },
+          {
+            "categoryId": "level",
+            "concepts": [
+              "HIGH"
+            ],
+            "reason": "Selected the highest severity."
+          }
+        ],
+        "notices": [],
+        "rendered": "HIGH//AGREE",
+        "valid": true,
+        "warnings": []
+      }
+    },
     "dfdd4f4a274b3c0ad9b83c52d2229169200e4750e7a6737b8bbfbd546f455078": {
       "argsSummary": "[[\"HIGH\",\"HIGH\"]]",
       "method": "aggregate",
