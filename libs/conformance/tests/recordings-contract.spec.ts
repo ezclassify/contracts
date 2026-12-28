@@ -80,12 +80,10 @@ const RESULT_SCHEMA: Record<string, string | null> = {
 };
 
 /** Semantic operations and the published envelope each one answers. */
-const ENVELOPE: Record<string, string | null> = {
+const ENVELOPE: Record<string, string> = {
     auditDocument: 'ContextDocumentAuditResult',
     documentAccessRequirements: 'ContextAccessRequirementsResult',
     documentDecision: 'ContextDocumentDecisionResult',
-    // The CLI case records the CLI's own JSON, which is not a wire envelope.
-    cliDocument: null,
 };
 
 const engineSchemas = new Map<string, ReturnType<Ajv['compile']>>();
@@ -154,7 +152,7 @@ function offContract(): Record<string, string> {
             continue;
         }
         const output = recordings[requestId]?.output;
-        if (!envelope || !output || 'error' in output) continue;
+        if (!output || 'error' in output) continue;
         const validate = specAjv.compile({
             $ref: `${specUri}#/components/schemas/${envelope}`,
         });
