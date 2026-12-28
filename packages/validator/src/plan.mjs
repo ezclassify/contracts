@@ -449,6 +449,118 @@ function writtenBy(binding, concept) {
 }
 
 // ---------------------------------------------------------------------------
+// What a message calls a concept
+// ---------------------------------------------------------------------------
+
+/** The formats, those a surface writes a whole in by default first. */
+function everydayFormats(render) {
+    const formats = render?.formats ?? [];
+    const usual = (render?.surfaces ?? []).map((surface) => {
+        const whole = surface?.default?.whole ?? surface?.default;
+        return surface?.views?.find((view) => view?.id === whole)?.format;
+    });
+    return [...usual, render?.default]
+        .map((id) => formats.find((format) => format?.id === id))
+        .filter((format) => format !== undefined)
+        .concat(formats);
+}
+
+/** Every category field among `fields`, at any depth, with its view. */
+function placesOf(fields, view) {
+    return (fields ?? []).flatMap((field) => {
+        const own = field?.view ?? view;
+        const inner = [
+            ...(field?.phrases ?? []).map((phrase) => phrase?.fields),
+            field?.fields,
+            field?.alternatives,
+        ].flatMap((children) => placesOf(children, own));
+        return fieldKind(field) === 'category'
+            ? [{ field, view: own }, ...inner]
+            : inner;
+    });
+}
+
+/** A concept's text in one field, after the text of the one it hangs from. */
+function textAt({ field, view }, concept, concepts, category, named, below) {
+    const tier = (field.tiers ?? []).find(
+        (one) => concept.tier !== undefined && one?.tier === concept.tier,
+    );
+    const wanted = named ?? tier?.view;
+    const declared = viewsOf(concept);
+    const spelled =
+        wanted !== undefined && (declared === null || declared.has(wanted))
+            ? wanted
+            : view;
+    if (below.length === 0 && leavesOut({ field, view: spelled }, concept)) {
+        return undefined;
+    }
+    const own = literalIn(concept, spelled) ?? '';
+    const seen = [...below, concept.id];
+    const head =
+        tier &&
+        (concept.parents ?? [])
+            .filter((id) => !seen.includes(id))
+            .map((id) => concepts.find((one) => one?.id === id))
+            .find((one) => one?.categories?.includes(category));
+    if (!head) return own;
+    const before = textAt(
+        { field, view },
+        head,
+        concepts,
+        category,
+        tier.head_view,
+        seen,
+    );
+    return `${before}${tier.attached_by}${own}`;
+}
+
+/**
+ * A name without the embedded mark it starts with, which is about the
+ * document's own text. The mark is told by its template, so no authored pattern
+ * runs here.
+ */
+function withoutMark(scheme, name) {
+    for (const style of scheme?.part?.embedded ?? []) {
+        const [open, close] = String(style?.template).trim().split('{marking}');
+        if (!close || !name.startsWith(open)) continue;
+        const end = name.indexOf(close, open.length + 1);
+        if (end < 0) continue;
+        const rest = name.slice(end + close.length);
+        const left = rest.trimStart();
+        if (left !== '' && left !== rest) return left;
+    }
+    return name;
+}
+
+/**
+ * What a message calls a concept: the text its everyday format writes, or its
+ * name when that text is empty or holds a placeholder, or its id without one.
+ */
+function spokenName(scheme, concept) {
+    const places = everydayFormats(scheme?.render).flatMap((format) =>
+        placesOf(format.fields, format.view ?? 'default'),
+    );
+    const concepts = scheme?.data?.concepts ?? [];
+    let text;
+    for (const category of concept.categories ?? []) {
+        for (const place of places) {
+            const { field } = place;
+            if (
+                (field.category ?? category) !== category ||
+                (field.concept ?? concept.id) !== concept.id ||
+                field.exclude_concepts?.includes(concept.id)
+            ) {
+                continue;
+            }
+            text ??= textAt(place, concept, concepts, category, undefined, []);
+        }
+    }
+    text ??= literalIn(concept, 'default') ?? '';
+    if (text.trim() !== '' && !text.includes('{')) return text;
+    return withoutMark(scheme, concept.name ?? '') || concept.id;
+}
+
+// ---------------------------------------------------------------------------
 // Field shapes
 // ---------------------------------------------------------------------------
 
@@ -3488,7 +3600,7 @@ class PlanBuilder {
                 this.report(
                     PLAN_DIAGNOSTICS.UNBOUND_TIER_VIEW,
                     tierPath,
-                    `no concept this field writes carries \`tier: ${tier?.tier}\`, so the composition rule applies to nothing here. A layer composed onto this document may bring concepts in that tier, and the rule is checked again against the composed document; if nothing ever carries the tier, this entry is dead and can be removed.`,
+                    `This field has a setting for values in the tier ${JSON.stringify(tier?.tier)}, but it writes no value in that tier, so the setting does nothing. Keep it if a layer will add values in that tier. Otherwise, remove it.`,
                     'warning',
                 );
                 continue;
@@ -3637,16 +3749,15 @@ class PlanBuilder {
         this.report(
             PLAN_DIAGNOSTICS.RESERVED_LITERAL_COLLISION,
             path,
-            `this field can be written as free text (${freeText
-                .map((concept) => `\`${concept.id}\``)
-                .join(', ')}) or as one of the fixed instructions ${literals
-                .map(
-                    ({ concept, text }) =>
-                        `\`${concept.id}\` (${JSON.stringify(text)})`,
+            `This field accepts free text for ${freeText
+                .map((concept) =>
+                    JSON.stringify(spokenName(this.scheme, concept)),
                 )
+                .join(', ')} and also this fixed wording: ${literals
+                .map(({ text }) => JSON.stringify(text))
                 .join(
                     ', ',
-                )}. A free value equal to one of those strings reads back as the other concept, so the two identities are not distinguishable in this representation.`,
+                )}. Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is.`,
         );
     }
 

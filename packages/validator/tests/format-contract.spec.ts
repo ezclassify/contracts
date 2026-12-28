@@ -1478,6 +1478,173 @@ describe('compile-only plan walker', () => {
     });
 });
 
+// The engine reports these two warnings in the same words, and an author reads
+// whichever checker ran.
+describe('the wording an author reads', () => {
+    const messages = (document: Doc, id: string): string[] =>
+        diagnostics(document)
+            .filter((one) => one.id === id && one.severity === 'warning')
+            .map((one) => one.message);
+
+    const noteScheme = (
+        text: Record<string, unknown>,
+        extra: Record<string, unknown> = {},
+    ): Doc => ({
+        scheme: {
+            id: 'free-text',
+            version: '1.0.0',
+            name: 'Free text',
+            data: {
+                categories: [{ id: 'note', label: 'Note', rollup: 'union' }],
+                concepts: [
+                    {
+                        id: 'TEXT',
+                        views: '{value}',
+                        categories: ['note'],
+                        text_input: { encoding: { type: 'text' } },
+                        ...text,
+                    },
+                    {
+                        id: 'FIXED',
+                        name: 'Fixed value',
+                        views: { default: 'Fixed', short: 'Fx' },
+                        categories: ['note'],
+                    },
+                    {
+                        id: 'QUOTED',
+                        name: 'Quoted value',
+                        views: 'Say "so"',
+                        categories: ['note'],
+                    },
+                ],
+            },
+            render: {
+                formats: [
+                    {
+                        id: 'long',
+                        surface: 'banner',
+                        mode: 'inline',
+                        fields: [{ category: 'note', separator: '/' }],
+                    },
+                ],
+            },
+            ...extra,
+        },
+    });
+
+    const collision = (called: string): string =>
+        `This field accepts free text for ${called} and also this fixed wording: "Fixed", "Say \\"so\\"". Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is.`;
+
+    it('says a tier setting does nothing when the field writes no value in it', () => {
+        expect(
+            messages(
+                load('falsification', 'D-unbound-tier-view.yaml'),
+                'plan/unbound-tier-view',
+            ),
+        ).toEqual([
+            'This field has a setting for values in the tier "element", but it writes no value in that tier, so the setting does nothing. Keep it if a layer will add values in that tier. Otherwise, remove it.',
+        ]);
+    });
+
+    it.each([
+        ['its name', { name: 'Typed text' }, '"Typed text"'],
+        ['its id without a name', {}, '"TEXT"'],
+        [
+            'the text its field writes',
+            { name: 'Typed text', views: { default: 'Typed' } },
+            '"Typed"',
+        ],
+        [
+            'that text after the value it hangs from',
+            {
+                name: 'Typed text',
+                views: { default: 'Typed' },
+                parents: ['FIXED'],
+                tier: 'sub',
+            },
+            '"Fx-Typed"',
+            {
+                render: {
+                    formats: [
+                        {
+                            id: 'long',
+                            surface: 'banner',
+                            mode: 'inline',
+                            fields: [
+                                {
+                                    category: 'note',
+                                    separator: '/',
+                                    tiers: [
+                                        {
+                                            tier: 'sub',
+                                            attached_by: '-',
+                                            head_view: 'short',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+        ],
+        [
+            'its name without the mark it starts with',
+            { name: '(U) Typed text' },
+            '"Typed text"',
+            {
+                part: {
+                    required: false,
+                    embedded: [
+                        {
+                            pattern: '\\(([^()]+)\\)',
+                            template: '({marking}) ',
+                        },
+                    ],
+                },
+            },
+        ],
+    ])(
+        'names free text beside fixed wording by %s',
+        (_, text, called, extra = {}) => {
+            expect(
+                messages(
+                    noteScheme(text, extra),
+                    'plan/reserved-literal-collision',
+                ),
+            ).toEqual([collision(called)]);
+        },
+    );
+
+    it('names it by the format a surface writes a whole in by default', () => {
+        const field = { category: 'note', separator: '/' };
+        const format = { surface: 'banner', mode: 'inline', fields: [field] };
+        const document = noteScheme(
+            { name: 'Typed text', views: { default: 'Typed', short: 'Ty' } },
+            {
+                render: {
+                    surfaces: [
+                        {
+                            surface: 'banner',
+                            default: { whole: 'short' },
+                            views: [
+                                { id: 'long', format: 'long' },
+                                { id: 'short', format: 'short' },
+                            ],
+                        },
+                    ],
+                    formats: [
+                        { ...format, id: 'long' },
+                        { ...format, id: 'short', view: 'short' },
+                    ],
+                },
+            },
+        );
+        const [inLong] = messages(document, 'plan/reserved-literal-collision');
+        expect(inLong).toBe(collision('"Ty"'));
+    });
+});
+
 describe('a field that declares `unspelled`', () => {
     const withField = (field: Record<string, unknown>): Doc => ({
         scheme: {
