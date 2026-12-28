@@ -141,8 +141,15 @@ export type LayerRemovalDoc = Documented & (
  * Rules with an impossible trigger or a missing operating category disappear.
  * An `exclusive` rule needs at least two members. Other rules with empty
  * targets disappear, with these exceptions. A `restrict` rule with no targets
- * allows nothing. If an `add`, `require` or `require_any` rule can still
- * trigger but cannot be satisfied, the loader rejects the stack.
+ * allows nothing.
+ *
+ * An `add`, `require`, `require_any` or minimum `cardinality` rule may be left
+ * needing something the layer removed. When a document below the removing layer
+ * wrote the rule, the values that trigger it are removed too, and the load
+ * returns a warning (`layer/leaves-out`) that names the rule, what it needs and
+ * each value left out. When the removing layer or a later one wrote the rule,
+ * the loader refuses the stack. It also refuses a rule whose trigger is not a
+ * set of concepts it can remove.
  *
  * A removed element takes its bound format fields with it. Empty groups and
  * joins disappear. Removing a format also removes the views, cases and
@@ -981,6 +988,15 @@ export interface CategoryDoc extends Documented {
  * covers; a group is covered when all of its members are. It then adds each
  * common member that no kept code covers.
  *
+ * A marking that writes nothing in these categories takes no part: it does not
+ * empty the result. To let such a marking decide, test for it in the step's
+ * `when`. This differs from a category's own `intersection` rollup, which
+ * counts every marking, so one that writes nothing leaves nothing shared.
+ *
+ * Every category named belongs to the step's own pipeline, and none rolls up
+ * by `max` or `min`: an intersection could leave the highest or lowest value
+ * out, so such a category rolls up on its own.
+ *
  * Exactly one of `category` and `categories` is declared.
  */
 export interface RollupIntersectDoc extends Documented {
@@ -995,7 +1011,8 @@ export interface RollupIntersectDoc extends Documented {
     categories?: string[];
     /**
      * Concept asserted when the intersection is empty. Firing it also clears
-     * the intersected categories.
+     * every category the step intersects. It adds a value where it is
+     * asserted and does not decide that category.
      */
     empty_fallback?: string;
     /**
@@ -1005,12 +1022,33 @@ export interface RollupIntersectDoc extends Documented {
     fallback_if_only?: string[];
 }
 
-/** What a rollup step does to the merged result when it fires. */
+/**
+ * What a rollup step does to the merged result when it fires.
+ *
+ * In one rollup, exactly one thing decides each category: a step that ran and
+ * names it, or the category's own `rollup`.
+ *
+ * - `keep` and `union` decide the pipeline's first category.
+ * - `intersect` and `clear_categories` decide the categories they name.
+ * - `latest` decides every category of the pipeline.
+ * - `add`, `move`, `remove` and a fallback change values but decide nothing.
+ *
+ * What a step decided stands: no later rollup adds to it. A category no step
+ * that ran decides, the first one included, keeps every value its parts hold.
+ *
+ * The loader refuses a pipeline in which two actions could decide one category
+ * differently, in one step or in two steps of a pipeline whose `mode` is `all`.
+ * `keep` with `union` agree, as do clearing a category twice, and clearing and
+ * intersecting it in one step, which leaves what the parts share. Two steps
+ * that both run cannot each intersect one category. A step decides, or moves
+ * values between, only categories its own pipeline lists.
+ */
 export interface RollupStepActionDoc extends Documented {
     /**
-     * Assert these concepts in the pipeline's primary category, replacing
-     * every other concept in that category. A concept it replaces takes its
-     * `list` along.
+     * Assert these concepts in the pipeline's first category. Without `union`
+     * they replace every other concept the parts hold there, and a concept
+     * they replace takes its `list` along. With `union` they join what the
+     * parts hold.
      */
     keep?: string | string[];
     /**
@@ -1027,11 +1065,7 @@ export interface RollupStepActionDoc extends Documented {
      * runs in order until one intersection falls back; the intersections after
      * it are skipped.
      *
-     * What the intersection leaves is the result for every category it names,
-     * so the category's own `rollup` adds nothing back, whichever place the
-     * category has in the pipeline. A step cannot both intersect the primary
-     * category and `union` it, nor can two steps of a pipeline whose `mode` is
-     * `all`.
+     * What the intersection leaves is the result for every category it names.
      */
     intersect?: RollupIntersectDoc | RollupIntersectDoc[];
     /**
@@ -1039,7 +1073,7 @@ export interface RollupStepActionDoc extends Documented {
      * a concept the step removes. Use it to clear a list whose concept stays.
      */
     clear_categories?: string[];
-    /** Union all assertions from the inputs for the primary category. */
+    /** Union all assertions from the inputs for the pipeline's first category. */
     union?: boolean;
     /**
      * Add concepts to specific categories in the result, to re-home a concept
@@ -1061,10 +1095,10 @@ export interface RollupStepActionDoc extends Documented {
      * joint source. When no excluded concept is on every part, every concept
      * not named in `exclude` moves, shared or not.
      *
-     * A moved concept is part of its new category however the steps are
-     * ordered: when an earlier step already combined that category, the
-     * concept joins it in the result. Only a later step that combines or
-     * clears the category decides about it again.
+     * A moved concept is part of its new category for every later step. The
+     * loader refuses a move into a category that an earlier step, or another
+     * action of this one, intersects, clears or replaces, because the move
+     * would add to what was decided. Move the values in an earlier step.
      */
     move?: Documented & {
         /** Id of the source category. */

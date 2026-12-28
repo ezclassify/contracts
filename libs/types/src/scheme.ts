@@ -3099,6 +3099,12 @@ export interface AggregateExplanation {
     reason: string;
     /** Concept ids in the final result for `categoryId`, when applicable. */
     concepts?: string[];
+    /**
+     * Ids of concepts some part holds that a rollup step left out of the
+     * result, in this category or in one the same pipeline lists. `reason`
+     * names the same concepts in words. Absent when nothing was left out.
+     */
+    leftOut?: string[];
 }
 
 /**
@@ -3240,6 +3246,9 @@ export interface DiffResult {
  *
  * With no non-empty parts, a valid whole is covered and both lists are
  * empty.
+ *
+ * The parts are rolled up by the same steps `aggregate` runs. Coverage compares
+ * a whole with that rollup; it does not check the scheme's steps themselves.
  *
  * `rendered` is the aggregate of the parts rendered in the requested
  * format; the UI can display it directly as the computed rollup without a

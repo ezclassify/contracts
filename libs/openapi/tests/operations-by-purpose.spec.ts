@@ -474,6 +474,7 @@ describe('operations that cannot name outputs answer as a reader', () => {
         expect(keys('AggregateExplanation')).toEqual([
             'categoryId',
             'concepts',
+            'leftOut',
             'reason',
         ]);
         expect(decision.properties?.concepts).toMatchObject({

@@ -20,7 +20,7 @@
     "AccessRuleResult": "export type AccessRuleResult = { rule: RuleReference; name: string; modernizedFrom?: ConceptModernization[]; } & ({ outcome: 'denied'; reason: string; } | { outcome: 'granted' | 'not-applicable'; reason?: string; });",
     "AffixDoc": "export type AffixDoc = string | AffixPartDoc[];",
     "AffixPartDoc": "export interface AffixPartDoc extends Documented { text: string; when?: WhenDoc; }",
-    "AggregateExplanation": "export interface AggregateExplanation { categoryId: string; reason: string; concepts?: string[]; }",
+    "AggregateExplanation": "export interface AggregateExplanation { categoryId: string; reason: string; concepts?: string[]; leftOut?: string[]; }",
     "AggregateResult": "export interface AggregateResult { explanations?: AggregateExplanation[]; assertions: Assertion[]; rendered: string; displayColor?: ConceptColor; valid: boolean; errors: ValidationError[]; warnings: Warning[]; appliedFixes: Change[]; notices: Notice[]; }",
     "AlternativesFieldDoc": "export interface AlternativesFieldDoc extends FieldCommonDoc { alternatives: FieldDoc[]; }",
     "ArtifactKind": "export type ArtifactKind = 'scheme' | 'layer' | 'guide' | 'access' | 'crosswalk' | 'context';",
