@@ -3101,8 +3101,10 @@ export interface AggregateExplanation {
     concepts?: string[];
     /**
      * Ids of concepts some part holds that a rollup step left out of the
-     * result, in this category or in one the same pipeline lists. `reason`
-     * names the same concepts in words. Absent when nothing was left out.
+     * result: in a category the step decided, in a `list` that went with the
+     * concept heading it, or in any category when the step removes the
+     * concept. `reason` names the same concepts in words. Absent when nothing
+     * was left out.
      */
     leftOut?: string[];
 }

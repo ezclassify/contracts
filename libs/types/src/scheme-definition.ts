@@ -997,6 +997,12 @@ export interface CategoryDoc extends Documented {
  * by `max` or `min`: an intersection could leave the highest or lowest value
  * out, so such a category rolls up on its own.
  *
+ * The result of a `list` carries the value that heads it, in that value's own
+ * category. The loader refuses the intersection where another action of the
+ * same run replaces, clears or intersects that category, because the value
+ * would come back beside what was decided. A `keep` that names the value, or a
+ * `union` of its category, allows it.
+ *
  * Exactly one of `category` and `categories` is declared.
  */
 export interface RollupIntersectDoc extends Documented {
@@ -1037,12 +1043,20 @@ export interface RollupIntersectDoc extends Documented {
  * that ran decides, the first one included, rolls up by its own `rollup`. For
  * `pipeline` that keeps every value its parts hold.
  *
- * The loader refuses a pipeline in which two actions could decide one category
- * differently, in one step or in two steps of a pipeline whose `mode` is `all`.
- * `keep` with `union` agree, as do clearing a category twice, and clearing and
- * intersecting it in one step, which leaves what the parts share. Two steps
- * that both run cannot each intersect one category. A step decides, or moves
- * values between, only categories its own pipeline lists.
+ * The loader refuses a scheme in which two actions of one run could decide one
+ * category differently. A run is one step of each pipeline, or every step of a
+ * pipeline whose `mode` is `all`.
+ *
+ * - In one step, `keep` with `union` agree, and so do clearing and
+ *   intersecting a category, which leaves what the parts share.
+ * - In two steps, two `union`s agree, two clearings agree, and two `keep`s
+ *   hold what either names. A `keep` without `union` says that nothing else
+ *   stays, so it does not agree with a `union`. Two steps that both run cannot
+ *   each intersect one category.
+ *
+ * Nor may an action bring in a value that a decision could have left out: see
+ * `add` and `intersect`. A step decides, or moves values between, only
+ * categories its own pipeline lists.
  */
 export interface RollupStepActionDoc extends Documented {
     /**
@@ -1072,13 +1086,17 @@ export interface RollupStepActionDoc extends Documented {
     /**
      * Also clear these categories from the result. Not needed for the list of
      * a concept the step removes. Use it to clear a list whose concept stays.
+     * None rolls up by `max` or `min`: clearing it would leave the highest or
+     * lowest value out.
      */
     clear_categories?: string[];
     /** Union all assertions from the inputs for the pipeline's first category. */
     union?: boolean;
     /**
      * Add concepts to specific categories in the result, to re-home a concept
-     * into a scheme-defined category during merge.
+     * into a scheme-defined category during merge. The loader refuses adding
+     * to a category that a step of the same run intersects, because a part may
+     * not share the concept added.
      */
     add?: Array<Documented & {
         /** Id of the concept or concepts to add. */
