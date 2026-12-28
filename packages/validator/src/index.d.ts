@@ -1,13 +1,16 @@
 import type {
+    AcceptedIssue,
     DocumentKind,
     DocumentValidationResult,
     ValidationIssue,
 } from './validation-result.js';
 
 export type {
+    AcceptedIssue,
     DocumentKind,
     DocumentValidationResult,
     ValidationIssue,
+    WarningPlace,
 } from './validation-result.js';
 export { PLAN_DIAGNOSTICS } from './plan.js';
 
@@ -33,6 +36,8 @@ export interface ValidationResult {
     errors: ValidationIssue[];
     /** Problems worth knowing that do not make the document invalid. */
     warnings: ValidationIssue[];
+    /** Warnings the author accepted, which `warnings` leaves out. */
+    accepted: AcceptedIssue[];
 }
 
 /** {@link ValidationResult} plus the file it came from. */

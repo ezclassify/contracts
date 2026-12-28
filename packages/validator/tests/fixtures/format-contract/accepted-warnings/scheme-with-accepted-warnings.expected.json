@@ -1,0 +1,52 @@
+{
+    "errors": [],
+    "warnings": [],
+    "accepted": [
+        {
+            "id": "plan/unbound-tier-view",
+            "path": "/scheme/render/formats/0/fields/0/tiers/1",
+            "message": "This field has a setting for values in the tier \"station\", but it writes no value in that tier, so the setting does nothing. Keep it if a layer will add values in that tier. Otherwise, remove it.",
+            "place": {
+                "format": "label",
+                "category": "site",
+                "tier": "station"
+            },
+            "reason": "Each region adds its own stations in a layer.",
+            "acceptedAt": "/scheme/accepted_warnings/0"
+        },
+        {
+            "id": "plan/reserved-literal-collision",
+            "path": "/scheme/render/formats/0/fields/1",
+            "message": "This field accepts free text for \"Named source\" and also this fixed wording: \"Several sources\". Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is.",
+            "place": {
+                "format": "label",
+                "category": "source"
+            },
+            "reason": "A source is typed text, and the one fixed wording means more than one source.",
+            "acceptedAt": "/scheme/accepted_warnings/1"
+        },
+        {
+            "id": "plan/unbound-tier-view",
+            "path": "/scheme/render/formats/1/fields/0/tiers/1",
+            "message": "This field has a setting for values in the tier \"station\", but it writes no value in that tier, so the setting does nothing. Keep it if a layer will add values in that tier. Otherwise, remove it.",
+            "place": {
+                "format": "record",
+                "category": "site",
+                "tier": "station"
+            },
+            "reason": "Each region adds its own stations in a layer.",
+            "acceptedAt": "/scheme/accepted_warnings/0"
+        },
+        {
+            "id": "plan/reserved-literal-collision",
+            "path": "/scheme/render/formats/1/fields/1",
+            "message": "This field accepts free text for \"Named source\" and also this fixed wording: \"Several sources\". Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is.",
+            "place": {
+                "format": "record",
+                "category": "source"
+            },
+            "reason": "A source is typed text, and the one fixed wording means more than one source.",
+            "acceptedAt": "/scheme/accepted_warnings/1"
+        }
+    ]
+}

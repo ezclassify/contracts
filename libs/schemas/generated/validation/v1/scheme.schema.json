@@ -2,6 +2,77 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "additionalProperties": false,
     "definitions": {
+        "AcceptedTierWarningDoc": {
+            "additionalProperties": false,
+            "description": "Accepts a field's setting for a tier in which the field writes no value.",
+            "properties": {
+                "category": {
+                    "description": "The category whose field the warning is about, by id.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "format": {
+                    "description": "The format the warning is about, by id. Omit to cover every format.",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Why the warning is expected, in a sentence for the next author.",
+                    "pattern": "\\S",
+                    "type": "string"
+                },
+                "tier": {
+                    "description": "The tier the field's setting names.",
+                    "type": "string"
+                },
+                "warning": {
+                    "const": "plan/unbound-tier-view",
+                    "description": "The warning this entry accepts, by the id the check reports.",
+                    "type": "string"
+                }
+            },
+            "required": ["warning", "category", "tier", "reason"],
+            "type": "object"
+        },
+        "AcceptedWarningDoc": {
+            "anyOf": [
+                { "$ref": "#/definitions/AcceptedTierWarningDoc" },
+                { "$ref": "#/definitions/AcceptedWordingWarningDoc" }
+            ],
+            "description": "One warning the author has looked at and expects, with the reason.\n\n```yaml accepted_warnings:   - warning: plan/unbound-tier-view     category: site     tier: station     reason: Each region adds its own stations in a layer. ```\n\nRead aloud: this scheme accepts the warning that no site is written in the tier station, because each region adds its own stations in a layer.\n\nChecking the scheme reports a warning an entry covers as accepted, with its reason, instead of among the warnings. An entry covers a warning about the same category, the same tier and, when it names one, the same format. An entry that covers nothing has no effect.\n\nOnly these two warnings can be accepted. An error never can. The tier warning stays while the same field writes a value below another of its values in a tier the field has no setting for, because the tier may be misnamed and the value written wrongly."
+        },
+        "AcceptedWordingWarningDoc": {
+            "additionalProperties": false,
+            "description": "Accepts a category that takes free text beside fixed wording.",
+            "properties": {
+                "category": {
+                    "description": "The category whose field the warning is about, by id.",
+                    "type": "string"
+                },
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "format": {
+                    "description": "The format the warning is about, by id. Omit to cover every format.",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Why the warning is expected, in a sentence for the next author.",
+                    "pattern": "\\S",
+                    "type": "string"
+                },
+                "warning": {
+                    "const": "plan/reserved-literal-collision",
+                    "description": "The warning this entry accepts, by the id the check reports.",
+                    "type": "string"
+                }
+            },
+            "required": ["warning", "category", "reason"],
+            "type": "object"
+        },
         "AffixDoc": {
             "anyOf": [
                 { "type": "string" },
@@ -1452,7 +1523,7 @@
         },
         "LayerBlockDoc": {
             "additionalProperties": false,
-            "description": "A scheme layer identifies the base scheme in `layer.base`. Declare new elements in their usual sections. To replace an element in place, supply its complete definition with the same id. Use `removes` to exclude inherited elements and `restores` to reinstate earlier definitions.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `requirement`     | `requirements`          | yes       | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it.\n\nA layer replaces a surface's entire default, whether it names one view or a view per role. Each listed view replaces all fields of the matching `surface/view`, including its role, format, cases and `also_read_in`. Unlisted views remain available.\n\nA layer that replaces a concept restates all of it, its `list` included. A layer that only adds a format may have to restate a concept from the base. If the format writes that concept beside the values of another category and the base says nothing about its `list`, the layer restates the concept with the category that is its list, or with `list: none`.\n\nA layer that replaces a format keeps a field for every category the format wrote below it, and that field writes each value wherever it was written before: not only under a new `when`, behind another alternative or in a `view_only` view that does not spell it. Otherwise a marking would lose the value with nothing said, so the loader refuses the layer. Removing the category lifts this.\n\n## Removals\n\nRemoving a category narrows the lists in requirements. If an `any_of` would lose its last member, remove the requirement in the same layer.\n\nThe loader removes references to deleted elements from rules, ranks and replacement tables. Conditions treat a removed concept as absent and a removed category as empty. Restate a condition if the loader cannot resolve it after removal. Concepts that lose all categories or all parents disappear. A concept whose `list` names a removed category stays and has no list.\n\nRules with an impossible trigger or a missing operating category disappear. An `exclusive` rule needs at least two members. Other rules with empty targets disappear, with these exceptions. A `restrict` rule with no targets allows nothing.\n\nAn `add`, `require`, `require_any` or minimum `cardinality` rule may be left needing something the layer removed. When a document below the removing layer wrote the rule, the values that trigger it are removed too, and the load returns a warning (`layer/leaves-out`) that names the rule, what it needs and each value left out. When the removing layer or a later one wrote the rule, the loader refuses the stack. It also refuses a rule whose trigger is not a set of concepts it can remove.\n\nA removed element takes its bound format fields with it. Empty groups and joins disappear. Removing a format also removes the views, cases and `also_read_in` entries that use it. A surface disappears with its last view. If the surface survives but loses its default view, declare a new default in the same layer.\n\nA layer that states an inherited format again replaces its fields. The new fields must still write every category the format wrote before, unless the layer removes the category. Otherwise its values would disappear from the text with nothing said, so the loader rejects the stack.\n\nRemoving a view removes any formats only that view used. Replacing a view leaves those formats in place. Each must still have a view or be explicitly removed in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
+            "description": "A scheme layer identifies the base scheme in `layer.base`. Declare new elements in their usual sections. To replace an element in place, supply its complete definition with the same id. Use `removes` to exclude inherited elements and `restores` to reinstate earlier definitions.\n\nThe element kinds, where each lives, and whether `removes` can name it:\n\n| Kind              | Section                 | Removable | | ----------------- | ----------------------- | --------- | | `category`        | `data.categories`       | yes       | | `concept`         | `data.concepts`         | yes       | | `concept_import`  | `data.concept_imports`  | yes       | | `scope`           | `scopes`                | no        | | `named_condition` | `named_conditions`      | no        | | `requirement`     | `requirements`          | yes       | | `recognizer`      | `parse.recognizers`     | yes       | | `repair_rule`     | `parse.normalize`       | yes       | | `rollup_pipeline` | `rollup_pipelines`      | yes       | | `render_format`   | `render.formats`        | yes       | | `render_surface`  | `render.surfaces`       | yes       | | `render_view`     | `render.surfaces.views` | yes       | | `rule`            | `rules`                 | yes       | | `filter`          | `filters`               | no        | | `label_preset`    | `ui.label_presets`      | yes       |\n\nA named condition is addressed by its key, a render surface by its `surface`, a render view as `surface/view` with each id percent-encoded, and every other element by its `id`. Removing a concept import takes the concepts it produced with it. A header value that is not a collection (a name, a parse or render setting, a `ui` setting) is not an element: a layer overrides it by stating it. `accepted_warnings` is not an element either: a layer's entries are added to those below it, and none can be taken away.\n\nA layer replaces a surface's entire default, whether it names one view or a view per role. Each listed view replaces all fields of the matching `surface/view`, including its role, format, cases and `also_read_in`. Unlisted views remain available.\n\nA layer that replaces a concept restates all of it, its `list` included. A layer that only adds a format may have to restate a concept from the base. If the format writes that concept beside the values of another category and the base says nothing about its `list`, the layer restates the concept with the category that is its list, or with `list: none`.\n\nA layer that replaces a format keeps a field for every category the format wrote below it, and that field writes each value wherever it was written before: not only under a new `when`, behind another alternative or in a `view_only` view that does not spell it. Otherwise a marking would lose the value with nothing said, so the loader refuses the layer. Removing the category lifts this.\n\n## Removals\n\nRemoving a category narrows the lists in requirements. If an `any_of` would lose its last member, remove the requirement in the same layer.\n\nThe loader removes references to deleted elements from rules, ranks and replacement tables. Conditions treat a removed concept as absent and a removed category as empty. Restate a condition if the loader cannot resolve it after removal. Concepts that lose all categories or all parents disappear. A concept whose `list` names a removed category stays and has no list.\n\nRules with an impossible trigger or a missing operating category disappear. An `exclusive` rule needs at least two members. Other rules with empty targets disappear, with these exceptions. A `restrict` rule with no targets allows nothing.\n\nAn `add`, `require`, `require_any` or minimum `cardinality` rule may be left needing something the layer removed. When a document below the removing layer wrote the rule, the values that trigger it are removed too, and the load returns a warning (`layer/leaves-out`) that names the rule, what it needs and each value left out. When the removing layer or a later one wrote the rule, the loader refuses the stack. It also refuses a rule whose trigger is not a set of concepts it can remove.\n\nA removed element takes its bound format fields with it. Empty groups and joins disappear. Removing a format also removes the views, cases and `also_read_in` entries that use it. A surface disappears with its last view. If the surface survives but loses its default view, declare a new default in the same layer.\n\nA layer that states an inherited format again replaces its fields. The new fields must still write every category the format wrote before, unless the layer removes the category. Otherwise its values would disappear from the text with nothing said, so the loader rejects the stack.\n\nRemoving a view removes any formats only that view used. Replacing a view leaves those formats in place. Each must still have a view or be explicitly removed in the layer.\n\nA layer that states `provenance` replaces it whole. Removing a concept `provenance` names is refused unless the same layer restates `provenance`.",
             "properties": {
                 "base": {
                     "$ref": "#/definitions/LayerDependency",
@@ -2726,6 +2797,12 @@
             "additionalProperties": false,
             "description": "The body inside the top-level `scheme:` envelope.",
             "properties": {
+                "accepted_warnings": {
+                    "description": "Warnings about this scheme that its author expects, each with the reason. It changes what checking the scheme reports and nothing else: no marking is read, judged or written differently. A layer adds its entries to those below it, and the last entry that covers a warning gives the reason.",
+                    "items": { "$ref": "#/definitions/AcceptedWarningDoc" },
+                    "minItems": 1,
+                    "type": "array"
+                },
                 "data": {
                     "$ref": "#/definitions/SchemeDataDoc",
                     "description": "Categories, concepts, and concept imports."

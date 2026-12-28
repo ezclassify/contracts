@@ -1901,6 +1901,76 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
         "definitions": {
+            "AcceptedTierWarningDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "pattern": "\\S",
+                        "type": "string"
+                    },
+                    "tier": {
+                        "type": "string"
+                    },
+                    "warning": {
+                        "const": "plan/unbound-tier-view",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "warning",
+                    "category",
+                    "tier",
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "AcceptedWarningDoc": {
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/AcceptedTierWarningDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/AcceptedWordingWarningDoc"
+                    }
+                ]
+            },
+            "AcceptedWordingWarningDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "pattern": "\\S",
+                        "type": "string"
+                    },
+                    "warning": {
+                        "const": "plan/reserved-literal-collision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "warning",
+                    "category",
+                    "reason"
+                ],
+                "type": "object"
+            },
             "AffixDoc": {
                 "anyOf": [
                     {
@@ -4614,6 +4684,13 @@
             "SchemeBlock": {
                 "additionalProperties": false,
                 "properties": {
+                    "accepted_warnings": {
+                        "items": {
+                            "$ref": "#/definitions/AcceptedWarningDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
                     "data": {
                         "$ref": "#/definitions/SchemeDataDoc"
                     },

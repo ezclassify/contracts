@@ -32,6 +32,15 @@ import { roleNoun } from '@ezclassify/types';
  *   value arrives at run time.
  * @property {string} path Where in the document the problem is.
  * @property {string} message What is wrong and what would fix it.
+ * @property {PlanPlace} [place] What the warning is about, by id. Present only
+ *   on a warning the scheme can accept in `accepted_warnings`.
+ */
+
+/**
+ * @typedef {object} PlanPlace
+ * @property {string} format The format.
+ * @property {string} category The category the field writes.
+ * @property {string} [tier] The tier the field's setting names.
  */
 
 /** Every diagnostic this walker can report, with the rule each one enforces. */
@@ -1006,6 +1015,24 @@ class PlanBuilder {
             severity: severity ?? severityOf(id),
             path,
             message,
+        });
+    }
+
+    /**
+     * Report a warning the scheme can accept, with the place an entry of
+     * `accepted_warnings` names. The caller decides, because one id covers
+     * findings that can be accepted and findings that cannot.
+     *
+     * @param {PlanPlace | undefined} place Undefined when this one cannot be
+     *   accepted.
+     */
+    reportAcceptable(id, path, message, place) {
+        this.diagnostics.push({
+            id,
+            severity: 'warning',
+            path,
+            message,
+            ...(place && { place }),
         });
     }
 
@@ -2714,9 +2741,9 @@ class PlanBuilder {
             path,
         });
         this.checkPlaceholders(eligible, view, path);
-        this.checkTiers(field, eligible, view, path);
+        this.checkTiers(field, eligible, view, context, path);
         this.checkFraming(field, eligible, context, path);
-        this.checkBindingCollision(eligible, view, path);
+        this.checkBindingCollision(field, eligible, view, context, path);
         this.checkSeparatorCollision(field, eligible, view, path);
 
         const multiValued =
@@ -3559,7 +3586,7 @@ class PlanBuilder {
      * composed token with nothing to print, so the walker reports it rather
      * than leaving a silent gap.
      */
-    checkTiers(field, eligible, fieldView, path) {
+    checkTiers(field, eligible, fieldView, context, path) {
         const tiers = (field.tiers ?? []).map((tier) => ({
             tier: tier?.tier,
             view: tier?.view,
@@ -3582,6 +3609,7 @@ class PlanBuilder {
         const eligibleById = new Map(
             eligible.map((concept) => [concept.id, concept]),
         );
+        const acceptable = !this.mayWriteStrayChild(field, eligibleById);
         for (const [at, tier] of (field.tiers ?? []).entries()) {
             const tierPath = `${path}/tiers/${at}`;
             const members = eligible.filter(
@@ -3597,11 +3625,17 @@ class PlanBuilder {
                 // unexamined: composition produces one authored document, that
                 // document is what compiles, and the concepts the layer
                 // brought are checked there by the rule below.
-                this.report(
+                this.reportAcceptable(
                     PLAN_DIAGNOSTICS.UNBOUND_TIER_VIEW,
                     tierPath,
                     `This field has a setting for values in the tier ${JSON.stringify(tier?.tier)}, but it writes no value in that tier, so the setting does nothing. Keep it if a layer will add values in that tier. Otherwise, remove it.`,
-                    'warning',
+                    acceptable
+                        ? {
+                              format: context.formatId,
+                              category: field.category,
+                              tier: tier?.tier,
+                          }
+                        : undefined,
                 );
                 continue;
             }
@@ -3656,6 +3690,35 @@ class PlanBuilder {
                 );
             }
         }
+    }
+
+    /**
+     * Whether the field writes a value below another of its values in a tier it
+     * has no setting for, or may write one this document does not show.
+     *
+     * Such a value is joined to its parent as a separate value rather than as
+     * part of it. When a setting of the same field also has no values, the
+     * likely cause is a misnamed tier, and the unused setting is the only sign
+     * that the marking is written wrongly. So that warning cannot be accepted.
+     *
+     * Values are out of sight in a layer read without its base and in a concept
+     * import that gives its concepts parents. A parent the document does not
+     * declare may be one the field writes.
+     */
+    mayWriteStrayChild(field, eligibleById) {
+        if (this.isLayer) return true;
+        const imports = this.scheme?.data?.concept_imports ?? [];
+        if (imports.some((one) => one?.mapping?.concept?.parents !== undefined))
+            return true;
+        const settled = new Set((field.tiers ?? []).map((tier) => tier?.tier));
+        return [...eligibleById.values()].some(
+            (concept) =>
+                !settled.has(concept.tier) &&
+                (concept.parents ?? []).some(
+                    (id) =>
+                        eligibleById.has(id) || !this.index.concepts.has(id),
+                ),
+        );
     }
 
     /**
@@ -3745,8 +3808,9 @@ class PlanBuilder {
         return { literals, freeText };
     }
 
-    reportCollision(literals, freeText, path) {
-        this.report(
+    /** @param {PlanPlace} [place] Where the scheme can accept this collision. */
+    reportCollision(literals, freeText, path, place) {
+        this.reportAcceptable(
             PLAN_DIAGNOSTICS.RESERVED_LITERAL_COLLISION,
             path,
             `This field accepts free text for ${freeText
@@ -3758,6 +3822,7 @@ class PlanBuilder {
                 .join(
                     ', ',
                 )}. Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is.`,
+            place,
         );
     }
 
@@ -3798,10 +3863,13 @@ class PlanBuilder {
         );
     }
 
-    checkBindingCollision(eligible, view, path) {
+    checkBindingCollision(field, eligible, view, context, path) {
         const { literals, freeText } = this.collisionParts(eligible, view);
         if (literals.length === 0 || freeText.length === 0) return;
-        this.reportCollision(literals, freeText, path);
+        this.reportCollision(literals, freeText, path, {
+            format: context.formatId,
+            category: field.category,
+        });
     }
 
     checkReservedLiteralCollision(field, view, path) {

@@ -77,8 +77,9 @@ Their maintained sources and generation commands are recorded in
 
 The validator checks structure against the published schema and adds authored
 format and rule-reference checks. A successful result does not prove that a
-scheme's rules produce the intended marking. Validation returns `errors` and
-`warnings`; `ok` reflects the errors. The licensed runtime owns semantic
+scheme's rules produce the intended marking. Validation returns `errors`,
+`warnings` and `accepted`, the warnings a scheme lists in `accepted_warnings`;
+`ok` reflects the errors. The licensed runtime owns semantic
 execution.
 
 The conformance server replays a finite corpus or a named integration scenario.

@@ -107,7 +107,8 @@ export type LayerRemovalDoc = Documented & (
  * every other element by its `id`. Removing a concept import takes the
  * concepts it produced with it. A header value that is not a collection (a
  * name, a parse or render setting, a `ui` setting) is not an element: a layer
- * overrides it by stating it.
+ * overrides it by stating it. `accepted_warnings` is not an element either: a
+ * layer's entries are added to those below it, and none can be taken away.
  *
  * A layer replaces a surface's entire default, whether it names one view
  * or a view per role. Each listed view replaces all fields of the matching
@@ -2830,6 +2831,68 @@ export interface SchemeProvenanceDoc extends Documented {
     duration?: SchemeProvenanceDurationDoc;
 }
 
+/** Accepts a field's setting for a tier in which the field writes no value. */
+interface AcceptedTierWarningDoc extends Documented {
+    /** The warning this entry accepts, by the id the check reports. */
+    warning: 'plan/unbound-tier-view';
+    /** The category whose field the warning is about, by id. */
+    category: string;
+    /** The tier the field's setting names. */
+    tier: string;
+    /** The format the warning is about, by id. Omit to cover every format. */
+    format?: string;
+    /**
+     * Why the warning is expected, in a sentence for the next author.
+     *
+     * @pattern \S
+     */
+    reason: string;
+}
+
+/** Accepts a category that takes free text beside fixed wording. */
+interface AcceptedWordingWarningDoc extends Documented {
+    /** The warning this entry accepts, by the id the check reports. */
+    warning: 'plan/reserved-literal-collision';
+    /** The category whose field the warning is about, by id. */
+    category: string;
+    /** The format the warning is about, by id. Omit to cover every format. */
+    format?: string;
+    /**
+     * Why the warning is expected, in a sentence for the next author.
+     *
+     * @pattern \S
+     */
+    reason: string;
+}
+
+/**
+ * One warning the author has looked at and expects, with the reason.
+ *
+ * ```yaml
+ * accepted_warnings:
+ *   - warning: plan/unbound-tier-view
+ *     category: site
+ *     tier: station
+ *     reason: Each region adds its own stations in a layer.
+ * ```
+ *
+ * Read aloud: this scheme accepts the warning that no site is written in the
+ * tier station, because each region adds its own stations in a layer.
+ *
+ * Checking the scheme reports a warning an entry covers as accepted, with its
+ * reason, instead of among the warnings. An entry covers a warning about the
+ * same category, the same tier and, when it names one, the same format. An
+ * entry that covers nothing has no effect.
+ *
+ * Only these two warnings can be accepted. An error never can. The tier
+ * warning stays while the same field writes a value below another of its
+ * values in a tier the field has no setting for, because the tier may be
+ * misnamed and the value written wrongly.
+ */
+export type AcceptedWarningDoc =
+    | AcceptedTierWarningDoc
+    | AcceptedWordingWarningDoc;
+
 /** The body inside the top-level `scheme:` envelope. */
 export interface SchemeBlock extends Documented {
     /** Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection'). */
@@ -2933,6 +2996,15 @@ export interface SchemeBlock extends Documented {
     provenance?: SchemeProvenanceDoc;
     /** View filters. */
     filters?: FilterDoc[];
+    /**
+     * Warnings about this scheme that its author expects, each with the reason.
+     * It changes what checking the scheme reports and nothing else: no marking
+     * is read, judged or written differently. A layer adds its entries to those
+     * below it, and the last entry that covers a warning gives the reason.
+     *
+     * @minItems 1
+     */
+    accepted_warnings?: AcceptedWarningDoc[];
     /**
      * UI metadata: the engine knows `label_presets`; other keys are opaque.
      * `vocabulary` is a top-level SchemeBlock field, not a `ui` sub-key, so it
