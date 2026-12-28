@@ -2798,7 +2798,7 @@
             "description": "The body inside the top-level `scheme:` envelope.",
             "properties": {
                 "accepted_warnings": {
-                    "description": "Warnings about this scheme that its author expects, each with the reason. It changes what checking the scheme reports and nothing else: no marking is read, judged or written differently. A layer adds its entries to those below it, and the last entry that covers a warning gives the reason.",
+                    "description": "Warnings about this scheme that its author expects, each with the reason. It changes what checking the scheme reports and nothing else: no marking is read, judged or written differently. A layer adds its entries to those below it, and the last entry that covers a warning gives the reason. An entry stops covering an unused tier once a later layer adds a value with a `tier` or `parents` to that category; that layer lists its own entry for a tier that is still empty.",
                     "items": { "$ref": "#/definitions/AcceptedWarningDoc" },
                     "minItems": 1,
                     "type": "array"

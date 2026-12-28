@@ -60,6 +60,9 @@ because each region adds its own stations in a layer. The warning moves from
   the value written wrongly. It also stays when this package cannot see every
   value: in a layer, which it reads without its base, and in a scheme whose
   concept import gives its concepts parents. A runtime reads the whole stack.
+- In a stack, a base's entry stops covering an unused tier once a later layer adds
+  a value with a `tier` or `parents` to that category. The layer lists its own
+  entry for a tier that is still empty.
 
 It does not check behavior. Whether your rules fire the way you meant, whether
 a layer composes the way you intended, whether an access policy denies what you
