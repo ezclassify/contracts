@@ -1034,7 +1034,8 @@ export interface RollupIntersectDoc extends Documented {
  * - `add`, `move`, `remove` and a fallback change values but decide nothing.
  *
  * What a step decided stands: no later rollup adds to it. A category no step
- * that ran decides, the first one included, keeps every value its parts hold.
+ * that ran decides, the first one included, rolls up by its own `rollup`. For
+ * `pipeline` that keeps every value its parts hold.
  *
  * The loader refuses a pipeline in which two actions could decide one category
  * differently, in one step or in two steps of a pipeline whose `mode` is `all`.
