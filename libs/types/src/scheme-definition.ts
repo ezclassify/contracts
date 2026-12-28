@@ -792,9 +792,26 @@ export interface ConceptDoc extends Documented {
     /**
      * For group concepts: the member concept IDs. A group is expanded to its
      * members only to compare it. A marking is written with the codes its
-     * author wrote, so a member stated beside its group is written too.
+     * author wrote, so a member stated beside its group is written too, unless
+     * the group sets `consumes_members_in_rollup`.
      */
     members?: string[];
+    /**
+     * Whether this group consumes its members in a rollup. When the finished
+     * rollup holds the group, a member that some part wrote is not written
+     * beside it, and the explanation names it in `leftOut`. The member stays
+     * among the assertions as one the group leads to, so conditions and
+     * comparisons read it as before. A single marking is never rewritten.
+     *
+     * A member of a member is consumed too. A value that a rule or a rollup
+     * step of the scheme puts in the result itself stays beside the group.
+     *
+     * Default false: a rollup writes the member beside the group. It applies in
+     * the categories an `expand_group` rule names. Elsewhere the group is
+     * compared as itself and does not stand for its members. The loader refuses
+     * it on a concept with no members, and on one in no such category.
+     */
+    consumes_members_in_rollup?: boolean;
     /** Scope IDs this concept is visible in. */
     scopes?: string[];
     /** Whether this concept is deprecated. */
@@ -986,7 +1003,8 @@ export interface CategoryDoc extends Documented {
  * Groups are expanded to their members only to compare the markings. The
  * result keeps each code that some marking states and every marking fully
  * covers; a group is covered when all of its members are. It then adds each
- * common member that no kept code covers.
+ * common member that no kept code covers. A kept group that sets
+ * `consumes_members_in_rollup` is then written without its members.
  *
  * A marking that writes nothing in these categories takes no part: it does not
  * empty the result. To let such a marking decide, test for it in the step's

@@ -686,7 +686,8 @@ export interface ConceptView {
     /**
      * For group concepts: the member concept IDs. A group is expanded to its
      * members only to compare it. A marking is written with the codes its
-     * author wrote, so a member stated beside its group is written too.
+     * author wrote, so a member stated beside its group is written too. A group
+     * may consume its members in a rollup, which then writes only the group.
      */
     members?: string[];
     /** Scope IDs this concept is visible in. */

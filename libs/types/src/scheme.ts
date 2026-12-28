@@ -1197,9 +1197,16 @@ export interface Concept {
     /**
      * For group concepts: the member concept IDs. A group is expanded to its
      * members only to compare it. A marking is written with the codes its
-     * author wrote, so a member stated beside its group is written too.
+     * author wrote, so a member stated beside its group is written too, unless
+     * the group sets `consumesMembersInRollup`.
      */
     members?: string[];
+    /**
+     * Whether this group consumes its members in a rollup: a member some part
+     * wrote is not written beside the group the rollup holds. Authored as
+     * `consumes_members_in_rollup`.
+     */
+    consumesMembersInRollup?: boolean;
     /**
      * Scope IDs this concept is visible in. Empty or undefined means visible in
      * all scopes.
@@ -3103,8 +3110,9 @@ export interface AggregateExplanation {
      * Ids of concepts some part holds that a rollup step left out of the
      * result: in a category the step decided, in a `list` that went with the
      * concept heading it, or in any category when the step removes the
-     * concept. `reason` names the same concepts in words. Absent when nothing
-     * was left out.
+     * concept. Also the members a group consumes, which stay in `assertions`
+     * and are not written. `reason` names the same concepts in words. Absent
+     * when nothing was left out.
      */
     leftOut?: string[];
 }

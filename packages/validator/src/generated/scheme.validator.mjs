@@ -2134,7 +2134,7 @@ function validate28(data, { instancePath = "", parentData, parentDataProperty, r
   validate28.errors = vErrors;
   return errors === 0;
 }
-var schema36 = { "additionalProperties": false, "description": "A concept: the core unit of a scheme.", "properties": { "aliases": { "description": "Alternative strings that parse to this concept (case-insensitive).", "items": { "type": "string" }, "type": "array" }, "applicability": { "$ref": "#/definitions/ConceptApplicabilityDoc", "description": "Applicability metadata." }, "categories": { "description": "Category IDs this concept belongs to.", "items": { "type": "string" }, "type": "array" }, "citation": { "description": "Where in the governing document this concept was read from. Free text, e.g. `Example Policy Guide, Retention, retrieved 2026-07-25` or `Example Guide, rule 2.1`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `definition` (what the concept means) and `guidance` (what the controlling authority says about handling it).", "type": "string" }, "color": { "$ref": "#/definitions/ConceptColor", "description": "Portable scheme-default display color pair (`{ background, text }`, both CSS hex). In category mode it is allowed only on concepts in the category named by `render.color_from`. Hosts may override it." }, "definition": { "description": "Human-readable definition of this concept from its governing authority.", "type": "string" }, "deprecated": { "description": "Whether this concept is deprecated.", "type": "boolean" }, "deprecated_message": { "description": "Human-readable deprecation message.", "type": "string" }, "deprecated_replacement": { "description": "Concept ID that should be used instead of this deprecated concept.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Usage guidance for when and how to apply this concept.", "type": "string" }, "id": { "description": "Unique concept identifier within the scheme.", "type": "string" }, "input_aliases": { "description": "Aliases that mean this concept only in a stated position.", "items": { "$ref": "#/definitions/InputAliasDoc" }, "type": "array" }, "list": { "description": "The category that is this concept's list, or `none`. `list: recipients` on a concept says that the concept has a list, the recipients.\n\nThe concept and its list go together. When the category holds a value, the engine asserts the concept too. When something takes the concept out of a marking, whether a rule, a rollup step or an offered fix, its list goes with it. The list may be empty; a rule says when that is wrong.\n\nA layout only says where things are written, so it never decides this. Where a format writes a concept in the same group as the values of another category, the concept must say whether that category is its list. Write `list: none` when the two only sit together. A concept that declares a list may sit beside other categories as well. A concept that heads a phrase must name a category the phrase writes. A category is the list of one concept at most.\n\nNames a category declared in the same scheme or in its base, and not one the concept belongs to. Different from `stands_for_whole`, which is for a word a part writes in place of its whole's values.", "minLength": 1, "type": "string" }, "marking": { "description": "Part marking for the concept entry in the document's marking scheme. Reference displays use it for views and members without a more specific marking. Record requirements belong in scheme rules.", "type": "string" }, "members": { "description": "For group concepts: the member concept IDs. A group is expanded to its members only to compare it. A marking is written with the codes its author wrote, so a member stated beside its group is written too.", "items": { "type": "string" }, "type": "array" }, "members_marking": { "description": "Part marking for the group's membership, separate from its member ids.", "type": "string" }, "metadata": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E", "description": "Opaque host metadata carried with the concept. The engine neither reads nor interprets it; it travels so a host can hang its own record on a concept without a second file keyed by id." }, "name": { "description": "Human-readable display name.", "type": "string" }, "notices": { "description": "Regulatory or handling notices attached to this concept.", "items": { "$ref": "#/definitions/ConceptNoticeDoc" }, "type": "array" }, "parents": { "description": "Broader concept IDs forming a hierarchy chain.", "items": { "type": "string" }, "type": "array" }, "position": { "$ref": "#/definitions/PositionSpecDoc", "description": "Position spec: relative ordering within a category." }, "rank": { "$ref": "#/definitions/RankSpecDoc", "description": "Rank spec: severity ordering for max/min rollup." }, "scopes": { "description": "Scope IDs this concept is visible in.", "items": { "type": "string" }, "type": "array" }, "stands_for_whole": { "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `stand-in-requires-whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme. Only in a scheme with a part block.", "type": "string" }, "text_input": { "$ref": "#/definitions/TextInputDoc", "description": "Free-text input configuration." }, "tier": { "description": "Tier label. Marks this concept as a partial marking that must attach to a parent.", "type": "string" }, "views": { "anyOf": [{ "type": "string" }, { "additionalProperties": { "type": "string" }, "properties": { "default": { "description": "The representation used when no other view is asked for.", "type": "string" } }, "required": ["default"], "type": "object" }], "description": "Display representations keyed by view name; must include 'default'. A plain string expands to all view keys.\n\nA view value may carry one placeholder, `{value}`, which the renderer fills with the assertion's free-text value. Any other placeholder is invalid and causes a compile error. Alternate representations live in typed text-input encodings, which define parsing and rendering per declared view.\n\nA value that has to print in more than one shape per view says so in its own `text_input.encoding`, which states both directions. A `calendar-date` stores one canonical spelling and names a per-view spelling; a `composite` names its components." }, "views_marking": { "description": "Part marking for the view values, separate from their literal spellings.", "type": "string" } }, "required": ["id", "name", "views", "categories"], "type": "object" };
+var schema36 = { "additionalProperties": false, "description": "A concept: the core unit of a scheme.", "properties": { "aliases": { "description": "Alternative strings that parse to this concept (case-insensitive).", "items": { "type": "string" }, "type": "array" }, "applicability": { "$ref": "#/definitions/ConceptApplicabilityDoc", "description": "Applicability metadata." }, "categories": { "description": "Category IDs this concept belongs to.", "items": { "type": "string" }, "type": "array" }, "citation": { "description": "Where in the governing document this concept was read from. Free text, e.g. `Example Policy Guide, Retention, retrieved 2026-07-25` or `Example Guide, rule 2.1`.\n\nProvenance only: nothing parses it, matches on it, or renders it. Distinct from `definition` (what the concept means) and `guidance` (what the controlling authority says about handling it).", "type": "string" }, "color": { "$ref": "#/definitions/ConceptColor", "description": "Portable scheme-default display color pair (`{ background, text }`, both CSS hex). In category mode it is allowed only on concepts in the category named by `render.color_from`. Hosts may override it." }, "consumes_members_in_rollup": { "description": "Whether this group consumes its members in a rollup. When the finished rollup holds the group, a member that some part wrote is not written beside it, and the explanation names it in `leftOut`. The member stays among the assertions as one the group leads to, so conditions and comparisons read it as before. A single marking is never rewritten.\n\nA member of a member is consumed too. A value that a rule or a rollup step of the scheme puts in the result itself stays beside the group.\n\nDefault false: a rollup writes the member beside the group. It applies in the categories an `expand_group` rule names. Elsewhere the group is compared as itself and does not stand for its members. The loader refuses it on a concept with no members, and on one in no such category.", "type": "boolean" }, "definition": { "description": "Human-readable definition of this concept from its governing authority.", "type": "string" }, "deprecated": { "description": "Whether this concept is deprecated.", "type": "boolean" }, "deprecated_message": { "description": "Human-readable deprecation message.", "type": "string" }, "deprecated_replacement": { "description": "Concept ID that should be used instead of this deprecated concept.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "guidance": { "description": "Usage guidance for when and how to apply this concept.", "type": "string" }, "id": { "description": "Unique concept identifier within the scheme.", "type": "string" }, "input_aliases": { "description": "Aliases that mean this concept only in a stated position.", "items": { "$ref": "#/definitions/InputAliasDoc" }, "type": "array" }, "list": { "description": "The category that is this concept's list, or `none`. `list: recipients` on a concept says that the concept has a list, the recipients.\n\nThe concept and its list go together. When the category holds a value, the engine asserts the concept too. When something takes the concept out of a marking, whether a rule, a rollup step or an offered fix, its list goes with it. The list may be empty; a rule says when that is wrong.\n\nA layout only says where things are written, so it never decides this. Where a format writes a concept in the same group as the values of another category, the concept must say whether that category is its list. Write `list: none` when the two only sit together. A concept that declares a list may sit beside other categories as well. A concept that heads a phrase must name a category the phrase writes. A category is the list of one concept at most.\n\nNames a category declared in the same scheme or in its base, and not one the concept belongs to. Different from `stands_for_whole`, which is for a word a part writes in place of its whole's values.", "minLength": 1, "type": "string" }, "marking": { "description": "Part marking for the concept entry in the document's marking scheme. Reference displays use it for views and members without a more specific marking. Record requirements belong in scheme rules.", "type": "string" }, "members": { "description": "For group concepts: the member concept IDs. A group is expanded to its members only to compare it. A marking is written with the codes its author wrote, so a member stated beside its group is written too, unless the group sets `consumes_members_in_rollup`.", "items": { "type": "string" }, "type": "array" }, "members_marking": { "description": "Part marking for the group's membership, separate from its member ids.", "type": "string" }, "metadata": { "$ref": "#/definitions/Record%3Cstring%2Cunknown%3E", "description": "Opaque host metadata carried with the concept. The engine neither reads nor interprets it; it travels so a host can hang its own record on a concept without a second file keyed by id." }, "name": { "description": "Human-readable display name.", "type": "string" }, "notices": { "description": "Regulatory or handling notices attached to this concept.", "items": { "$ref": "#/definitions/ConceptNoticeDoc" }, "type": "array" }, "parents": { "description": "Broader concept IDs forming a hierarchy chain.", "items": { "type": "string" }, "type": "array" }, "position": { "$ref": "#/definitions/PositionSpecDoc", "description": "Position spec: relative ordering within a category." }, "rank": { "$ref": "#/definitions/RankSpecDoc", "description": "Rank spec: severity ordering for max/min rollup." }, "scopes": { "description": "Scope IDs this concept is visible in.", "items": { "type": "string" }, "type": "array" }, "stands_for_whole": { "description": "A category whose values this concept stands for: the values the whole holds in it.\n\nSome schemes let a part leave out a list because it is the same as its whole's, and write a word in its place. The concept is that word. When a part holding it is read against a whole, the part takes the whole's values in the named category, so its rules judge the list the word stands for. The concept stays in the part, and a format that sets `omit_whole_values` writes the part back the way it was read.\n\nA part that writes values of its own in the category takes nothing and is judged by its own facts. A part that leaves the category to the word needs a verified whole, one that reads and is valid. Without one (no whole given, a whole that does not read, or a whole that reads but is invalid) the part carries a `stand-in-requires-whole` error naming the word, whatever format it was read in. A verified whole that holds nothing in the category leaves the part to the scheme's own rules. Only a part is judged so: a whole may hold the same concept as a value of its own. In a rollup the word goes through its own category's rollup like any other concept.\n\nNames a category declared in the same scheme. Only in a scheme with a part block.", "type": "string" }, "text_input": { "$ref": "#/definitions/TextInputDoc", "description": "Free-text input configuration." }, "tier": { "description": "Tier label. Marks this concept as a partial marking that must attach to a parent.", "type": "string" }, "views": { "anyOf": [{ "type": "string" }, { "additionalProperties": { "type": "string" }, "properties": { "default": { "description": "The representation used when no other view is asked for.", "type": "string" } }, "required": ["default"], "type": "object" }], "description": "Display representations keyed by view name; must include 'default'. A plain string expands to all view keys.\n\nA view value may carry one placeholder, `{value}`, which the renderer fills with the assertion's free-text value. Any other placeholder is invalid and causes a compile error. Alternate representations live in typed text-input encodings, which define parsing and rendering per declared view.\n\nA value that has to print in more than one shape per view says so in its own `text_input.encoding`, which states both directions. A `calendar-date` stores one canonical spelling and names a per-view spelling; a `composite` names its components." }, "views_marking": { "description": "Part marking for the view values, separate from their literal spellings.", "type": "string" } }, "required": ["id", "name", "views", "categories"], "type": "object" };
 var schema39 = { "additionalProperties": false, "description": "An alias that only means this concept in a particular position.\n\nThe plain `aliases` list is unconditional. This one carries the condition the domain actually states, so a two-letter token that means one thing at the head of a marking and another after a category does not have to be guessed at by the engine. `position` is measured in the original recognized region, after any wrapper is stripped and before any reordering.", "properties": { "after_category": { "description": "The category this text must follow, when that is the domain's rule.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "position": { "description": "Where in the marking region the text must appear.", "enum": ["leading", "non-leading"], "type": "string" }, "text": { "description": "The text recognized as this concept.", "type": "string" } }, "required": ["text"], "type": "object" };
 var pattern1 = new RegExp("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", "u");
 var schema41 = { "additionalProperties": false, "description": "A regulatory or handling notice attached to a concept: the text the marking requires, plus how it is categorized, whether it is mandatory, and an optional condition. Where the text is placed in a document is the host's convention, not part of the scheme.", "properties": { "condition": { "description": "Concept ID: only show this notice when this concept is also present.", "type": "string" }, "documentation": { "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.", "type": "string" }, "required": { "description": "Whether this notice MUST be displayed (regulatory requirement).", "type": "boolean" }, "text": { "description": "The notice text to display.", "type": "string" }, "type": { "description": "Notice category.", "enum": ["warning", "admonition"], "type": "string" }, "views": { "$ref": "#/definitions/Record%3Cstring%2Cstring%3E", "description": "The value this notice is registered under in a view's own notice vocabulary, keyed by view name, e.g. `{ xml: 'N1' }`.\n\nOnly for a view that has such a vocabulary. A view with no entry here carries the notice unregistered, which is what a view says when its vocabulary does not enumerate this notice. The registration sits on the notice rather than on a format because it is a property of the notice: a concept carrying two notices registers each one separately, and a format that writes the notice is not the thing that names it." } }, "required": ["type", "required", "text"], "type": "object" };
@@ -3245,9 +3245,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.definition !== void 0) {
-      if (typeof data.definition !== "string") {
-        const err25 = { instancePath: instancePath + "/definition", schemaPath: "#/properties/definition/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.consumes_members_in_rollup !== void 0) {
+      if (typeof data.consumes_members_in_rollup !== "boolean") {
+        const err25 = { instancePath: instancePath + "/consumes_members_in_rollup", schemaPath: "#/properties/consumes_members_in_rollup/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
         if (vErrors === null) {
           vErrors = [err25];
         } else {
@@ -3256,9 +3256,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.deprecated !== void 0) {
-      if (typeof data.deprecated !== "boolean") {
-        const err26 = { instancePath: instancePath + "/deprecated", schemaPath: "#/properties/deprecated/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
+    if (data.definition !== void 0) {
+      if (typeof data.definition !== "string") {
+        const err26 = { instancePath: instancePath + "/definition", schemaPath: "#/properties/definition/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err26];
         } else {
@@ -3267,9 +3267,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.deprecated_message !== void 0) {
-      if (typeof data.deprecated_message !== "string") {
-        const err27 = { instancePath: instancePath + "/deprecated_message", schemaPath: "#/properties/deprecated_message/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.deprecated !== void 0) {
+      if (typeof data.deprecated !== "boolean") {
+        const err27 = { instancePath: instancePath + "/deprecated", schemaPath: "#/properties/deprecated/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" };
         if (vErrors === null) {
           vErrors = [err27];
         } else {
@@ -3278,9 +3278,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.deprecated_replacement !== void 0) {
-      if (typeof data.deprecated_replacement !== "string") {
-        const err28 = { instancePath: instancePath + "/deprecated_replacement", schemaPath: "#/properties/deprecated_replacement/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.deprecated_message !== void 0) {
+      if (typeof data.deprecated_message !== "string") {
+        const err28 = { instancePath: instancePath + "/deprecated_message", schemaPath: "#/properties/deprecated_message/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err28];
         } else {
@@ -3289,9 +3289,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.documentation !== void 0) {
-      if (typeof data.documentation !== "string") {
-        const err29 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.deprecated_replacement !== void 0) {
+      if (typeof data.deprecated_replacement !== "string") {
+        const err29 = { instancePath: instancePath + "/deprecated_replacement", schemaPath: "#/properties/deprecated_replacement/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err29];
         } else {
@@ -3300,9 +3300,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.guidance !== void 0) {
-      if (typeof data.guidance !== "string") {
-        const err30 = { instancePath: instancePath + "/guidance", schemaPath: "#/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.documentation !== void 0) {
+      if (typeof data.documentation !== "string") {
+        const err30 = { instancePath: instancePath + "/documentation", schemaPath: "#/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err30];
         } else {
@@ -3311,9 +3311,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.id !== void 0) {
-      if (typeof data.id !== "string") {
-        const err31 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.guidance !== void 0) {
+      if (typeof data.guidance !== "string") {
+        const err31 = { instancePath: instancePath + "/guidance", schemaPath: "#/properties/guidance/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err31];
         } else {
@@ -3322,36 +3322,36 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.id !== void 0) {
+      if (typeof data.id !== "string") {
+        const err32 = { instancePath: instancePath + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err32];
+        } else {
+          vErrors.push(err32);
+        }
+        errors++;
+      }
+    }
     if (data.input_aliases !== void 0) {
-      let data21 = data.input_aliases;
-      if (Array.isArray(data21)) {
-        const len3 = data21.length;
+      let data22 = data.input_aliases;
+      if (Array.isArray(data22)) {
+        const len3 = data22.length;
         for (let i3 = 0; i3 < len3; i3++) {
-          let data22 = data21[i3];
-          if (data22 && typeof data22 == "object" && !Array.isArray(data22)) {
-            if (data22.text === void 0) {
-              const err32 = { instancePath: instancePath + "/input_aliases/" + i3, schemaPath: "#/definitions/InputAliasDoc/required", keyword: "required", params: { missingProperty: "text" }, message: "must have required property 'text'" };
+          let data23 = data22[i3];
+          if (data23 && typeof data23 == "object" && !Array.isArray(data23)) {
+            if (data23.text === void 0) {
+              const err33 = { instancePath: instancePath + "/input_aliases/" + i3, schemaPath: "#/definitions/InputAliasDoc/required", keyword: "required", params: { missingProperty: "text" }, message: "must have required property 'text'" };
               if (vErrors === null) {
-                vErrors = [err32];
+                vErrors = [err33];
               } else {
-                vErrors.push(err32);
+                vErrors.push(err33);
               }
               errors++;
             }
-            for (const key3 in data22) {
+            for (const key3 in data23) {
               if (!(key3 === "after_category" || key3 === "documentation" || key3 === "position" || key3 === "text")) {
-                const err33 = { instancePath: instancePath + "/input_aliases/" + i3, schemaPath: "#/definitions/InputAliasDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
-                if (vErrors === null) {
-                  vErrors = [err33];
-                } else {
-                  vErrors.push(err33);
-                }
-                errors++;
-              }
-            }
-            if (data22.after_category !== void 0) {
-              if (typeof data22.after_category !== "string") {
-                const err34 = { instancePath: instancePath + "/input_aliases/" + i3 + "/after_category", schemaPath: "#/definitions/InputAliasDoc/properties/after_category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                const err34 = { instancePath: instancePath + "/input_aliases/" + i3, schemaPath: "#/definitions/InputAliasDoc/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key3 }, message: "must NOT have additional properties" };
                 if (vErrors === null) {
                   vErrors = [err34];
                 } else {
@@ -3360,9 +3360,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data22.documentation !== void 0) {
-              if (typeof data22.documentation !== "string") {
-                const err35 = { instancePath: instancePath + "/input_aliases/" + i3 + "/documentation", schemaPath: "#/definitions/InputAliasDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data23.after_category !== void 0) {
+              if (typeof data23.after_category !== "string") {
+                const err35 = { instancePath: instancePath + "/input_aliases/" + i3 + "/after_category", schemaPath: "#/definitions/InputAliasDoc/properties/after_category/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err35];
                 } else {
@@ -3371,10 +3371,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
-            if (data22.position !== void 0) {
-              let data25 = data22.position;
-              if (typeof data25 !== "string") {
-                const err36 = { instancePath: instancePath + "/input_aliases/" + i3 + "/position", schemaPath: "#/definitions/InputAliasDoc/properties/position/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+            if (data23.documentation !== void 0) {
+              if (typeof data23.documentation !== "string") {
+                const err36 = { instancePath: instancePath + "/input_aliases/" + i3 + "/documentation", schemaPath: "#/definitions/InputAliasDoc/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err36];
                 } else {
@@ -3382,8 +3381,11 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                 }
                 errors++;
               }
-              if (!(data25 === "leading" || data25 === "non-leading")) {
-                const err37 = { instancePath: instancePath + "/input_aliases/" + i3 + "/position", schemaPath: "#/definitions/InputAliasDoc/properties/position/enum", keyword: "enum", params: { allowedValues: schema39.properties.position.enum }, message: "must be equal to one of the allowed values" };
+            }
+            if (data23.position !== void 0) {
+              let data26 = data23.position;
+              if (typeof data26 !== "string") {
+                const err37 = { instancePath: instancePath + "/input_aliases/" + i3 + "/position", schemaPath: "#/definitions/InputAliasDoc/properties/position/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
                   vErrors = [err37];
                 } else {
@@ -3391,10 +3393,8 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                 }
                 errors++;
               }
-            }
-            if (data22.text !== void 0) {
-              if (typeof data22.text !== "string") {
-                const err38 = { instancePath: instancePath + "/input_aliases/" + i3 + "/text", schemaPath: "#/definitions/InputAliasDoc/properties/text/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (!(data26 === "leading" || data26 === "non-leading")) {
+                const err38 = { instancePath: instancePath + "/input_aliases/" + i3 + "/position", schemaPath: "#/definitions/InputAliasDoc/properties/position/enum", keyword: "enum", params: { allowedValues: schema39.properties.position.enum }, message: "must be equal to one of the allowed values" };
                 if (vErrors === null) {
                   vErrors = [err38];
                 } else {
@@ -3403,51 +3403,51 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                 errors++;
               }
             }
+            if (data23.text !== void 0) {
+              if (typeof data23.text !== "string") {
+                const err39 = { instancePath: instancePath + "/input_aliases/" + i3 + "/text", schemaPath: "#/definitions/InputAliasDoc/properties/text/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                if (vErrors === null) {
+                  vErrors = [err39];
+                } else {
+                  vErrors.push(err39);
+                }
+                errors++;
+              }
+            }
           } else {
-            const err39 = { instancePath: instancePath + "/input_aliases/" + i3, schemaPath: "#/definitions/InputAliasDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+            const err40 = { instancePath: instancePath + "/input_aliases/" + i3, schemaPath: "#/definitions/InputAliasDoc/type", keyword: "type", params: { type: "object" }, message: "must be object" };
             if (vErrors === null) {
-              vErrors = [err39];
+              vErrors = [err40];
             } else {
-              vErrors.push(err39);
+              vErrors.push(err40);
             }
             errors++;
           }
         }
       } else {
-        const err40 = { instancePath: instancePath + "/input_aliases", schemaPath: "#/properties/input_aliases/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err41 = { instancePath: instancePath + "/input_aliases", schemaPath: "#/properties/input_aliases/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err40];
+          vErrors = [err41];
         } else {
-          vErrors.push(err40);
+          vErrors.push(err41);
         }
         errors++;
       }
     }
     if (data.list !== void 0) {
-      let data27 = data.list;
-      if (typeof data27 === "string") {
-        if (func5(data27) < 1) {
-          const err41 = { instancePath: instancePath + "/list", schemaPath: "#/properties/list/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
+      let data28 = data.list;
+      if (typeof data28 === "string") {
+        if (func5(data28) < 1) {
+          const err42 = { instancePath: instancePath + "/list", schemaPath: "#/properties/list/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" };
           if (vErrors === null) {
-            vErrors = [err41];
+            vErrors = [err42];
           } else {
-            vErrors.push(err41);
+            vErrors.push(err42);
           }
           errors++;
         }
       } else {
-        const err42 = { instancePath: instancePath + "/list", schemaPath: "#/properties/list/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err42];
-        } else {
-          vErrors.push(err42);
-        }
-        errors++;
-      }
-    }
-    if (data.marking !== void 0) {
-      if (typeof data.marking !== "string") {
-        const err43 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err43 = { instancePath: instancePath + "/list", schemaPath: "#/properties/list/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err43];
         } else {
@@ -3456,34 +3456,34 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.marking !== void 0) {
+      if (typeof data.marking !== "string") {
+        const err44 = { instancePath: instancePath + "/marking", schemaPath: "#/properties/marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err44];
+        } else {
+          vErrors.push(err44);
+        }
+        errors++;
+      }
+    }
     if (data.members !== void 0) {
-      let data29 = data.members;
-      if (Array.isArray(data29)) {
-        const len4 = data29.length;
+      let data30 = data.members;
+      if (Array.isArray(data30)) {
+        const len4 = data30.length;
         for (let i4 = 0; i4 < len4; i4++) {
-          if (typeof data29[i4] !== "string") {
-            const err44 = { instancePath: instancePath + "/members/" + i4, schemaPath: "#/properties/members/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (typeof data30[i4] !== "string") {
+            const err45 = { instancePath: instancePath + "/members/" + i4, schemaPath: "#/properties/members/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err44];
+              vErrors = [err45];
             } else {
-              vErrors.push(err44);
+              vErrors.push(err45);
             }
             errors++;
           }
         }
       } else {
-        const err45 = { instancePath: instancePath + "/members", schemaPath: "#/properties/members/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err45];
-        } else {
-          vErrors.push(err45);
-        }
-        errors++;
-      }
-    }
-    if (data.members_marking !== void 0) {
-      if (typeof data.members_marking !== "string") {
-        const err46 = { instancePath: instancePath + "/members_marking", schemaPath: "#/properties/members_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err46 = { instancePath: instancePath + "/members", schemaPath: "#/properties/members/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err46];
         } else {
@@ -3492,11 +3492,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.metadata !== void 0) {
-      let data32 = data.metadata;
-      if (data32 && typeof data32 == "object" && !Array.isArray(data32)) {
-      } else {
-        const err47 = { instancePath: instancePath + "/metadata", schemaPath: "#/definitions/Record%3Cstring%2Cunknown%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (data.members_marking !== void 0) {
+      if (typeof data.members_marking !== "string") {
+        const err47 = { instancePath: instancePath + "/members_marking", schemaPath: "#/properties/members_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err47];
         } else {
@@ -3505,9 +3503,11 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.name !== void 0) {
-      if (typeof data.name !== "string") {
-        const err48 = { instancePath: instancePath + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+    if (data.metadata !== void 0) {
+      let data33 = data.metadata;
+      if (data33 && typeof data33 == "object" && !Array.isArray(data33)) {
+      } else {
+        const err48 = { instancePath: instancePath + "/metadata", schemaPath: "#/definitions/Record%3Cstring%2Cunknown%3E/type", keyword: "type", params: { type: "object" }, message: "must be object" };
         if (vErrors === null) {
           vErrors = [err48];
         } else {
@@ -3516,18 +3516,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
-    if (data.notices !== void 0) {
-      let data34 = data.notices;
-      if (Array.isArray(data34)) {
-        const len5 = data34.length;
-        for (let i5 = 0; i5 < len5; i5++) {
-          if (!validate33(data34[i5], { instancePath: instancePath + "/notices/" + i5, parentData: data34, parentDataProperty: i5, rootData })) {
-            vErrors = vErrors === null ? validate33.errors : vErrors.concat(validate33.errors);
-            errors = vErrors.length;
-          }
-        }
-      } else {
-        const err49 = { instancePath: instancePath + "/notices", schemaPath: "#/properties/notices/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+    if (data.name !== void 0) {
+      if (typeof data.name !== "string") {
+        const err49 = { instancePath: instancePath + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err49];
         } else {
@@ -3536,38 +3527,43 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         errors++;
       }
     }
+    if (data.notices !== void 0) {
+      let data35 = data.notices;
+      if (Array.isArray(data35)) {
+        const len5 = data35.length;
+        for (let i5 = 0; i5 < len5; i5++) {
+          if (!validate33(data35[i5], { instancePath: instancePath + "/notices/" + i5, parentData: data35, parentDataProperty: i5, rootData })) {
+            vErrors = vErrors === null ? validate33.errors : vErrors.concat(validate33.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err50 = { instancePath: instancePath + "/notices", schemaPath: "#/properties/notices/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        if (vErrors === null) {
+          vErrors = [err50];
+        } else {
+          vErrors.push(err50);
+        }
+        errors++;
+      }
+    }
     if (data.parents !== void 0) {
-      let data36 = data.parents;
-      if (Array.isArray(data36)) {
-        const len6 = data36.length;
+      let data37 = data.parents;
+      if (Array.isArray(data37)) {
+        const len6 = data37.length;
         for (let i6 = 0; i6 < len6; i6++) {
-          if (typeof data36[i6] !== "string") {
-            const err50 = { instancePath: instancePath + "/parents/" + i6, schemaPath: "#/properties/parents/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (typeof data37[i6] !== "string") {
+            const err51 = { instancePath: instancePath + "/parents/" + i6, schemaPath: "#/properties/parents/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err50];
+              vErrors = [err51];
             } else {
-              vErrors.push(err50);
+              vErrors.push(err51);
             }
             errors++;
           }
         }
       } else {
-        const err51 = { instancePath: instancePath + "/parents", schemaPath: "#/properties/parents/type", keyword: "type", params: { type: "array" }, message: "must be array" };
-        if (vErrors === null) {
-          vErrors = [err51];
-        } else {
-          vErrors.push(err51);
-        }
-        errors++;
-      }
-    }
-    if (data.position !== void 0) {
-      let data38 = data.position;
-      const _errs87 = errors;
-      let valid23 = false;
-      const _errs88 = errors;
-      if (typeof data38 !== "string") {
-        const err52 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err52 = { instancePath: instancePath + "/parents", schemaPath: "#/properties/parents/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
           vErrors = [err52];
         } else {
@@ -3575,8 +3571,14 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      if ("first" !== data38) {
-        const err53 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "first" }, message: "must be equal to constant" };
+    }
+    if (data.position !== void 0) {
+      let data39 = data.position;
+      const _errs89 = errors;
+      let valid23 = false;
+      const _errs90 = errors;
+      if (typeof data39 !== "string") {
+        const err53 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err53];
         } else {
@@ -3584,21 +3586,21 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      var _valid0 = _errs88 === errors;
+      if ("first" !== data39) {
+        const err54 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "first" }, message: "must be equal to constant" };
+        if (vErrors === null) {
+          vErrors = [err54];
+        } else {
+          vErrors.push(err54);
+        }
+        errors++;
+      }
+      var _valid0 = _errs90 === errors;
       valid23 = valid23 || _valid0;
       if (!valid23) {
-        const _errs90 = errors;
-        if (typeof data38 !== "string") {
-          const err54 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-          if (vErrors === null) {
-            vErrors = [err54];
-          } else {
-            vErrors.push(err54);
-          }
-          errors++;
-        }
-        if ("last" !== data38) {
-          const err55 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "last" }, message: "must be equal to constant" };
+        const _errs92 = errors;
+        if (typeof data39 !== "string") {
+          const err55 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
           if (vErrors === null) {
             vErrors = [err55];
           } else {
@@ -3606,47 +3608,45 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
-        var _valid0 = _errs90 === errors;
+        if ("last" !== data39) {
+          const err56 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "last" }, message: "must be equal to constant" };
+          if (vErrors === null) {
+            vErrors = [err56];
+          } else {
+            vErrors.push(err56);
+          }
+          errors++;
+        }
+        var _valid0 = _errs92 === errors;
         valid23 = valid23 || _valid0;
         if (!valid23) {
-          const _errs92 = errors;
-          if (!(typeof data38 == "number")) {
-            const err56 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
+          const _errs94 = errors;
+          if (!(typeof data39 == "number")) {
+            const err57 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
             if (vErrors === null) {
-              vErrors = [err56];
+              vErrors = [err57];
             } else {
-              vErrors.push(err56);
+              vErrors.push(err57);
             }
             errors++;
           }
-          var _valid0 = _errs92 === errors;
+          var _valid0 = _errs94 === errors;
           valid23 = valid23 || _valid0;
           if (!valid23) {
-            const _errs94 = errors;
-            if (data38 && typeof data38 == "object" && !Array.isArray(data38)) {
-              if (data38.after === void 0) {
-                const err57 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "after" }, message: "must have required property 'after'" };
+            const _errs96 = errors;
+            if (data39 && typeof data39 == "object" && !Array.isArray(data39)) {
+              if (data39.after === void 0) {
+                const err58 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "after" }, message: "must have required property 'after'" };
                 if (vErrors === null) {
-                  vErrors = [err57];
+                  vErrors = [err58];
                 } else {
-                  vErrors.push(err57);
+                  vErrors.push(err58);
                 }
                 errors++;
               }
-              for (const key4 in data38) {
+              for (const key4 in data39) {
                 if (!(key4 === "after" || key4 === "documentation")) {
-                  const err58 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
-                  if (vErrors === null) {
-                    vErrors = [err58];
-                  } else {
-                    vErrors.push(err58);
-                  }
-                  errors++;
-                }
-              }
-              if (data38.after !== void 0) {
-                if (typeof data38.after !== "string") {
-                  const err59 = { instancePath: instancePath + "/position/after", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/after/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  const err59 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key4 }, message: "must NOT have additional properties" };
                   if (vErrors === null) {
                     vErrors = [err59];
                   } else {
@@ -3655,9 +3655,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                   errors++;
                 }
               }
-              if (data38.documentation !== void 0) {
-                if (typeof data38.documentation !== "string") {
-                  const err60 = { instancePath: instancePath + "/position/documentation", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (data39.after !== void 0) {
+                if (typeof data39.after !== "string") {
+                  const err60 = { instancePath: instancePath + "/position/after", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/after/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                   if (vErrors === null) {
                     vErrors = [err60];
                   } else {
@@ -3666,33 +3666,44 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                   errors++;
                 }
               }
+              if (data39.documentation !== void 0) {
+                if (typeof data39.documentation !== "string") {
+                  const err61 = { instancePath: instancePath + "/position/documentation", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err61];
+                  } else {
+                    vErrors.push(err61);
+                  }
+                  errors++;
+                }
+              }
             } else {
-              const err61 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              const err62 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
               if (vErrors === null) {
-                vErrors = [err61];
+                vErrors = [err62];
               } else {
-                vErrors.push(err61);
+                vErrors.push(err62);
               }
               errors++;
             }
-            var _valid0 = _errs94 === errors;
+            var _valid0 = _errs96 === errors;
             valid23 = valid23 || _valid0;
           }
         }
       }
       if (!valid23) {
-        const err62 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+        const err63 = { instancePath: instancePath + "/position", schemaPath: "#/definitions/PositionSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err62];
+          vErrors = [err63];
         } else {
-          vErrors.push(err62);
+          vErrors.push(err63);
         }
         errors++;
       } else {
-        errors = _errs87;
+        errors = _errs89;
         if (vErrors !== null) {
-          if (_errs87) {
-            vErrors.length = _errs87;
+          if (_errs89) {
+            vErrors.length = _errs89;
           } else {
             vErrors = null;
           }
@@ -3700,21 +3711,12 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.rank !== void 0) {
-      let data41 = data.rank;
-      const _errs103 = errors;
+      let data42 = data.rank;
+      const _errs105 = errors;
       let valid26 = false;
-      const _errs104 = errors;
-      if (typeof data41 !== "string") {
-        const err63 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err63];
-        } else {
-          vErrors.push(err63);
-        }
-        errors++;
-      }
-      if ("top" !== data41) {
-        const err64 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "top" }, message: "must be equal to constant" };
+      const _errs106 = errors;
+      if (typeof data42 !== "string") {
+        const err64 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err64];
         } else {
@@ -3722,21 +3724,21 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      var _valid1 = _errs104 === errors;
+      if ("top" !== data42) {
+        const err65 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/0/const", keyword: "const", params: { allowedValue: "top" }, message: "must be equal to constant" };
+        if (vErrors === null) {
+          vErrors = [err65];
+        } else {
+          vErrors.push(err65);
+        }
+        errors++;
+      }
+      var _valid1 = _errs106 === errors;
       valid26 = valid26 || _valid1;
       if (!valid26) {
-        const _errs106 = errors;
-        if (typeof data41 !== "string") {
-          const err65 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-          if (vErrors === null) {
-            vErrors = [err65];
-          } else {
-            vErrors.push(err65);
-          }
-          errors++;
-        }
-        if ("bottom" !== data41) {
-          const err66 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "bottom" }, message: "must be equal to constant" };
+        const _errs108 = errors;
+        if (typeof data42 !== "string") {
+          const err66 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/type", keyword: "type", params: { type: "string" }, message: "must be string" };
           if (vErrors === null) {
             vErrors = [err66];
           } else {
@@ -3744,47 +3746,45 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
           }
           errors++;
         }
-        var _valid1 = _errs106 === errors;
+        if ("bottom" !== data42) {
+          const err67 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/1/const", keyword: "const", params: { allowedValue: "bottom" }, message: "must be equal to constant" };
+          if (vErrors === null) {
+            vErrors = [err67];
+          } else {
+            vErrors.push(err67);
+          }
+          errors++;
+        }
+        var _valid1 = _errs108 === errors;
         valid26 = valid26 || _valid1;
         if (!valid26) {
-          const _errs108 = errors;
-          if (!(typeof data41 == "number")) {
-            const err67 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
+          const _errs110 = errors;
+          if (!(typeof data42 == "number")) {
+            const err68 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/2/type", keyword: "type", params: { type: "number" }, message: "must be number" };
             if (vErrors === null) {
-              vErrors = [err67];
+              vErrors = [err68];
             } else {
-              vErrors.push(err67);
+              vErrors.push(err68);
             }
             errors++;
           }
-          var _valid1 = _errs108 === errors;
+          var _valid1 = _errs110 === errors;
           valid26 = valid26 || _valid1;
           if (!valid26) {
-            const _errs110 = errors;
-            if (data41 && typeof data41 == "object" && !Array.isArray(data41)) {
-              if (data41.above === void 0) {
-                const err68 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "above" }, message: "must have required property 'above'" };
+            const _errs112 = errors;
+            if (data42 && typeof data42 == "object" && !Array.isArray(data42)) {
+              if (data42.above === void 0) {
+                const err69 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/required", keyword: "required", params: { missingProperty: "above" }, message: "must have required property 'above'" };
                 if (vErrors === null) {
-                  vErrors = [err68];
+                  vErrors = [err69];
                 } else {
-                  vErrors.push(err68);
+                  vErrors.push(err69);
                 }
                 errors++;
               }
-              for (const key5 in data41) {
+              for (const key5 in data42) {
                 if (!(key5 === "above" || key5 === "documentation")) {
-                  const err69 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key5 }, message: "must NOT have additional properties" };
-                  if (vErrors === null) {
-                    vErrors = [err69];
-                  } else {
-                    vErrors.push(err69);
-                  }
-                  errors++;
-                }
-              }
-              if (data41.above !== void 0) {
-                if (typeof data41.above !== "string") {
-                  const err70 = { instancePath: instancePath + "/rank/above", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/above/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  const err70 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key5 }, message: "must NOT have additional properties" };
                   if (vErrors === null) {
                     vErrors = [err70];
                   } else {
@@ -3793,9 +3793,9 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                   errors++;
                 }
               }
-              if (data41.documentation !== void 0) {
-                if (typeof data41.documentation !== "string") {
-                  const err71 = { instancePath: instancePath + "/rank/documentation", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (data42.above !== void 0) {
+                if (typeof data42.above !== "string") {
+                  const err71 = { instancePath: instancePath + "/rank/above", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/above/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                   if (vErrors === null) {
                     vErrors = [err71];
                   } else {
@@ -3804,33 +3804,44 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
                   errors++;
                 }
               }
+              if (data42.documentation !== void 0) {
+                if (typeof data42.documentation !== "string") {
+                  const err72 = { instancePath: instancePath + "/rank/documentation", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/properties/documentation/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                  if (vErrors === null) {
+                    vErrors = [err72];
+                  } else {
+                    vErrors.push(err72);
+                  }
+                  errors++;
+                }
+              }
             } else {
-              const err72 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+              const err73 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
               if (vErrors === null) {
-                vErrors = [err72];
+                vErrors = [err73];
               } else {
-                vErrors.push(err72);
+                vErrors.push(err73);
               }
               errors++;
             }
-            var _valid1 = _errs110 === errors;
+            var _valid1 = _errs112 === errors;
             valid26 = valid26 || _valid1;
           }
         }
       }
       if (!valid26) {
-        const err73 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+        const err74 = { instancePath: instancePath + "/rank", schemaPath: "#/definitions/RankSpecDoc/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err73];
+          vErrors = [err74];
         } else {
-          vErrors.push(err73);
+          vErrors.push(err74);
         }
         errors++;
       } else {
-        errors = _errs103;
+        errors = _errs105;
         if (vErrors !== null) {
-          if (_errs103) {
-            vErrors.length = _errs103;
+          if (_errs105) {
+            vErrors.length = _errs105;
           } else {
             vErrors = null;
           }
@@ -3838,37 +3849,37 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
       }
     }
     if (data.scopes !== void 0) {
-      let data44 = data.scopes;
-      if (Array.isArray(data44)) {
-        const len7 = data44.length;
+      let data45 = data.scopes;
+      if (Array.isArray(data45)) {
+        const len7 = data45.length;
         for (let i7 = 0; i7 < len7; i7++) {
-          if (typeof data44[i7] !== "string") {
-            const err74 = { instancePath: instancePath + "/scopes/" + i7, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (typeof data45[i7] !== "string") {
+            const err75 = { instancePath: instancePath + "/scopes/" + i7, schemaPath: "#/properties/scopes/items/type", keyword: "type", params: { type: "string" }, message: "must be string" };
             if (vErrors === null) {
-              vErrors = [err74];
+              vErrors = [err75];
             } else {
-              vErrors.push(err74);
+              vErrors.push(err75);
             }
             errors++;
           }
         }
       } else {
-        const err75 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
+        const err76 = { instancePath: instancePath + "/scopes", schemaPath: "#/properties/scopes/type", keyword: "type", params: { type: "array" }, message: "must be array" };
         if (vErrors === null) {
-          vErrors = [err75];
+          vErrors = [err76];
         } else {
-          vErrors.push(err75);
+          vErrors.push(err76);
         }
         errors++;
       }
     }
     if (data.stands_for_whole !== void 0) {
       if (typeof data.stands_for_whole !== "string") {
-        const err76 = { instancePath: instancePath + "/stands_for_whole", schemaPath: "#/properties/stands_for_whole/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err77 = { instancePath: instancePath + "/stands_for_whole", schemaPath: "#/properties/stands_for_whole/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err76];
+          vErrors = [err77];
         } else {
-          vErrors.push(err76);
+          vErrors.push(err77);
         }
         errors++;
       }
@@ -3881,22 +3892,7 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
     }
     if (data.tier !== void 0) {
       if (typeof data.tier !== "string") {
-        const err77 = { instancePath: instancePath + "/tier", schemaPath: "#/properties/tier/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-        if (vErrors === null) {
-          vErrors = [err77];
-        } else {
-          vErrors.push(err77);
-        }
-        errors++;
-      }
-    }
-    if (data.views !== void 0) {
-      let data49 = data.views;
-      const _errs127 = errors;
-      let valid30 = false;
-      const _errs128 = errors;
-      if (typeof data49 !== "string") {
-        const err78 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err78 = { instancePath: instancePath + "/tier", schemaPath: "#/properties/tier/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
           vErrors = [err78];
         } else {
@@ -3904,69 +3900,84 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
         }
         errors++;
       }
-      var _valid2 = _errs128 === errors;
+    }
+    if (data.views !== void 0) {
+      let data50 = data.views;
+      const _errs129 = errors;
+      let valid30 = false;
+      const _errs130 = errors;
+      if (typeof data50 !== "string") {
+        const err79 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/0/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err79];
+        } else {
+          vErrors.push(err79);
+        }
+        errors++;
+      }
+      var _valid2 = _errs130 === errors;
       valid30 = valid30 || _valid2;
       if (!valid30) {
-        const _errs130 = errors;
-        if (data49 && typeof data49 == "object" && !Array.isArray(data49)) {
-          if (data49.default === void 0) {
-            const err79 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/required", keyword: "required", params: { missingProperty: "default" }, message: "must have required property 'default'" };
+        const _errs132 = errors;
+        if (data50 && typeof data50 == "object" && !Array.isArray(data50)) {
+          if (data50.default === void 0) {
+            const err80 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/required", keyword: "required", params: { missingProperty: "default" }, message: "must have required property 'default'" };
             if (vErrors === null) {
-              vErrors = [err79];
+              vErrors = [err80];
             } else {
-              vErrors.push(err79);
+              vErrors.push(err80);
             }
             errors++;
           }
-          for (const key6 in data49) {
+          for (const key6 in data50) {
             if (!(key6 === "default")) {
-              if (typeof data49[key6] !== "string") {
-                const err80 = { instancePath: instancePath + "/views/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/properties/views/anyOf/1/additionalProperties/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+              if (typeof data50[key6] !== "string") {
+                const err81 = { instancePath: instancePath + "/views/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/properties/views/anyOf/1/additionalProperties/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                 if (vErrors === null) {
-                  vErrors = [err80];
+                  vErrors = [err81];
                 } else {
-                  vErrors.push(err80);
+                  vErrors.push(err81);
                 }
                 errors++;
               }
             }
           }
-          if (data49.default !== void 0) {
-            if (typeof data49.default !== "string") {
-              const err81 = { instancePath: instancePath + "/views/default", schemaPath: "#/properties/views/anyOf/1/properties/default/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+          if (data50.default !== void 0) {
+            if (typeof data50.default !== "string") {
+              const err82 = { instancePath: instancePath + "/views/default", schemaPath: "#/properties/views/anyOf/1/properties/default/type", keyword: "type", params: { type: "string" }, message: "must be string" };
               if (vErrors === null) {
-                vErrors = [err81];
+                vErrors = [err82];
               } else {
-                vErrors.push(err81);
+                vErrors.push(err82);
               }
               errors++;
             }
           }
         } else {
-          const err82 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+          const err83 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
           if (vErrors === null) {
-            vErrors = [err82];
+            vErrors = [err83];
           } else {
-            vErrors.push(err82);
+            vErrors.push(err83);
           }
           errors++;
         }
-        var _valid2 = _errs130 === errors;
+        var _valid2 = _errs132 === errors;
         valid30 = valid30 || _valid2;
       }
       if (!valid30) {
-        const err83 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
+        const err84 = { instancePath: instancePath + "/views", schemaPath: "#/properties/views/anyOf", keyword: "anyOf", params: {}, message: "must match a schema in anyOf" };
         if (vErrors === null) {
-          vErrors = [err83];
+          vErrors = [err84];
         } else {
-          vErrors.push(err83);
+          vErrors.push(err84);
         }
         errors++;
       } else {
-        errors = _errs127;
+        errors = _errs129;
         if (vErrors !== null) {
-          if (_errs127) {
-            vErrors.length = _errs127;
+          if (_errs129) {
+            vErrors.length = _errs129;
           } else {
             vErrors = null;
           }
@@ -3975,21 +3986,21 @@ function validate32(data, { instancePath = "", parentData, parentDataProperty, r
     }
     if (data.views_marking !== void 0) {
       if (typeof data.views_marking !== "string") {
-        const err84 = { instancePath: instancePath + "/views_marking", schemaPath: "#/properties/views_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        const err85 = { instancePath: instancePath + "/views_marking", schemaPath: "#/properties/views_marking/type", keyword: "type", params: { type: "string" }, message: "must be string" };
         if (vErrors === null) {
-          vErrors = [err84];
+          vErrors = [err85];
         } else {
-          vErrors.push(err84);
+          vErrors.push(err85);
         }
         errors++;
       }
     }
   } else {
-    const err85 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err86 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
-      vErrors = [err85];
+      vErrors = [err86];
     } else {
-      vErrors.push(err85);
+      vErrors.push(err86);
     }
     errors++;
   }

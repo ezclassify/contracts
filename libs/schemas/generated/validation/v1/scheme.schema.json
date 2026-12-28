@@ -657,6 +657,10 @@
                     "$ref": "#/definitions/ConceptColor",
                     "description": "Portable scheme-default display color pair (`{ background, text }`, both CSS hex). In category mode it is allowed only on concepts in the category named by `render.color_from`. Hosts may override it."
                 },
+                "consumes_members_in_rollup": {
+                    "description": "Whether this group consumes its members in a rollup. When the finished rollup holds the group, a member that some part wrote is not written beside it, and the explanation names it in `leftOut`. The member stays among the assertions as one the group leads to, so conditions and comparisons read it as before. A single marking is never rewritten.\n\nA member of a member is consumed too. A value that a rule or a rollup step of the scheme puts in the result itself stays beside the group.\n\nDefault false: a rollup writes the member beside the group. It applies in the categories an `expand_group` rule names. Elsewhere the group is compared as itself and does not stand for its members. The loader refuses it on a concept with no members, and on one in no such category.",
+                    "type": "boolean"
+                },
                 "definition": {
                     "description": "Human-readable definition of this concept from its governing authority.",
                     "type": "string"
@@ -700,7 +704,7 @@
                     "type": "string"
                 },
                 "members": {
-                    "description": "For group concepts: the member concept IDs. A group is expanded to its members only to compare it. A marking is written with the codes its author wrote, so a member stated beside its group is written too.",
+                    "description": "For group concepts: the member concept IDs. A group is expanded to its members only to compare it. A marking is written with the codes its author wrote, so a member stated beside its group is written too, unless the group sets `consumes_members_in_rollup`.",
                     "items": { "type": "string" },
                     "type": "array"
                 },
@@ -2463,7 +2467,7 @@
         },
         "RollupIntersectDoc": {
             "additionalProperties": false,
-            "description": "One intersection a rollup step computes: what every contributing marking holds in a category, or across several categories read together.\n\nGroups are expanded to their members only to compare the markings. The result keeps each code that some marking states and every marking fully covers; a group is covered when all of its members are. It then adds each common member that no kept code covers.\n\nA marking that writes nothing in these categories takes no part: it does not empty the result. To let such a marking decide, test for it in the step's `when`. This differs from a category's own `intersection` rollup, which counts every marking, so one that writes nothing leaves nothing shared.\n\nEvery category named belongs to the step's own pipeline, and none rolls up by `max` or `min`: an intersection could leave the highest or lowest value out, so such a category rolls up on its own.\n\nThe result of a `list` carries the value that heads it, in that value's own category. The loader refuses the intersection where another action of the same run replaces, clears or intersects that category, or a `latest` of another pipeline decides it, because the value would come back beside what was decided. A `keep` that names the value, or a `union` of its category, allows it.\n\nExactly one of `category` and `categories` is declared.",
+            "description": "One intersection a rollup step computes: what every contributing marking holds in a category, or across several categories read together.\n\nGroups are expanded to their members only to compare the markings. The result keeps each code that some marking states and every marking fully covers; a group is covered when all of its members are. It then adds each common member that no kept code covers. A kept group that sets `consumes_members_in_rollup` is then written without its members.\n\nA marking that writes nothing in these categories takes no part: it does not empty the result. To let such a marking decide, test for it in the step's `when`. This differs from a category's own `intersection` rollup, which counts every marking, so one that writes nothing leaves nothing shared.\n\nEvery category named belongs to the step's own pipeline, and none rolls up by `max` or `min`: an intersection could leave the highest or lowest value out, so such a category rolls up on its own.\n\nThe result of a `list` carries the value that heads it, in that value's own category. The loader refuses the intersection where another action of the same run replaces, clears or intersects that category, or a `latest` of another pipeline decides it, because the value would come back beside what was decided. A `keep` that names the value, or a `union` of its category, allows it.\n\nExactly one of `category` and `categories` is declared.",
             "oneOf": [
                 { "required": ["category"] },
                 { "required": ["categories"] }

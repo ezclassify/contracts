@@ -2539,6 +2539,9 @@
                     "color": {
                         "$ref": "#/definitions/ConceptColor"
                     },
+                    "consumes_members_in_rollup": {
+                        "type": "boolean"
+                    },
                     "definition": {
                         "type": "string"
                     },
