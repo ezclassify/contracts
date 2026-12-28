@@ -999,9 +999,10 @@ export interface CategoryDoc extends Documented {
  *
  * The result of a `list` carries the value that heads it, in that value's own
  * category. The loader refuses the intersection where another action of the
- * same run replaces, clears or intersects that category, because the value
- * would come back beside what was decided. A `keep` that names the value, or a
- * `union` of its category, allows it.
+ * same run replaces, clears or intersects that category, or a `latest` of
+ * another pipeline decides it, because the value would come back beside what
+ * was decided. A `keep` that names the value, or a `union` of its category,
+ * allows it.
  *
  * Exactly one of `category` and `categories` is declared.
  */
@@ -1057,7 +1058,7 @@ export interface RollupIntersectDoc extends Documented {
  *   each intersect one category.
  *
  * Nor may an action bring in a value that a decision could have left out: see
- * `add` and `intersect`. A step decides, or moves values between, only
+ * `add`, `intersect` and `move`. A step decides, or moves values between, only
  * categories its own pipeline lists.
  */
 export interface RollupStepActionDoc extends Documented {
@@ -1119,7 +1120,10 @@ export interface RollupStepActionDoc extends Documented {
      * A moved concept is part of its new category for every later step. The
      * loader refuses a move into a category that an earlier step, or another
      * action of this one, intersects, clears or replaces, because the move
-     * would add to what was decided. Move the values in an earlier step.
+     * would add to what was decided. Move the values in an earlier step. It
+     * also refuses a move into a `list` where it would refuse intersecting
+     * that list, because the moved values would bring in the concept that
+     * heads it.
      */
     move?: Documented & {
         /** Id of the source category. */
