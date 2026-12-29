@@ -263,6 +263,58 @@
         "warnings": []
       }
     },
+    "0b277972347ea6507d0ba3db5d77b0a7c060820f4011804857b93cd9637ad16a": {
+      "argsSummary": "[[{\"categoryId\":\"grade\",\"conceptId\":\"ONE\",\"confidence\":\"certain\",\"source\":\"da...",
+      "method": "checkAccess",
+      "response": {
+        "granted": false,
+        "rules": [
+          {
+            "name": "Grade two",
+            "outcome": "denied",
+            "reason": "The required level was not met.",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-6",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:da99dca30443611d1554ed17a9d1c54f548ee9ce944e6f479e69ceecd680f04c",
+              "ruleId": "grade-two"
+            }
+          },
+          {
+            "name": "Plain value",
+            "outcome": "denied",
+            "reason": "The required level was not met.",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-6",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:ff2c1efe50deeac1d243adc1fe5e657c09b963ce5ed2e80b2254aa0b31ef9886",
+              "ruleId": "plain-value"
+            }
+          },
+          {
+            "name": "Mix group",
+            "outcome": "denied",
+            "reason": "The required level was not met.",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-6",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:536e150a460a6bc0a44e38821ce0fc8001a2136e61d2f9316dfeec488e8cbdc2",
+              "ruleId": "mix-group"
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
     "102ebac0db69349a398cf7a7410e3ad244566d54b56aeddfb23efdd838fb50e1": {
       "argsSummary": "[[{\"categoryId\":\"site\",\"conceptId\":\"COAST\",\"confidence\":\"certain\",\"source\":\"d...",
       "method": "checkAccess",
@@ -2000,6 +2052,57 @@
         "warnings": []
       }
     },
+    "a54c755d220a32bb743a060a31130875403f93e18945cce2195921cfdf37c01d": {
+      "argsSummary": "[[{\"categoryId\":\"grade\",\"conceptId\":\"ONE\",\"confidence\":\"certain\",\"source\":\"da...",
+      "method": "checkAccess",
+      "response": {
+        "granted": false,
+        "rules": [
+          {
+            "name": "Grade two",
+            "outcome": "granted",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-6",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:da99dca30443611d1554ed17a9d1c54f548ee9ce944e6f479e69ceecd680f04c",
+              "ruleId": "grade-two"
+            }
+          },
+          {
+            "name": "Plain value",
+            "outcome": "denied",
+            "reason": "The required level was not met.",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-6",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:ff2c1efe50deeac1d243adc1fe5e657c09b963ce5ed2e80b2254aa0b31ef9886",
+              "ruleId": "plain-value"
+            }
+          },
+          {
+            "name": "Mix group",
+            "outcome": "denied",
+            "reason": "The required level was not met.",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-6",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:536e150a460a6bc0a44e38821ce0fc8001a2136e61d2f9316dfeec488e8cbdc2",
+              "ruleId": "mix-group"
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
     "a59717b4495362e8ac6d94e61ccefeff231ff6cf2fcbb7adad9b40cdaa427fb9": {
       "argsSummary": "[[{\"categoryId\":\"site\",\"conceptId\":\"SOUTH\",\"confidence\":\"certain\",\"source\":\"d...",
       "method": "checkAccess",
@@ -2178,6 +2281,44 @@
               },
               "ruleDigest": "sha256:606c6d9a3c1b71a34c423fd7d66699dc31e42fbecd59326a69e50def4c65b7db",
               "ruleId": "permit-rule"
+            }
+          }
+        ],
+        "warnings": []
+      }
+    },
+    "bd379c02da3eba6486c62bfabd3236e88a2b7689d2b4429984e8bd145edad0e6": {
+      "argsSummary": "[[{\"categoryId\":\"grade\",\"conceptId\":\"PLAIN\",\"confidence\":\"certain\",\"source\":\"...",
+      "method": "checkAccess",
+      "response": {
+        "granted": false,
+        "rules": [
+          {
+            "name": "Grade",
+            "outcome": "denied",
+            "reason": "Required level could not be resolved (PLAIN)",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-3",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:ab9457e380d82d079f153a30d5796fbc5b5097b303b06ab204c285303d079b85",
+              "ruleId": "grade-rule"
+            }
+          },
+          {
+            "name": "Grade check",
+            "outcome": "denied",
+            "reason": "The required level was not met.",
+            "rule": {
+              "artifact": {
+                "id": "ref-group-access-3",
+                "kind": "access",
+                "version": "1.0.0"
+              },
+              "ruleDigest": "sha256:96e98e31337c55fda955c233b6b15ddecbaea3c22ce85050431d6d9589ec186c",
+              "ruleId": "grade-check"
             }
           }
         ],

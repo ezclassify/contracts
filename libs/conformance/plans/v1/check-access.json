@@ -2794,6 +2794,134 @@
             "name": "check-access-a-held-group-does-not-match-when-every-member-is-named-through-groups"
         },
         {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "PLAIN",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "PLAIN"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-value-without-a-grade-does-not-meet-itself"
+        },
+        {
+            "accessFixture": "ref-group-access-6",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "ONE",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "PLAIN"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-two"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "plain-value"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "mix-group"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-value-without-a-grade-does-not-meet-a-policy-that-writes-it"
+        },
+        {
+            "accessFixture": "ref-group-access-6",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "ONE",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "TWO",
+                        "PLAIN",
+                        "MIX"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-two"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "plain-value"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "mix-group"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-policy-that-writes-a-value-compares-it-by-grade-only"
+        },
+        {
             "accessFixture": "ref-group-access-4",
             "args": [
                 [
