@@ -794,25 +794,15 @@ export interface ConceptDoc extends Documented {
      */
     tier?: string;
     /**
-     * For group concepts: the member concept IDs. This is who the group is
-     * made of.
+     * For group concepts: the member concept IDs. Each must be a concept in the
+     * scheme.
      *
-     * When a reader is compared with a marking that names the group, the
-     * members are always read, whether or not the group is `expandable`, and
-     * through any groups among them. Where one match is enough, a reader who
-     * holds the group or any one member matches. Where every value is needed,
-     * the reader must hold the group or all of its members. A reader who holds
-     * the group matches a marking that names the group, whatever ranks its
-     * members have.
-     *
-     * A reader who holds only the group does not hold each member. Where one
-     * match is enough, a reader who holds only the group matches a marking that
-     * names every one of its members; the group does not match a marking that
-     * names only some of them. Where every value is needed, the group meets no
-     * member the marking names on its own.
-     *
-     * A group with no members matches only itself. A member that is not a
-     * concept in the scheme is a load error.
+     * Where one match is enough, a reader who holds the group or any one of its
+     * members, through any groups among them, matches a marking that names the
+     * group, whether or not the group is `expandable`. Where every value is
+     * needed, the reader must hold the group or all of its members. A group a
+     * reader holds is only itself: it matches a marking that names that group,
+     * and no marking that names its members.
      *
      * When markings are combined or compared with each other, the members are
      * read only if the group is `expandable`.

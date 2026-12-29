@@ -55,16 +55,13 @@ export type AccessGateOperator =
  * - `gte`: the subject holds the group, or reaches the highest of the group's
  *   own rank and its members' ranks.
  *
- * A subject who holds only a group does not hold each of its members. For
- * `is_in` and `contains_any`, the group matches data that names every one of
- * its members, and does not match data that names only some of them. For
- * `superset`, it meets no member the data names on its own. For `gte`, it meets
- * the same group whatever the ranks are, and for any other value it has the
- * lowest of its own rank and its members' ranks.
+ * A group the subject holds is only itself: it matches data that names that
+ * group, and no data that names its members. For `gte`, it meets the same group
+ * whatever the ranks are, and for any other value it has only its own rank,
+ * never one from its members.
  *
- * Ranks count only in the category compared. A member with no rank in that
- * category leaves its group with no level there, and only the same group on
- * both sides then matches.
+ * Ranks count only in the category compared. When the data names a group and a
+ * member of it has no rank there, only the same group meets it.
  *
  * Outside `gte`, a comparison with no `data_category` compares the values as
  * written.
