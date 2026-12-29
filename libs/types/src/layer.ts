@@ -26,6 +26,13 @@ export type LayerDependency = `${string}@${string}`;
  * one. This includes concepts from imports. The composed result contains only
  * the effective definition, with no record of the replaced element.
  *
+ * A scheme layer that restates a render format keeps a field for everything the
+ * format below writes, or the loader refuses it with `layer/dropped-field`.
+ * The loader compares the two statements of one format. It does not follow a
+ * change made elsewhere, such as a narrower named condition that a field
+ * uses, or an output pointed at a format with a new id. Render each value of
+ * the composed scheme once to check a layer that does either.
+ *
  * An access layer may only add rules and named conditions. The loader
  * rejects duplicate rule ids and condition names across the stack.
  */

@@ -44,6 +44,7 @@ scheme:
         name: Authorized release
         views: { default: RELEASE }
         categories: [handling]
+        list: partner
       - id: HANDLING_ONE
         name: Handling one
         views: { default: H1 }

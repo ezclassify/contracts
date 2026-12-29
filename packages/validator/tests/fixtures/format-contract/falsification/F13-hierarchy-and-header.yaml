@@ -18,7 +18,7 @@ scheme:
         label: Release list
         rollup: union
     concepts:
-      - { id: RELEASE_HEADER, name: Authorized release, views: { default: RELEASE }, categories: [handling] }
+      - { id: RELEASE_HEADER, name: Authorized release, views: { default: RELEASE }, categories: [handling], list: release }
       - { id: HANDLING_OTHER, name: Unrelated instruction, views: { default: OTHER }, categories: [handling] }
       - { id: DEEP_ROOT, name: Deep root, views: { default: ROOT }, categories: [handling], parents: [DEEP_LEAF] }
       - { id: DEEP_MIDDLE, name: Deep middle, views: { default: MIDDLE }, categories: [handling], parents: [DEEP_ROOT] }

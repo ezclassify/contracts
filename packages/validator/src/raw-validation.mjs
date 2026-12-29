@@ -26,5 +26,11 @@ export function schemaErrors(validate, document) {
  */
 export function validateSchemaDocument(kind, validate, document) {
     const errors = schemaErrors(validate, document);
-    return { ok: errors.length === 0, kind, errors, warnings: [] };
+    return {
+        ok: errors.length === 0,
+        kind,
+        errors,
+        warnings: [],
+        accepted: [],
+    };
 }

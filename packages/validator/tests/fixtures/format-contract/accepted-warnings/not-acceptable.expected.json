@@ -1,0 +1,21 @@
+{
+    "errors": [],
+    "warnings": [
+        {
+            "id": "plan/unbound-tier-view",
+            "path": "/scheme/render/formats/0/fields/0/tiers/0/head_view",
+            "message": "`head_view` says how the head of a composed token in tier `reach` is written, and no concept this field writes is the head of one: nothing in that tier names a parent this field also holds. A layer composed onto this document may bring the heads in, and the rule is checked again against the composed document."
+        },
+        {
+            "id": "plan/reserved-literal-collision",
+            "path": "/scheme/render/formats/0/fields/1",
+            "message": "`HANDLING_AND` is spelled \"AND\" in view `default`, which is this field's own separator. The same characters are the boundary between two values of this field, so that concept cannot be written here and text that is only the separator does not read back as it. Give it a different spelling in this view, or give the field a separator no concept in it is spelled as."
+        },
+        {
+            "id": "plan/reserved-literal-collision",
+            "path": "/scheme/render/formats/0/fields/2",
+            "message": "This field accepts free text for \"Named source\" and also this fixed wording: \"Several sources\". Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is."
+        }
+    ],
+    "accepted": []
+}

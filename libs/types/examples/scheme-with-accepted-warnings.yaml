@@ -1,0 +1,79 @@
+scheme:
+  id: river-survey
+  version: 1.0.0
+  name: River Survey
+  documentation: |-
+    A scheme that expects two of its warnings.
+
+    Read it aloud: this scheme accepts the warning that no site is written in the
+    tier station, because each region adds its own stations in a layer. It also
+    accepts that a source is typed text beside fixed wording, because the one
+    fixed wording means more than one source.
+  default_scope: label
+  scopes:
+    - { id: label, label: Label }
+    - { id: record, label: Record }
+  data:
+    categories:
+      - id: site
+        label: Site
+        rollup: union
+      - id: source
+        label: Source
+        rollup: max
+        single: true
+    concepts:
+      - id: NORTH
+        name: North River
+        views: { default: NORTH }
+        categories: [site]
+      - id: NORTH_UPPER
+        name: Upper reach
+        views: { default: UPPER }
+        categories: [site]
+        parents: [NORTH]
+        tier: reach
+      - id: NAMED_SOURCE
+        name: Named source
+        views: { default: '{value}' }
+        categories: [source]
+        text_input: { label: Source }
+        rank: 0
+      - id: SEVERAL_SOURCES
+        name: Several sources
+        views: { default: Several sources }
+        categories: [source]
+        rank: 1
+  render:
+    default: label
+    formats:
+      - id: label
+        surface: label
+        mode: inline
+        separator: '//'
+        fields:
+          - category: site
+            separator: '/'
+            tiers:
+              - { tier: reach, attached_by: '-' }
+              - { tier: station, attached_by: ' ' }
+          - category: source
+      - id: record
+        surface: record
+        mode: inline
+        separator: '; '
+        fields:
+          - category: site
+            separator: ', '
+            tiers:
+              - { tier: reach, attached_by: '-' }
+              - { tier: station, attached_by: ' ' }
+          - category: source
+  accepted_warnings:
+    - warning: plan/unbound-tier-view
+      category: site
+      tier: station
+      reason: Each region adds its own stations in a layer.
+    - warning: plan/reserved-literal-collision
+      category: source
+      reason: A source is typed text, and the one fixed wording means more than one source.

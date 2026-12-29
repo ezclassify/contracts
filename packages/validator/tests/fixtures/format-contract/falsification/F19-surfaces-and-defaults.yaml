@@ -46,7 +46,6 @@ scheme:
       phases: [validate]
       action: require
       target: level
-      category: level
       message: A portion marking states its level.
   render:
     default: banner

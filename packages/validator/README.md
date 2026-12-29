@@ -33,14 +33,45 @@ such as references or delimiters that cannot describe usable output. Findings
 include a document pointer; errors fail validation, while warnings leave an
 otherwise valid document accepted.
 
+A scheme can list warnings its author expects under `accepted_warnings`, each
+with a reason:
+
+```yaml
+scheme:
+    id: river-survey
+    accepted_warnings:
+        - warning: plan/unbound-tier-view
+          category: site
+          tier: station
+          reason: Each region adds its own stations in a layer.
+```
+
+This scheme accepts the warning that no site is written in the tier `station`,
+because each region adds its own stations in a layer. The warning moves from
+`warnings` to `accepted`, and nothing else about the document changes.
+
+- Two warnings can be accepted: `plan/unbound-tier-view`, for a tier setting with
+  no values, and `plan/reserved-literal-collision`, for free text beside fixed
+  wording in one category. Naming anything else is an error, and so is leaving
+  out the reason. A warning can be accepted when it carries a `place`.
+- An entry covers its category in every format. Add `format` to cover one.
+- The tier warning stays while the field writes a value below another of its
+  values in a tier it has no setting for, because the tier may be misnamed and
+  the value written wrongly. It also stays when this package cannot see every
+  value: in a layer, which it reads without its base, and in a scheme whose
+  concept import gives its concepts parents. A runtime reads the whole stack.
+- In a stack, a base's entry stops covering an unused tier once a later layer adds
+  a value with a `tier` or `parents` to that category. The layer lists its own
+  entry for a tier that is still empty.
+
 It does not check behavior. Whether your rules fire the way you meant, whether
 a layer composes the way you intended, whether an access policy denies what you
 think it denies: those are questions for a runtime, and no schema can answer
 them. Nothing in this package loads a scheme, resolves a layer, evaluates a
 rule, or makes an access decision.
 
-`--quiet` suppresses the per-file success lines. Failures and warnings are still
-printed.
+`--quiet` suppresses the per-file success lines and accepted warnings. Failures
+and other warnings are still printed.
 
 ## Exit codes
 
@@ -59,7 +90,7 @@ one bad argument does not hide the answer for everything else you named.
 import { validateFile, validateTargets } from '@ezclassify/validator';
 
 const result = validateFile('my-scheme.yaml');
-// { file, ok, kind, errors: [{ path, message }], warnings: [] }
+// { file, ok, kind, errors: [{ path, message }], warnings: [], accepted: [] }
 ```
 
 ## License

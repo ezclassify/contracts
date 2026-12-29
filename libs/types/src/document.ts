@@ -356,7 +356,9 @@ export interface GuideCompiledResult {
     explanations?: AggregateExplanation[];
     /**
      * Effective compiled assertions, listed in print order as a validate
-     * result's are.
+     * result's are. They cover every surface, so they are marked `refused`
+     * when the marking does not stand on any of them, even where `valid`
+     * says its own text does.
      */
     assertions: Assertion[];
     /**

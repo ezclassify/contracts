@@ -272,7 +272,10 @@ export interface AccessDefinition {
          * name and a cycle of references are load errors.
          */
         named_conditions?: Record<string, AccessRuleGateDoc>;
-        /** The policy's rules, evaluated in order. */
+        /**
+         * The policy's rules, evaluated in order. A policy with an empty list
+         * asks nothing of anyone, so it grants access.
+         */
         rules: AccessRuleDoc[];
     };
 }

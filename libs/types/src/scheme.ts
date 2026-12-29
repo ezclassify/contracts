@@ -27,7 +27,7 @@ export type WarningKind = 'deprecation' | 'rule' | 'notice';
  * not read, or a whole that reads but is invalid) the condition is
  * unresolved, and so is any `all`, `any` or `none` around it whose answer
  * depends on it. A rule whose `when` is unresolved never fires, changes no
- * value, reports no error and offers no fix; a check rule (`require`,
+ * value, reports no error and offers no fix; a check rule (`add`, `require`,
  * `require_any`, `restrict`, `forbid`, `exclusive`, `cardinality`) that the
  * marking already meets still passes, and any other unresolved rule gives
  * the part the `whole-unverified` notice. A part's stand-in for its whole's
@@ -48,12 +48,15 @@ export type RuleContributorQuantifier = 'any' | 'all' | 'none';
  * `has_concept` and `not_has_concept` name a concept in `value`;
  * `has_content` holds when the category holds anything; the `count_*` tests
  * (greater than, greater than or equal, equal, less than, less than or equal)
- * compare the number of concepts in the category with the number in `value`;
+ * compare the number of different values in the category with the number in
+ * `value`, and an expandable group counts as its members there, each once,
+ * while the marking keeps the group as written;
  * `min_rank` holds when the category holds a concept ranked at or above the
  * rank in `value`;
  * `subset_of` holds when this category's concepts are a subset of the
- * category named in `value`, and `shares_concept_with` when the two share a
- * concept; `every_has_concept` and `any_lacks_concept` ask whether every
+ * category named in `value`, or of the concepts listed in `values`, and
+ * `shares_concept_with` when this category and the one named in `value` share
+ * a concept; `every_has_concept` and `any_lacks_concept` ask whether every
  * assertion set, or at least one, holds the concept named in `value`.
  */
 export type RuleConditionOperator =
@@ -160,6 +163,11 @@ export interface Condition {
      * `count_*` and `min_rank` tests.
      */
     value?: string | number;
+    /**
+     * For `subset_of`, in place of `value`: the concepts the category may hold
+     * for the condition to hold.
+     */
+    values?: string[];
 }
 
 /**
@@ -243,6 +251,8 @@ export type Rollup =
 export interface RollupPipeline {
     /** Pipeline id. */
     id: string;
+    /** Human-readable pipeline name. */
+    name?: string;
     /** Ids of the categories the pipeline resolves; the first is primary. */
     categories: string[];
     /** Conditional steps, evaluated in order. */
@@ -304,6 +314,11 @@ export interface Assertion extends Selectable {
      * one of them is set aside and comes back only if the engine derives it
      * again, so no label can make a removal silent.
      *
+     * `replacement` marks a value a rule wrote in place of one the author wrote,
+     * with the rule in `sourceRule`. Unlike `infer`, the engine cannot derive it
+     * again, because the value that triggered the rule is gone. It is kept as
+     * given when a result's facts are handed back.
+     *
      * Every other label is the author's statement and is kept as given:
      * `parse` (read from text), `user` (handed in by a caller), `aggregate`
      * (a value a rollup states as its own, even one a contributor derived or
@@ -344,6 +359,28 @@ export interface Assertion extends Selectable {
      * transported assertions can still explain the substitution.
      */
     replacedConceptId?: string;
+    /**
+     * True when this fact comes from a marking that was refused: one that was
+     * not valid or was not read completely. Every fact of such a result has it,
+     * and no fact of a marking that stands does.
+     *
+     * An answer made from facts that have it does not stand either:
+     *
+     * - A result that says whether it stands says it does not, and its facts
+     *   have the mark too: a rollup of assertion sets and a translation. The
+     *   error is `refused-assertion`.
+     * - An operation whose answer cannot say so throws `INVALID_INPUT`: an
+     *   access check, access requirements, rendering and collecting notices.
+     *
+     * A whole whose facts have the mark is no whole to compare with. A part or
+     * a rollup read against it keeps its own verdict, and the
+     * `whole-unverified` warning says it was not checked against its whole.
+     *
+     * Processing, validating, explaining and suggesting judge the facts as a
+     * marking of their own and ignore the mark, so an editor can show, correct
+     * and submit what was read.
+     */
+    refused?: boolean;
 }
 
 /**
@@ -369,7 +406,7 @@ export interface ValidationError {
      * category or an unmet group has kind `required-category`. Both carry
      * the authored id in `ruleId`. Other kinds include `single-category`,
      * `part-coverage`, `part-excess`, `invalid-part`, `exceeds-whole`,
-     * `stand-in-requires-whole`, `unmatched-token`,
+     * `stand-in-requires-whole`, `unmatched-token`, `refused-assertion`,
      * `missing-assertion-value` and `invalid-assertion-value`.
      * The set is open. Display `message` for an unfamiliar kind.
      *
@@ -1158,9 +1195,8 @@ export interface Concept {
      */
     tier?: string;
     /**
-     * For group concepts: the member concept IDs. When the category has
-     * collapseGroups enabled and the group is present with all of its
-     * members, the group is rendered in place of them.
+     * For group concepts: the member concept IDs. The authored `expandable`
+     * says whether the group stands for them when markings are compared.
      */
     members?: string[];
     /**
@@ -1170,7 +1206,9 @@ export interface Concept {
     scopes?: string[];
     /**
      * Whether this concept is deprecated. Deprecated concepts still parse but
-     * generate deprecation warnings in the explanation trace.
+     * generate deprecation warnings in the explanation trace. Processing
+     * replaces them, or drops them when nothing replaces them. One that heads a
+     * list goes to its replacement together with the list, or stays as marked.
      */
     deprecated?: boolean;
     /**
@@ -1209,6 +1247,13 @@ export interface Concept {
      * Authored as `stands_for_whole`.
      */
     standsForWhole?: string;
+    /**
+     * The category that is this concept's list. The engine asserts the concept
+     * when the category holds a value, and clears the category when the concept
+     * is removed. Absent when the concept has no list, which a scheme may state
+     * as `none`. Authored as `list`.
+     */
+    list?: string;
 }
 
 /**
@@ -1250,7 +1295,7 @@ export type TextInputConcept = Concept & {
 };
 
 /**
- * A concept that groups other concepts and can collapse in rendering.
+ * A concept that groups other concepts, expanded to them only to compare.
  *
  * @internal
  */
@@ -1323,20 +1368,6 @@ export interface Category {
      */
     positionOverrides?: Record<string, number>;
     /**
-     * When true, a group concept present together with every one of its
-     * members is rendered alone, with the members folded into it. E.g., if
-     * group X has members A, B and C, and X, A, B and C are all present,
-     * render "X" instead of "X, A, B, C". A group missing any member is
-     * rendered as stated, beside whichever members are present.
-     */
-    collapseGroups?: boolean;
-    /**
-     * Concept ID to exclude from the "all members present" check for group
-     * collapsing. Useful when one member is a wildcard that should not prevent
-     * collapse.
-     */
-    groupExclude?: string;
-    /**
      * When true, the category grades its concepts by severity `rank`: every
      * concept it grades must declare one or the scheme fails to load, and a
      * coverage comparison counts a whole-marking concept here as covering a
@@ -1377,6 +1408,7 @@ export interface Category {
 export type RuleAction =
     | 'forbid'
     | 'exclusive'
+    | 'add'
     | 'require'
     | 'require_any'
     | 'restrict'
@@ -1427,6 +1459,8 @@ export interface RuleCondition {
     operator?: RuleConditionOperator;
     /** Explicit value for the operator */
     value?: string | number;
+    /** The concepts `subset_of` compares with, in place of `value`. */
+    values?: string[];
     /** Processing role filter */
     role?: ProcessingRole;
     /**
@@ -1513,7 +1547,6 @@ export interface Rule {
      *   1), and a standalone `process()` call
      * - 'post-merge': the merged whole, after rollup
      * - 'validate': an explicit `validate()` call
-     * - 'render': the render-time visibility check
      * - 'suggest': suggestion generation
      *
      * When in processing the rule applies, which is a different question from
@@ -1525,9 +1558,7 @@ export interface Rule {
      * made every reader of a rule guess, and it made a scheme that named a
      * scope after a context unreadable. Two questions, two fields.
      */
-    phases?: Array<
-        'pre-merge' | 'post-merge' | 'validate' | 'render' | 'suggest'
-    >;
+    phases?: Array<'pre-merge' | 'post-merge' | 'validate' | 'suggest'>;
     /** Human-readable explanation of what this rule does */
     explanation?: string;
     /**
@@ -1552,8 +1583,10 @@ export interface Rule {
      * remove, cardinality, expand_group, inherit_parents) or to disambiguate
      * multi-category concepts.
      *
+     * An `add` rule requires it: it is the category the targets are added to.
      * A `restrict` rule requires it: it is the category the rule restricts to
      * the targets. On a `require_any` rule it says where a target must appear.
+     * A `require` rule has none.
      */
     category?: string;
     /**
@@ -1599,10 +1632,11 @@ export interface Rule {
  *
  * A `ConstraintRule` fires during the validate stage and populates
  * `ProcessResult.errors` when its `when` condition matches. Two of them also
- * change assertions before validation: a `require` that names `category` adds
- * its targets, and permissive processing removes the values a `restrict` does
+ * change assertions before validation: an `add` puts its targets in its
+ * `category`, and permissive processing removes the values a `restrict` does
  * not allow. Actions: `forbid` (concept pair must
- * not co-exist), `require` (every target must be present), `require_any` (at
+ * not co-exist), `add` (every target is added to `category` and must then be
+ * present), `require` (every target must be present), `require_any` (at
  * least one target must be present, in `category` when the rule names one and
  * anywhere in the marking otherwise), `restrict` (`category` may hold only the
  * targets, and an empty category satisfies it), `exclusive` (only one concept
@@ -1614,6 +1648,7 @@ export type ConstraintRule = Rule & {
     /** One of the constraint actions. */
     action:
         | 'forbid'
+        | 'add'
         | 'require'
         | 'require_any'
         | 'restrict'
@@ -1627,9 +1662,9 @@ export type ConstraintRule = Rule & {
  *
  * An `InferenceRule` runs before validation and may change `assertions` in
  * `ProcessResult`. Actions: `copy` copies concepts from one category into
- * another, `inherit_parents` walks the concept hierarchy, `expand_group`
- * replaces a group concept with its members, and `supersede` replaces
- * deprecated concepts.
+ * another, `inherit_parents` walks the concept hierarchy, `expand_group` adds
+ * an expandable group's members beside it so they can be compared, and
+ * `supersede` replaces deprecated concepts.
  *
  * @internal
  */
@@ -2773,9 +2808,10 @@ export interface InputSpan {
  * Why recognition rewrote one span of the input on the way to a reading.
  *
  * `alias` covers a concept read in a spelling the reading form does not
- * write, the spelling another of the concept's views gives among them, and a
- * prefix read in one of its `prefix_aliases`. The replacement is the spelling
- * the form writes.
+ * write, the spelling another of the concept's views gives among them, a
+ * prefix read in one of its `prefix_aliases`, and a regular phrase for which
+ * the form writes one of its `phrase_replacements`. The replacement is the
+ * spelling the form writes.
  */
 export type RecognitionCorrectionReason =
     | 'case'
@@ -2988,7 +3024,11 @@ export interface RenderAssessment {
      * omission.
      */
     omitted: AssertionReference[];
-    /** Groups of facts that collapsed into one written equivalent. */
+    /**
+     * Facts written as one, in lists: a concept with a broader one its text
+     * already implies, or a group with the members only its expansion added. A
+     * member the author stated is written, so it is not listed here.
+     */
     collapsed: AssertionReference[][];
     /** Fields that two assertions both claim. */
     conflicts: RenderFieldConflict[];
@@ -3060,6 +3100,17 @@ export interface AggregateExplanation {
     reason: string;
     /** Concept ids in the final result for `categoryId`, when applicable. */
     concepts?: string[];
+    /**
+     * Ids of concepts some part holds that a rollup step left out of the
+     * result: in a category the step decided, in a `list` that went with the
+     * concept heading it, or in any category when the step removes the
+     * concept. Also the members a group consumes, which stay in `assertions`
+     * and are not written. `reason` names the same concepts in words, with the
+     * group that consumed them, and says so when a group consumed nothing
+     * because the result would read back differently. Absent when nothing was
+     * left out.
+     */
+    leftOut?: string[];
 }
 
 /**
@@ -3076,7 +3127,11 @@ export interface AggregateResult {
      * concept; a concept the rendering leaves out appears where it would print.
      */
     assertions: Assertion[];
-    /** The combined marking, written in the output format. */
+    /**
+     * The combined marking, written in the output format. When `valid` is
+     * false it shows only what could be combined, and is not a marking to use.
+     * The `refused` mark is on `assertions`. This text cannot carry it.
+     */
     rendered: string;
     /**
      * Portable scheme-derived display color for the final post-rollup marking.
@@ -3111,13 +3166,20 @@ export interface AggregateResult {
  * shared.
  */
 export interface DiffResult {
-    /** Assertions in the second marking and not the first. */
+    /**
+     * Assertions in the second marking and not the first. They are marked
+     * `refused` when the second marking does not stand.
+     */
     added: Assertion[];
-    /** Assertions in the first marking and not the second. */
+    /**
+     * Assertions in the first marking and not the second. They are marked
+     * `refused` when the first marking does not stand.
+     */
     removed: Assertion[];
     /**
      * Assertions in both markings, as the first marking holds them. Concept and
      * category decide sameness; confidence, source and value are not compared.
+     * They are marked `refused` when either marking does not stand.
      */
     common: Assertion[];
 }
@@ -3180,8 +3242,8 @@ export interface DiffResult {
  * reported.
  *
  * In a category where the scheme has an `expand_group` rule, a whole that
- * carries every member a group declares in that category states the group,
- * and the group is not missing from it. This does not apply to a category
+ * carries every member an expandable group declares in that category states the
+ * group, and the group is not missing from it. This does not apply to a category
  * whose rollup has no restrictive direction (`first`), where the
  * whole must state what the parts roll up to as it is.
  *
@@ -3190,6 +3252,9 @@ export interface DiffResult {
  *
  * With no non-empty parts, a valid whole is covered and both lists are
  * empty.
+ *
+ * The parts are rolled up by the same steps `aggregate` runs. Coverage compares
+ * a whole with that rollup; it does not check the scheme's steps themselves.
  *
  * `rendered` is the aggregate of the parts rendered in the requested
  * format; the UI can display it directly as the computed rollup without a
@@ -3209,7 +3274,8 @@ export interface CheckCoverageResult {
      * category as described on this type. In a `pipeline` category whose
      * findings are not narrowed, this can include a value the pipeline itself
      * adds when it rolls the whole up with the parts. Empty when the whole
-     * lacks nothing.
+     * lacks nothing. They are marked `refused` when the marking the parts come
+     * to does not stand.
      */
     missing: Assertion[];
     /**

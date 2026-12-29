@@ -591,6 +591,245 @@ describe('contributor condition block schema', () => {
     });
 });
 
+/** The reference scheme with one rule in it. */
+const documentWithRule = (rule: object) => ({
+    scheme: {
+        ...MINIMAL_VALID_SCHEME.scheme,
+        rules: [{ id: 'the-rule', when: 'HIGH', target: 'SHARE', ...rule }],
+    },
+});
+
+describe('rule phases schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const forbidIn = (phases: string[]) =>
+        documentWithRule({ action: 'forbid', phases });
+
+    it('accepts every context a rule can run in', () => {
+        const phases = ['pre-merge', 'post-merge', 'validate', 'suggest'];
+        expect(validate(forbidIn(phases))).toBe(true);
+    });
+
+    it('refuses a context no rule runs in', () => {
+        expect(validate(forbidIn(['validate', 'render']))).toBe(false);
+    });
+});
+
+describe('name and explanation schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const text = {
+        name: 'Is high',
+        explanation: 'The marking is at the HIGH level.',
+    };
+    const accepts = (change: object) =>
+        validate({
+            scheme: { ...MINIMAL_VALID_SCHEME.scheme, ...change },
+        });
+    const named = (condition: unknown) =>
+        accepts({ named_conditions: { 'is-high': condition } });
+    const high = { category: 'level', has: 'HIGH' };
+
+    it.each([
+        ['a condition', high],
+        ['a block', { any: [high, { has: 'LOW' }] }],
+        ['a reference', { named_condition: 'other' }],
+    ])('accepts both on a named condition that is %s', (_form, condition) => {
+        expect(named({ ...text, ...condition })).toBe(true);
+        expect(named(condition)).toBe(true);
+    });
+
+    it.each([['HIGH'], [['HIGH']], [[high]]])(
+        'refuses the named condition %j, which has no place for a name',
+        (condition) => {
+            expect(named(condition)).toBe(false);
+        },
+    );
+
+    it('refuses both on a condition written inline', () => {
+        const when = { all: [{ ...high, ...text }] };
+        expect(named(when)).toBe(false);
+        expect(validate(documentWithRule({ action: 'forbid', when }))).toBe(
+            false,
+        );
+        expect(
+            validate(
+                documentWithRule({
+                    action: 'forbid',
+                    when: { all: [high], ...text },
+                }),
+            ),
+        ).toBe(false);
+    });
+
+    it('accepts both on a rollup pipeline and refuses text of another type', () => {
+        const pipeline = { id: 'levels', categories: ['level'], steps: [] };
+        const withPipeline = (change: object) =>
+            accepts({ rollup_pipelines: [{ ...pipeline, ...change }] });
+        expect(withPipeline(text)).toBe(true);
+        expect(withPipeline({ name: 1 })).toBe(false);
+        expect(named({ ...high, explanation: ['HIGH'] })).toBe(false);
+    });
+});
+
+describe('add and require rule schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const accepts = (rule: object) => validate(documentWithRule(rule));
+    const add = { action: 'add', category: 'handling' };
+
+    it('accepts an add rule that names its category', () => {
+        expect(accepts(add)).toBe(true);
+        expect(accepts({ ...add, phases: ['pre-merge', 'suggest'] })).toBe(true);
+        expect(accepts({ ...add, phases: ['post-merge'] })).toBe(true);
+    });
+
+    it('refuses an add rule that does not say where to add', () => {
+        expect(accepts({ action: 'add' })).toBe(false);
+    });
+
+    it.each([[['validate']], [['suggest']], [['validate', 'suggest']], [[]]])(
+        'refuses an add rule that runs only in %j',
+        (phases) => {
+            expect(accepts({ ...add, phases })).toBe(false);
+        },
+    );
+
+    it('accepts a require rule and refuses a category on it', () => {
+        expect(accepts({ action: 'require' })).toBe(true);
+        expect(accepts({ action: 'require', phases: ['validate'] })).toBe(true);
+        expect(accepts({ action: 'require', category: 'handling' })).toBe(
+            false,
+        );
+    });
+
+    it('accepts a category on require_any', () => {
+        expect(accepts({ action: 'require_any', category: 'handling' })).toBe(
+            true,
+        );
+    });
+});
+
+describe('concept list schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const { data } = MINIMAL_VALID_SCHEME.scheme;
+    const documentWithData = (change: object) => ({
+        scheme: {
+            ...MINIMAL_VALID_SCHEME.scheme,
+            data: { ...data, ...change },
+        },
+    });
+    const withList = (list: unknown) =>
+        documentWithData({ concepts: [{ ...data.concepts[0], list }] });
+
+    it.each(['recipients', 'none'])('accepts list: %s', (list) => {
+        expect(validate(withList(list))).toBe(true);
+    });
+
+    it.each([[''], [['recipients']], [null], [true]])(
+        'refuses list: %j',
+        (list) => {
+            expect(validate(withList(list))).toBe(false);
+        },
+    );
+
+    it('keeps the category id none for a concept with no list', () => {
+        const withCategory = (id: string) =>
+            documentWithData({
+                categories: [
+                    ...data.categories,
+                    { id, label: 'Other', rollup: 'union' },
+                ],
+            });
+        expect(validate(withCategory('nonetheless'))).toBe(true);
+        expect(validate(withCategory('none'))).toBe(false);
+    });
+});
+
+describe('phrase replacement schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const row = { phrase: ['HIGH', 'LOW'], written_as: 'HL' };
+    const group = { name: 'Levels', fields: [{ category: 'level' }] };
+    const withField = (field: object) => ({
+        scheme: {
+            ...MINIMAL_VALID_SCHEME.scheme,
+            render: {
+                default: 'short',
+                formats: [
+                    { id: 'short', surface: 'marking', mode: 'inline', fields: [field] },
+                ],
+            },
+        },
+    });
+    const withRows = (rows: unknown) =>
+        withField({ ...group, phrase_replacements: rows });
+
+    it('accepts a row on a group, with and without its texts', () => {
+        const texts = {
+            name: 'High and low',
+            definition: 'Both levels.',
+            guidance: 'Use both.',
+            citation: 'Example Policy Guide, Table 3',
+            documentation: 'The guide writes this pair on its own.',
+        };
+        expect(validate(withRows([row, { ...row, ...texts }]))).toBe(true);
+    });
+
+    it.each([
+        ['no rows', []],
+        ['a phrase of one value', [{ ...row, phrase: ['HIGH'] }]],
+        ['a phrase written as text', [{ ...row, phrase: 'HIGH LOW' }]],
+        ['an empty written form', [{ ...row, written_as: '' }]],
+        ['no written form', [{ phrase: row.phrase }]],
+        ['a condition', [{ ...row, when: 'HIGH' }]],
+    ])('refuses %s', (_label, rows) => {
+        expect(validate(withRows(rows))).toBe(false);
+    });
+
+    it('refuses rows anywhere but on a group', () => {
+        expect(validate(withField(group))).toBe(true);
+        for (const field of [{ category: 'level' }, { alternatives: [group] }]) {
+            expect(validate(withField(field))).toBe(true);
+            expect(
+                validate(withField({ ...field, phrase_replacements: [row] })),
+            ).toBe(false);
+        }
+    });
+});
+
+describe('subset_of condition schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const documentWith = (operand: unknown) => ({
+        scheme: {
+            ...MINIMAL_VALID_SCHEME.scheme,
+            named_conditions: {
+                limited: {
+                    none: [
+                        {
+                            category: 'handling',
+                            operator: 'subset_of',
+                            ...(operand as object),
+                        },
+                    ],
+                },
+            },
+        },
+    });
+
+    it.each([{ value: 'level' }, { values: ['SHARE'] }, { values: ['A', 'B'] }])(
+        'accepts %j',
+        (operand) => {
+            expect(validate(documentWith(operand))).toBe(true);
+        },
+    );
+
+    it.each([
+        { values: [] },
+        { values: 'SHARE' },
+        { values: [1] },
+        { value: ['SHARE'] },
+    ])('refuses %j', (operand) => {
+        expect(validate(documentWith(operand))).toBe(false);
+    });
+});
+
 describe('category-specific concept positions', () => {
     const validate = new Ajv({ strict: false }).compile(categorySchema);
     const category = { id: 'labels', label: 'Labels', rollup: 'union' };

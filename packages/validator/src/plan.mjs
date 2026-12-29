@@ -32,6 +32,15 @@ import { roleNoun } from '@ezclassify/types';
  *   value arrives at run time.
  * @property {string} path Where in the document the problem is.
  * @property {string} message What is wrong and what would fix it.
+ * @property {PlanPlace} [place] What the warning is about, by id. Present only
+ *   on a warning the scheme can accept in `accepted_warnings`.
+ */
+
+/**
+ * @typedef {object} PlanPlace
+ * @property {string} format The format.
+ * @property {string} category The category the field writes.
+ * @property {string} [tier] The tier the field's setting names.
  */
 
 /** Every diagnostic this walker can report, with the rule each one enforces. */
@@ -46,6 +55,16 @@ export const PLAN_DIAGNOSTICS = Object.freeze({
     PHRASE_HEAD_NOT_BOUND: 'plan/phrase-head-not-bound',
     /** Two phrases of one field name the same head. */
     OVERLAPPING_PHRASES: 'plan/overlapping-phrases',
+    /** A replaced phrase is not values its group writes together. */
+    PHRASE_REPLACEMENT_NOT_WRITTEN: 'plan/phrase-replacement-not-written',
+    /** A replacement's written form is empty or holds a separator. */
+    PHRASE_REPLACEMENT_UNREADABLE: 'plan/phrase-replacement-unreadable',
+    /** A replacement's written form is already written for something else. */
+    PHRASE_REPLACEMENT_COLLISION: 'plan/phrase-replacement-collision',
+    /** Two rows give one phrase two written forms, or both describe it. */
+    OVERLAPPING_PHRASE_REPLACEMENTS: 'plan/overlapping-phrase-replacements',
+    /** A concept's `list` is missing, is its own category or has two owners. */
+    UNSETTLED_LIST: 'plan/unsettled-list',
     /** Two attribute fields write the same attribute and may both be active. */
     DUPLICATE_ATTRIBUTE: 'plan/duplicate-attribute',
     /**
@@ -340,6 +359,214 @@ function carriesValue(concept) {
     const views = concept?.views;
     const spelling = typeof views === 'string' ? views : views?.default;
     return typeof spelling === 'string' && spelling.includes('{value}');
+}
+
+/** What `list` says for a concept that only sits beside other values. */
+const NO_LIST = 'none';
+
+/** The texts the `joins` of a format or a group write. */
+function joinedBy(field) {
+    return (field?.joins ?? []).map((join) => join?.separator);
+}
+
+/** The categories `fields` write values of, at any depth. */
+function listsWritten(fields) {
+    return fields.flatMap((field) => [
+        ...(field?.category !== undefined && field.concept === undefined
+            ? [field.category]
+            : []),
+        ...listsWritten(field?.fields ?? []),
+        ...listsWritten(field?.alternatives ?? []),
+    ]);
+}
+
+/** The texts a `phrase_replacements` row may describe its phrase with. */
+const PHRASE_TEXTS = Object.freeze([
+    'name',
+    'definition',
+    'guidance',
+    'citation',
+]);
+
+/** One phrase as a set: the same values are the same phrase in any order. */
+function phraseKey(phrase) {
+    return JSON.stringify([...phrase].sort());
+}
+
+/**
+ * Every text a format writes or reads between two values, at any depth.
+ *
+ * @param {object} node A format, or a node of its fields.
+ */
+function separatorsIn(node) {
+    if (Array.isArray(node)) return node.flatMap(separatorsIn);
+    if (node === null || typeof node !== 'object') return [];
+    return Object.entries(node).flatMap(([key, value]) => {
+        if (key === 'separator' || key === 'attached_by') return [value];
+        if (key === 'separator_aliases') return value ?? [];
+        return separatorsIn(value);
+    });
+}
+
+/** Whether `form` starts or ends with `part` as whole words, both as keys. */
+function isAtAnEdge(form, part) {
+    const isWord = (char) => /[\p{L}\p{N}_]/u.test(char ?? '');
+    const apart = (outside, inside) => !(isWord(outside) && isWord(inside));
+    return (
+        part !== '' &&
+        ((form.startsWith(part) && apart(form[part.length], part.at(-1))) ||
+            (form.endsWith(part) && apart(form.at(-part.length - 1), part[0])))
+    );
+}
+
+/** Ids as a diagnostic lists them. */
+function listed(ids) {
+    return ids.map((id) => `\`${id}\``).join(', ');
+}
+
+/** Whether a concept carries typed text in the view a category field writes. */
+function takesText({ view }, concept) {
+    return (
+        carriesValue(concept) ||
+        literalIn(concept, view)?.includes('{value}') === true
+    );
+}
+
+/** Whether a `view_only` field leaves a concept out because its view lacks it. */
+function leavesOut({ field, view }, concept) {
+    const declared = viewsOf(concept);
+    return field.view_only === true && declared !== null && !declared.has(view);
+}
+
+/**
+ * The text a category field writes for one of its concepts standing alone, or
+ * `undefined` when it has none: a `view_only` field leaves out a concept its
+ * view does not spell, and a tiered concept is written attached to its head.
+ */
+function writtenBy(binding, concept) {
+    const { field, view } = binding;
+    if (leavesOut(binding, concept)) return undefined;
+    if (
+        concept.tier !== undefined &&
+        (field.tiers ?? []).some((one) => one?.tier === concept.tier)
+    ) {
+        return undefined;
+    }
+    const text = literalIn(concept, view);
+    if (text === undefined) return undefined;
+    return `${field.each?.prefix ?? ''}${text}${field.each?.suffix ?? ''}`;
+}
+
+// ---------------------------------------------------------------------------
+// What a message calls a concept
+// ---------------------------------------------------------------------------
+
+/** The formats, those a surface writes a whole in by default first. */
+function everydayFormats(render) {
+    const formats = render?.formats ?? [];
+    const usual = (render?.surfaces ?? []).map((surface) => {
+        const whole = surface?.default?.whole ?? surface?.default;
+        return surface?.views?.find((view) => view?.id === whole)?.format;
+    });
+    return [...usual, render?.default]
+        .map((id) => formats.find((format) => format?.id === id))
+        .filter((format) => format !== undefined)
+        .concat(formats);
+}
+
+/** Every category field among `fields`, at any depth, with its view. */
+function placesOf(fields, view) {
+    return (fields ?? []).flatMap((field) => {
+        const own = field?.view ?? view;
+        const inner = [
+            ...(field?.phrases ?? []).map((phrase) => phrase?.fields),
+            field?.fields,
+            field?.alternatives,
+        ].flatMap((children) => placesOf(children, own));
+        return fieldKind(field) === 'category'
+            ? [{ field, view: own }, ...inner]
+            : inner;
+    });
+}
+
+/** A concept's text in one field, after the text of the one it hangs from. */
+function textAt({ field, view }, concept, concepts, category, named, below) {
+    const tier = (field.tiers ?? []).find(
+        (one) => concept.tier !== undefined && one?.tier === concept.tier,
+    );
+    const wanted = named ?? tier?.view;
+    const declared = viewsOf(concept);
+    const spelled =
+        wanted !== undefined && (declared === null || declared.has(wanted))
+            ? wanted
+            : view;
+    if (below.length === 0 && leavesOut({ field, view: spelled }, concept)) {
+        return undefined;
+    }
+    const own = literalIn(concept, spelled) ?? '';
+    const seen = [...below, concept.id];
+    const head =
+        tier &&
+        (concept.parents ?? [])
+            .filter((id) => !seen.includes(id))
+            .map((id) => concepts.find((one) => one?.id === id))
+            .find((one) => one?.categories?.includes(category));
+    if (!head) return own;
+    const before = textAt(
+        { field, view },
+        head,
+        concepts,
+        category,
+        tier.head_view,
+        seen,
+    );
+    return `${before}${tier.attached_by}${own}`;
+}
+
+/**
+ * A name without the embedded mark it starts with, which is about the
+ * document's own text. The mark is told by its template, so no authored pattern
+ * runs here.
+ */
+function withoutMark(scheme, name) {
+    for (const style of scheme?.part?.embedded ?? []) {
+        const [open, close] = String(style?.template).trim().split('{marking}');
+        if (!close || !name.startsWith(open)) continue;
+        const end = name.indexOf(close, open.length + 1);
+        if (end < 0) continue;
+        const rest = name.slice(end + close.length);
+        const left = rest.trimStart();
+        if (left !== '' && left !== rest) return left;
+    }
+    return name;
+}
+
+/**
+ * What a message calls a concept: the text its everyday format writes, or its
+ * name when that text is empty or holds a placeholder, or its id without one.
+ */
+function spokenName(scheme, concept) {
+    const places = everydayFormats(scheme?.render).flatMap((format) =>
+        placesOf(format.fields, format.view ?? 'default'),
+    );
+    const concepts = scheme?.data?.concepts ?? [];
+    let text;
+    for (const category of concept.categories ?? []) {
+        for (const place of places) {
+            const { field } = place;
+            if (
+                (field.category ?? category) !== category ||
+                (field.concept ?? concept.id) !== concept.id ||
+                field.exclude_concepts?.includes(concept.id)
+            ) {
+                continue;
+            }
+            text ??= textAt(place, concept, concepts, category, undefined, []);
+        }
+    }
+    text ??= literalIn(concept, 'default') ?? '';
+    if (text.trim() !== '' && !text.includes('{')) return text;
+    return withoutMark(scheme, concept.name ?? '') || concept.id;
 }
 
 // ---------------------------------------------------------------------------
@@ -699,6 +926,12 @@ class PlanBuilder {
     /** @param {object} scheme The `scheme:` block of a parsed document. */
     constructor(scheme) {
         this.scheme = scheme;
+        /**
+         * A layer states only what it changes, so an id it does not declare may
+         * sit in the stack below it. Whether one resolves is settled on the
+         * composed scheme.
+         */
+        this.isLayer = scheme.type === 'layer';
         this.index = indexDocument(scheme);
         this.roleNouns = {
             whole: diagnosticRoleNoun('whole', scheme.whole?.called),
@@ -716,6 +949,8 @@ class PlanBuilder {
         this.bindingsOf = new Map();
         /** View -> spelling key -> the concepts spelled that way in it. */
         this.spellersByView = new Map();
+        /** Every usable `phrase_replacements` row, with where it is written. */
+        this.replacements = [];
         this.impossible = (clause) => this.describesNoState(clause);
     }
 
@@ -783,10 +1018,29 @@ class PlanBuilder {
         });
     }
 
+    /**
+     * Report a warning the scheme can accept, with the place an entry of
+     * `accepted_warnings` names. The caller decides, because one id covers
+     * findings that can be accepted and findings that cannot.
+     *
+     * @param {PlanPlace | undefined} place Undefined when this one cannot be
+     *   accepted.
+     */
+    reportAcceptable(id, path, message, place) {
+        this.diagnostics.push({
+            id,
+            severity: 'warning',
+            path,
+            message,
+            ...(place && { place }),
+        });
+    }
+
     /** Build the plan for every format and report what is wrong with each. */
     build() {
         const formats = [];
         this.checkHierarchy();
+        this.checkLists();
         this.checkDefaultScope();
         const declared = this.scheme?.render?.formats ?? [];
         declared.forEach((format, index) => {
@@ -794,6 +1048,7 @@ class PlanBuilder {
                 this.buildFormat(format, `/scheme/render/formats/${index}`),
             );
         });
+        this.checkReplacementForms(formats);
         this.checkSurfaceOutputs(formats);
         this.checkRecognizers(formats);
         this.checkInputAliases();
@@ -937,6 +1192,126 @@ class PlanBuilder {
     }
 
     /**
+     * Check what each concept says about its `list`: a declared category, not
+     * one of its own, and not the list of another concept. Then check that a
+     * concept a layout writes with the values of another category says whether
+     * they are its list.
+     *
+     * A layer is held to what it states. Whether a category it names exists,
+     * and what the concepts it lays out say, is settled on the composed
+     * scheme.
+     */
+    checkLists() {
+        const owners = new Map();
+        const concepts = this.scheme?.data?.concepts ?? [];
+        for (const [at, concept] of concepts.entries()) {
+            const list = concept?.list;
+            if (list === undefined || list === NO_LIST) continue;
+            const path = `/scheme/data/concepts/${at}/list`;
+            const owner = owners.get(list);
+            if (!this.isLayer && !this.index.categories.has(list)) {
+                this.report(
+                    PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
+                    path,
+                    `no category \`${list}\` in this scheme, so \`${concept.id}\` has no list to name.`,
+                );
+            } else if ((concept.categories ?? []).includes(list)) {
+                this.report(
+                    PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                    path,
+                    `\`${concept.id}\` names \`${list}\` as its list and belongs to that category itself. Name the category that holds its values.`,
+                );
+            } else if (owner !== undefined) {
+                this.report(
+                    PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                    path,
+                    `\`${owner}\` and \`${concept.id}\` both name \`${list}\` as their list. A list belongs to one concept, so keep it on one of them.`,
+                );
+            } else {
+                owners.set(list, concept.id);
+            }
+        }
+        if (this.isLayer) return;
+        const unstated = new Set();
+        const formats = this.scheme?.render?.formats ?? [];
+        for (const [at, format] of formats.entries()) {
+            this.checkListsLaidOut(
+                format?.fields ?? [],
+                format?.id,
+                `/scheme/render/formats/${at}`,
+                unstated,
+            );
+        }
+    }
+
+    /**
+     * Holds each phrase and each group among `fields`, at any depth, to the
+     * lists its concepts name. A concept that says nothing is reported once.
+     */
+    checkListsLaidOut(fields, layout, path, unstated) {
+        const stated = (id, list) => {
+            const concept = this.index.concepts.get(id);
+            if (concept.list !== undefined || unstated.has(id)) return;
+            unstated.add(id);
+            const at = this.scheme.data.concepts.indexOf(concept);
+            this.report(
+                PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                `/scheme/data/concepts/${at}/list`,
+                `layout \`${layout}\` writes \`${id}\` with the values of \`${list}\`, and \`${id}\` does not say whether \`${list}\` is its list. Give it \`list: ${list}\`, or \`list: none\` if the two only sit together.`,
+            );
+        };
+        const outside = (id, lists) => {
+            const own = this.index.concepts.get(id)?.categories ?? [];
+            return lists.filter((list) => !own.includes(list));
+        };
+        for (const [at, field] of fields.entries()) {
+            const fieldPath = `${path}/fields/${at}`;
+            const heads = new Set();
+            for (const [n, phrase] of (field?.phrases ?? []).entries()) {
+                const { head, fields: inner = [] } = phrase ?? {};
+                const phrasePath = `${fieldPath}/phrases/${n}`;
+                this.checkListsLaidOut(inner, layout, phrasePath, unstated);
+                const concept = this.index.concepts.get(head);
+                if (!concept || heads.has(head)) continue;
+                heads.add(head);
+                const lists = outside(head, listsWritten(inner));
+                if (lists.length === 0) continue;
+                if (concept.list === undefined) {
+                    stated(head, lists[0]);
+                } else if (!lists.includes(concept.list)) {
+                    this.report(
+                        PLAN_DIAGNOSTICS.UNSETTLED_LIST,
+                        `${phrasePath}/head`,
+                        `this phrase is headed by \`${head}\` and writes the values of \`${lists[0]}\`, but \`${head}\` says its list is \`${concept.list}\`. A phrase writes its head with its list.`,
+                    );
+                }
+            }
+            if (field?.fields !== undefined) {
+                const lists = listsWritten(field.fields);
+                for (const { concept: id } of field.fields) {
+                    if (!this.index.concepts.has(id)) continue;
+                    const [list] = outside(id, lists);
+                    if (list !== undefined) stated(id, list);
+                }
+                this.checkListsLaidOut(
+                    field.fields,
+                    layout,
+                    fieldPath,
+                    unstated,
+                );
+            }
+            for (const [n, option] of (field?.alternatives ?? []).entries()) {
+                this.checkListsLaidOut(
+                    [option],
+                    layout,
+                    `${fieldPath}/alternatives/${n}`,
+                    unstated,
+                );
+            }
+        }
+    }
+
+    /**
      * Check `render.surfaces` against the formats it writes through and reads.
      *
      * Each entry names a declared scope once. Each view and each case names a
@@ -966,7 +1341,7 @@ class PlanBuilder {
      */
     checkSurfaceOutputs(formats) {
         const render = this.scheme?.render;
-        const layer = this.scheme?.type === 'layer';
+        const layer = this.isLayer;
         const report = (path, message) =>
             this.report(PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE, path, message);
         if (render?.surfaces === undefined) {
@@ -1120,14 +1495,11 @@ class PlanBuilder {
                 );
                 (view?.cases ?? []).forEach((option, i) => {
                     const casePath = `${viewPath}/cases/${i}`;
-                    // A layer's case may name a condition it inherits.
-                    if (!layer) {
-                        this.checkWhen(
-                            option?.when,
-                            `${casePath}/when`,
-                            'this case could never hold',
-                        );
-                    }
+                    this.checkWhen(
+                        option?.when,
+                        `${casePath}/when`,
+                        'this case could never hold',
+                    );
                     writesIn(
                         option?.format,
                         `${casePath}/format`,
@@ -1366,7 +1738,7 @@ class PlanBuilder {
      * the composed stack is.
      */
     checkDefaultScope() {
-        if (this.scheme?.type === 'layer') return;
+        if (this.isLayer) return;
         const named = this.scheme?.default_scope;
         const declared = [...this.index.scopes]
             .map((id) => `\`${id}\``)
@@ -1572,7 +1944,12 @@ class PlanBuilder {
             );
             return undefined;
         }
-        if (hasMany && this.scheme?.render?.surfaces === undefined) {
+        // A layer's format may write surfaces the stack below it declares.
+        if (
+            hasMany &&
+            !this.isLayer &&
+            this.scheme?.render?.surfaces === undefined
+        ) {
             report(
                 `${path}/surfaces`,
                 `format \`${format?.id}\` writes several surfaces, which only a scheme that declares its outputs by surface can use. Without \`render.surfaces\` every format is an output under its own id, and an output writes one surface. Declare \`render.surfaces\`, or give this format one \`surface\`.`,
@@ -1594,7 +1971,7 @@ class PlanBuilder {
             );
             return undefined;
         }
-        if (this.index.scopes.size > 0) {
+        if (!this.isLayer && this.index.scopes.size > 0) {
             surfaces.forEach((surface, at) => {
                 if (this.index.scopes.has(surface)) return;
                 report(
@@ -1618,9 +1995,14 @@ class PlanBuilder {
             syntax: format?.syntax ?? { type: 'text' },
             mode: format?.mode ?? 'inline',
             formatId: format?.id,
+            separator: format?.separator,
+            // What `joins` write between two fields of the format, or of a
+            // group around the field at hand.
+            joins: joinedBy(format),
             // Bindings claimed anywhere in this format, for the overlap check.
             claims: new Map(),
-            // Each category field: its category, its view, the concepts it writes.
+            // Each category field: its category, its view, the concepts it
+            // writes, and the field itself with where it is.
             bindings: [],
             // Attribute name -> the fields that write it.
             attributes: new Map(),
@@ -2061,6 +2443,12 @@ class PlanBuilder {
         } else if (kind === 'category') {
             node = this.buildBinding(field, view, context, path);
         } else if (kind === 'group') {
+            const outside = context.bindings.length;
+            const inside = {
+                ...context,
+                view,
+                joins: [...context.joins, ...joinedBy(field)],
+            };
             node = this.buildSequence(
                 field.fields ?? [],
                 {
@@ -2070,9 +2458,15 @@ class PlanBuilder {
                     prefix: field.prefix,
                     suffix: field.suffix,
                 },
-                { ...context, view },
+                inside,
                 path,
                 'group',
+            );
+            this.checkPhraseReplacements(
+                field,
+                context.bindings.slice(outside),
+                inside,
+                path,
             );
             if (field.name === undefined) {
                 this.report(
@@ -2317,7 +2711,8 @@ class PlanBuilder {
     buildBinding(field, view, context, path) {
         const categoryId = this.categoryOf(field, path);
         const category = this.index.categories.get(categoryId);
-        if (categoryId !== undefined && !category) {
+        // A layer that restates a format writes categories it inherits.
+        if (categoryId !== undefined && !category && !this.isLayer) {
             this.report(
                 PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                 `${path}/category`,
@@ -2342,11 +2737,13 @@ class PlanBuilder {
             category: categoryId,
             view,
             concepts: eligible,
+            field,
+            path,
         });
         this.checkPlaceholders(eligible, view, path);
-        this.checkTiers(field, eligible, view, path);
+        this.checkTiers(field, eligible, view, context, path);
         this.checkFraming(field, eligible, context, path);
-        this.checkBindingCollision(eligible, view, path);
+        this.checkBindingCollision(field, eligible, view, context, path);
         this.checkSeparatorCollision(field, eligible, view, path);
 
         const multiValued =
@@ -2426,13 +2823,20 @@ class PlanBuilder {
         for (const [at, phrase] of declared.entries()) {
             const phrasePath = `${path}/phrases/${at}`;
             const head = phrase?.head;
-            if (!this.index.concepts.has(head)) {
+            const declared = this.index.concepts.has(head);
+            // A layer may head a phrase with a concept it inherits, and then
+            // only the field's own narrowing says whether it writes it.
+            const written = declared
+                ? writes.has(head)
+                : (field.concept ?? head) === head &&
+                  !(field.exclude_concepts ?? []).includes(head);
+            if (!declared && !this.isLayer) {
                 this.report(
                     PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                     `${phrasePath}/head`,
                     `no concept \`${head}\` in this scheme, so nothing heads this phrase.`,
                 );
-            } else if (!writes.has(head)) {
+            } else if (!written) {
                 this.report(
                     PLAN_DIAGNOSTICS.PHRASE_HEAD_NOT_BOUND,
                     `${phrasePath}/head`,
@@ -2489,6 +2893,408 @@ class PlanBuilder {
     }
 
     /**
+     * The `phrase_replacements` of a group, each checked against the group.
+     *
+     * A row stands for exactly its values, so its phrase has to be one the
+     * group can write: two or more values, each from one category of the group,
+     * in the order the group writes them, none of them carrying typed text.
+     * What a written form collides with depends on every format of the surface,
+     * so a row that passes here is kept for `checkReplacementForms`.
+     *
+     * The runtime asks more of a row when it loads the scheme: that conditions
+     * let the group write the phrase, that values of one category are in the
+     * order they are written, and that no reading of the form, however many
+     * values it takes and whatever stands beside it, means something else.
+     *
+     * A layer may name values and categories only the stack below it declares,
+     * so its rows are held to what they say on their own. The ids a concept
+     * import produces are not in the document either, so in a scheme that has
+     * one an id it does not declare is left for the runtime to resolve.
+     *
+     * @param {object[]} bindings The category fields inside the group, at any
+     *   depth, in the order it writes them.
+     */
+    checkPhraseReplacements(field, bindings, context, path) {
+        const rows = field.phrase_replacements ?? [];
+        if (rows.length === 0) return;
+        if (context.syntax?.type === 'xml-attributes') {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_NOT_WRITTEN,
+                `${path}/phrase_replacements`,
+                'this format writes each value in an attribute of its own, so it writes no phrase to replace. Move `phrase_replacements` to a text format.',
+            );
+            return;
+        }
+        const layer = this.isLayer;
+        const pathByPhrase = new Map();
+        for (const [at, row] of rows.entries()) {
+            const rowPath = `${path}/phrase_replacements/${at}`;
+            const phrase = row?.phrase ?? [];
+            const form = row?.written_as ?? '';
+            const written = this.checkReplacedPhrase(
+                phrase,
+                bindings,
+                layer,
+                `${rowPath}/phrase`,
+            );
+            const readable = this.checkWrittenForm(
+                form,
+                context,
+                `${rowPath}/written_as`,
+            );
+            if (!written || !readable) continue;
+            const key = phraseKey(phrase);
+            const earlier = pathByPhrase.get(key);
+            if (earlier !== undefined) {
+                this.report(
+                    PLAN_DIAGNOSTICS.OVERLAPPING_PHRASE_REPLACEMENTS,
+                    `${rowPath}/phrase`,
+                    `${earlier} already says how this group writes ${listed(phrase)}. One phrase has one written form, so keep one of the two rows.`,
+                );
+                continue;
+            }
+            pathByPhrase.set(key, rowPath);
+            this.replacements.push({
+                row,
+                phrase,
+                key,
+                form,
+                regular: this.regularText(field, path, phrase, bindings),
+                formatId: context.formatId,
+                path: rowPath,
+            });
+        }
+    }
+
+    /** Whether `phrase` is values the group writes together, reporting why not. */
+    checkReplacedPhrase(phrase, bindings, layer, path) {
+        const refuse = (message, id) => {
+            this.report(
+                id ?? PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_NOT_WRITTEN,
+                path,
+                message,
+            );
+            return false;
+        };
+        if (phrase.length < 2) {
+            return refuse(
+                'a phrase is two or more values written together. To change how one value is written, give its concept another spelling in `views`.',
+            );
+        }
+        const repeated = phrase.find((id, at) => phrase.indexOf(id) !== at);
+        if (repeated !== undefined) {
+            return refuse(
+                `this phrase names \`${repeated}\` more than once, and a group writes a value once. Name each value once.`,
+            );
+        }
+        if (layer) return true;
+
+        const imports = (this.scheme?.data?.concept_imports ?? []).length > 0;
+        // The place of the last value, so the next one is looked for from there
+        // on. A category that two alternatives write has two places, and either
+        // order may then be one the group writes.
+        let from = 0;
+        const singles = new Map();
+        const inside = path.lastIndexOf('/phrase_replacements/');
+        for (const id of phrase) {
+            const concept = this.index.concepts.get(id);
+            if (!concept && imports) continue;
+            if (!concept) {
+                return refuse(
+                    `no concept \`${id}\` in this scheme. A phrase names concept ids, not the text a marking shows.`,
+                    PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
+                );
+            }
+            const places = [...bindings.keys()].filter((at) =>
+                bindings[at].concepts.includes(concept),
+            );
+            const categories = [
+                ...new Set(places.map((at) => bindings[at].category)),
+            ];
+            if (categories.length === 0) {
+                return refuse(
+                    `no field of this group writes \`${id}\`, so the group never writes this phrase. Name values of the categories the group writes.`,
+                );
+            }
+            if (categories.length > 1) {
+                return refuse(
+                    `\`${id}\` belongs to more than one category this group writes (${listed(categories)}), so the written form would not say which one it is in. Name a value that only one of them holds.`,
+                );
+            }
+            if (places.every((at) => leavesOut(bindings[at], concept))) {
+                return refuse(
+                    `the field that holds \`${id}\` is \`view_only\` and its view does not spell it, so the group never writes this phrase. Give the concept a spelling in that view.`,
+                );
+            }
+            if (places.some((at) => takesText(bindings[at], concept))) {
+                return refuse(
+                    `\`${id}\` takes typed text, which a fixed written form has no place for. Name only values that take no text.`,
+                );
+            }
+            const [category] = categories;
+            if (this.index.categories.get(category)?.single === true) {
+                if (singles.has(category)) {
+                    return refuse(
+                        `\`${singles.get(category)}\` and \`${id}\` are both in \`${category}\`, which holds one value at a time, so no marking has this phrase. Name one of them.`,
+                    );
+                }
+                singles.set(category, id);
+            }
+            // A heading and its list are read as one phrase of their own, so a
+            // form that stood for them would not be read back as its values.
+            const apart = places.filter(
+                (at) => !bindings[at].path.includes('/phrases/', inside),
+            );
+            if (apart.length === 0) {
+                return refuse(
+                    `\`${id}\` is written in the list of a heading, so the written form would not be read back as these values. Name values the group writes in fields of their own.`,
+                    PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                );
+            }
+            const place = apart.find((at) => at >= from);
+            if (place === undefined) {
+                return refuse(
+                    `this group does not write ${listed(phrase)} in that order. List the values in the order the group's fields write them.`,
+                );
+            }
+            from = place;
+        }
+        return true;
+    }
+
+    /** Whether a reader could meet `form` in one piece, reporting why not. */
+    checkWrittenForm(form, { separator, joins }, path) {
+        if (form.trim() === '') {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                path,
+                '`written_as` is empty, so the marking would lose these values. Give the text to write in their place.',
+            );
+            return false;
+        }
+        // A form may hold a space, as spellings do, though a join writes one.
+        const cuts = (text) =>
+            typeof text === 'string' && text !== '' && form.includes(text);
+        const cutsWords = (text) => cuts(text) && text.trim() !== '';
+        const between = cuts(separator) ? separator : joins.find(cutsWords);
+        if (between !== undefined) {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                path,
+                `\`${form}\` contains ${JSON.stringify(between)}, which this format writes between its fields, so it would be read as more than one field. Choose a written form without it.`,
+            );
+            return false;
+        }
+        const outputs = this.scheme?.render?.surface_separator;
+        if (cutsWords(outputs)) {
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                path,
+                `\`${form}\` contains ${JSON.stringify(outputs)}, which \`surface_separator\` writes between the outputs of two surfaces, so it would be read as more than one marking. Choose a written form without it.`,
+            );
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * The text a group writes for a phrase with no replacement, or `undefined`
+     * when the document alone does not settle it: a conditional affix, a tier
+     * composition, a heading with its list, or alternatives that both write the
+     * phrase. The group's own prefix and suffix are left out because they frame
+     * the written form too.
+     */
+    regularText(group, groupPath, phrase, bindings) {
+        const concepts = phrase.map((id) => this.index.concepts.get(id));
+        if (concepts.includes(undefined)) return undefined;
+        const values = (field, path) => {
+            const binding = bindings.find((one) => one.path === path);
+            const headed = (field.phrases ?? []).some(
+                (one, at) =>
+                    phrase.includes(one?.head) ||
+                    bindings.some(
+                        (inner) =>
+                            inner.path.startsWith(`${path}/phrases/${at}/`) &&
+                            concepts.some((concept) =>
+                                inner.concepts.includes(concept),
+                            ),
+                    ),
+            );
+            if (headed) return undefined;
+            const texts = concepts
+                .filter((concept) => binding?.concepts.includes(concept))
+                .map((concept) => writtenBy(binding, concept));
+            return texts.includes(undefined)
+                ? undefined
+                : texts.join(field.separator ?? '');
+        };
+        const children = (field, path) => {
+            let text = '';
+            let last;
+            for (const [at, child] of field.fields.entries()) {
+                const own = textOf(child, `${path}/fields/${at}`);
+                if (own === undefined) return undefined;
+                if (own === '') continue;
+                if (last !== undefined) {
+                    const join = (field.joins ?? []).find(
+                        ({ between }) =>
+                            this.namesField(
+                                field.fields[last],
+                                last,
+                                between[0],
+                            ) && this.namesField(child, at, between[1]),
+                    );
+                    text += join?.separator ?? field.separator ?? '';
+                }
+                text += own;
+                last = at;
+            }
+            return text;
+        };
+        const textOf = (field, path) => {
+            const kind = fieldKind(field);
+            let text = '';
+            if (kind === 'category') text = values(field, path);
+            if (kind === 'group') text = children(field, path);
+            if (kind === 'alternatives') {
+                const options = field.alternatives
+                    .map((one, at) => textOf(one, `${path}/alternatives/${at}`))
+                    .filter((one) => one !== '');
+                if (options.length > 1) return undefined;
+                text = options.length === 0 ? '' : options[0];
+            }
+            if (text === undefined || text === '') return text;
+            const frame = [affixParts(field.prefix), affixParts(field.suffix)];
+            if (frame.flat().some((part) => part?.when !== undefined)) {
+                return undefined;
+            }
+            const [before, after] = frame.map(
+                (parts) => spellingOf(parts) ?? '',
+            );
+            return `${before}${text}${after}`;
+        };
+        return children(group, groupPath);
+    }
+
+    /**
+     * Each written form means its own values and nothing else.
+     *
+     * The formats of one surface are read as one set of spellings, so a form is
+     * compared with what every one of them writes: another row's written form,
+     * another row's regular phrase, and one value on its own. Text a field only
+     * reads, such as an alias, is left alone. The input can still be told apart
+     * by what else the marking holds, and nothing the scheme writes is lost.
+     *
+     * The texts of a phrase belong to its values, so rows for the same values
+     * share them wherever the rows are, and two rows that both state them would
+     * leave a reader to guess which to show.
+     */
+    checkReplacementForms(formats) {
+        if (this.replacements.length === 0) return;
+        const surfacesOf = new Map(
+            formats.map((format) => [format.id, new Set(format.surfaces)]),
+        );
+        const together = (one, other) =>
+            one === other ||
+            [...(surfacesOf.get(one) ?? [])].some((surface) =>
+                surfacesOf.get(other)?.has(surface),
+            );
+        const collide = (one, what) =>
+            this.report(
+                PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_COLLISION,
+                `${one.path}/written_as`,
+                `\`${one.form}\` stands for ${listed(one.phrase)} here, and ${what}. One text cannot mean both. Choose another written form.`,
+            );
+        const described = new Map();
+        const earlier = new Set();
+        const between = new Map(
+            (this.scheme?.render?.formats ?? [])
+                .filter((format) => format?.syntax?.type !== 'xml-attributes')
+                .map((format) => [format?.id, separatorsIn(format)]),
+        );
+        for (const one of this.replacements) {
+            const form = this.spellingKey(one.form);
+            const edge = [...between]
+                .filter(([id]) => together(one.formatId, id))
+                .flatMap(([, texts]) => texts)
+                .find((text) => isAtAnEdge(form, this.spellingKey(text)));
+            if (edge !== undefined) {
+                this.report(
+                    PLAN_DIAGNOSTICS.PHRASE_REPLACEMENT_UNREADABLE,
+                    `${one.path}/written_as`,
+                    `\`${one.form}\` starts or ends with ${JSON.stringify(edge)}, which a format of this scheme writes between values, so it would take the place of the value beside it. Choose a written form without it.`,
+                );
+                earlier.add(one);
+                continue;
+            }
+            const others = this.replacements.filter(
+                (other) =>
+                    other.key !== one.key &&
+                    together(one.formatId, other.formatId),
+            );
+            // Reported on the later of the two rows, so a pair is one mistake.
+            const twin = others.find(
+                (other) =>
+                    earlier.has(other) && this.spellingKey(other.form) === form,
+            );
+            earlier.add(one);
+            const spelled = others.find(
+                ({ regular }) =>
+                    regular !== undefined && this.spellingKey(regular) === form,
+            );
+            const value = this.writerOf(form, (id) =>
+                together(one.formatId, id),
+            );
+            if (twin) {
+                collide(
+                    one,
+                    `${twin.path} writes it for ${listed(twin.phrase)}`,
+                );
+            } else if (spelled) {
+                collide(
+                    one,
+                    `it is the regular way to write ${listed(spelled.phrase)}, the phrase of ${spelled.path}`,
+                );
+            } else if (value) {
+                collide(
+                    one,
+                    `${value.path} already writes it for \`${value.id}\``,
+                );
+            }
+
+            if (!PHRASE_TEXTS.some((name) => one.row[name] !== undefined)) {
+                continue;
+            }
+            const first = described.get(one.key);
+            if (first === undefined) {
+                described.set(one.key, one.path);
+                continue;
+            }
+            this.report(
+                PLAN_DIAGNOSTICS.OVERLAPPING_PHRASE_REPLACEMENTS,
+                one.path,
+                `${first} already describes ${listed(one.phrase)}, and rows for the same values share one description. Keep \`name\`, \`definition\`, \`guidance\` and \`citation\` on one of the two rows.`,
+            );
+        }
+    }
+
+    /** The first field, in the formats `reaches` accepts, that writes `form`. */
+    writerOf(form, reaches) {
+        for (const [formatId, bindings] of this.bindingsOf) {
+            if (!reaches(formatId)) continue;
+            for (const binding of bindings) {
+                for (const concept of binding.concepts) {
+                    const text = writtenBy(binding, concept);
+                    if (text !== undefined && this.spellingKey(text) === form) {
+                        return { path: binding.path, id: concept.id };
+                    }
+                }
+            }
+        }
+        return undefined;
+    }
+
+    /**
      * The category a field writes.
      *
      * Usually the field says so. A field narrowed to one concept need not, when
@@ -2518,6 +3324,8 @@ class PlanBuilder {
         if (field.concept !== undefined) {
             const one = this.index.concepts.get(field.concept);
             if (!one) {
+                // A layer may narrow a field to a concept it inherits.
+                if (this.isLayer) return [];
                 this.report(
                     PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                     `${path}/concept`,
@@ -2540,7 +3348,7 @@ class PlanBuilder {
         }
         const excluded = new Set(field.exclude_concepts ?? []);
         for (const id of excluded) {
-            if (!this.index.concepts.has(id)) {
+            if (!this.index.concepts.has(id) && !this.isLayer) {
                 this.report(
                     PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
                     `${path}/exclude_concepts`,
@@ -2554,10 +3362,15 @@ class PlanBuilder {
     /**
      * Record what this field claims so the format can be checked for two fields
      * writing the same concept. Selection is what makes a second field legal:
-     * naming one concept, or excluding the ones a group already took.
+     * naming one concept, or excluding the ones a group already took. A concept
+     * a layer's field names is claimed even when the layer inherits it.
      */
     claim(field, eligible, context, path) {
-        for (const concept of eligible) {
+        const named =
+            this.isLayer &&
+            field.concept !== undefined &&
+            !this.index.concepts.has(field.concept);
+        for (const concept of named ? [{ id: field.concept }] : eligible) {
             // Both ids may contain ::. Serialize the ordered pair so distinct
             // (category, concept) claims cannot collapse into one map entry.
             const key = JSON.stringify([field.category, concept.id]);
@@ -2717,6 +3530,23 @@ class PlanBuilder {
             }
         }
 
+        // A layer that does not declare one of these concepts, or a category of
+        // one, cannot say whether the category holds one value at a time.
+        if (
+            this.isLayer &&
+            asserted.some((id) => {
+                const concept = this.index.concepts.get(id);
+                return (
+                    !concept ||
+                    (concept.categories ?? []).some(
+                        (categoryId) => !this.index.categories.has(categoryId),
+                    )
+                );
+            })
+        ) {
+            return true;
+        }
+
         // A category that holds one concept at a time, and in which every one
         // of these fields is active only on an assertion made there.
         //
@@ -2756,7 +3586,7 @@ class PlanBuilder {
      * composed token with nothing to print, so the walker reports it rather
      * than leaving a silent gap.
      */
-    checkTiers(field, eligible, fieldView, path) {
+    checkTiers(field, eligible, fieldView, context, path) {
         const tiers = (field.tiers ?? []).map((tier) => ({
             tier: tier?.tier,
             view: tier?.view,
@@ -2779,6 +3609,7 @@ class PlanBuilder {
         const eligibleById = new Map(
             eligible.map((concept) => [concept.id, concept]),
         );
+        const acceptable = !this.mayWriteStrayChild(field, eligibleById);
         for (const [at, tier] of (field.tiers ?? []).entries()) {
             const tierPath = `${path}/tiers/${at}`;
             const members = eligible.filter(
@@ -2794,11 +3625,17 @@ class PlanBuilder {
                 // unexamined: composition produces one authored document, that
                 // document is what compiles, and the concepts the layer
                 // brought are checked there by the rule below.
-                this.report(
+                this.reportAcceptable(
                     PLAN_DIAGNOSTICS.UNBOUND_TIER_VIEW,
                     tierPath,
-                    `no concept this field writes carries \`tier: ${tier?.tier}\`, so the composition rule applies to nothing here. A layer composed onto this document may bring concepts in that tier, and the rule is checked again against the composed document; if nothing ever carries the tier, this entry is dead and can be removed.`,
-                    'warning',
+                    `This field has a setting for values in the tier ${JSON.stringify(tier?.tier)}, but it writes no value in that tier, so the setting does nothing. Keep it if a layer will add values in that tier. Otherwise, remove it.`,
+                    acceptable
+                        ? {
+                              format: context.formatId,
+                              category: field.category,
+                              tier: tier?.tier,
+                          }
+                        : undefined,
                 );
                 continue;
             }
@@ -2853,6 +3690,35 @@ class PlanBuilder {
                 );
             }
         }
+    }
+
+    /**
+     * Whether the field writes a value below another of its values in a tier it
+     * has no setting for, or may write one this document does not show.
+     *
+     * Such a value is joined to its parent as a separate value rather than as
+     * part of it. When a setting of the same field also has no values, the
+     * likely cause is a misnamed tier, and the unused setting is the only sign
+     * that the marking is written wrongly. So that warning cannot be accepted.
+     *
+     * Values are out of sight in a layer read without its base and in a concept
+     * import that gives its concepts parents. A parent the document does not
+     * declare may be one the field writes.
+     */
+    mayWriteStrayChild(field, eligibleById) {
+        if (this.isLayer) return true;
+        const imports = this.scheme?.data?.concept_imports ?? [];
+        if (imports.some((one) => one?.mapping?.concept?.parents !== undefined))
+            return true;
+        const settled = new Set((field.tiers ?? []).map((tier) => tier?.tier));
+        return [...eligibleById.values()].some(
+            (concept) =>
+                !settled.has(concept.tier) &&
+                (concept.parents ?? []).some(
+                    (id) =>
+                        eligibleById.has(id) || !this.index.concepts.has(id),
+                ),
+        );
     }
 
     /**
@@ -2942,20 +3808,21 @@ class PlanBuilder {
         return { literals, freeText };
     }
 
-    reportCollision(literals, freeText, path) {
-        this.report(
+    /** @param {PlanPlace} [place] Where the scheme can accept this collision. */
+    reportCollision(literals, freeText, path, place) {
+        this.reportAcceptable(
             PLAN_DIAGNOSTICS.RESERVED_LITERAL_COLLISION,
             path,
-            `this field can be written as free text (${freeText
-                .map((concept) => `\`${concept.id}\``)
-                .join(', ')}) or as one of the fixed instructions ${literals
-                .map(
-                    ({ concept, text }) =>
-                        `\`${concept.id}\` (${JSON.stringify(text)})`,
+            `This field accepts free text for ${freeText
+                .map((concept) =>
+                    JSON.stringify(spokenName(this.scheme, concept)),
                 )
+                .join(', ')} and also this fixed wording: ${literals
+                .map(({ text }) => JSON.stringify(text))
                 .join(
                     ', ',
-                )}. A free value equal to one of those strings reads back as the other concept, so the two identities are not distinguishable in this representation.`,
+                )}. Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is.`,
+            place,
         );
     }
 
@@ -2996,10 +3863,13 @@ class PlanBuilder {
         );
     }
 
-    checkBindingCollision(eligible, view, path) {
+    checkBindingCollision(field, eligible, view, context, path) {
         const { literals, freeText } = this.collisionParts(eligible, view);
         if (literals.length === 0 || freeText.length === 0) return;
-        this.reportCollision(literals, freeText, path);
+        this.reportCollision(literals, freeText, path, {
+            format: context.formatId,
+            category: field.category,
+        });
     }
 
     checkReservedLiteralCollision(field, view, path) {
@@ -3036,12 +3906,14 @@ class PlanBuilder {
     }
 
     /**
-     * Each named condition `when` uses is one the scheme declares.
+     * Each named condition `when` uses is one the scheme declares. A layer may
+     * use one it inherits, so it is not asked.
      *
      * @param {string} [never] What a condition that is never true would mean
      *   for the declaration that carries it.
      */
     checkWhen(when, path, never = 'this field could never be written') {
+        if (this.isLayer) return;
         const walk = (node) => {
             if (Array.isArray(node)) return node.forEach(walk);
             if (!node || typeof node !== 'object') return;

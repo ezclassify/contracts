@@ -49,7 +49,6 @@ scheme:
       when: REVIEW_EVENT
       action: require
       target: REVIEW_EVENT_DATE
-      category: review_event_date
       message: Provide the companion date to export this event instruction.
   render:
     default: authority

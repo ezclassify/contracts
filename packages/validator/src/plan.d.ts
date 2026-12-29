@@ -7,6 +7,8 @@
  * @module
  */
 
+import type { WarningPlace } from './validation-result.js';
+
 /**
  * Whether a diagnostic stops the document or advises about it. An error means
  * the document does not describe an output; a warning means it does, and
@@ -24,6 +26,8 @@ export interface PlanDiagnostic {
     path: string;
     /** What is wrong and what would fix it. */
     message: string;
+    /** What the warning is about, on a warning a scheme can accept. */
+    place?: WarningPlace;
 }
 
 /**

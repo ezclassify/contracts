@@ -13,7 +13,7 @@
  * post-loader, resolved/flattened representation.
  */
 
-import type { Documented } from './authoring.js';
+import type { Documented, Explained } from './authoring.js';
 import type { LayerBinding } from './layer';
 import type {
     ConceptColor,
@@ -107,12 +107,26 @@ export type LayerRemovalDoc = Documented & (
  * every other element by its `id`. Removing a concept import takes the
  * concepts it produced with it. A header value that is not a collection (a
  * name, a parse or render setting, a `ui` setting) is not an element: a layer
- * overrides it by stating it.
+ * overrides it by stating it. `accepted_warnings` is not an element either: a
+ * layer's entries are added to those below it, and none can be taken away.
  *
  * A layer replaces a surface's entire default, whether it names one view
  * or a view per role. Each listed view replaces all fields of the matching
  * `surface/view`, including its role, format, cases and `also_read_in`.
  * Unlisted views remain available.
+ *
+ * A layer that replaces a concept restates all of it, its `list` included. A
+ * layer that only adds a format may have to restate a concept from the base.
+ * If the format writes that concept beside the values of another category and
+ * the base says nothing about its `list`, the layer restates the concept with
+ * the category that is its list, or with `list: none`.
+ *
+ * A layer that replaces a format keeps a field for every category the format
+ * wrote below it, and that field writes each value wherever it was written
+ * before: not only under a new `when`, behind another alternative or in a
+ * `view_only` view that does not spell it. Otherwise a marking would lose the
+ * value with nothing said, so the loader refuses the layer. Removing the
+ * category lifts this.
  *
  * ## Removals
  *
@@ -123,18 +137,31 @@ export type LayerRemovalDoc = Documented & (
  * replacement tables. Conditions treat a removed concept as absent and a
  * removed category as empty. Restate a condition if the loader cannot resolve
  * it after removal. Concepts that lose all categories or all parents disappear.
+ * A concept whose `list` names a removed category stays and has no list.
  *
  * Rules with an impossible trigger or a missing operating category disappear.
  * An `exclusive` rule needs at least two members. Other rules with empty
- * targets disappear with three exceptions. A `restrict` rule with no targets
- * allows nothing. If a `require` or `require_any` rule can still trigger but
- * cannot be satisfied, the loader rejects the stack.
+ * targets disappear, with these exceptions. A `restrict` rule with no targets
+ * allows nothing.
+ *
+ * An `add`, `require`, `require_any` or minimum `cardinality` rule may be left
+ * needing something the layer removed. When a document below the removing layer
+ * wrote the rule, the values that trigger it are removed too, and the load
+ * returns a warning (`layer/leaves-out`) that names the rule, what it needs and
+ * each value left out. When the removing layer or a later one wrote the rule,
+ * the loader refuses the stack. It also refuses a rule whose trigger is not a
+ * set of concepts it can remove.
  *
  * A removed element takes its bound format fields with it. Empty groups and
  * joins disappear. Removing a format also removes the views, cases and
  * `also_read_in` entries that use it. A surface disappears with its last view.
  * If the surface survives but loses its default view, declare a new default
  * in the same layer.
+ *
+ * A layer that states an inherited format again replaces its fields. The new
+ * fields must still write every category the format wrote before, unless the
+ * layer removes the category. Otherwise its values would disappear from the
+ * text with nothing said, so the loader rejects the stack.
  *
  * Removing a view removes any formats only that view used. Replacing a view
  * leaves those formats in place. Each must still have a view or be explicitly
@@ -235,6 +262,20 @@ export interface ConditionDoc extends Documented {
      * `count_*` and `min_rank` tests.
      */
     value?: string | number;
+    /**
+     * For `subset_of`, in place of `value`: the concepts the category may hold
+     * for the condition to hold. Each must belong to the category. An empty
+     * category satisfies it. Under `none`, the condition says the category
+     * holds a concept outside the list. Concepts are compared as they stand in
+     * the marking; a group concept is not expanded to its members.
+     *
+     * Because an empty category satisfies it, a rule that relaxes something
+     * when only the listed concepts are present needs a `has_content`
+     * condition beside this one.
+     *
+     * @minItems 1
+     */
+    values?: string[];
     /** Marking role filter ('whole' or 'part'). 'part' needs the scheme's part block. */
     role?: ProcessingRole;
     /**
@@ -299,6 +340,17 @@ export type WhenDoc =
     | NamedConditionRefDoc
     | WhenQuantifierDoc;
 
+/**
+ * A reusable condition: its test, and a name and a sentence for people.
+ *
+ * The test is a single condition or an `any`, `all` or `none` block, written
+ * beside the name. The string and list forms of `when` are not accepted here,
+ * because they leave no place for the name. A condition written inline, in a
+ * rule or inside a block, carries neither field.
+ */
+export type NamedConditionDoc = Explained &
+    (ConditionDoc | NamedConditionRefDoc | WhenQuantifierDoc);
+
 /** The display color pair as authored on a concept or a color rule. */
 export interface ConceptColorDoc extends ConceptColor, Documented {}
 
@@ -316,16 +368,41 @@ export interface MarkingColorRuleDoc extends Documented {
 /**
  * Rule actions recognized by the engine.
  *
- * Three of them say which of the targets a marking must or may hold:
+ * One of them puts values in:
  *
- * - `require`: every target must be present. When the rule names `category`,
- * the targets are added there.
+ * - `add`: every target is added to `category`, which the rule must name, and
+ * the marking is still checked for them. If a target could not be added, for
+ * example because another rule forbids it, the marking is refused with the
+ * rule's `message`. Nothing the author stated is removed to make room. A
+ * picker never asks for the targets first, since the engine supplies them.
+ * Values are added before and after parts are combined, so a rule that sets
+ * `phases` must name `pre-merge` or `post-merge`.
+ *
+ * Three of them check which of the targets a marking must or may hold:
+ *
+ * - `require`: every target must be present, in any category. It only checks
+ * and never adds a value; to add one, use `add`. A `require` rule names no
+ * `category`. To check for a target in one category, use `require_any` with
+ * that category, and one rule for each target when all of them are needed.
  * - `require_any`: at least one target must be present, in `category` when the
  * rule names one and anywhere in the marking otherwise. It only checks; it
  * never adds a value.
  * - `restrict`: `category` may hold only the targets. The rule must name
  * `category`, and an empty category satisfies it. Permissive processing
  * removes the values the targets do not allow.
+ *
+ * One of them says where a group stands for its members:
+ *
+ * - `expand_group`: an `expandable` group in `category` is expanded to its
+ * `members` for conditions, other rules, roll-ups and coverage checks to
+ * compare. The group stays, and a member that only the expansion added is not
+ * written. Without this rule, a group in the category is compared as itself,
+ * and so is a group that is not `expandable`.
+ *
+ * A `require` or `require_any` rule that runs in `suggest`, as one with no
+ * `phases` does, is also a prerequisite in a picker: the targets it needs are
+ * shown as still to choose. Naming a `category` on `require_any` does not
+ * change that.
  *
  * One of them only advises:
  *
@@ -338,6 +415,7 @@ export interface MarkingColorRuleDoc extends Documented {
 export type RuleActionDoc =
     | 'forbid'
     | 'exclusive'
+    | 'add'
     | 'require'
     | 'require_any'
     | 'restrict'
@@ -386,7 +464,7 @@ export interface ChildrenOfSelectorDoc extends Documented {
  * A scheme rule: a trigger condition, an action, and action-specific
  * parameters.
  */
-export interface SchemeRuleDoc extends Documented {
+export interface SchemeRuleDoc extends Documented, Explained {
     /**
      * Unique rule identifier within the scheme. The prefix `_` is reserved.
      *
@@ -394,8 +472,6 @@ export interface SchemeRuleDoc extends Documented {
      * @pattern ^[^_]
      */
     id: string;
-    /** Human-readable rule name for UI and audit provenance. */
-    name?: string;
     /**
      * This rule's part marking, written in the scheme the document's
      * `marking_scheme` names. Text, never interpreted: no engine parses it,
@@ -422,18 +498,13 @@ export interface SchemeRuleDoc extends Documented {
      * `process()` call
      * - `post-merge`: the merged whole, after rollup
      * - `validate`: an explicit `validate()` call
-     * - `render`: the render-time visibility check
      * - `suggest`: suggestion generation
      *
      * Inclusion only. A rule that names contexts runs in those and no others;
      * there is no `!` form, because the closed list makes the complement
      * writable and one way to say a thing keeps a scope readable.
      */
-    phases?: Array<
-        'pre-merge' | 'post-merge' | 'validate' | 'render' | 'suggest'
-    >;
-    /** Human-readable explanation of what this rule does. */
-    explanation?: string;
+    phases?: Array<'pre-merge' | 'post-merge' | 'validate' | 'suggest'>;
     /**
      * Where in the governing document this rule was read from. Free text, e.g.
      * `Example Guide, p. 12`.
@@ -444,9 +515,9 @@ export interface SchemeRuleDoc extends Documented {
      */
     citation?: string;
     /**
-     * Validation error message for the constraint actions (forbid, require,
-     * require_any, restrict, exclusive, cardinality), and the warning a `warn`
-     * rule gives, which it requires.
+     * Validation error message for the constraint actions (forbid, add,
+     * require, require_any, restrict, exclusive, cardinality), and the warning
+     * a `warn` rule gives, which it requires.
      */
     message?: string;
     /**
@@ -459,8 +530,11 @@ export interface SchemeRuleDoc extends Documented {
      * Target category: disambiguates multi-category concepts or specifies the
      * operating category.
      *
-     * A `restrict` rule requires it: it is the category the rule restricts to
-     * the targets. On a `require_any` rule it says where a target must appear.
+     * An `add` rule requires it: it is the category the targets are added to,
+     * and each target belongs to it. A `restrict` rule requires it: it is the
+     * category the rule restricts to the targets. On a `require_any` rule it
+     * says where a target must appear. A `require` rule may not name one,
+     * because it looks for its targets in every category.
      */
     category?: string;
     /** For supersede: what replaces the target. */
@@ -717,15 +791,78 @@ export interface ConceptDoc extends Documented {
      * parent.
      */
     tier?: string;
-    /** For group concepts: the member concept IDs. */
+    /**
+     * For group concepts: the member concept IDs. This is who the group is
+     * made of. It does not by itself let the group stand for them: that is
+     * `expandable`.
+     */
     members?: string[];
+    /**
+     * Whether this group stands for its members when markings are compared. An
+     * `expand_group` rule says in which category and when; this says whether it
+     * applies to this group. Conditions, other rules, roll-ups, coverage and
+     * access then read the members, and the marking is still written with the
+     * codes its author wrote. A count of a category's values and an access
+     * check read them in every category the group is in.
+     *
+     * Default false: the group is compared as itself, even where its `members`
+     * are listed, so a rollup shares it only when every part names it. A group
+     * inside another group is expanded only if it is expandable too.
+     *
+     * The loader refuses it on a concept with no members, and on one in no
+     * category an `expand_group` rule names.
+     */
+    expandable?: boolean;
+    /**
+     * Whether this group consumes its members, which happens only when parts
+     * are combined: a single marking is never rewritten. When the combined
+     * marking holds the group, a member that some part wrote is not written
+     * beside it, and the explanation names it in `leftOut`.
+     *
+     * Default false: the member is written beside the group. The member stays
+     * among the assertions either way. When consumed, its source and
+     * confidence are those of a member its group leads to, as they are when
+     * the written result is read.
+     *
+     * A member stays beside the group when leaving it out would lose or change
+     * something: it has a value of its own, it heads a list that holds
+     * anything, a tier child is written on it, a rule or a rollup step of the
+     * scheme puts it in the result, or the written result would read back with
+     * other facts. In that last case the group consumes nothing in the
+     * category, and the explanation says so.
+     *
+     * The loader refuses it on a group that is not `expandable`.
+     */
+    consumes_members?: boolean;
     /** Scope IDs this concept is visible in. */
     scopes?: string[];
-    /** Whether this concept is deprecated. */
+    /**
+     * Whether this concept is deprecated. It still reads, and a marking that
+     * carries it gets a warning. Processing puts `deprecated_replacement` in
+     * its place. With no replacement the concept is retired, and processing
+     * drops it.
+     *
+     * A concept that heads a `list`, or stands for its whole's, is different,
+     * because dropping it would lose who the marking names. It goes to a
+     * replacement that heads a list, and its own list goes with it. It stays as
+     * marked when nothing replaces it, when the marking already has the
+     * replacement or a value in its list, or when that list could not hold every
+     * value of this one. It also stays when going would change what the marking
+     * means: when something that refuses the marking would no longer refuse it,
+     * or when the scheme would add different values to it.
+     *
+     * A part that states the concept without a list goes to the replacement only
+     * when its whole did. A part is judged against its whole as converted, so
+     * one that states the replacement alone takes the converted whole's list. A
+     * rollup combines its parts as converted.
+     */
     deprecated?: boolean;
     /** Human-readable deprecation message. */
     deprecated_message?: string;
-    /** Concept ID that should be used instead of this deprecated concept. */
+    /**
+     * Concept ID that should be used instead of this deprecated concept. When
+     * both head a list, the list goes to the replacement too.
+     */
     deprecated_replacement?: string;
     /** Human-readable definition of this concept from its governing authority. */
     definition?: string;
@@ -774,6 +911,30 @@ export interface ConceptDoc extends Documented {
      */
     stands_for_whole?: string;
     /**
+     * The category that is this concept's list, or `none`. `list: recipients`
+     * on a concept says that the concept has a list, the recipients.
+     *
+     * The concept and its list go together. When the category holds a value,
+     * the engine asserts the concept too. When something takes the concept out
+     * of a marking, whether a rule, a rollup step or an offered fix, its list
+     * goes with it. The list may be empty; a rule says when that is wrong.
+     *
+     * A layout only says where things are written, so it never decides this.
+     * Where a format writes a concept in the same group as the values of
+     * another category, the concept must say whether that category is its list.
+     * Write `list: none` when the two only sit together. A concept that
+     * declares a list may sit beside other categories as well. A concept that
+     * heads a phrase must name a category the phrase writes. A category is the
+     * list of one concept at most.
+     *
+     * Names a category declared in the same scheme or in its base, and not one
+     * the concept belongs to. Different from `stands_for_whole`, which is for a
+     * word a part writes in place of its whole's values.
+     *
+     * @minLength 1
+     */
+    list?: string;
+    /**
      * Opaque host metadata carried with the concept. The engine neither reads
      * nor interprets it; it travels so a host can hang its own record on a
      * concept without a second file keyed by id.
@@ -809,7 +970,10 @@ export interface ConditionalDefaultConceptDoc extends Documented {
 
 /** A category: a dimension of a marking that groups related concepts. */
 export interface CategoryDoc extends Documented {
-    /** Unique category identifier. */
+    /**
+     * Unique category identifier. `none` is reserved: a concept writes
+     * `list: none` to say it has no list.
+     */
     id: string;
     /** Human-readable label for UI display. */
     label: CategoryLabelDoc;
@@ -833,7 +997,8 @@ export interface CategoryDoc extends Documented {
      * Rollup operator used when aggregating multiple markings.
      *
      * `pipeline` means the category is resolved by an entry in
-     * `scheme.rollup_pipelines[]`.
+     * `scheme.rollup_pipelines[]`. `intersection` treats groups as
+     * `RollupIntersectDoc` describes.
      */
     rollup: 'max' | 'min' | 'union' | 'intersection' | 'first' | 'pipeline';
     /** Sort order for concepts within this category during rendering. */
@@ -850,16 +1015,6 @@ export interface CategoryDoc extends Documented {
     position_overrides?: Record<string, number>;
     /** Default concept when this category is empty; a string is unconditional. */
     default_concept?: string | ConditionalDefaultConceptDoc;
-    /**
-     * When true, a group concept present together with every one of its
-     * members is rendered alone, with the members folded into it. A member
-     * named by `group_exclude` does not count toward that check. A group
-     * missing any member is rendered as stated, beside whichever members are
-     * present.
-     */
-    collapse_groups?: boolean;
-    /** Concept ID excluded from the "all members present" check for collapse. */
-    group_exclude?: string;
     /**
      * When true, the category grades its concepts by severity `rank`: every
      * concept it grades must declare one or the scheme fails to load, and a
@@ -889,6 +1044,28 @@ export interface CategoryDoc extends Documented {
  * One intersection a rollup step computes: what every contributing marking
  * holds in a category, or across several categories read together.
  *
+ * Expandable groups are expanded to their members only to compare the
+ * markings. The result keeps each code that some marking states and every
+ * marking fully covers; an expandable group is covered when all of its members
+ * are. It then adds each common member that no kept code covers. A kept group
+ * that sets `consumes_members` is then written without its members.
+ *
+ * A marking that writes nothing in these categories takes no part: it does not
+ * empty the result. To let such a marking decide, test for it in the step's
+ * `when`. This differs from a category's own `intersection` rollup, which
+ * counts every marking, so one that writes nothing leaves nothing shared.
+ *
+ * Every category named belongs to the step's own pipeline, and none rolls up
+ * by `max` or `min`: an intersection could leave the highest or lowest value
+ * out, so such a category rolls up on its own.
+ *
+ * The result of a `list` carries the value that heads it, in that value's own
+ * category. The loader refuses the intersection where another action of the
+ * same run replaces, clears or intersects that category, or a `latest` of
+ * another pipeline decides it, because the value would come back beside what
+ * was decided. A `keep` that names the value, or a `union` of its category,
+ * allows it.
+ *
  * Exactly one of `category` and `categories` is declared.
  */
 export interface RollupIntersectDoc extends Documented {
@@ -903,7 +1080,8 @@ export interface RollupIntersectDoc extends Documented {
     categories?: string[];
     /**
      * Concept asserted when the intersection is empty. Firing it also clears
-     * the intersected categories.
+     * every category the step intersects. It adds a value where it is
+     * asserted and does not decide that category.
      */
     empty_fallback?: string;
     /**
@@ -913,29 +1091,77 @@ export interface RollupIntersectDoc extends Documented {
     fallback_if_only?: string[];
 }
 
-/** What a rollup step does to the merged result when it fires. */
+/**
+ * What a rollup step does to the merged result when it fires.
+ *
+ * In one rollup, exactly one thing decides each category: a step that ran and
+ * names it, or the category's own `rollup`.
+ *
+ * - `keep` and `union` decide the pipeline's first category.
+ * - `intersect` and `clear_categories` decide the categories they name.
+ * - `latest` decides every category of the pipeline.
+ * - `add`, `move`, `remove` and a fallback change values but decide nothing.
+ *
+ * What a step decided stands: no later rollup adds to it. A category no step
+ * that ran decides, the first one included, rolls up by its own `rollup`. For
+ * `pipeline` that keeps every value its parts hold. A concept a step leaves out
+ * takes its `list` along, so a list never brings back the concept that heads
+ * it.
+ *
+ * The loader refuses a scheme in which two actions of one run could decide one
+ * category differently. A run is one step of each pipeline, or every step of a
+ * pipeline whose `mode` is `all`.
+ *
+ * - In one step, `keep` with `union` agree, and so do clearing and
+ *   intersecting a category, which leaves what the parts share.
+ * - In two steps, two `union`s agree, two clearings agree, and two `keep`s
+ *   hold what either names. A `keep` without `union` says that nothing else
+ *   stays, so it does not agree with a `union`. Two steps that both run cannot
+ *   each intersect one category.
+ *
+ * Nor may an action bring in a value that a decision could have left out: see
+ * `add`, `intersect` and `move`. A step decides, or moves values between, only
+ * categories its own pipeline lists.
+ */
 export interface RollupStepActionDoc extends Documented {
     /**
-     * Assert these concepts in the pipeline's primary category, replacing
-     * every other concept in that category.
+     * Assert these concepts in the pipeline's first category. Without `union`
+     * they replace every other concept the parts hold there, and a concept
+     * they replace takes its `list` along. With `union` they join what the
+     * parts hold.
      */
     keep?: string | string[];
-    /** Remove these concepts from the result. */
+    /**
+     * Remove these concepts from the result. A concept that declares a `list`
+     * takes it along: the step clears that category too, even when the step
+     * does not name the category in `clear_categories` and even when the
+     * concept was not in the result. A step that removes the control naming a
+     * source therefore also drops the sources it names.
+     */
     remove?: string[];
     /**
      * Intersect a category's concepts across the inputs, with an optional
-     * fallback. A group concept is expanded to its members before a single
-     * category is intersected. A list runs in order until one intersection
-     * falls back; the intersections after it are skipped.
+     * fallback. `RollupIntersectDoc` says how groups are compared. A list
+     * runs in order until one intersection falls back; the intersections after
+     * it are skipped.
+     *
+     * What the intersection leaves is the result for every category it names.
      */
     intersect?: RollupIntersectDoc | RollupIntersectDoc[];
-    /** Also clear these categories from the result. */
+    /**
+     * Also clear these categories from the result. Not needed for the list of
+     * a concept the step removes. Use it to clear a list whose concept stays.
+     * None rolls up by `max` or `min`: clearing it would leave the highest or
+     * lowest value out.
+     */
     clear_categories?: string[];
-    /** Union all assertions from the inputs for the primary category. */
+    /** Union all assertions from the inputs for the pipeline's first category. */
     union?: boolean;
     /**
      * Add concepts to specific categories in the result, to re-home a concept
-     * into a scheme-defined category during merge.
+     * into a scheme-defined category during merge. The loader refuses adding
+     * to a category that a step of the same run intersects, because a part may
+     * not share the concept added.
      */
     add?: Array<Documented & {
         /** Id of the concept or concepts to add. */
@@ -952,6 +1178,14 @@ export interface RollupStepActionDoc extends Documented {
      * is among them. That shared excluded concept anchors the parts as one
      * joint source. When no excluded concept is on every part, every concept
      * not named in `exclude` moves, shared or not.
+     *
+     * A moved concept is part of its new category for every later step. The
+     * loader refuses a move into a category that an earlier step, or another
+     * action of this one, intersects, clears or replaces, because the move
+     * would add to what was decided. Move the values in an earlier step. It
+     * also refuses a move into a `list` where it would refuse intersecting
+     * that list, because the moved values would bring in the concept that
+     * heads it.
      */
     move?: Documented & {
         /** Id of the source category. */
@@ -1015,24 +1249,30 @@ export interface RollupLatestDoc extends Documented {
 
 /** A rollup-pipeline step: a condition and what happens when it holds. */
 export interface RollupPipelineStepDoc extends Documented {
-    /** Trigger condition for this step. Omit for unconditional fallback step. */
+    /**
+     * Trigger condition for this step. Omit for unconditional fallback step.
+     * It decides only whether the step runs: a step that runs acts on every
+     * contributing part, not only on the parts that met the condition.
+     */
     when?: WhenDoc;
     /** How to combine and remove concepts when this step fires. */
     then?: RollupStepActionDoc;
 }
 
 /** A rollup pipeline: resolves one or more pipeline-rolled categories. */
-export interface RollupPipelineDoc extends Documented {
+export interface RollupPipelineDoc extends Documented, Explained {
     /** Unique pipeline identifier. */
     id: string;
     /** Category IDs resolved together by this pipeline. */
     categories: string[];
-    /** Pipeline steps. Evaluation order depends on `mode`. */
+    /**
+     * Pipeline steps. Which steps run depends on `mode`. They run in the order
+     * written, and each condition reads the parts as they were marked, with
+     * the concepts earlier steps moved in their new category.
+     */
     steps: RollupPipelineStepDoc[];
     /** `ordered` (default) or `all`; see SchemeDefinition. */
     mode?: 'ordered' | 'all';
-    /** Human-readable explanation. */
-    explanation?: string;
 }
 
 /** One way a part is written inside running text: the pattern that finds it and the template that writes it. */
@@ -1385,6 +1625,9 @@ export interface FieldCommonDoc extends Documented {
  *
  * The head is excluded from the field's plain values automatically. It is
  * written here, and `exclude_concepts` is for a concept another field writes.
+ *
+ * This says where a heading and its list are written. To write several values
+ * together as one irregular form, see `GroupFieldDoc.phrase_replacements`.
  */
 export interface PhraseDoc extends Documented {
     /**
@@ -1492,12 +1735,79 @@ export type CategoryFieldDoc =
           concept: string;
       });
 
+/**
+ * One phrase a group writes in an irregular form.
+ *
+ * A phrase is several values written together. Most phrases are regular: the
+ * group writes each value in its own spelling and joins them. A row names the
+ * one that is not, the way a concept's `views` name the spelling of one value.
+ * `{ phrase: [NORTH, LEVEL_TWO], written_as: N2 }` says that `NORTH` with
+ * `LEVEL_TWO` is written `N2`.
+ *
+ * `written_as` is a spelling and not a value. Rules, access policies and
+ * conditions name the values of the phrase, and never the written form.
+ */
+export interface PhraseReplacementDoc extends Documented {
+    /**
+     * The concept ids that make up the phrase, in the order the group writes
+     * them. Each belongs to exactly one category of the group and takes no
+     * typed text. None is written in the list of a heading (`phrases`), which
+     * is read as one phrase already. When a layer removes one of them, the row
+     * goes with it.
+     *
+     * @minItems 2
+     */
+    phrase: string[];
+    /**
+     * What is written in place of the phrase. It may not contain the format's
+     * `separator`, and may not start or end with text a format of the same
+     * surface writes between values. It may not be text such a format already
+     * writes for something else, whether for one value or for several.
+     *
+     * @minLength 1
+     */
+    written_as: string;
+    /**
+     * Human-readable name of the phrase. This and the three texts below
+     * describe the values rather than one spelling of them, so rows for the
+     * same values in other formats share them and only one row states them.
+     */
+    name?: string;
+    /** Human-readable definition of the phrase from its governing authority. */
+    definition?: string;
+    /** Usage guidance for when and how to apply the phrase. */
+    guidance?: string;
+    /**
+     * Where in the governing document the phrase was read from. Free text,
+     * e.g. `Example Policy Guide, Table 3`.
+     *
+     * Provenance only: nothing parses it, matches on it, or renders it.
+     */
+    citation?: string;
+}
+
 /** A field made of ordered child fields. */
 export interface GroupFieldDoc extends FieldCommonDoc {
     /** The children, in the order they are written. */
     fields: FieldDoc[];
     /** Separators for particular boundaries between adjacent children. */
     joins?: JoinDoc[];
+    /**
+     * Phrases of this group that are written in an irregular form.
+     *
+     * When the group holds exactly the values of a row and no others, it
+     * writes the row's `written_as` in place of the values and what joins
+     * them. The group's own `prefix` and `suffix` still frame it. Read back,
+     * the written form stands for all of the row's values. The regular phrase
+     * is still read, and is reported as an `alias` correction.
+     *
+     * Not available under `xml-attributes` syntax, where each value is written
+     * in an attribute of its own. Not the same as a category field's
+     * `phrases`, which place a heading and its list; see `PhraseDoc`.
+     *
+     * @minItems 1
+     */
+    phrase_replacements?: PhraseReplacementDoc[];
 }
 
 /**
@@ -2543,6 +2853,68 @@ export interface SchemeProvenanceDoc extends Documented {
     duration?: SchemeProvenanceDurationDoc;
 }
 
+/** Accepts a field's setting for a tier in which the field writes no value. */
+interface AcceptedTierWarningDoc extends Documented {
+    /** The warning this entry accepts, by the id the check reports. */
+    warning: 'plan/unbound-tier-view';
+    /** The category whose field the warning is about, by id. */
+    category: string;
+    /** The tier the field's setting names. */
+    tier: string;
+    /** The format the warning is about, by id. Omit to cover every format. */
+    format?: string;
+    /**
+     * Why the warning is expected, in a sentence for the next author.
+     *
+     * @pattern \S
+     */
+    reason: string;
+}
+
+/** Accepts a category that takes free text beside fixed wording. */
+interface AcceptedWordingWarningDoc extends Documented {
+    /** The warning this entry accepts, by the id the check reports. */
+    warning: 'plan/reserved-literal-collision';
+    /** The category whose field the warning is about, by id. */
+    category: string;
+    /** The format the warning is about, by id. Omit to cover every format. */
+    format?: string;
+    /**
+     * Why the warning is expected, in a sentence for the next author.
+     *
+     * @pattern \S
+     */
+    reason: string;
+}
+
+/**
+ * One warning the author has looked at and expects, with the reason.
+ *
+ * ```yaml
+ * accepted_warnings:
+ *   - warning: plan/unbound-tier-view
+ *     category: site
+ *     tier: station
+ *     reason: Each region adds its own stations in a layer.
+ * ```
+ *
+ * Read aloud: this scheme accepts the warning that no site is written in the
+ * tier station, because each region adds its own stations in a layer.
+ *
+ * Checking the scheme reports a warning an entry covers as accepted, with its
+ * reason, instead of among the warnings. An entry covers a warning about the
+ * same category, the same tier and, when it names one, the same format. An
+ * entry that covers nothing has no effect.
+ *
+ * Only these two warnings can be accepted. An error never can. The tier
+ * warning stays while the same field writes a value below another of its
+ * values in a tier the field has no setting for, because the tier may be
+ * misnamed and the value written wrongly.
+ */
+export type AcceptedWarningDoc =
+    | AcceptedTierWarningDoc
+    | AcceptedWordingWarningDoc;
+
 /** The body inside the top-level `scheme:` envelope. */
 export interface SchemeBlock extends Documented {
     /** Unique scheme identifier (e.g. 'tlp-v2', 'cedar-valley-protection'). */
@@ -2620,11 +2992,12 @@ export interface SchemeBlock extends Documented {
         label: string;
     }>;
     /**
-     * Reusable `when` trees referenced with `{ named_condition: <id> }`. A
-     * layer may also reference definitions inherited from its base and required
-     * layers.
+     * Reusable conditions referenced with `{ named_condition: <id> }`. Each is
+     * one condition or one `any`, `all` or `none` block, and may carry a `name`
+     * and an `explanation`. A layer may also reference definitions inherited
+     * from its base and required layers.
      */
-    named_conditions?: Record<string, WhenDoc>;
+    named_conditions?: Record<string, NamedConditionDoc>;
     /**
      * Required categories for markings, wholes and documents. Each entry
      * names the categories it requires with either `all_of` or `any_of`.
@@ -2645,6 +3018,18 @@ export interface SchemeBlock extends Documented {
     provenance?: SchemeProvenanceDoc;
     /** View filters. */
     filters?: FilterDoc[];
+    /**
+     * Warnings about this scheme that its author expects, each with the reason.
+     * It changes what checking the scheme reports and nothing else: no marking
+     * is read, judged or written differently. A layer adds its entries to those
+     * below it, and the last entry that covers a warning gives the reason. An
+     * entry stops covering an unused tier once a later layer adds a value with a
+     * `tier` or `parents` to that category; that layer lists its own entry for a
+     * tier that is still empty.
+     *
+     * @minItems 1
+     */
+    accepted_warnings?: AcceptedWarningDoc[];
     /**
      * UI metadata: the engine knows `label_presets`; other keys are opaque.
      * `vocabulary` is a top-level SchemeBlock field, not a `ui` sub-key, so it

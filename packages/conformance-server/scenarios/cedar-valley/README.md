@@ -40,6 +40,10 @@ The second input returns HTTP 200 with validation findings. Your application mus
 
 The `document-form.*` recordings are the requests sent by the document form in the [`@ezclassify/ui`](https://github.com/ezclassify/web/tree/main/libs/ui#mark-a-document-and-its-parts), React, Angular and Vue READMEs. Load the form as written and use it as the README describes: focus each control, open each picker and browse its categories, open the marking popup in the title and body (Ctrl+Enter, or Cmd+Enter on macOS), select **Set document to CONFIDENTIAL**, then change the title to `(PUBLIC) District report card` and the body to `(CONFIDENTIAL) Planning notes.` followed by `(PUBLIC) Published background.` Every request the form sends on that path has a recording, named by the step that first sends it. Requests the form shares with earlier recordings, such as the connection reads, keep those recordings' names. The replayed form ends in the same state as against the runtime: an authored CONFIDENTIAL whole that covers its CONFIDENTIAL parts. Other edits, such as a different part marking, send requests that are not recorded.
 
+## A form saved and opened again
+
+The `reopened-form.*` recordings are the requests of a smaller form: a CONFIDENTIAL report with one part, its annex. Enter `CONFIDENTIAL//REDACTT` in the annex, save its `rendered` and `assertions`, open the form again and load them, then replace the annex with `CONFIDENTIAL`. The annex and the report stay not valid until that last step, whether you load the saved text and assertions or the assertions alone.
+
 ## Access decisions and logs
 
 Send `POST /v1/ctx/cedar-valley/1.0.0/access/check`:

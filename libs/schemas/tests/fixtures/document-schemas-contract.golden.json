@@ -1901,6 +1901,76 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false,
         "definitions": {
+            "AcceptedTierWarningDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "pattern": "\\S",
+                        "type": "string"
+                    },
+                    "tier": {
+                        "type": "string"
+                    },
+                    "warning": {
+                        "const": "plan/unbound-tier-view",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "warning",
+                    "category",
+                    "tier",
+                    "reason"
+                ],
+                "type": "object"
+            },
+            "AcceptedWarningDoc": {
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/AcceptedTierWarningDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/AcceptedWordingWarningDoc"
+                    }
+                ]
+            },
+            "AcceptedWordingWarningDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "category": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "pattern": "\\S",
+                        "type": "string"
+                    },
+                    "warning": {
+                        "const": "plan/reserved-literal-collision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "warning",
+                    "category",
+                    "reason"
+                ],
+                "type": "object"
+            },
             "AffixDoc": {
                 "anyOf": [
                     {
@@ -2017,9 +2087,6 @@
                     "citation": {
                         "type": "string"
                     },
-                    "collapse_groups": {
-                        "type": "boolean"
-                    },
                     "default_concept": {
                         "anyOf": [
                             {
@@ -2036,13 +2103,13 @@
                     "format_hint": {
                         "type": "string"
                     },
-                    "group_exclude": {
-                        "type": "string"
-                    },
                     "hierarchy_root": {
                         "type": "boolean"
                     },
                     "id": {
+                        "not": {
+                            "const": "none"
+                        },
                         "type": "string"
                     },
                     "label": {
@@ -2542,6 +2609,9 @@
                     "color": {
                         "$ref": "#/definitions/ConceptColor"
                     },
+                    "consumes_members": {
+                        "type": "boolean"
+                    },
                     "definition": {
                         "type": "string"
                     },
@@ -2557,6 +2627,9 @@
                     "documentation": {
                         "type": "string"
                     },
+                    "expandable": {
+                        "type": "boolean"
+                    },
                     "guidance": {
                         "type": "string"
                     },
@@ -2568,6 +2641,10 @@
                             "$ref": "#/definitions/InputAliasDoc"
                         },
                         "type": "array"
+                    },
+                    "list": {
+                        "minLength": 1,
+                        "type": "string"
                     },
                     "marking": {
                         "type": "string"
@@ -2855,6 +2932,13 @@
                             "string",
                             "number"
                         ]
+                    },
+                    "values": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -3202,6 +3286,13 @@
                     "name": {
                         "type": "string"
                     },
+                    "phrase_replacements": {
+                        "items": {
+                            "$ref": "#/definitions/PhraseReplacementDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
                     "prefix": {
                         "$ref": "#/definitions/AffixDoc"
                     },
@@ -3546,6 +3637,156 @@
                 ],
                 "type": "object"
             },
+            "NamedConditionDoc": {
+                "anyOf": [
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "category": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "explanation": {
+                                "type": "string"
+                            },
+                            "has": {
+                                "type": "string"
+                            },
+                            "is": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "operator": {
+                                "$ref": "#/definitions/ConditionOperator"
+                            },
+                            "role": {
+                                "$ref": "#/definitions/ProcessingRole"
+                            },
+                            "target": {
+                                "$ref": "#/definitions/RuleConditionTarget"
+                            },
+                            "value": {
+                                "type": [
+                                    "string",
+                                    "number"
+                                ]
+                            },
+                            "values": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "minItems": 1,
+                                "type": "array"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "explanation": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "named_condition": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "named_condition"
+                        ],
+                        "type": "object"
+                    },
+                    {
+                        "additionalProperties": false,
+                        "properties": {
+                            "all": {
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/definitions/ConditionDoc"
+                                        },
+                                        {
+                                            "$ref": "#/definitions/NamedConditionRefDoc"
+                                        },
+                                        {
+                                            "$ref": "#/definitions/WhenQuantifierDoc"
+                                        }
+                                    ]
+                                },
+                                "type": "array"
+                            },
+                            "any": {
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/definitions/ConditionDoc"
+                                        },
+                                        {
+                                            "$ref": "#/definitions/NamedConditionRefDoc"
+                                        },
+                                        {
+                                            "$ref": "#/definitions/WhenQuantifierDoc"
+                                        }
+                                    ]
+                                },
+                                "type": "array"
+                            },
+                            "category": {
+                                "type": "string"
+                            },
+                            "documentation": {
+                                "type": "string"
+                            },
+                            "explanation": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "none": {
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/definitions/ConditionDoc"
+                                        },
+                                        {
+                                            "$ref": "#/definitions/NamedConditionRefDoc"
+                                        },
+                                        {
+                                            "$ref": "#/definitions/WhenQuantifierDoc"
+                                        }
+                                    ]
+                                },
+                                "type": "array"
+                            },
+                            "quantifier": {
+                                "$ref": "#/definitions/RuleContributorQuantifier"
+                            },
+                            "scope": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            "target": {
+                                "const": "contributors",
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
             "NamedConditionRefDoc": {
                 "additionalProperties": false,
                 "properties": {
@@ -3756,6 +3997,42 @@
                 ],
                 "type": "object"
             },
+            "PhraseReplacementDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "citation": {
+                        "type": "string"
+                    },
+                    "definition": {
+                        "type": "string"
+                    },
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "guidance": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phrase": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                    },
+                    "written_as": {
+                        "minLength": 1,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "phrase",
+                    "written_as"
+                ],
+                "type": "object"
+            },
             "PositionSpecDoc": {
                 "anyOf": [
                     {
@@ -3897,15 +4174,15 @@
                 },
                 "type": "object"
             },
-            "Record<string,TermDoc>": {
+            "Record<string,NamedConditionDoc>": {
                 "additionalProperties": {
-                    "$ref": "#/definitions/TermDoc"
+                    "$ref": "#/definitions/NamedConditionDoc"
                 },
                 "type": "object"
             },
-            "Record<string,WhenDoc>": {
+            "Record<string,TermDoc>": {
                 "additionalProperties": {
-                    "$ref": "#/definitions/WhenDoc"
+                    "$ref": "#/definitions/TermDoc"
                 },
                 "type": "object"
             },
@@ -4057,6 +4334,13 @@
                             "string",
                             "number"
                         ]
+                    },
+                    "values": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -4207,6 +4491,9 @@
                             "ordered",
                             "all"
                         ],
+                        "type": "string"
+                    },
+                    "name": {
                         "type": "string"
                     },
                     "steps": {
@@ -4362,6 +4649,7 @@
                 "enum": [
                     "forbid",
                     "exclusive",
+                    "add",
                     "require",
                     "require_any",
                     "restrict",
@@ -4396,6 +4684,13 @@
             "SchemeBlock": {
                 "additionalProperties": false,
                 "properties": {
+                    "accepted_warnings": {
+                        "items": {
+                            "$ref": "#/definitions/AcceptedWarningDoc"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                    },
                     "data": {
                         "$ref": "#/definitions/SchemeDataDoc"
                     },
@@ -4444,7 +4739,7 @@
                         "type": "string"
                     },
                     "named_conditions": {
-                        "$ref": "#/definitions/Record%3Cstring%2CWhenDoc%3E"
+                        "$ref": "#/definitions/Record%3Cstring%2CNamedConditionDoc%3E"
                     },
                     "parse": {
                         "$ref": "#/definitions/ParseConfigDoc"
@@ -4648,6 +4943,68 @@
             },
             "SchemeRuleDoc": {
                 "additionalProperties": false,
+                "allOf": [
+                    {
+                        "if": {
+                            "properties": {
+                                "action": {
+                                    "const": "add"
+                                }
+                            },
+                            "required": [
+                                "action"
+                            ]
+                        },
+                        "then": {
+                            "required": [
+                                "category"
+                            ]
+                        }
+                    },
+                    {
+                        "if": {
+                            "properties": {
+                                "action": {
+                                    "const": "add"
+                                },
+                                "phases": {
+                                    "not": {
+                                        "contains": {
+                                            "enum": [
+                                                "pre-merge",
+                                                "post-merge"
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "action",
+                                "phases"
+                            ]
+                        },
+                        "then": false
+                    },
+                    {
+                        "if": {
+                            "properties": {
+                                "action": {
+                                    "const": "require"
+                                }
+                            },
+                            "required": [
+                                "action"
+                            ]
+                        },
+                        "then": {
+                            "not": {
+                                "required": [
+                                    "category"
+                                ]
+                            }
+                        }
+                    }
+                ],
                 "properties": {
                     "action": {
                         "$ref": "#/definitions/RuleActionDoc"
@@ -4696,7 +5053,6 @@
                                 "pre-merge",
                                 "post-merge",
                                 "validate",
-                                "render",
                                 "suggest"
                             ],
                             "type": "string"
@@ -5202,6 +5558,9 @@
                     },
                     "confidence": {
                         "$ref": "#/definitions/AssertionConfidence"
+                    },
+                    "refused": {
+                        "type": "boolean"
                     },
                     "replacedConceptId": {
                         "type": "string"

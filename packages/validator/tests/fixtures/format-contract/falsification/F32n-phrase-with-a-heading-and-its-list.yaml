@@ -1,0 +1,41 @@
+scheme:
+  id: p1-f32n
+  version: 1.0.0
+  name: 'F32n: a phrase that takes a value from a heading and its list'
+  documentation: >-
+    SHARE and its recipients are read as one phrase, so a written form that takes a
+    recipient would not be read back as its values. SHARE on its own could be taken.
+  default_scope: marking
+  scopes: [{ id: marking, label: Marking }]
+  data:
+    categories:
+      - { id: level, label: Level, rollup: max, single: true }
+      - { id: sharing, label: Sharing, rollup: union }
+      - { id: recipients, label: Recipients, rollup: union }
+    concepts:
+      - { id: LOW, name: Low, views: LOW, categories: [level], rank: 1 }
+      - { id: SHARE, name: Share, views: SHARE, categories: [sharing], list: recipients }
+      - { id: LEND, name: Lend, views: LEND, categories: [sharing] }
+      - { id: ANN, name: Ann, views: ANN, categories: [recipients] }
+      - { id: BOB, name: Bob, views: BOB, categories: [recipients] }
+  render:
+    default: line
+    formats:
+      - id: line
+        surface: marking
+        mode: inline
+        separator: '//'
+        fields:
+          - name: Level and sharing
+            separator: ' '
+            fields:
+              - { category: level }
+              - category: sharing
+                separator: '/'
+                phrases:
+                  - head: SHARE
+                    head_position: last
+                    separator: ' '
+                    fields: [{ category: recipients, separator: ', ' }]
+            phrase_replacements:
+              - { phrase: [LOW, ANN, SHARE], written_as: LAS }

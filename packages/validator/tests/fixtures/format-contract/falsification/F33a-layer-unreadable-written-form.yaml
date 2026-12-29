@@ -1,0 +1,34 @@
+scheme:
+  id: p1-f33a
+  version: 1.0.0
+  name: 'F33a: a layer whose written form holds the separator'
+  documentation: >-
+    No base makes this written form readable: it holds the separator the format itself
+    writes between its fields.
+  type: layer
+  layer:
+    base: p1-f33a-base@1.0.0
+  data:
+    categories: []
+  render:
+    formats:
+      - id: short
+        surface: marking
+        mode: inline
+        view: short
+        separator: '//'
+        fields:
+          - name: Region and level
+            when: { named_condition: has-a-region }
+            separator: ' '
+            fields: [{ category: region }, { category: level }]
+            phrase_replacements:
+              - { phrase: [NORTH, LEVEL_ONE], written_as: N//1 }
+          - category: handling
+            separator: '/'
+            exclude_concepts: [H_TWO]
+            phrases:
+              - head: H_ONE
+                separator: ' '
+                fields: [{ category: recipient, separator: ', ' }]
+          - { concept: H_TWO }

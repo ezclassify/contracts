@@ -1,3 +1,7 @@
+import {
+    acceptWarnings,
+    acceptedWarningDiagnostics,
+} from './accepted-warnings.mjs';
 import validate from './generated/scheme.validator.mjs';
 import { compilePlan } from './plan.mjs';
 import { schemaErrors } from './raw-validation.mjs';
@@ -15,22 +19,33 @@ export function validateSchemeDocument(document) {
     const plan = compilePlan(document);
     for (const entry of plan.diagnostics) {
         const target = entry.severity === 'warning' ? warnings : errors;
-        target.push({ id: entry.id, path: entry.path, message: entry.message });
+        const { severity, ...issue } = entry;
+        target.push(issue);
     }
-    return { ok: errors.length === 0, kind: 'scheme', errors, warnings };
+    // An invalid document accepts nothing, so its warnings all stay in view.
+    if (errors.length > 0) return { ...result, ok: false };
+    return { ...result, ...acceptWarnings(document, warnings) };
 }
 
 /**
- * Validate schema shape without resolving cross-layer plan references.
+ * Validate schema shape without compiling the scheme's formats.
  *
  * Shape includes the rule checks: a rule whose fields combine into something
- * the engine refuses is reported here, with a message that names the fix.
+ * the engine refuses is reported here, with a message that names the fix, and
+ * so is an entry of `accepted_warnings` that names a finding no scheme can
+ * accept.
  */
 export function validateSchemeShape(document) {
     const errors = [
         ...schemaErrors(validate, document),
         ...ruleDiagnostics(document),
+        ...acceptedWarningDiagnostics(document),
     ];
-    const warnings = [];
-    return { ok: errors.length === 0, kind: 'scheme', errors, warnings };
+    return {
+        ok: errors.length === 0,
+        kind: 'scheme',
+        errors,
+        warnings: [],
+        accepted: [],
+    };
 }

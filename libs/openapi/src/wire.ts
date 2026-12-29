@@ -749,7 +749,8 @@ export interface ContextCrosswalkTranslateRequest {
 /**
  * Check access to a marking. Supply text, assertions or both. Additional
  * assertions join the facts read from the text. Nonblank text must read
- * as one complete valid marking on its own.
+ * as one complete valid marking on its own. An assertion marked `refused`
+ * is not accepted: check the marking text instead.
  */
 export interface ContextAccessCheckRequest {
     /** Marking text to read using the Context's scheme. */

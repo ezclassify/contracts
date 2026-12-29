@@ -246,6 +246,76 @@ const EXPECTED: Record<string, { errors: string[]; warnings: string[] }> = {
         errors: ['plan/ambiguous-tier-head'],
         warnings: [],
     },
+    'F32-phrase-replacements.yaml': { errors: [], warnings: [] },
+    'F32a-phrase-not-written.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: [],
+    },
+    'F32b-one-value-phrase.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: [],
+    },
+    'F32c-empty-written-form.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
+    'F32d-written-form-with-separator.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
+    'F32e-shared-written-form.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32f-written-form-is-a-regular-phrase.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32g-written-form-is-a-value.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32h-unknown-phrase-value.yaml': {
+        errors: ['plan/unresolved-reference'],
+        warnings: [],
+    },
+    'F32i-phrase-with-typed-text.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: ['plan/reserved-literal-collision'],
+    },
+    'F32j-repeated-phrase.yaml': {
+        errors: ['plan/overlapping-phrase-replacements'],
+        warnings: [],
+    },
+    'F32k-written-form-differs-by-format.yaml': {
+        errors: ['plan/phrase-replacement-collision'],
+        warnings: [],
+    },
+    'F32l-phrase-described-twice.yaml': {
+        errors: ['plan/overlapping-phrase-replacements'],
+        warnings: [],
+    },
+    'F32m-phrase-in-attributes.yaml': {
+        errors: ['plan/phrase-replacement-not-written'],
+        warnings: [],
+    },
+    'F32n-phrase-with-a-heading-and-its-list.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
+    'F32o-written-form-with-join.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
+    'F34-list-with-two-owners.yaml': {
+        errors: ['plan/unsettled-list'],
+        warnings: [],
+    },
+    'F33-layer-restates-format.yaml': { errors: [], warnings: [] },
+    'F33a-layer-unreadable-written-form.yaml': {
+        errors: ['plan/phrase-replacement-unreadable'],
+        warnings: [],
+    },
 };
 
 describe('scheme format examples', () => {
@@ -990,8 +1060,12 @@ describe('compile-only plan walker', () => {
                 'plan/indeterminate-separator',
                 'plan/non-adjacent-join',
                 'plan/overlapping-bindings',
+                'plan/overlapping-phrase-replacements',
                 'plan/overlapping-phrases',
                 'plan/phrase-head-not-bound',
+                'plan/phrase-replacement-collision',
+                'plan/phrase-replacement-not-written',
+                'plan/phrase-replacement-unreadable',
                 'plan/prefix-alias-collision',
                 'plan/reserved-literal-collision',
                 'plan/separator-alias-collision',
@@ -1000,6 +1074,7 @@ describe('compile-only plan walker', () => {
                 'plan/unknown-placeholder',
                 'plan/unresolved-condition',
                 'plan/unresolved-reference',
+                'plan/unsettled-list',
             ].sort(),
         );
     });
@@ -1403,6 +1478,173 @@ describe('compile-only plan walker', () => {
     });
 });
 
+// The engine reports these two warnings in the same words, and an author reads
+// whichever checker ran.
+describe('the wording an author reads', () => {
+    const messages = (document: Doc, id: string): string[] =>
+        diagnostics(document)
+            .filter((one) => one.id === id && one.severity === 'warning')
+            .map((one) => one.message);
+
+    const noteScheme = (
+        text: Record<string, unknown>,
+        extra: Record<string, unknown> = {},
+    ): Doc => ({
+        scheme: {
+            id: 'free-text',
+            version: '1.0.0',
+            name: 'Free text',
+            data: {
+                categories: [{ id: 'note', label: 'Note', rollup: 'union' }],
+                concepts: [
+                    {
+                        id: 'TEXT',
+                        views: '{value}',
+                        categories: ['note'],
+                        text_input: { encoding: { type: 'text' } },
+                        ...text,
+                    },
+                    {
+                        id: 'FIXED',
+                        name: 'Fixed value',
+                        views: { default: 'Fixed', short: 'Fx' },
+                        categories: ['note'],
+                    },
+                    {
+                        id: 'QUOTED',
+                        name: 'Quoted value',
+                        views: 'Say "so"',
+                        categories: ['note'],
+                    },
+                ],
+            },
+            render: {
+                formats: [
+                    {
+                        id: 'long',
+                        surface: 'banner',
+                        mode: 'inline',
+                        fields: [{ category: 'note', separator: '/' }],
+                    },
+                ],
+            },
+            ...extra,
+        },
+    });
+
+    const collision = (called: string): string =>
+        `This field accepts free text for ${called} and also this fixed wording: "Fixed", "Say \\"so\\"". Free text that is exactly the same as fixed wording is read as the fixed value. Change the fixed wording if the two must stay apart; otherwise, leave it as it is.`;
+
+    it('says a tier setting does nothing when the field writes no value in it', () => {
+        expect(
+            messages(
+                load('falsification', 'D-unbound-tier-view.yaml'),
+                'plan/unbound-tier-view',
+            ),
+        ).toEqual([
+            'This field has a setting for values in the tier "element", but it writes no value in that tier, so the setting does nothing. Keep it if a layer will add values in that tier. Otherwise, remove it.',
+        ]);
+    });
+
+    it.each([
+        ['its name', { name: 'Typed text' }, '"Typed text"'],
+        ['its id without a name', {}, '"TEXT"'],
+        [
+            'the text its field writes',
+            { name: 'Typed text', views: { default: 'Typed' } },
+            '"Typed"',
+        ],
+        [
+            'that text after the value it hangs from',
+            {
+                name: 'Typed text',
+                views: { default: 'Typed' },
+                parents: ['FIXED'],
+                tier: 'sub',
+            },
+            '"Fx-Typed"',
+            {
+                render: {
+                    formats: [
+                        {
+                            id: 'long',
+                            surface: 'banner',
+                            mode: 'inline',
+                            fields: [
+                                {
+                                    category: 'note',
+                                    separator: '/',
+                                    tiers: [
+                                        {
+                                            tier: 'sub',
+                                            attached_by: '-',
+                                            head_view: 'short',
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+        ],
+        [
+            'its name without the mark it starts with',
+            { name: '(U) Typed text' },
+            '"Typed text"',
+            {
+                part: {
+                    required: false,
+                    embedded: [
+                        {
+                            pattern: '\\(([^()]+)\\)',
+                            template: '({marking}) ',
+                        },
+                    ],
+                },
+            },
+        ],
+    ])(
+        'names free text beside fixed wording by %s',
+        (_, text, called, extra = {}) => {
+            expect(
+                messages(
+                    noteScheme(text, extra),
+                    'plan/reserved-literal-collision',
+                ),
+            ).toEqual([collision(called)]);
+        },
+    );
+
+    it('names it by the format a surface writes a whole in by default', () => {
+        const field = { category: 'note', separator: '/' };
+        const format = { surface: 'banner', mode: 'inline', fields: [field] };
+        const document = noteScheme(
+            { name: 'Typed text', views: { default: 'Typed', short: 'Ty' } },
+            {
+                render: {
+                    surfaces: [
+                        {
+                            surface: 'banner',
+                            default: { whole: 'short' },
+                            views: [
+                                { id: 'long', format: 'long' },
+                                { id: 'short', format: 'short' },
+                            ],
+                        },
+                    ],
+                    formats: [
+                        { ...format, id: 'long' },
+                        { ...format, id: 'short', view: 'short' },
+                    ],
+                },
+            },
+        );
+        const [inLong] = messages(document, 'plan/reserved-literal-collision');
+        expect(inLong).toBe(collision('"Ty"'));
+    });
+});
+
 describe('a field that declares `unspelled`', () => {
     const withField = (field: Record<string, unknown>): Doc => ({
         scheme: {
@@ -1457,5 +1699,528 @@ describe('a field that declares `unspelled`', () => {
                 path: '/scheme/render/formats/0/fields/0/unspelled',
             }),
         ]);
+    });
+});
+
+describe('a group that declares `phrase_replacements`', () => {
+    const ROWS = '/scheme/render/formats/1/fields/0/phrase_replacements';
+
+    /** The accepted fixture, whose second format has a group at field 0. */
+    function accepted() {
+        const document = load(
+            'falsification',
+            'F32-phrase-replacements.yaml',
+        ) as any;
+        const [short, long] = document.scheme.render.formats;
+        return {
+            document,
+            concepts: document.scheme.data.concepts,
+            categories: document.scheme.data.categories,
+            short,
+            long,
+            group: long.fields[0],
+        };
+    }
+
+    it('accepts a valid document, texts and read-only spelling included', () => {
+        // `N2` is also an input alias of H_ONE, which writes other text.
+        const { document } = accepted();
+        expect(validateDocument(document)).toMatchObject({
+            ok: true,
+            errors: [],
+            warnings: [],
+        });
+    });
+
+    it('refuses the same form once the other field writes it', () => {
+        const { document, concepts } = accepted();
+        concepts.at(-1).views.short = 'N2';
+        const [found, ...rest] = diagnostics(document);
+        expect(rest).toEqual([]);
+        expect(found.id).toBe('plan/phrase-replacement-collision');
+        expect(found.message).toContain('already writes it for `H_ONE`');
+    });
+
+    it.each([
+        ['names a value twice', ['NORTH', 'NORTH'], 'more than once'],
+        [
+            'names two values of a category that holds one',
+            ['NORTH', 'SOUTH', 'LEVEL_ONE'],
+            'holds one value at a time',
+        ],
+        [
+            'lists values out of the order the group writes',
+            ['LEVEL_ONE', 'NORTH'],
+            'in that order',
+        ],
+    ])('refuses a phrase that %s', (_label, phrase, message) => {
+        const { document, group } = accepted();
+        group.phrase_replacements = [{ phrase, written_as: 'NEW' }];
+        expect(diagnostics(document)).toEqual([
+            expect.objectContaining({
+                id: 'plan/phrase-replacement-not-written',
+                path: `${ROWS}/0/phrase`,
+                message: expect.stringContaining(message),
+            }),
+        ]);
+    });
+
+    it('refuses a value that two categories of the group hold', () => {
+        const { document, concepts } = accepted();
+        concepts[0].categories = ['region', 'level'];
+        expect(
+            diagnostics(document).map((entry) => [entry.id, entry.path]),
+        ).toContainEqual([
+            'plan/phrase-replacement-not-written',
+            `${ROWS}/0/phrase`,
+        ]);
+    });
+
+    it('refuses a value that a view_only field leaves out', () => {
+        const { document, long, group } = accepted();
+        long.view = 'formal';
+        group.fields[0].view_only = true;
+        const [found, ...rest] = diagnostics(document);
+        expect(rest).toEqual([]);
+        expect(found.id).toBe('plan/phrase-replacement-not-written');
+        expect(found.message).toContain('does not spell it');
+    });
+
+    it.each([
+        ['the separator of a field beside it', 'NEW/', {}],
+        ['a join of another format', 'NEW-', { joins: '-' }],
+        ['another spelling of a separator', 'and new', { alias: ' AND ' }],
+        ['what another format writes between values', '+NEW', { short: '+' }],
+    ])(
+        'refuses a written form that starts or ends with %s',
+        (_label, form, { joins, alias, short: other }: any) => {
+            const { document, group, short, long } = accepted();
+            if (joins !== undefined)
+                short.fields[0].alternatives[1].joins = [
+                    { between: ['region', 'level'], separator: joins },
+                ];
+            if (alias !== undefined) long.separator_aliases = [alias];
+            if (other !== undefined) short.fields[1].separator = other;
+            group.phrase_replacements[0].written_as = form;
+            expect(diagnostics(document)).toEqual([
+                expect.objectContaining({
+                    id: 'plan/phrase-replacement-unreadable',
+                    path: `${ROWS}/0/written_as`,
+                    message: expect.stringContaining('starts or ends with'),
+                }),
+            ]);
+        },
+    );
+
+    it('accepts a form that only ends in the letters of a separator', () => {
+        const { document, group, long } = accepted();
+        long.separator_aliases = [' AND '];
+        group.phrase_replacements[0].written_as = 'HIGHLAND';
+        expect(diagnostics(document)).toEqual([]);
+    });
+
+    it('refuses a written form of nothing but spaces', () => {
+        const { document, group } = accepted();
+        group.phrase_replacements[0].written_as = '  ';
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-unreadable',
+        ]);
+    });
+
+    it('refuses the value a form of another format on the surface writes', () => {
+        // `L2` is LEVEL_TWO in the short format, and one surface is read as
+        // one set of spellings.
+        const { document, group } = accepted();
+        group.phrase_replacements[0].written_as = 'L2';
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-collision',
+        ]);
+    });
+
+    it('compares nothing between formats of different surfaces', () => {
+        const { document, long, group } = accepted();
+        document.scheme.scopes.push({ id: 'notice', label: 'Notice' });
+        long.surface = 'notice';
+        group.phrase_replacements[0].written_as = 'L2';
+        expect(diagnostics(document)).toEqual([]);
+    });
+
+    it('works out a regular phrase from joins, affixes and per-value text', () => {
+        const { document, group } = accepted();
+        group.separator = '~';
+        group.joins = [{ between: ['region', 'level'], separator: ' ' }];
+        group.fields[0].each = { prefix: '<', suffix: '>' };
+        group.fields[1].prefix = 'at ';
+        group.phrase_replacements = [
+            { phrase: ['SOUTH', 'LEVEL_ONE'], written_as: 'LOWER SOUTH' },
+            {
+                phrase: ['NORTH', 'LEVEL_TWO'],
+                written_as: '<SOUTH> at LEVEL ONE',
+            },
+        ];
+        expect(diagnostics(document)).toEqual([
+            expect.objectContaining({
+                id: 'plan/phrase-replacement-collision',
+                path: `${ROWS}/1/written_as`,
+            }),
+        ]);
+    });
+
+    it('refuses a form that holds what a join or `surface_separator` writes', () => {
+        const { document, long, group } = accepted();
+        const refused = () =>
+            diagnostics(document).map(({ id, message }) => [
+                id,
+                /contains "(.*?)"/.exec(message)?.[1],
+            ]);
+        const unreadable = 'plan/phrase-replacement-unreadable';
+        group.phrase_replacements[0].written_as = 'N-L';
+        group.joins = [{ between: ['region', 'level'], separator: '-' }];
+        expect(refused()).toEqual([[unreadable, '-']]);
+        group.joins = undefined;
+        long.fields.push({ name: 'Rest', fields: [] });
+        long.joins = [
+            { between: ['Region and level', 'handling'], separator: '-' },
+        ];
+        expect(refused()).toEqual([[unreadable, '-']]);
+        long.fields.pop();
+        long.joins = undefined;
+        document.scheme.render.surface_separator = '-';
+        expect(diagnostics(document)).toContainEqual(
+            expect.objectContaining({
+                id: unreadable,
+                message: expect.stringContaining('surface_separator'),
+            }),
+        );
+    });
+
+    /** The group with a heading, its list and another value after them. */
+    function headed(position?: 'last') {
+        const parts = accepted();
+        const { document, categories, concepts, group } = parts;
+        categories.push(
+            { id: 'sharing', label: 'Sharing', rollup: 'union' },
+            { id: 'recipients', label: 'Recipients', rollup: 'union' },
+        );
+        concepts.push(
+            {
+                id: 'SHARE',
+                name: 'Share',
+                views: 'SHARE',
+                categories: ['sharing'],
+                list: 'recipients',
+            },
+            {
+                id: 'ZED',
+                name: 'Zed',
+                views: 'ZED',
+                categories: ['sharing'],
+            },
+            {
+                id: 'ANN',
+                name: 'Ann',
+                views: 'ANN',
+                categories: ['recipients'],
+            },
+        );
+        group.fields = [
+            { category: 'level' },
+            {
+                category: 'sharing',
+                separator: ' ',
+                phrases: [
+                    {
+                        head: 'SHARE',
+                        separator: ' ',
+                        head_position: position,
+                        fields: [{ category: 'recipients', separator: ', ' }],
+                    },
+                ],
+            },
+        ];
+        for (const format of document.scheme.render.formats) {
+            format.fields = format.fields.filter(
+                (field: any) => field.category !== 'handling',
+            );
+        }
+        return parts;
+    }
+
+    it.each([
+        ['last', ['LEVEL_ONE', 'ANN', 'SHARE']],
+        [undefined, ['SHARE', 'ANN', 'ZED']],
+        [undefined, ['LEVEL_ONE', 'ANN']],
+    ] as const)(
+        'refuses a value of the list of a heading written %s: %j',
+        (position, phrase) => {
+            const { document, group } = headed(position as any);
+            group.phrase_replacements = [
+                { phrase: [...phrase], written_as: 'NEW' },
+            ];
+            expect(diagnostics(document)).toEqual([
+                expect.objectContaining({
+                    id: 'plan/phrase-replacement-unreadable',
+                    path: `${ROWS}/0/phrase`,
+                    message: expect.stringContaining('`ANN` is written in the'),
+                }),
+            ]);
+        },
+    );
+
+    it('accepts a heading without its list', () => {
+        const { document, group } = headed();
+        group.phrase_replacements = [
+            { phrase: ['LEVEL_ONE', 'SHARE'], written_as: 'NEW' },
+        ];
+        expect(diagnostics(document)).toEqual([]);
+    });
+
+    it('leaves an id a concept import may produce to the runtime', () => {
+        const { document, group } = accepted();
+        document.scheme.data.concept_imports = [
+            {
+                id: 'regions',
+                attribution: { name: 'Example list', license: 'CC0-1.0' },
+                records: [{ code: 'EAST' }],
+                mapping: { concept: { id: 'code', categories: "'region'" } },
+            },
+        ];
+        group.phrase_replacements = [
+            { phrase: ['EAST', 'LEVEL_ONE'], written_as: 'LOWER EAST' },
+        ];
+        expect(validateDocument(document).errors).toEqual([]);
+        // The rest of the row is still checked.
+        group.phrase_replacements[0].written_as = 'LEVEL ONE';
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-collision',
+        ]);
+    });
+
+    it('holds a layer to what its rows say on their own', () => {
+        // The stack below a layer may declare EAST. No stack makes one value a
+        // phrase.
+        const { document, group } = accepted();
+        document.scheme.type = 'layer';
+        group.phrase_replacements = [
+            { phrase: ['EAST', 'LEVEL_ONE'], written_as: 'E1' },
+        ];
+        expect(diagnostics(document)).toEqual([]);
+        group.phrase_replacements[0].phrase = ['EAST'];
+        expect(errorIds(document)).toEqual([
+            'plan/phrase-replacement-not-written',
+        ]);
+    });
+});
+
+describe('the `list` of a concept', () => {
+    /** Two concepts that may head the list `who`, laid out in one format. */
+    function laidOut(fields: object[]) {
+        const document = load('falsification', 'F01-canonical-inline.yaml');
+        const { scheme } = document as any;
+        scheme.data = {
+            categories: ['tag', 'who', 'where'].map((id) => ({
+                id,
+                label: id,
+                rollup: 'union',
+            })),
+            concepts: [
+                { id: 'XX', name: 'X', views: 'XX', categories: ['tag'] },
+                { id: 'YY', name: 'Y', views: 'YY', categories: ['tag'] },
+                { id: 'ANN', name: 'Ann', views: 'ANN', categories: ['who'] },
+                { id: 'BAY', name: 'Bay', views: 'BAY', categories: ['where'] },
+            ],
+        };
+        delete scheme.rules;
+        delete scheme.requirements;
+        scheme.render.formats = [
+            { ...scheme.render.formats[0], id: 'one', fields },
+        ];
+        scheme.render.default = 'one';
+        return {
+            document: scheme,
+            concepts: scheme.data.concepts,
+            whole: document,
+        };
+    }
+    const found = (document: any) =>
+        diagnostics(document).map(({ id, path }) => [id, path]);
+    const plain = ['tag', 'who', 'where'].map((category) => ({
+        category,
+        separator: ', ',
+    }));
+    const headed = (head: string) => ({
+        category: 'tag',
+        separator: '/',
+        phrases: [
+            {
+                head,
+                separator: ' ',
+                fields: [{ category: 'who', separator: ', ' }],
+            },
+        ],
+    });
+    const at = (concept: number) => `/scheme/data/concepts/${concept}/list`;
+
+    it.each([
+        ['no category', { XX: 'nope' }, 'plan/unresolved-reference', at(0)],
+        ['its own category', { XX: 'tag' }, 'plan/unsettled-list', at(0)],
+        [
+            'the list of another concept',
+            { XX: 'who', YY: 'who' },
+            'plan/unsettled-list',
+            at(1),
+        ],
+    ])('names %s', (_label, lists, id, path) => {
+        const { whole, concepts } = laidOut(plain);
+        for (const concept of concepts) {
+            Object.assign(concept, { list: (lists as any)[concept.id] });
+        }
+        expect(found(whole)).toEqual([[id, path]]);
+    });
+
+    it('is left open in a layer, but for what the layer says itself', () => {
+        const { document, whole, concepts } = laidOut([headed('XX')]);
+        document.type = 'layer';
+        concepts[0].list = 'inherited';
+        expect(found(whole)).toEqual([]);
+        concepts[0].list = 'tag';
+        expect(found(whole)).toEqual([['plan/unsettled-list', at(0)]]);
+    });
+
+    const group = (...fields: object[]) => ({
+        name: 'g',
+        separator: ' ',
+        fields,
+    });
+    const who = { category: 'who', separator: ', ' };
+    it.each([
+        ['a group', group({ concept: 'XX' }, who)],
+        [
+            'a group in it',
+            group({ concept: 'XX' }, { ...group(who), name: 'in' }),
+        ],
+        [
+            'an option in it',
+            group({ concept: 'XX' }, { name: 'either', alternatives: [who] }),
+        ],
+        ['a phrase', headed('XX')],
+        ['a phrase in an option', { name: 'o', alternatives: [headed('XX')] }],
+    ])('is asked for where %s writes the two together', (_label, field) => {
+        const { whole, concepts } = laidOut([field]);
+        expect(found(whole)).toEqual([['plan/unsettled-list', at(0)]]);
+        concepts[0].list = 'who';
+        expect(found(whole)).toEqual([]);
+    });
+
+    it('may be `none` beside a list and not at the head of a phrase', () => {
+        const beside = laidOut([group({ concept: 'XX' }, who)]);
+        beside.concepts[0].list = 'none';
+        expect(found(beside.whole)).toEqual([]);
+        for (const list of ['none', 'where']) {
+            const head = laidOut([headed('XX')]);
+            head.concepts[0].list = list;
+            expect(found(head.whole)).toEqual([
+                [
+                    'plan/unsettled-list',
+                    '/scheme/render/formats/0/fields/0/phrases/0/head',
+                ],
+            ]);
+        }
+    });
+});
+
+describe('a layer that restates a format', () => {
+    /** The accepted layer, whose format names only what the base declares. */
+    function restated() {
+        const document = load(
+            'falsification',
+            'F33-layer-restates-format.yaml',
+        ) as any;
+        const [format] = document.scheme.render.formats;
+        return { document, format };
+    }
+
+    it.each(filesIn('design'))(
+        'accepts each format of %s with nothing it names declared',
+        (file) => {
+            const { render } = load('design', file).scheme as any;
+            for (const format of render.formats ?? []) {
+                const { document } = restated();
+                document.scheme.render.formats = [format];
+                expect(validateDocument(document).errors, format.id).toEqual(
+                    [],
+                );
+            }
+        },
+    );
+
+    it('refuses the same names in a scheme, which inherits nothing', () => {
+        const { document } = restated();
+        document.scheme.type = 'scheme';
+        delete document.scheme.layer;
+        const field = '/scheme/render/formats/0/fields';
+        expect(
+            diagnostics(document).map((entry) => [entry.id, entry.path]),
+        ).toEqual(
+            expect.arrayContaining([
+                ['plan/unresolved-condition', `${field}/0`],
+                ['plan/unresolved-reference', `${field}/0/fields/0/category`],
+                ['plan/unresolved-reference', `${field}/1/exclude_concepts`],
+                ['plan/unresolved-reference', `${field}/1/phrases/0/head`],
+                ['plan/unresolved-reference', `${field}/2/concept`],
+            ]),
+        );
+    });
+
+    it('may write a surface it inherits beside a scope it adds', () => {
+        const { document } = restated();
+        document.scheme.scopes = [{ id: 'notice', label: 'Notice' }];
+        expect(validateDocument(document).errors).toEqual([]);
+    });
+
+    it.each([
+        [
+            'two phrases with one head',
+            (fields: any[]) => fields[1].phrases.push(fields[1].phrases[0]),
+            'plan/overlapping-phrases',
+        ],
+        [
+            'a phrase whose head the field excludes',
+            (fields: any[]) => (fields[1].phrases[0].head = 'H_TWO'),
+            'plan/phrase-head-not-bound',
+        ],
+        [
+            'two fields that write one concept',
+            (fields: any[]) => fields.push(fields[2]),
+            'plan/overlapping-bindings',
+        ],
+        [
+            'a join between fields that are not adjacent',
+            (_fields: any[], format: any) =>
+                (format.joins = [
+                    { between: ['Region and level', 'H_TWO'], separator: ' ' },
+                ]),
+            'plan/non-adjacent-join',
+        ],
+    ])('still refuses %s', (_label, change, id) => {
+        const { document, format } = restated();
+        change(format.fields, format);
+        expect(errorIds(document)).toEqual([id]);
+    });
+
+    it('still refuses one attribute written twice for one concept', () => {
+        const { document, format } = restated();
+        delete format.separator;
+        format.syntax = { type: 'xml-attributes' };
+        const field = (concept: string) => ({
+            category: 'level',
+            concept,
+            attribute: 'level',
+        });
+        // The base may hold one level at a time, so two levels are left to it.
+        format.fields = [field('LEVEL_ONE'), field('LEVEL_TWO')];
+        expect(errorIds(document)).toEqual([]);
+        format.fields = [field('LEVEL_ONE'), field('LEVEL_ONE')];
+        expect(errorIds(document)).toContain('plan/duplicate-attribute');
     });
 });

@@ -81,6 +81,14 @@ function writeEntries(label, entries) {
     }
 }
 
+function writeAccepted(entries) {
+    for (const entry of entries) {
+        process.stdout.write(
+            `        accepted ${entry.path}: ${entry.reason}\n`,
+        );
+    }
+}
+
 let failed = 0;
 for (const result of results) {
     if (result.ok) {
@@ -90,6 +98,7 @@ for (const result of results) {
         // A warning is printed even under --quiet, because the point of the
         // flag is to hide documents that had nothing to say.
         writeEntries('warning ', result.warnings);
+        if (!args.quiet) writeAccepted(result.accepted);
         continue;
     }
     failed += 1;

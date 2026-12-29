@@ -101,11 +101,12 @@ export function detectKind(document) {
  *
  * @param document The parsed document.
  * @param kind Optional explicit kind; inferred from the envelope when omitted.
- * @returns `{ ok, kind, errors, warnings }` where each entry carries a JSON
- *   pointer and a message. `ok` reads the errors only: a warning describes
- *   something worth knowing about a document that is nonetheless valid, and a
- *   run that failed on advice would push authors into declaring things that are
- *   not true to get past it.
+ * @returns `{ ok, kind, errors, warnings, accepted }` where each entry carries
+ *   a JSON pointer and a message. `ok` reads the errors only: a warning
+ *   describes something worth knowing about a document that is nonetheless
+ *   valid, and a run that failed on advice would push authors into declaring
+ *   things that are not true to get past it. `accepted` holds the warnings a
+ *   scheme lists in `accepted_warnings`, each with the author's reason.
  */
 export function validateDocument(document, kind) {
     const resolved = kind ?? detectKind(document);
@@ -124,6 +125,7 @@ export function validateDocument(document, kind) {
                 },
             ],
             warnings: [],
+            accepted: [],
         };
     }
     return validatorFor(resolved)(document);
@@ -150,6 +152,7 @@ export function validateFile(file, kind) {
                 { path: '', message: `could not parse: ${error.message}` },
             ],
             warnings: [],
+            accepted: [],
         };
     }
     try {
@@ -165,6 +168,7 @@ export function validateFile(file, kind) {
                 { path: '', message: `could not validate: ${error.message}` },
             ],
             warnings: [],
+            accepted: [],
         };
     }
 }
@@ -222,6 +226,7 @@ export function validateTargets(targets, options = {}) {
                     { path: '', message: `could not read: ${error.message}` },
                 ],
                 warnings: [],
+                accepted: [],
             });
             continue;
         }

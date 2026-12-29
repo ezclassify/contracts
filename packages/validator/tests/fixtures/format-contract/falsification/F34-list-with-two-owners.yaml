@@ -1,0 +1,31 @@
+scheme:
+  id: p1-f34
+  version: 1.0.0
+  name: 'F34: one list with two owners'
+  documentation: >-
+    SHARE and LEND both name the recipients as their list, so taking one of them out would
+    not say what becomes of the recipients.
+  default_scope: marking
+  scopes: [{ id: marking, label: Marking }]
+  data:
+    categories:
+      - { id: level, label: Level, rollup: max, single: true }
+      - { id: sharing, label: Sharing, rollup: union }
+      - { id: recipients, label: Recipients, rollup: union }
+    concepts:
+      - { id: LOW, name: Low, views: LOW, categories: [level], rank: 1 }
+      - { id: SHARE, name: Share, views: SHARE, categories: [sharing], list: recipients }
+      - { id: LEND, name: Lend, views: LEND, categories: [sharing], list: recipients }
+      - { id: ANN, name: Ann, views: ANN, categories: [recipients] }
+      - { id: BOB, name: Bob, views: BOB, categories: [recipients] }
+  render:
+    default: line
+    formats:
+      - id: line
+        surface: marking
+        mode: inline
+        separator: '//'
+        fields:
+          - { category: level }
+          - { category: sharing, separator: '/' }
+          - { category: recipients, separator: ', ' }

@@ -1,0 +1,73 @@
+scheme:
+  id: river-survey-not-acceptable
+  version: 1.0.0
+  name: River Survey, warnings that stay
+  documentation: >-
+    Each entry names a category and an id that a warning here has, and covers nothing. A value
+    spelled as its field's separator cannot be written. A collision across alternatives and a
+    head_view with no head are not warnings a scheme can accept.
+  default_scope: label
+  scopes:
+    - { id: label, label: Label }
+  data:
+    categories:
+      - { id: site, label: Site, rollup: union }
+      - { id: handling, label: Handling, rollup: union }
+      - { id: source, label: Source, rollup: max, single: true }
+    concepts:
+      - id: UPPER
+        name: Upper reach
+        views: { default: UPPER }
+        categories: [site]
+        tier: reach
+      - id: HANDLING_AND
+        name: Handling and
+        views: { default: AND }
+        categories: [handling]
+      - id: HANDLING_DRY
+        name: Keep dry
+        views: { default: KEEP DRY }
+        categories: [handling]
+      - id: NAMED_SOURCE
+        name: Named source
+        views: { default: '{value}' }
+        categories: [source]
+        text_input: { label: Source }
+        rank: 0
+      - id: SEVERAL_SOURCES
+        name: Several sources
+        views: { default: Several sources }
+        categories: [source]
+        rank: 1
+  render:
+    default: label
+    formats:
+      - id: label
+        surface: label
+        mode: inline
+        separator: '//'
+        fields:
+          - category: site
+            separator: '/'
+            tiers:
+              - { tier: reach, attached_by: '-', head_view: short }
+          - category: handling
+            separator: AND
+          - name: source
+            alternatives:
+              - category: source
+                concept: SEVERAL_SOURCES
+                when: { category: source, has: SEVERAL_SOURCES }
+              - category: source
+                concept: NAMED_SOURCE
+  accepted_warnings:
+    - warning: plan/unbound-tier-view
+      category: site
+      tier: reach
+      reason: Covers nothing, because the warning is about the head.
+    - warning: plan/reserved-literal-collision
+      category: handling
+      reason: Covers nothing, because a value spelled as the separator cannot be written.
+    - warning: plan/reserved-literal-collision
+      category: source
+      reason: Covers nothing, because the two are in different alternatives.

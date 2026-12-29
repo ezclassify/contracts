@@ -22,7 +22,7 @@ import type {
 } from './scheme';
 import type { SyntaxDoc } from './scheme-definition';
 import type { GuideDuration } from './guide';
-import type { RuleReference } from './provenance';
+import type { AssertionReference, RuleReference } from './provenance';
 
 /**
  * One section of a structural view: a labeled bucket of Handbook concepts or
@@ -109,11 +109,10 @@ export type CategoryEachAffixMap = Record<string, EachAffix>;
  * heads.
  *
  * A format writes some categories as a named heading followed by the values it
- * introduces. The pairing lives in the authored field tree, which stays
- * server-side, so it is resolved here: which concept is the heading, which
- * category that concept belongs to, and which category's values it heads. A UI
- * that groups values under their heading needs all three; nothing about the
- * grammar that produced them comes with it.
+ * introduces. The pairing is the one the scheme declares: the heading is a
+ * concept whose `list` names the category. The format supplies only the
+ * position. A concept written beside values that are not its list is not a
+ * heading and is not published here.
  */
 export interface FormatHeaderAssociation {
     /** The concept written as the heading. */
@@ -124,6 +123,38 @@ export interface FormatHeaderAssociation {
     category: string;
     /** Whether the heading is written before or after the values it heads. */
     position: FormatHeaderPosition;
+}
+
+/**
+ * Several values a format writes together that have a name or a written form of
+ * their own, with the text the format writes for them.
+ *
+ * A UI finds `text` in a rendered marking to show the values as one phrase
+ * instead of looking for each value's own spelling, which an irregular form
+ * does not contain.
+ */
+export interface FormatPhrase {
+    /** What this format writes for the values, whether or not it is irregular. */
+    text: string;
+    /**
+     * The concepts the text stands for, each with its category, in the order
+     * the format writes them.
+     *
+     * A scheme names the phrase by concept id alone. Each id is resolved here
+     * to the category of the group field that writes it, because a concept can
+     * belong to several categories, and the same concept in another of them is
+     * not part of this phrase. `value` is always absent: no concept of a phrase
+     * takes typed text.
+     */
+    concepts: AssertionReference[];
+    /** Human-readable name of the phrase. */
+    name?: string;
+    /** Human-readable definition of the phrase from its governing authority. */
+    definition?: string;
+    /** Usage guidance for when and how to apply the phrase. */
+    guidance?: string;
+    /** Where in the governing document the phrase was read from. */
+    citation?: string;
 }
 
 /**
@@ -253,6 +284,11 @@ export interface RenderFormatLayout {
     categoryEach?: CategoryEachAffixMap;
     /** Headings this format writes, paired with the lists they head. */
     headers?: FormatHeaderAssociation[];
+    /**
+     * Phrases the scheme declares a written form for, in any format, that this
+     * format writes, each with the text this format writes for it.
+     */
+    phrases?: FormatPhrase[];
 }
 
 
@@ -647,7 +683,10 @@ export interface ConceptView {
     rank?: number;
     /** Tier label: marks this concept as a partial marking. */
     tier?: string;
-    /** For group concepts: the member concept IDs. */
+    /**
+     * For group concepts: the member concept IDs. The scheme's `expandable`
+     * says whether the group stands for them when markings are compared.
+     */
     members?: string[];
     /** Scope IDs this concept is visible in. */
     scopes?: string[];
