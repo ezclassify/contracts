@@ -397,7 +397,9 @@ export interface MarkingColorRuleDoc extends Documented {
  * `members` for conditions, other rules, roll-ups and coverage checks to
  * compare. The group stays, and a member that only the expansion added is not
  * written. Without this rule, a group in the category is compared as itself,
- * and so is a group that is not `expandable`.
+ * and so is a group that is not `expandable`. The `when` of an access rule is
+ * a condition and follows this rule. Comparing a reader with the marking does
+ * not: that reads the `members` of every group.
  *
  * A `require` or `require_any` rule that runs in `suggest`, as one with no
  * `phases` does, is also a prerequisite in a picker: the targets it needs are
@@ -793,17 +795,34 @@ export interface ConceptDoc extends Documented {
     tier?: string;
     /**
      * For group concepts: the member concept IDs. This is who the group is
-     * made of. It does not by itself let the group stand for them: that is
-     * `expandable`.
+     * made of.
+     *
+     * When a reader is compared with a marking that names the group, the
+     * members are always read, whether or not the group is `expandable`, and
+     * through any groups among them. Where one match is enough, a reader who
+     * holds the group or any one member matches. Where every value is needed,
+     * the reader must hold the group or all of its members.
+     *
+     * A reader who holds only the group does not hold each member: the group
+     * does not match a marking that names one member alone. A group with no
+     * members matches only itself. A member that is not a concept in the
+     * scheme is a load error.
+     *
+     * When markings are combined or compared with each other, the members are
+     * read only if the group is `expandable`.
      */
     members?: string[];
     /**
-     * Whether this group stands for its members when markings are compared. An
-     * `expand_group` rule says in which category and when; this says whether it
-     * applies to this group. Conditions, other rules, roll-ups, coverage and
-     * access then read the members, and the marking is still written with the
-     * codes its author wrote. A count of a category's values and an access
-     * check read them in every category the group is in.
+     * Whether this group stands for its members when markings are combined or
+     * compared with each other. An `expand_group` rule says in which category
+     * and when; this says whether it applies to this group. Conditions, other
+     * rules, roll-ups and coverage then read the members, and the marking is
+     * still written with the codes its author wrote. A count of a category's
+     * values reads them in every category the group is in.
+     *
+     * It does not change how a reader is compared with a marking: that reads
+     * the `members` with or without it. It can change which access rules apply,
+     * because the `when` of an access rule is a condition on the marking.
      *
      * Default false: the group is compared as itself, even where its `members`
      * are listed, so a rollup shares it only when every part names it. A group
@@ -1045,7 +1064,8 @@ export interface CategoryDoc extends Documented {
  * holds in a category, or across several categories read together.
  *
  * Expandable groups are expanded to their members only to compare the
- * markings. The result keeps each code that some marking states and every
+ * markings. Any other group is compared as one code, even where its `members`
+ * are listed. The result keeps each code that some marking states and every
  * marking fully covers; an expandable group is covered when all of its members
  * are. It then adds each common member that no kept code covers. A kept group
  * that sets `consumes_members` is then written without its members.

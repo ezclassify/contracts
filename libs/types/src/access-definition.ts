@@ -22,6 +22,11 @@ export interface AccessLayer extends LayerBinding {}
  * - `has_no_content`: the category holds nothing.
  * - `min_rank`: the category holds a concept ranked at or above `value`.
  *
+ * A gate is a condition on the marking, not a comparison with a reader. It
+ * reads the marking as every condition does: the codes the marking states, and
+ * the members of an `expandable` group in a category an `expand_group` rule
+ * names. It does not read the members of any other group.
+ *
  * @public
  */
 export type AccessGateOperator =
@@ -40,6 +45,25 @@ export type AccessGateOperator =
  * - `gte`: the left value is at or above the right one.
  * - `after`: the left value, a date and time, is later than the moment the
  *   request is decided. It reads no right operand.
+ *
+ * When the data names a group, the check reads the group's `members`, whether
+ * or not the group is `expandable`, and through any groups among them:
+ *
+ * - `is_in` and `contains_any`: the subject holds the group or any one member.
+ * - `superset`: the subject holds the group or all of its members. One member
+ *   is not enough. Each value the data names is needed on its own.
+ * - `gte`: the subject reaches the highest of the group's own rank and its
+ *   members' ranks.
+ *
+ * A subject who holds only a group does not hold each of its members, so the
+ * group does not match data that names one member alone. For `gte`, a group the
+ * subject holds has the lowest of its own rank and its members' ranks.
+ *
+ * Ranks count only in the category compared. A member with no rank in that
+ * category leaves its group with no level there, and the check denies.
+ *
+ * Outside `gte`, a comparison with no `data_category` compares the values as
+ * written.
  *
  * @public
  */
@@ -129,7 +153,10 @@ export interface AccessComparisonDoc extends Documented {
     user?: string;
     /** Dot-path into the caller-provided request context. */
     context?: string;
-    /** A category whose concepts in the data are compared. */
+    /**
+     * A category whose concepts in the data are compared. A group there is
+     * read as `AccessCheckOperator` says.
+     */
     data_category?: string;
     /** How the operands are compared. */
     operator: AccessCheckOperator;
@@ -207,7 +234,11 @@ export interface AccessRuleDoc extends Documented {
     view?: string;
     /** Simple rule: maps attribute values onto concept ids. */
     values?: Record<string, string>;
-    /** Apply the rule unless the data definitely fails this gate. */
+    /**
+     * Apply the rule unless the data definitely fails this gate. The gate reads
+     * a group's members only where the scheme expands the group, as
+     * `AccessGateOperator` says.
+     */
     when?: Documented & {
         /** The data gate. */
         data?: AccessRuleGateDoc;
