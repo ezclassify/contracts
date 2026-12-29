@@ -846,10 +846,15 @@ export interface ConceptDoc extends Documented {
      * because dropping it would lose who the marking names. It goes to a
      * replacement that heads a list, and its own list goes with it. It stays as
      * marked when nothing replaces it, when the marking already has the
-     * replacement or a value in its list, when a rule refuses it as marked and
-     * would not refuse the replacement, or when that list could not hold every
-     * value of this one. A part that states it without a list goes to the
-     * replacement only when its whole did.
+     * replacement or a value in its list, or when that list could not hold every
+     * value of this one. It also stays when going would change what the marking
+     * means: when something that refuses the marking would no longer refuse it,
+     * or when the scheme would add different values to it.
+     *
+     * A part that states the concept without a list goes to the replacement only
+     * when its whole did. A part is judged against its whole as converted, so
+     * one that states the replacement alone takes the converted whole's list. A
+     * rollup combines its parts as converted.
      */
     deprecated?: boolean;
     /** Human-readable deprecation message. */
