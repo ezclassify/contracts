@@ -2176,6 +2176,624 @@
             "name": "check-access-an-expandable-group-with-a-member-graded-elsewhere-is-reached-by-no-grade"
         },
         {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "RANGE",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "RANGE"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-group-that-is-not-expandable-meets-itself-when-a-member-has-a-higher-grade"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "PEAK",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "PEAK"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-group-that-is-not-expandable-meets-itself-when-a-member-has-a-lower-grade"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "RANGE",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "THREE",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "RANGE"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-group-that-is-not-expandable-meets-itself-and-not-a-higher-grade-named-beside-it"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "SPAN",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "SPAN"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-an-expandable-group-meets-itself-when-a-member-has-a-higher-grade"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "CREST",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "CREST"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-an-expandable-group-meets-itself-when-a-member-has-a-lower-grade"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "SPAN",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "THREE",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "SPAN"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-an-expandable-group-meets-itself-and-not-a-higher-grade-named-beside-it"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "RANGE",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "SPAN"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-group-does-not-meet-another-group-with-the-same-members"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "BLEND",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "BLEND"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-group-with-a-member-graded-elsewhere-meets-itself"
+        },
+        {
+            "accessFixture": "ref-group-access-3",
+            "args": [
+                [
+                    {
+                        "categoryId": "grade",
+                        "conceptId": "MIX",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "grades": [
+                        "MIX"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "grade-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "grade-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-3",
+            "method": "checkAccess",
+            "name": "check-access-a-group-without-a-grade-meets-itself"
+        },
+        {
+            "accessFixture": "ref-group-access-1",
+            "args": [
+                [
+                    {
+                        "categoryId": "site",
+                        "conceptId": "SOUTH",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "site",
+                        "conceptId": "WEST",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "sites": [
+                        "COAST"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "site-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "site-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-2",
+            "method": "checkAccess",
+            "name": "check-access-a-group-that-is-not-expandable-held-matches-when-every-member-is-named"
+        },
+        {
+            "accessFixture": "ref-group-access-2",
+            "args": [
+                [
+                    {
+                        "categoryId": "site",
+                        "conceptId": "SOUTH",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "site",
+                        "conceptId": "WEST",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "sites": [
+                        "COAST"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "site-rule"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "site-check"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-2",
+            "method": "checkAccess",
+            "name": "check-access-a-group-that-is-not-expandable-held-does-not-supply-every-member-where-all-are-needed"
+        },
+        {
+            "accessFixture": "ref-group-access-1",
+            "args": [
+                [
+                    {
+                        "categoryId": "site",
+                        "conceptId": "SOUTH",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "site",
+                        "conceptId": "WEST",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "sites": [
+                        "SHORE"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "site-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "site-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-2",
+            "method": "checkAccess",
+            "name": "check-access-an-expandable-group-held-matches-when-every-member-is-named"
+        },
+        {
+            "accessFixture": "ref-group-access-2",
+            "args": [
+                [
+                    {
+                        "categoryId": "site",
+                        "conceptId": "SOUTH",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "site",
+                        "conceptId": "WEST",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "sites": [
+                        "SHORE"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "site-rule"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "site-check"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-2",
+            "method": "checkAccess",
+            "name": "check-access-an-expandable-group-held-does-not-supply-every-member-where-all-are-needed"
+        },
+        {
+            "accessFixture": "ref-group-access-1",
+            "args": [
+                [
+                    {
+                        "categoryId": "site",
+                        "conceptId": "NORTH",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "site",
+                        "conceptId": "SOUTH",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "sites": [
+                        "REGION"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": false,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "site-rule"
+                        },
+                        "outcome": "denied"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "site-check"
+                        },
+                        "outcome": "denied"
+                    }
+                ]
+            },
+            "fixture": "ref-group-2",
+            "method": "checkAccess",
+            "name": "check-access-a-held-group-does-not-match-when-only-some-members-are-named"
+        },
+        {
+            "accessFixture": "ref-group-access-1",
+            "args": [
+                [
+                    {
+                        "categoryId": "site",
+                        "conceptId": "NORTH",
+                        "confidence": "certain",
+                        "source": "data"
+                    },
+                    {
+                        "categoryId": "site",
+                        "conceptId": "COAST",
+                        "confidence": "certain",
+                        "source": "data"
+                    }
+                ],
+                {
+                    "sites": [
+                        "REGION"
+                    ]
+                }
+            ],
+            "expect": {
+                "granted": true,
+                "rules": [
+                    {
+                        "rule": {
+                            "ruleId": "site-rule"
+                        },
+                        "outcome": "granted"
+                    },
+                    {
+                        "rule": {
+                            "ruleId": "site-check"
+                        },
+                        "outcome": "granted"
+                    }
+                ]
+            },
+            "fixture": "ref-group-2",
+            "method": "checkAccess",
+            "name": "check-access-a-held-group-matches-when-every-member-is-named-through-groups"
+        },
+        {
             "accessFixture": "ref-group-access-4",
             "args": [
                 [
