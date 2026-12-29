@@ -737,7 +737,7 @@
                     "type": "string"
                 },
                 "deprecated": {
-                    "description": "Whether this concept is deprecated. It still reads, and a marking that carries it gets a warning. Processing puts `deprecated_replacement` in its place. With no replacement the concept is retired, and processing drops it.\n\nA concept that heads a `list`, or stands for its whole's, is different, because dropping it would lose who the marking names. It goes to a replacement that heads a list, and its own list goes with it. It stays as marked when nothing replaces it, when the marking already has the replacement or a value in its list, or when that list could not hold every value of this one. A part that states it without a list goes to the replacement only when its whole did.",
+                    "description": "Whether this concept is deprecated. It still reads, and a marking that carries it gets a warning. Processing puts `deprecated_replacement` in its place. With no replacement the concept is retired, and processing drops it.\n\nA concept that heads a `list`, or stands for its whole's, is different, because dropping it would lose who the marking names. It goes to a replacement that heads a list, and its own list goes with it. It stays as marked when nothing replaces it, when the marking already has the replacement or a value in its list, when a rule refuses it as marked and would not refuse the replacement, or when that list could not hold every value of this one. A part that states it without a list goes to the replacement only when its whole did.",
                     "type": "boolean"
                 },
                 "deprecated_message": {
