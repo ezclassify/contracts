@@ -11,6 +11,13 @@ import type { ArtifactReference, RuleReference } from './provenance';
  * - `includes`: user's concept set must include at least one data concept
  * - `exact`: user's concepts must exactly match the data concepts
  *
+ * When the data names a group, the check reads the group's `members`, whether
+ * or not the group is `expandable`. For `includes` the user holds the group or
+ * any one member. For `superset` and `exact` the user holds the group or all of
+ * its members. For `gte` the user holds the group, or reaches the highest of the
+ * group's own rank and its members' ranks in the category.
+ * `AccessCheckOperator` says how a group the user holds is read.
+ *
  * Declared on `AccessRuleDoc.strategy` for simple attribute-mapping rules.
  */
 export type AccessRule = 'gte' | 'superset' | 'includes' | 'exact';

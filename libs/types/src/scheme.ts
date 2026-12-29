@@ -1196,7 +1196,8 @@ export interface Concept {
     tier?: string;
     /**
      * For group concepts: the member concept IDs. The authored `expandable`
-     * says whether the group stands for them when markings are compared.
+     * says whether the group stands for them when markings are compared with
+     * each other. Comparing a reader with a marking reads them either way.
      */
     members?: string[];
     /**

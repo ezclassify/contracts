@@ -98,9 +98,10 @@ export const PLAN_DIAGNOSTICS = Object.freeze({
      */
     RESERVED_LITERAL_COLLISION: 'plan/reserved-literal-collision',
     /**
-     * A field, recognizer binding, or contextual alias names a category,
-     * concept, view, format or field that does not exist, or a reference the
-     * document requires, such as the default scope, is missing.
+     * A field, recognizer binding, contextual alias, or group's member list
+     * names a category, concept, view, format or field that does not exist, or
+     * a reference the document requires, such as the default scope, is
+     * missing.
      */
     UNRESOLVED_REFERENCE: 'plan/unresolved-reference',
     /**
@@ -1040,6 +1041,7 @@ class PlanBuilder {
     build() {
         const formats = [];
         this.checkHierarchy();
+        this.checkMembers();
         this.checkLists();
         this.checkDefaultScope();
         const declared = this.scheme?.render?.formats ?? [];
@@ -1053,6 +1055,28 @@ class PlanBuilder {
         this.checkRecognizers(formats);
         this.checkInputAliases();
         return { formats, diagnostics: this.diagnostics };
+    }
+
+    /**
+     * Every member a group lists is a concept of the scheme. One that is not
+     * would leave the group standing for fewer members than it says.
+     *
+     * A layer may list a concept it inherits, and an import may supply one, so
+     * neither is checked here.
+     */
+    checkMembers() {
+        if (this.isLayer) return;
+        if ((this.scheme?.data?.concept_imports ?? []).length > 0) return;
+        (this.scheme?.data?.concepts ?? []).forEach((concept, index) => {
+            (concept?.members ?? []).forEach((id, at) => {
+                if (this.index.concepts.has(id)) return;
+                this.report(
+                    PLAN_DIAGNOSTICS.UNRESOLVED_REFERENCE,
+                    `/scheme/data/concepts/${index}/members/${at}`,
+                    `the group \`${concept.id}\` lists the member \`${id}\`, which is not a concept of this scheme. Add the concept, or remove it from \`members\`.`,
+                );
+            });
+        });
     }
 
     /**
