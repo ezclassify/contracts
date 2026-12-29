@@ -1206,7 +1206,9 @@ export interface Concept {
     scopes?: string[];
     /**
      * Whether this concept is deprecated. Deprecated concepts still parse but
-     * generate deprecation warnings in the explanation trace.
+     * generate deprecation warnings in the explanation trace. Processing
+     * replaces them, or drops them when nothing replaces them. One that heads a
+     * list goes to its replacement together with the list, or stays as marked.
      */
     deprecated?: boolean;
     /**

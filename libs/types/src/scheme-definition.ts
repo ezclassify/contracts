@@ -836,11 +836,27 @@ export interface ConceptDoc extends Documented {
     consumes_members?: boolean;
     /** Scope IDs this concept is visible in. */
     scopes?: string[];
-    /** Whether this concept is deprecated. */
+    /**
+     * Whether this concept is deprecated. It still reads, and a marking that
+     * carries it gets a warning. Processing puts `deprecated_replacement` in
+     * its place. With no replacement the concept is retired, and processing
+     * drops it.
+     *
+     * A concept that heads a `list`, or stands for its whole's, is different,
+     * because dropping it would lose who the marking names. It goes to a
+     * replacement that heads a list, and its own list goes with it. It stays as
+     * marked when nothing replaces it, when the marking already has the
+     * replacement or a value in its list, or when that list could not hold
+     * every value of this one. A part that states it without a list goes to
+     * the replacement only when its whole did.
+     */
     deprecated?: boolean;
     /** Human-readable deprecation message. */
     deprecated_message?: string;
-    /** Concept ID that should be used instead of this deprecated concept. */
+    /**
+     * Concept ID that should be used instead of this deprecated concept. When
+     * both head a list, the list goes to the replacement too.
+     */
     deprecated_replacement?: string;
     /** Human-readable definition of this concept from its governing authority. */
     definition?: string;
