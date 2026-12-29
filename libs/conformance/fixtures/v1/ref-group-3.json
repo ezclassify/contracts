@@ -190,7 +190,7 @@
             ]
         },
         "default_scope": "banner",
-        "description": "Conformance scheme for the grade of a group in an access check. The range and the span list the same grades, and so do the peak and the crest; only the span and the crest are expandable. The mix, the blend and the meld each list a concept that has a grade only in another category, so none of them has a grade of its own category to show or to ask for.",
+        "description": "Conformance scheme for the grade of a group in an access check. The range and the span list the same grades, and so do the peak and the crest; only the span and the crest are expandable. The mix, the blend and the meld each list a concept that has a grade only in another category, so no grade is known that would reach them. A reader who holds one of them shows only the grade it states, which the blend alone does.",
         "id": "ref-group-3",
         "name": "Reference Group 3",
         "render": {

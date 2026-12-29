@@ -1413,7 +1413,7 @@
             },
             "fixture": "ref-group-3",
             "method": "checkAccess",
-            "name": "check-access-a-group-that-is-not-expandable-held-shows-its-lowest-grade"
+            "name": "check-access-a-group-that-is-not-expandable-held-does-not-show-a-higher-grade-of-a-member"
         },
         {
             "accessFixture": "ref-group-access-3",
@@ -1451,7 +1451,7 @@
             },
             "fixture": "ref-group-3",
             "method": "checkAccess",
-            "name": "check-access-a-group-that-is-not-expandable-held-reaches-its-lowest-grade"
+            "name": "check-access-a-group-that-is-not-expandable-held-shows-its-own-grade"
         },
         {
             "accessFixture": "ref-group-access-3",
@@ -1623,25 +1623,25 @@
                 }
             ],
             "expect": {
-                "granted": false,
+                "granted": true,
                 "rules": [
                     {
                         "rule": {
                             "ruleId": "grade-rule"
                         },
-                        "outcome": "denied"
+                        "outcome": "granted"
                     },
                     {
                         "rule": {
                             "ruleId": "grade-check"
                         },
-                        "outcome": "denied"
+                        "outcome": "granted"
                     }
                 ]
             },
             "fixture": "ref-group-3",
             "method": "checkAccess",
-            "name": "check-access-a-group-that-is-not-expandable-held-does-not-show-its-own-grade-above-its-members"
+            "name": "check-access-a-group-that-is-not-expandable-held-shows-its-own-grade-above-its-members"
         },
         {
             "accessFixture": "ref-group-access-3",
@@ -1679,7 +1679,7 @@
             },
             "fixture": "ref-group-3",
             "method": "checkAccess",
-            "name": "check-access-an-expandable-group-held-shows-its-lowest-grade"
+            "name": "check-access-an-expandable-group-held-does-not-show-a-higher-grade-of-a-member"
         },
         {
             "accessFixture": "ref-group-access-3",
@@ -1717,7 +1717,7 @@
             },
             "fixture": "ref-group-3",
             "method": "checkAccess",
-            "name": "check-access-an-expandable-group-held-reaches-its-lowest-grade"
+            "name": "check-access-an-expandable-group-held-shows-its-own-grade"
         },
         {
             "accessFixture": "ref-group-access-3",
@@ -1889,25 +1889,25 @@
                 }
             ],
             "expect": {
-                "granted": false,
+                "granted": true,
                 "rules": [
                     {
                         "rule": {
                             "ruleId": "grade-rule"
                         },
-                        "outcome": "denied"
+                        "outcome": "granted"
                     },
                     {
                         "rule": {
                             "ruleId": "grade-check"
                         },
-                        "outcome": "denied"
+                        "outcome": "granted"
                     }
                 ]
             },
             "fixture": "ref-group-3",
             "method": "checkAccess",
-            "name": "check-access-an-expandable-group-held-does-not-show-its-own-grade-above-its-members"
+            "name": "check-access-an-expandable-group-held-shows-its-own-grade-above-its-members"
         },
         {
             "accessFixture": "ref-group-access-3",
@@ -2041,25 +2041,25 @@
                 }
             ],
             "expect": {
-                "granted": false,
+                "granted": true,
                 "rules": [
                     {
                         "rule": {
                             "ruleId": "grade-rule"
                         },
-                        "outcome": "denied"
+                        "outcome": "granted"
                     },
                     {
                         "rule": {
                             "ruleId": "grade-check"
                         },
-                        "outcome": "denied"
+                        "outcome": "granted"
                     }
                 ]
             },
             "fixture": "ref-group-3",
             "method": "checkAccess",
-            "name": "check-access-a-group-with-a-grade-of-its-own-held-shows-no-grade-of-another-category"
+            "name": "check-access-a-group-with-a-grade-of-its-own-held-shows-that-grade"
         },
         {
             "accessFixture": "ref-group-access-3",
@@ -2553,25 +2553,25 @@
                 }
             ],
             "expect": {
-                "granted": true,
+                "granted": false,
                 "rules": [
                     {
                         "rule": {
                             "ruleId": "site-rule"
                         },
-                        "outcome": "granted"
+                        "outcome": "denied"
                     },
                     {
                         "rule": {
                             "ruleId": "site-check"
                         },
-                        "outcome": "granted"
+                        "outcome": "denied"
                     }
                 ]
             },
             "fixture": "ref-group-2",
             "method": "checkAccess",
-            "name": "check-access-a-group-that-is-not-expandable-held-matches-when-every-member-is-named"
+            "name": "check-access-a-group-that-is-not-expandable-held-does-not-match-when-every-member-is-named"
         },
         {
             "accessFixture": "ref-group-access-2",
@@ -2641,25 +2641,25 @@
                 }
             ],
             "expect": {
-                "granted": true,
+                "granted": false,
                 "rules": [
                     {
                         "rule": {
                             "ruleId": "site-rule"
                         },
-                        "outcome": "granted"
+                        "outcome": "denied"
                     },
                     {
                         "rule": {
                             "ruleId": "site-check"
                         },
-                        "outcome": "granted"
+                        "outcome": "denied"
                     }
                 ]
             },
             "fixture": "ref-group-2",
             "method": "checkAccess",
-            "name": "check-access-an-expandable-group-held-matches-when-every-member-is-named"
+            "name": "check-access-an-expandable-group-held-does-not-match-when-every-member-is-named"
         },
         {
             "accessFixture": "ref-group-access-2",
@@ -2773,25 +2773,25 @@
                 }
             ],
             "expect": {
-                "granted": true,
+                "granted": false,
                 "rules": [
                     {
                         "rule": {
                             "ruleId": "site-rule"
                         },
-                        "outcome": "granted"
+                        "outcome": "denied"
                     },
                     {
                         "rule": {
                             "ruleId": "site-check"
                         },
-                        "outcome": "granted"
+                        "outcome": "denied"
                     }
                 ]
             },
             "fixture": "ref-group-2",
             "method": "checkAccess",
-            "name": "check-access-a-held-group-matches-when-every-member-is-named-through-groups"
+            "name": "check-access-a-held-group-does-not-match-when-every-member-is-named-through-groups"
         },
         {
             "accessFixture": "ref-group-access-4",

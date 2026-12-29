@@ -726,11 +726,12 @@
       "argsSummary": "[[{\"categoryId\":\"site\",\"conceptId\":\"SOUTH\",\"confidence\":\"certain\",\"source\":\"d...",
       "method": "checkAccess",
       "response": {
-        "granted": true,
+        "granted": false,
         "rules": [
           {
             "name": "Site",
-            "outcome": "granted",
+            "outcome": "denied",
+            "reason": "No matching concepts",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-1",
@@ -743,7 +744,8 @@
           },
           {
             "name": "Site check",
-            "outcome": "granted",
+            "outcome": "denied",
+            "reason": "None of the supplied values is allowed.",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-1",
@@ -1174,11 +1176,12 @@
       "argsSummary": "[[{\"categoryId\":\"site\",\"conceptId\":\"SOUTH\",\"confidence\":\"certain\",\"source\":\"d...",
       "method": "checkAccess",
       "response": {
-        "granted": true,
+        "granted": false,
         "rules": [
           {
             "name": "Site",
-            "outcome": "granted",
+            "outcome": "denied",
+            "reason": "No matching concepts",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-1",
@@ -1191,7 +1194,8 @@
           },
           {
             "name": "Site check",
-            "outcome": "granted",
+            "outcome": "denied",
+            "reason": "None of the supplied values is allowed.",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-1",
@@ -1379,11 +1383,12 @@
       "argsSummary": "[[{\"categoryId\":\"site\",\"conceptId\":\"NORTH\",\"confidence\":\"certain\",\"source\":\"d...",
       "method": "checkAccess",
       "response": {
-        "granted": true,
+        "granted": false,
         "rules": [
           {
             "name": "Site",
-            "outcome": "granted",
+            "outcome": "denied",
+            "reason": "No matching concepts",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-1",
@@ -1396,7 +1401,8 @@
           },
           {
             "name": "Site check",
-            "outcome": "granted",
+            "outcome": "denied",
+            "reason": "None of the supplied values is allowed.",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-1",
@@ -1529,12 +1535,11 @@
       "argsSummary": "[[{\"categoryId\":\"grade\",\"conceptId\":\"TWO\",\"confidence\":\"certain\",\"source\":\"da...",
       "method": "checkAccess",
       "response": {
-        "granted": false,
+        "granted": true,
         "rules": [
           {
             "name": "Grade",
-            "outcome": "denied",
-            "reason": "User level (PEAK) is below required level (TWO)",
+            "outcome": "granted",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-3",
@@ -1547,8 +1552,7 @@
           },
           {
             "name": "Grade check",
-            "outcome": "denied",
-            "reason": "The required level was not met.",
+            "outcome": "granted",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-3",
@@ -2487,12 +2491,11 @@
       "argsSummary": "[[{\"categoryId\":\"grade\",\"conceptId\":\"ONE\",\"confidence\":\"certain\",\"source\":\"da...",
       "method": "checkAccess",
       "response": {
-        "granted": false,
+        "granted": true,
         "rules": [
           {
             "name": "Grade",
-            "outcome": "denied",
-            "reason": "User level (BLEND) is below required level (ONE)",
+            "outcome": "granted",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-3",
@@ -2505,8 +2508,7 @@
           },
           {
             "name": "Grade check",
-            "outcome": "denied",
-            "reason": "The required level was not met.",
+            "outcome": "granted",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-3",
@@ -2697,12 +2699,11 @@
       "argsSummary": "[[{\"categoryId\":\"grade\",\"conceptId\":\"TWO\",\"confidence\":\"certain\",\"source\":\"da...",
       "method": "checkAccess",
       "response": {
-        "granted": false,
+        "granted": true,
         "rules": [
           {
             "name": "Grade",
-            "outcome": "denied",
-            "reason": "User level (CREST) is below required level (TWO)",
+            "outcome": "granted",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-3",
@@ -2715,8 +2716,7 @@
           },
           {
             "name": "Grade check",
-            "outcome": "denied",
-            "reason": "The required level was not met.",
+            "outcome": "granted",
             "rule": {
               "artifact": {
                 "id": "ref-group-access-3",
