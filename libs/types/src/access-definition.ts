@@ -60,8 +60,13 @@ export type AccessGateOperator =
  * whatever the ranks are, and for any other value it has only its own rank,
  * never one from its members.
  *
- * Ranks count only in the category compared. When the data names a group and a
- * member of it has no rank there, only the same group meets it.
+ * Ranks count only in the category compared. A value with no rank there has no
+ * level, so `gte` denies, even when both sides are the same value. The one
+ * exception is a group the data names and the subject holds. When the data names
+ * a group and a member of it has no rank there, no other value meets it.
+ *
+ * A literal in `value` is compared by rank only, the one the scheme gives it:
+ * holding the same value is not enough.
  *
  * Outside `gte`, a comparison with no `data_category` compares the values as
  * written.

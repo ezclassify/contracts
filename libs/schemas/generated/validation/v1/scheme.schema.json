@@ -779,7 +779,7 @@
                     "type": "string"
                 },
                 "members": {
-                    "description": "For group concepts: the member concept IDs. Each must be a concept in the scheme.\n\nWhere one match is enough, a reader who holds the group or any one of its members, through any groups among them, matches a marking that names the group, whether or not the group is `expandable`. Where every value is needed, the reader must hold the group or all of its members. A group a reader holds is only itself: it matches a marking that names that group, and no marking that names its members.\n\nWhen markings are combined or compared with each other, the members are read only if the group is `expandable`.",
+                    "description": "For group concepts: the member concept IDs. Each must be a concept in the scheme.\n\nWhen a marking names the group, a reader who holds the group meets it. Where one match is enough, so does a reader who holds any one of its members, through any groups among them. Where every value is needed, the reader must hold the group or all of its members. This is the same whether or not the group is `expandable`. A group a reader holds is only itself: it matches a marking that names that group, and no marking that names its members.\n\nWhen markings are combined or compared with each other, the members are read only if the group is `expandable`.",
                     "items": { "type": "string" },
                     "type": "array"
                 },
