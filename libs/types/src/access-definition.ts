@@ -52,15 +52,19 @@ export type AccessGateOperator =
  * - `is_in` and `contains_any`: the subject holds the group or any one member.
  * - `superset`: the subject holds the group or all of its members. One member
  *   is not enough. Each value the data names is needed on its own.
- * - `gte`: the subject reaches the highest of the group's own rank and its
- *   members' ranks.
+ * - `gte`: the subject holds the group, or reaches the highest of the group's
+ *   own rank and its members' ranks.
  *
- * A subject who holds only a group does not hold each of its members, so the
- * group does not match data that names one member alone. For `gte`, a group the
- * subject holds has the lowest of its own rank and its members' ranks.
+ * A subject who holds only a group does not hold each of its members. For
+ * `is_in` and `contains_any`, the group matches data that names every one of
+ * its members, and does not match data that names only some of them. For
+ * `superset`, it meets no member the data names on its own. For `gte`, it meets
+ * the same group whatever the ranks are, and for any other value it has the
+ * lowest of its own rank and its members' ranks.
  *
  * Ranks count only in the category compared. A member with no rank in that
- * category leaves its group with no level there, and the check denies.
+ * category leaves its group with no level there, and only the same group on
+ * both sides then matches.
  *
  * Outside `gte`, a comparison with no `data_category` compares the values as
  * written.
