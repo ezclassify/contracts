@@ -190,6 +190,708 @@
             "fixture": "ref-group-1",
             "method": "process",
             "name": "process-a-group-that-consumes-in-a-rollup-leaves-a-marking-as-written"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS//SHARED WITH ATLAS, CEDAR"
+            ],
+            "expect": {
+                "errors": {
+                    "length": 0
+                },
+                "rendered": "DRAFT//OWNERS ATLAS//SHARED WITH ATLAS, CEDAR",
+                "valid": true
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-every-value-is-there"
+        },
+        {
+            "args": [
+                "DRAFT//SHARED WITH CEDAR"
+            ],
+            "expect": {
+                "errors": {
+                    "length": 0
+                },
+                "rendered": "DRAFT//SHARED WITH CEDAR",
+                "valid": true
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-nothing-to-ask-for"
+        },
+        {
+            "args": [
+                "IDEA//OWNERS ATLAS"
+            ],
+            "expect": {
+                "errors": {
+                    "length": 0
+                },
+                "rendered": "IDEA//OWNERS ATLAS",
+                "valid": true
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-condition-not-met"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS, BIRCH//SHARED WITH ATLAS, CEDAR"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS ATLAS, BIRCH//SHARED WITH ATLAS, CEDAR",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            "length": 1
+                        },
+                        "removes": {
+                            "length": 0
+                        },
+                        "rendered": "DRAFT//OWNERS ATLAS, BIRCH//SHARED WITH ATLAS, BIRCH, CEDAR",
+                        "resolves": {
+                            "length": 1
+                        }
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-one-value-missing"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS, BIRCH, CEDAR//SHARED WITH ATLAS"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "CEDAR"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS ATLAS, BIRCH, CEDAR//SHARED WITH ATLAS",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            "1": {
+                                "categoryId": "shared_with",
+                                "conceptId": "CEDAR"
+                            },
+                            "length": 2
+                        },
+                        "removes": {
+                            "length": 0
+                        },
+                        "rendered": "DRAFT//OWNERS ATLAS, BIRCH, CEDAR//SHARED WITH ATLAS, BIRCH, CEDAR",
+                        "resolves": {
+                            "length": 1
+                        },
+                        "message": "Add BIRCH and CEDAR to Shared With."
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-several-missing-are-one-error-and-one-fix"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS, BIRCH"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            },
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS ATLAS, BIRCH",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            },
+                            "1": {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            "length": 2
+                        },
+                        "removes": {
+                            "length": 0
+                        },
+                        "rendered": "DRAFT//OWNERS ATLAS, BIRCH//SHARED WITH ATLAS, BIRCH",
+                        "resolves": {
+                            "length": 1
+                        },
+                        "message": "Add ATLAS and BIRCH to Shared With."
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-no-list-at-all"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ECHO"
+            ],
+            "expect": {
+                "errors": {
+                    "length": 0
+                },
+                "rendered": "DRAFT//OWNERS ECHO//SHARED WITH ECHO",
+                "valid": true
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-value-another-rule-adds-counts"
+        },
+        {
+            "args": [
+                "FINAL//OWNERS BIRCH//SHARED WITH PARTNERS"
+            ],
+            "expect": {
+                "errors": {
+                    "length": 0
+                },
+                "rendered": "FINAL//OWNERS BIRCH//SHARED WITH PARTNERS",
+                "valid": true
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-an-expanded-group-covers-its-member"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS BIRCH//SHARED WITH PARTNERS"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS BIRCH//SHARED WITH PARTNERS",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            "length": 1
+                        },
+                        "removes": {
+                            "length": 0
+                        },
+                        "rendered": "DRAFT//OWNERS BIRCH//SHARED WITH BIRCH, PARTNERS",
+                        "resolves": {
+                            "length": 1
+                        }
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-group-not-expanded-here-covers-only-itself"
+        },
+        {
+            "args": [
+                "FINAL//OWNERS BIRCH//SHARED WITH GUILD"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "FINAL//OWNERS BIRCH//SHARED WITH GUILD",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            "length": 1
+                        },
+                        "removes": {
+                            "length": 0
+                        },
+                        "rendered": "FINAL//OWNERS BIRCH//SHARED WITH BIRCH, GUILD",
+                        "resolves": {
+                            "length": 1
+                        }
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-group-that-is-not-expandable-covers-only-itself"
+        },
+        {
+            "args": [
+                "FINAL//OWNERS PARTNERS"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "PARTNERS"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "FINAL//OWNERS PARTNERS",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "PARTNERS"
+                            },
+                            "length": 1
+                        },
+                        "removes": {
+                            "length": 0
+                        },
+                        "rendered": "FINAL//OWNERS PARTNERS//SHARED WITH PARTNERS",
+                        "resolves": {
+                            "length": 1
+                        }
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-group-is-asked-for-as-the-group"
+        },
+        {
+            "args": [
+                "FINAL//OWNERS PARTNERS//SHARED WITH BIRCH, CEDAR"
+            ],
+            "expect": {
+                "errors": {
+                    "length": 0
+                },
+                "rendered": "FINAL//OWNERS PARTNERS//SHARED WITH BIRCH, CEDAR",
+                "valid": true
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-every-member-covers-an-expanded-group"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS//SEALED"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "1": {
+                        "kind": "rule",
+                        "ruleId": "owned-work-is-not-sealed"
+                    },
+                    "length": 2
+                },
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            },
+                            "length": 1
+                        },
+                        "removes": {
+                            "0": {
+                                "categoryId": "handling",
+                                "conceptId": "SEALED"
+                            },
+                            "length": 1
+                        },
+                        "rendered": "DRAFT//OWNERS ATLAS//SHARED WITH ATLAS",
+                        "resolves": {
+                            "length": 2
+                        }
+                    }
+                },
+                "rendered": "DRAFT//OWNERS ATLAS//SEALED",
+                "valid": false
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-fix-names-the-forbidden-value-it-removes"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS DELTA"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "DELTA"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS DELTA",
+                "valid": false,
+                "proposedFixes": {
+                    "length": 0
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-no-fix-when-another-rule-forbids-the-value"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS LAB"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "LAB"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS LAB",
+                "valid": false,
+                "proposedFixes": {
+                    "length": 0
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-no-fix-when-the-category-cannot-hold-the-value"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS, LAB"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            },
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "LAB"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS ATLAS, LAB",
+                "valid": false,
+                "proposedFixes": {
+                    "length": 0
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-no-partial-fix-when-one-value-cannot-be-held"
+        },
+        {
+            "args": [
+                "RELEASED//OWNERS ATLAS"
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "1": {
+                        "kind": "rule",
+                        "ruleId": "released-work-is-archived"
+                    },
+                    "length": 2
+                },
+                "rendered": "RELEASED//OWNERS ATLAS",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            },
+                            "1": {
+                                "categoryId": "shared_with",
+                                "conceptId": "ARCHIVE"
+                            },
+                            "length": 2
+                        },
+                        "removes": {
+                            "length": 0
+                        },
+                        "rendered": "RELEASED//OWNERS ATLAS//SHARED WITH ATLAS, ARCHIVE",
+                        "resolves": {
+                            "length": 2
+                        }
+                    }
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-one-fix-for-two-rules"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS//SHARED",
+                {
+                    "document": {
+                        "whole": {
+                            "marking": "DRAFT//OWNERS ATLAS//SHARED WITH ATLAS, CEDAR"
+                        }
+                    },
+                    "outputFormat": "part",
+                    "role": "part"
+                }
+            ],
+            "expect": {
+                "errors": {
+                    "length": 0
+                },
+                "rendered": "DRAFT//OWNERS ATLAS//SHARED",
+                "valid": true
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-part-takes-its-list-from-its-whole"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS, BIRCH//SHARED",
+                {
+                    "document": {
+                        "whole": {
+                            "marking": "DRAFT//OWNERS ATLAS//SHARED WITH ATLAS, CEDAR"
+                        }
+                    },
+                    "outputFormat": "part",
+                    "role": "part"
+                }
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS ATLAS, BIRCH//SHARED",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            },
+                            "1": {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            "2": {
+                                "categoryId": "shared_with",
+                                "conceptId": "CEDAR"
+                            },
+                            "length": 3
+                        },
+                        "removes": {
+                            "0": {
+                                "categoryId": "sharing",
+                                "conceptId": "AS_WHOLE"
+                            },
+                            "length": 1
+                        },
+                        "rendered": "DRAFT//OWNERS ATLAS, BIRCH//SHARED WITH ATLAS, BIRCH, CEDAR",
+                        "resolves": {
+                            "length": 1
+                        }
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-fix-writes-out-the-list-a-part-took"
+        },
+        {
+            "args": [
+                "DRAFT//OWNERS ATLAS//SHARED",
+                {
+                    "document": {
+                        "whole": {
+                            "marking": "DRAFT//OWNERS ATLAS"
+                        }
+                    },
+                    "outputFormat": "part",
+                    "role": "part"
+                }
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "kind": "stand-in-requires-whole"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS ATLAS//SHARED",
+                "valid": false
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-not-judged-without-a-valid-whole"
         }
     ],
     "slice": "engine"
