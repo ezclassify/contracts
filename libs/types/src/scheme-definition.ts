@@ -471,49 +471,31 @@ export interface ChildrenOfSelectorDoc extends Documented {
 }
 
 /**
- * Every value the marking has in one category, which a `require` rule also
- * requires in another.
+ * Every value the marking has in a category. A target of `require` only.
  *
- * With `target: { values_of: owners }` and `category: shared_with`, the rule
- * says: require the values of owners in shared_with. The marking is refused
- * when a value of `owners` is missing from `shared_with`, and the rule is met
- * when `owners` is empty. It only checks. It never adds a value, so a missing
- * one stays missing until the author adds it or accepts the offered fix.
+ * `target: { values_of: owners }` with `category: shared_with` says: require
+ * the values of owners in shared_with. A marking that lacks any of them there
+ * is refused, with one error that names them all. The rule only checks. It
+ * never adds a value, and with no owners it is met.
  *
- * What counts is the settled marking: what the author wrote, and what
- * defaults, other rules and a valid whole supplied. This is so in both
- * categories. A value that a different rule or a default put in `shared_with`
- * meets the requirement, so meeting it does not show that the author chose
- * that value.
+ * It reads the settled marking, so in both categories a value counts whether
+ * the author, a default, another rule or a valid whole supplied it. Meeting
+ * the rule does not show that the author chose the value. A group in `owners`
+ * is asked for as the group. A group in `shared_with` counts as its members
+ * only when it is `expandable` and an `expand_group` rule for `shared_with`
+ * applies to the marking, whatever the group means when access is checked. A
+ * part that takes either category from a missing or invalid whole is refused
+ * for that, and this rule is not judged.
  *
- * - In `owners`, a group is one value. A member that only the group's expansion
- * added is not asked for.
- * - In `shared_with`, a group counts as its members only where the scheme
- * expands it: the group is `expandable`, and an `expand_group` rule for
- * `shared_with` applies to this marking. Otherwise the group counts only as
- * itself. That a reader in the group may meet a member's requirement when
- * access is checked does not count here.
- * - When a part takes either category from its whole and there is no valid
- * whole to take it from, the values are not known. The part is refused for
- * that, and this rule is not judged.
+ * The offered fix adds every missing value and changes nothing else, except
+ * that a list the part took from its whole is written out in place of the word
+ * that stood for it. A fix that settles another error too states that change
+ * as well. No fix meets this rule by removing an owner or a value the rule's
+ * `when` names. None is offered when `shared_with` cannot hold a missing value
+ * or the result would have a new error; the author then corrects it by hand.
  *
- * All the missing values are reported in one error. The offered fix adds every
- * missing value to `shared_with` and changes nothing else, with one exception.
- * If the part took `shared_with` from its whole, the fix writes out the values
- * it took in place of the word that stood for them, so that none is lost. It
- * then removes that word and nothing else, and says so. One fix may settle
- * another error too, and then it states that change as well. No fix ever meets
- * this rule by removing a value of `owners` or a value the rule's `when` names.
- *
- * No fix is offered when `shared_with` cannot hold one of the missing values,
- * or when the corrected marking would have a new error, such as a rule it
- * breaks or a part that exceeds its whole, and no combined fix works. The
- * author then corrects the marking by hand.
- *
- * The scheme is refused at load when the rule names no `category`, when
- * `category` is the same category or holds only one value, when the two
- * categories have no concept in common, or when a concept in both takes typed
- * text.
+ * Refused at load: no `category`, the same category twice, a `category` that
+ * holds one value, no concept in both, or one in both that takes typed text.
  */
 export interface ValuesOfSelectorDoc extends Documented {
     /**
