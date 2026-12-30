@@ -5,7 +5,7 @@ import {
 import validate from './generated/scheme.validator.mjs';
 import { compilePlan } from './plan.mjs';
 import { schemaErrors } from './raw-validation.mjs';
-import { ruleDiagnostics } from './rules.mjs';
+import { ruleDiagnostics, valuesOfDiagnostics } from './rules.mjs';
 
 /**
  * Validate a parsed scheme against the canonical schema and authored-format
@@ -16,6 +16,7 @@ export function validateSchemeDocument(document) {
     const { errors, warnings } = result;
     if (errors.length > 0) return result;
 
+    errors.push(...valuesOfDiagnostics(document));
     const plan = compilePlan(document);
     for (const entry of plan.diagnostics) {
         const target = entry.severity === 'warning' ? warnings : errors;

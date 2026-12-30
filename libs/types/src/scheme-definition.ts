@@ -381,9 +381,12 @@ export interface MarkingColorRuleDoc extends Documented {
  * Three of them check which of the targets a marking must or may hold:
  *
  * - `require`: every target must be present, in any category. It only checks
- * and never adds a value; to add one, use `add`. A `require` rule names no
- * `category`. To check for a target in one category, use `require_any` with
- * that category, and one rule for each target when all of them are needed.
+ * and never adds a value; to add one, use `add`. A `require` rule that lists
+ * its targets names no `category`. To check for a target in one category, use
+ * `require_any` with that category, and one rule for each target when all of
+ * them are needed. To check that every value of one category is also in
+ * another, use the target `{ values_of: <category> }` and name the other in
+ * `category`. See `ValuesOfSelectorDoc`.
  * - `require_any`: at least one target must be present, in `category` when the
  * rule names one and anywhere in the marking otherwise. It only checks; it
  * never adds a value.
@@ -404,7 +407,8 @@ export interface MarkingColorRuleDoc extends Documented {
  * A `require` or `require_any` rule that runs in `suggest`, as one with no
  * `phases` does, is also a prerequisite in a picker: the targets it needs are
  * shown as still to choose. Naming a `category` on `require_any` does not
- * change that.
+ * change that. A rule with a `values_of` target is not one: the picker shows
+ * nothing for it, and the marking is checked once the values are chosen.
  *
  * One of them only advises:
  *
@@ -429,14 +433,18 @@ export type RuleActionDoc =
     | 'warn';
 
 /**
- * A rule target that names concepts by where they sit in the hierarchy rather
- * than one by one. Each form is a member of this union: `ChildrenOfSelectorDoc`.
+ * A rule target that names concepts by description rather than one by one. A
+ * target holds exactly one selector, and each belongs to its own actions:
  *
- * A selector is a target of `require_any`, `forbid` and `restrict`, the actions
- * that ask whether one of a set is present, keep a set out, or keep a category
- * to a set. Any other action refuses it at load.
+ * - `children_of`, the concepts under a parent: `require_any`, `forbid` and
+ * `restrict`, the actions that ask whether one of a set is present, keep a
+ * set out, or keep a category to a set. See `ChildrenOfSelectorDoc`.
+ * - `values_of`, the values the marking has in a category: `require` only. See
+ * `ValuesOfSelectorDoc`.
+ *
+ * Any other action refuses the selector at load.
  */
-export type RuleTargetSelectorDoc = ChildrenOfSelectorDoc;
+export type RuleTargetSelectorDoc = ChildrenOfSelectorDoc | ValuesOfSelectorDoc;
 
 /**
  * Every concept whose `parents` list names a concept.
@@ -460,6 +468,44 @@ export interface ChildrenOfSelectorDoc extends Documented {
      * @minLength 1
      */
     children_of: string;
+}
+
+/**
+ * Every value the marking has in a category. A target of `require` only.
+ *
+ * `target: { values_of: owners }` with `category: shared_with` says: require
+ * the values of owners in shared_with. A marking that lacks any of them there
+ * is refused, with one error that names them all. The rule only checks. It
+ * never adds a value, and with no owners it is met.
+ *
+ * It reads the settled marking, so in both categories a value counts whether
+ * the author, a default, another rule or a valid whole supplied it. Meeting
+ * the rule does not show that the author chose the value. A group in `owners`
+ * is asked for as the group. A group in `shared_with` counts as those of its
+ * members that belong to `shared_with`, and only when it is `expandable` and an
+ * `expand_group` rule for `shared_with` applies to the marking, whatever the
+ * group means when access is checked. A part that takes either category from a
+ * missing or invalid whole is refused for that, and this rule is not judged.
+ *
+ * The offered fix adds every missing value. If the part took its list from its
+ * whole, the fix also writes that list out, and removes the word that stood
+ * for it unless the word heads the list. A fix that settles another error too
+ * states that change as well. No fix meets this rule by removing an owner or a
+ * value the rule's `when` names. The author corrects the marking by hand when
+ * no fix is offered: `shared_with` cannot hold a missing value or would have
+ * to give one up to make room, the result would have a new error, or its text
+ * would not read back as the same marking.
+ *
+ * Refused at load: no `category`, the same category twice, a `category` that
+ * holds one value, no concept in both, or one in both that takes typed text.
+ */
+export interface ValuesOfSelectorDoc extends Documented {
+    /**
+     * The category whose values must also be in the rule's `category`.
+     *
+     * @minLength 1
+     */
+    values_of: string;
 }
 
 /**
@@ -524,8 +570,9 @@ export interface SchemeRuleDoc extends Documented, Explained {
     message?: string;
     /**
      * What the action acts on: a concept or category id, a list of them, or a
-     * selector such as `{ children_of: PROGRAM }` that names concepts by their
-     * place in the hierarchy. See `RuleTargetSelectorDoc`.
+     * selector that names concepts by description, such as
+     * `{ children_of: PROGRAM }` or `{ values_of: owners }`. See
+     * `RuleTargetSelectorDoc`.
      */
     target?: string | string[] | RuleTargetSelectorDoc;
     /**
@@ -535,8 +582,10 @@ export interface SchemeRuleDoc extends Documented, Explained {
      * An `add` rule requires it: it is the category the targets are added to,
      * and each target belongs to it. A `restrict` rule requires it: it is the
      * category the rule restricts to the targets. On a `require_any` rule it
-     * says where a target must appear. A `require` rule may not name one,
-     * because it looks for its targets in every category.
+     * says where a target must appear. A `require` rule with a `values_of`
+     * target requires it: it is the category that must also hold those values.
+     * Any other `require` rule may not name one, because it looks for its
+     * targets in every category.
      */
     category?: string;
     /** For supersede: what replaces the target. */

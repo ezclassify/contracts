@@ -1421,13 +1421,12 @@ export type RuleAction =
     | 'warn';
 
 /**
- * A rule target that names concepts by their place in the hierarchy, the
- * resolved form of `RuleTargetSelectorDoc`. Each form is a member of this
- * union.
+ * A rule target that names concepts by description, the resolved form of
+ * `RuleTargetSelectorDoc`. Each form is a member of this union.
  *
  * @internal
  */
-export type RuleTargetSelector = ChildrenOfSelector;
+export type RuleTargetSelector = ChildrenOfSelector | ValuesOfSelector;
 
 /**
  * The resolved form of `ChildrenOfSelectorDoc`: every concept of the composed
@@ -1440,6 +1439,18 @@ export type RuleTargetSelector = ChildrenOfSelector;
 export interface ChildrenOfSelector {
     /** The concept whose direct children are the targets. */
     childrenOf: string;
+}
+
+/**
+ * The resolved form of `ValuesOfSelectorDoc`: the values a marking has in a
+ * category. They come from the marking being checked, so nothing is resolved
+ * when the scheme is composed.
+ *
+ * @internal
+ */
+export interface ValuesOfSelector {
+    /** The category whose values are the targets. */
+    valuesOf: string;
 }
 
 /**
@@ -1576,7 +1587,7 @@ export interface Rule {
 
     /**
      * Concept(s) or category being acted on: the universal object of the
-     * action. A selector names concepts by their place in the hierarchy.
+     * action. A selector names concepts by description.
      */
     target?: string | string[] | RuleTargetSelector;
     /**
@@ -1587,7 +1598,8 @@ export interface Rule {
      * An `add` rule requires it: it is the category the targets are added to.
      * A `restrict` rule requires it: it is the category the rule restricts to
      * the targets. On a `require_any` rule it says where a target must appear.
-     * A `require` rule has none.
+     * On a `require` rule with a `valuesOf` target it is the category that must
+     * also hold those values. Any other `require` rule has none.
      */
     category?: string;
     /**
@@ -1637,7 +1649,8 @@ export interface Rule {
  * `category`, and permissive processing removes the values a `restrict` does
  * not allow. Actions: `forbid` (concept pair must
  * not co-exist), `add` (every target is added to `category` and must then be
- * present), `require` (every target must be present), `require_any` (at
+ * present), `require` (every target must be present; a `valuesOf` target must
+ * be present in `category`), `require_any` (at
  * least one target must be present, in `category` when the rule names one and
  * anywhere in the marking otherwise), `restrict` (`category` may hold only the
  * targets, and an empty category satisfies it), `exclusive` (only one concept

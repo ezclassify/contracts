@@ -247,6 +247,10 @@ function schemeView(schema) {
     ];
     schema.definitions.CategoryDoc.properties.id.not = { const: 'none' };
     const action = (name) => ({ action: { const: name } });
+    const valuesOf = {
+        properties: { target: { type: 'object', required: ['values_of'] } },
+        required: ['target'],
+    };
     schema.definitions.SchemeRuleDoc.allOf = [
         // `add` says where its targets go.
         {
@@ -268,10 +272,21 @@ function schemeView(schema) {
             },
             then: false,
         },
-        // `require` only checks, so it has nowhere to put a value.
+        // `require` only checks, so it has nowhere to put a value. With
+        // `values_of`, `category` says where the values must also be.
+        {
+            if: {
+                properties: action('require'),
+                required: ['action'],
+                not: valuesOf,
+            },
+            then: { not: { required: ['category'] } },
+        },
+        { if: valuesOf, then: { required: ['category'] } },
+        // No other action takes `values_of`.
         {
             if: { properties: action('require'), required: ['action'] },
-            then: { not: { required: ['category'] } },
+            else: { not: valuesOf },
         },
     ];
     // Keep the published color fragment name when adding an author-only type.

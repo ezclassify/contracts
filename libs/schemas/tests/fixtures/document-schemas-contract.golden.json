@@ -4679,7 +4679,14 @@
                 "type": "string"
             },
             "RuleTargetSelectorDoc": {
-                "$ref": "#/definitions/ChildrenOfSelectorDoc"
+                "anyOf": [
+                    {
+                        "$ref": "#/definitions/ChildrenOfSelectorDoc"
+                    },
+                    {
+                        "$ref": "#/definitions/ValuesOfSelectorDoc"
+                    }
+                ]
             },
             "SchemeBlock": {
                 "additionalProperties": false,
@@ -4987,6 +4994,19 @@
                     },
                     {
                         "if": {
+                            "not": {
+                                "properties": {
+                                    "target": {
+                                        "required": [
+                                            "values_of"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "target"
+                                ]
+                            },
                             "properties": {
                                 "action": {
                                     "const": "require"
@@ -5002,6 +5022,53 @@
                                     "category"
                                 ]
                             }
+                        }
+                    },
+                    {
+                        "if": {
+                            "properties": {
+                                "target": {
+                                    "required": [
+                                        "values_of"
+                                    ],
+                                    "type": "object"
+                                }
+                            },
+                            "required": [
+                                "target"
+                            ]
+                        },
+                        "then": {
+                            "required": [
+                                "category"
+                            ]
+                        }
+                    },
+                    {
+                        "else": {
+                            "not": {
+                                "properties": {
+                                    "target": {
+                                        "required": [
+                                            "values_of"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "target"
+                                ]
+                            }
+                        },
+                        "if": {
+                            "properties": {
+                                "action": {
+                                    "const": "require"
+                                }
+                            },
+                            "required": [
+                                "action"
+                            ]
                         }
                     }
                 ],
@@ -5364,6 +5431,22 @@
                         "type": "object"
                     }
                 ]
+            },
+            "ValuesOfSelectorDoc": {
+                "additionalProperties": false,
+                "properties": {
+                    "documentation": {
+                        "type": "string"
+                    },
+                    "values_of": {
+                        "minLength": 1,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "values_of"
+                ],
+                "type": "object"
             },
             "VocabularyDoc": {
                 "$ref": "#/definitions/Record%3Cstring%2CTermDoc%3E"

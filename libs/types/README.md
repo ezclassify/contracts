@@ -145,7 +145,8 @@ The first adds `SEALED` to `handling`, and the marking is still checked for it.
 If another rule forbids `SEALED`, the marking is refused with the message. The
 second never adds a date; it asks for one, and finds it in any category.
 
-`category` belongs on `add` and is refused on `require`. To check for a value
+`category` belongs on `add` and is refused on a `require` that lists its
+targets. To check for a value
 in one category without adding it, use `require_any` with that category. This
 matters for a concept in several categories: a department may own a document and
 also be on its sharing list, and only one of the two is what the rule needs.
@@ -154,6 +155,48 @@ when all of them are needed.
 
 `require_any` never adds a value. Like `require`, it is a prerequisite in a
 picker unless its `phases` leave out `suggest`.
+
+## Requiring the values of one category in another
+
+Sometimes the values a rule needs are the ones the author wrote somewhere else.
+Every team that owns a project must also be on its sharing list:
+
+```yaml
+- id: owners-can-see-it
+  action: require
+  target: { values_of: owners }
+  category: shared_with
+  message: Every owner must be able to see the project. Share it with each of them.
+```
+
+Read it as "require the values of owners in shared_with". `values_of` names the
+category whose values are needed, and `category` says where they must also be.
+
+| Marking                                        | Result                                       |
+| ---------------------------------------------- | -------------------------------------------- |
+| `PLAN//OWNERS ATLAS//SHARED WITH ATLAS, CEDAR` | Valid. Every owner is on the list.           |
+| `PLAN//OWNERS ATLAS, BIRCH//SHARED WITH ATLAS` | One error. The fix adds `BIRCH`.             |
+| `PLAN//OWNERS ATLAS, BIRCH`                    | One error. The fix adds `ATLAS` and `BIRCH`. |
+| `PLAN//OWNERS BIRCH//SHARED WITH PARTNERS`     | Valid where the scheme expands `PARTNERS`.   |
+| `PLAN//SHARED WITH CEDAR`                      | Valid. There is no owner to ask for.         |
+
+The rule only checks. It never adds a value, and the author decides whether to
+accept the fix. The fix adds every missing value and never takes out an owner.
+There is no fix when the sharing list cannot hold a missing value or has no room
+for it, or when adding one would break another rule and no combined fix works.
+
+The rule reads the settled marking, so a value that a default or another rule put
+on the list counts. A group counts as those of its members that belong to
+`shared_with`, and only where it is `expandable` and an `expand_group` rule for
+`shared_with` applies.
+
+A scheme is refused when the two categories are the same, when they have no
+concept in common, when `category` holds only one value, or when a concept in both
+takes typed text.
+
+To require a fixed value on the same list, write a second rule with `require_any`.
+[`scheme-with-required-values.yaml`](https://github.com/ezclassify/contracts/blob/main/libs/types/examples/scheme-with-required-values.yaml)
+has both.
 
 ## A concept and its list
 

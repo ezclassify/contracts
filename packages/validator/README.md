@@ -64,6 +64,15 @@ because each region adds its own stations in a layer. The warning moves from
   a value with a `tier` or `parents` to that category. The layer lists its own
   entry for a tier that is still empty.
 
+A rule that requires the values of one category in another, with
+`target: { values_of: owners }`, is refused when its two categories could never
+satisfy it: they are the same, one does not exist, the `category` holds one value,
+no concept belongs to both, or a concept in both takes typed text. A layer is
+checked without its base, so only the first of these is reported there. Checking
+one file leaves out what only the composed scheme can show: a layer that removes
+the `category`, a `values_of` category that another document should define, or
+imported concepts that leave nothing in both; a runtime refuses those at load.
+
 It does not check behavior. Whether your rules fire the way you meant, whether
 a layer composes the way you intended, whether an access policy denies what you
 think it denies: those are questions for a runtime, and no schema can answer
