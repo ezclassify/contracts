@@ -487,12 +487,14 @@ export interface ChildrenOfSelectorDoc extends Documented {
  * part that takes either category from a missing or invalid whole is refused
  * for that, and this rule is not judged.
  *
- * The offered fix adds every missing value and changes nothing else, except
- * that a list the part took from its whole is written out in place of the word
- * that stood for it. A fix that settles another error too states that change
- * as well. No fix meets this rule by removing an owner or a value the rule's
- * `when` names. None is offered when `shared_with` cannot hold a missing value
- * or the result would have a new error; the author then corrects it by hand.
+ * The offered fix adds every missing value. If the part took its list from its
+ * whole, the fix also writes that list out, and removes the word that stood
+ * for it unless the word heads the list. A fix that settles another error too
+ * states that change as well. No fix meets this rule by removing an owner or a
+ * value the rule's `when` names. The author corrects the marking by hand when
+ * no fix is offered: `shared_with` cannot hold a missing value or would have
+ * to give one up to make room, the result would have a new error, or its text
+ * would not read back as the same marking.
  *
  * Refused at load: no `category`, the same category twice, a `category` that
  * holds one value, no concept in both, or one in both that takes typed text.

@@ -182,8 +182,8 @@ category whose values are needed, and `category` says where they must also be.
 
 The rule only checks. It never adds a value, and the author decides whether to
 accept the fix. The fix adds every missing value and never takes out an owner.
-There is no fix when the sharing list cannot hold a missing value, or when adding
-one would break another rule and no combined fix works.
+There is no fix when the sharing list cannot hold a missing value or has no room
+for it, or when adding one would break another rule and no combined fix works.
 
 The rule reads the settled marking, so a value that a default or another rule put
 on the list counts. A group counts as its members only where it is `expandable`
