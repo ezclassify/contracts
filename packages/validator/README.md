@@ -68,9 +68,10 @@ A rule that requires the values of one category in another, with
 `target: { values_of: owners }`, is refused when its two categories could never
 satisfy it: they are the same, one does not exist, the `category` holds one value,
 no concept belongs to both, or a concept in both takes typed text. A layer is
-checked without its base, so only the first of these is reported there. A concept
-import can supply a shared concept, so a scheme with one is not told that nothing
-is shared.
+checked without its base, so only the first of these is reported there. Checking
+one file leaves out what only the composed scheme can show: a layer that removes
+the `category`, a `values_of` category that another document should define, or
+imported concepts that leave nothing in both; a runtime refuses those at load.
 
 It does not check behavior. Whether your rules fire the way you meant, whether
 a layer composes the way you intended, whether an access policy denies what you

@@ -186,8 +186,9 @@ There is no fix when the sharing list cannot hold a missing value or has no room
 for it, or when adding one would break another rule and no combined fix works.
 
 The rule reads the settled marking, so a value that a default or another rule put
-on the list counts. A group counts as its members only where it is `expandable`
-and an `expand_group` rule for `shared_with` applies.
+on the list counts. A group counts as those of its members that belong to
+`shared_with`, and only where it is `expandable` and an `expand_group` rule for
+`shared_with` applies.
 
 A scheme is refused when the two categories are the same, when they have no
 concept in common, when `category` holds only one value, or when a concept in both

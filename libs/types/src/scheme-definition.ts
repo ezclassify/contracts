@@ -481,11 +481,11 @@ export interface ChildrenOfSelectorDoc extends Documented {
  * It reads the settled marking, so in both categories a value counts whether
  * the author, a default, another rule or a valid whole supplied it. Meeting
  * the rule does not show that the author chose the value. A group in `owners`
- * is asked for as the group. A group in `shared_with` counts as its members
- * only when it is `expandable` and an `expand_group` rule for `shared_with`
- * applies to the marking, whatever the group means when access is checked. A
- * part that takes either category from a missing or invalid whole is refused
- * for that, and this rule is not judged.
+ * is asked for as the group. A group in `shared_with` counts as those of its
+ * members that belong to `shared_with`, and only when it is `expandable` and an
+ * `expand_group` rule for `shared_with` applies to the marking, whatever the
+ * group means when access is checked. A part that takes either category from a
+ * missing or invalid whole is refused for that, and this rule is not judged.
  *
  * The offered fix adds every missing value. If the part took its list from its
  * whole, the fix also writes that list out, and removes the word that stood
