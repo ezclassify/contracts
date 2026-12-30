@@ -535,6 +535,146 @@
         "warnings": []
       }
     },
+    "50dfd894bbe0aae339289904e765f2b9039bb381e1570d2db48f57eb84b17b6e": {
+      "argsSummary": "[\"TEAMED//OWNERS ATLAS//SHARED BIRCH\"]",
+      "method": "process",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "stage",
+            "conceptId": "TEAMED",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          },
+          {
+            "categoryId": "owners",
+            "conceptId": "ATLAS",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          },
+          {
+            "categoryId": "sharing",
+            "conceptId": "SHARED",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          },
+          {
+            "categoryId": "shared_with",
+            "conceptId": "BIRCH",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          }
+        ],
+        "assessment": {
+          "collapsed": [],
+          "conflicts": [],
+          "emitted": [
+            {
+              "categoryId": "stage",
+              "conceptId": "TEAMED"
+            },
+            {
+              "categoryId": "owners",
+              "conceptId": "ATLAS"
+            },
+            {
+              "categoryId": "sharing",
+              "conceptId": "SHARED"
+            },
+            {
+              "categoryId": "shared_with",
+              "conceptId": "BIRCH"
+            }
+          ],
+          "omitted": [],
+          "unrepresentable": []
+        },
+        "errors": [
+          {
+            "affectedConcepts": [
+              {
+                "categoryId": "shared_with",
+                "conceptId": "ATLAS"
+              }
+            ],
+            "categoryId": "shared_with",
+            "id": "e1",
+            "kind": "rule",
+            "message": "Every owner must be able to see the project. Share it with each of them.",
+            "ruleId": "owners-can-see-it"
+          },
+          {
+            "affectedConcepts": [
+              {
+                "categoryId": "owners",
+                "conceptId": "BIRCH"
+              }
+            ],
+            "categoryId": "owners",
+            "id": "e2",
+            "kind": "rule",
+            "message": "Everyone on the list of teamed work also owns it.",
+            "ruleId": "the-list-owns-teamed-work"
+          }
+        ],
+        "inputWasValid": false,
+        "notices": [],
+        "proposedFixes": [
+          {
+            "adds": [
+              {
+                "categoryId": "owners",
+                "conceptId": "BIRCH"
+              },
+              {
+                "categoryId": "shared_with",
+                "conceptId": "ATLAS"
+              }
+            ],
+            "keeps": [
+              {
+                "categoryId": "stage",
+                "conceptId": "TEAMED"
+              },
+              {
+                "categoryId": "owners",
+                "conceptId": "ATLAS"
+              },
+              {
+                "categoryId": "sharing",
+                "conceptId": "SHARED"
+              },
+              {
+                "categoryId": "shared_with",
+                "conceptId": "BIRCH"
+              }
+            ],
+            "message": "Add BIRCH to Owners; add ATLAS to Shared With.",
+            "removes": [],
+            "rendered": "TEAMED//OWNERS ATLAS, BIRCH//SHARED ATLAS, BIRCH",
+            "resolves": [
+              "e1",
+              "e2"
+            ]
+          }
+        ],
+        "recognition": {
+          "corrections": [],
+          "scope": "line",
+          "status": "complete",
+          "unmatched": []
+        },
+        "rendered": "TEAMED//OWNERS ATLAS//SHARED BIRCH",
+        "renders": {},
+        "valid": false,
+        "warnings": []
+      }
+    },
     "54693c80200a3e0896362e1191f2f1455955cad704d72098ccf706e5e1056930": {
       "argsSummary": "[\"DRAFT//OWNERS ATLAS//SEALED\"]",
       "method": "process",
@@ -1526,6 +1666,144 @@
         "rendered": "HIGH",
         "renders": {},
         "valid": true,
+        "warnings": []
+      }
+    },
+    "949025a57aec054ae2c3c2c349f736662f516b143c42ff9b242eef3d0dcb9053": {
+      "argsSummary": "[\"DRAFT//OWNERS BIRCH//SHARED\",{\"document\":{\"whole\":{\"marking\":\"FINAL//OWNERS...",
+      "method": "process",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "stage",
+            "conceptId": "DRAFT",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          },
+          {
+            "categoryId": "owners",
+            "conceptId": "BIRCH",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          },
+          {
+            "categoryId": "sharing",
+            "conceptId": "SHARED",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          },
+          {
+            "categoryId": "shared_with",
+            "conceptId": "ATLAS",
+            "confidence": "inferred",
+            "refused": true,
+            "source": "whole"
+          },
+          {
+            "categoryId": "shared_with",
+            "conceptId": "PARTNERS",
+            "confidence": "inferred",
+            "refused": true,
+            "source": "whole"
+          }
+        ],
+        "assessment": {
+          "collapsed": [],
+          "conflicts": [],
+          "emitted": [
+            {
+              "categoryId": "stage",
+              "conceptId": "DRAFT"
+            },
+            {
+              "categoryId": "owners",
+              "conceptId": "BIRCH"
+            },
+            {
+              "categoryId": "sharing",
+              "conceptId": "SHARED"
+            }
+          ],
+          "omitted": [
+            {
+              "categoryId": "shared_with",
+              "conceptId": "ATLAS"
+            },
+            {
+              "categoryId": "shared_with",
+              "conceptId": "PARTNERS"
+            }
+          ],
+          "unrepresentable": []
+        },
+        "errors": [
+          {
+            "affectedConcepts": [
+              {
+                "categoryId": "shared_with",
+                "conceptId": "BIRCH"
+              }
+            ],
+            "categoryId": "shared_with",
+            "id": "e1",
+            "kind": "rule",
+            "message": "Every owner must be able to see the project. Share it with each of them.",
+            "ruleId": "owners-can-see-it"
+          }
+        ],
+        "inputWasValid": false,
+        "notices": [],
+        "proposedFixes": [
+          {
+            "adds": [
+              {
+                "categoryId": "shared_with",
+                "conceptId": "ATLAS"
+              },
+              {
+                "categoryId": "shared_with",
+                "conceptId": "BIRCH"
+              },
+              {
+                "categoryId": "shared_with",
+                "conceptId": "PARTNERS"
+              }
+            ],
+            "keeps": [
+              {
+                "categoryId": "stage",
+                "conceptId": "DRAFT"
+              },
+              {
+                "categoryId": "owners",
+                "conceptId": "BIRCH"
+              },
+              {
+                "categoryId": "sharing",
+                "conceptId": "SHARED"
+              }
+            ],
+            "message": "Write out inherited ATLAS and PARTNERS; add BIRCH to Shared With.",
+            "removes": [],
+            "rendered": "DRAFT//OWNERS BIRCH//SHARED ATLAS, BIRCH, PARTNERS",
+            "resolves": [
+              "e1"
+            ]
+          }
+        ],
+        "recognition": {
+          "corrections": [],
+          "scope": "line",
+          "status": "complete",
+          "unmatched": []
+        },
+        "rendered": "DRAFT//OWNERS BIRCH//SHARED",
+        "renders": {},
+        "valid": false,
         "warnings": []
       }
     },
@@ -2548,6 +2826,116 @@
           "unmatched": []
         },
         "rendered": "DRAFT//OWNERS BIRCH//SHARED",
+        "renders": {},
+        "valid": false,
+        "warnings": []
+      }
+    },
+    "ebe8dea69e7e98d2068e0a6d442e3ad904fda4228afa93fb0d3b8a258da9f780": {
+      "argsSummary": "[\"RELEASED//OWNERS ATLAS\"]",
+      "method": "process",
+      "response": {
+        "appliedFixes": [],
+        "assertions": [
+          {
+            "categoryId": "stage",
+            "conceptId": "RELEASED",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          },
+          {
+            "categoryId": "owners",
+            "conceptId": "ATLAS",
+            "confidence": "certain",
+            "refused": true,
+            "source": "parse"
+          }
+        ],
+        "assessment": {
+          "collapsed": [],
+          "conflicts": [],
+          "emitted": [
+            {
+              "categoryId": "stage",
+              "conceptId": "RELEASED"
+            },
+            {
+              "categoryId": "owners",
+              "conceptId": "ATLAS"
+            }
+          ],
+          "omitted": [],
+          "unrepresentable": []
+        },
+        "errors": [
+          {
+            "affectedConcepts": [
+              {
+                "categoryId": "shared_with",
+                "conceptId": "ATLAS"
+              }
+            ],
+            "categoryId": "shared_with",
+            "id": "e1",
+            "kind": "rule",
+            "message": "Every owner must be able to see the project. Share it with each of them.",
+            "ruleId": "owners-can-see-it"
+          },
+          {
+            "affectedConcepts": [
+              {
+                "categoryId": "shared_with",
+                "conceptId": "ARCHIVE"
+              }
+            ],
+            "categoryId": "shared_with",
+            "id": "e2",
+            "kind": "rule",
+            "message": "Released work is shared with the archive.",
+            "ruleId": "released-work-is-archived"
+          }
+        ],
+        "inputWasValid": false,
+        "notices": [],
+        "proposedFixes": [
+          {
+            "adds": [
+              {
+                "categoryId": "shared_with",
+                "conceptId": "ATLAS"
+              },
+              {
+                "categoryId": "shared_with",
+                "conceptId": "ARCHIVE"
+              }
+            ],
+            "keeps": [
+              {
+                "categoryId": "stage",
+                "conceptId": "RELEASED"
+              },
+              {
+                "categoryId": "owners",
+                "conceptId": "ATLAS"
+              }
+            ],
+            "message": "Add ATLAS and ARCHIVE to Shared With.",
+            "removes": [],
+            "rendered": "RELEASED//OWNERS ATLAS//SHARED WITH ATLAS, ARCHIVE",
+            "resolves": [
+              "e1",
+              "e2"
+            ]
+          }
+        ],
+        "recognition": {
+          "corrections": [],
+          "scope": "line",
+          "status": "complete",
+          "unmatched": []
+        },
+        "rendered": "RELEASED//OWNERS ATLAS",
         "renders": {},
         "valid": false,
         "warnings": []
