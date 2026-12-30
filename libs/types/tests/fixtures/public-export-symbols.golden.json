@@ -386,6 +386,7 @@
     "ValidationError",
     "ValueEncoding",
     "ValueEncodingDoc",
+    "ValuesOfSelectorDoc",
     "ViewLabels",
     "Vocabulary",
     "VocabularyDoc",

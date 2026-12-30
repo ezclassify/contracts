@@ -381,9 +381,12 @@ export interface MarkingColorRuleDoc extends Documented {
  * Three of them check which of the targets a marking must or may hold:
  *
  * - `require`: every target must be present, in any category. It only checks
- * and never adds a value; to add one, use `add`. A `require` rule names no
- * `category`. To check for a target in one category, use `require_any` with
- * that category, and one rule for each target when all of them are needed.
+ * and never adds a value; to add one, use `add`. A `require` rule that lists
+ * its targets names no `category`. To check for a target in one category, use
+ * `require_any` with that category, and one rule for each target when all of
+ * them are needed. To check that every value of one category is also in
+ * another, use the target `{ values_of: <category> }` and name the other in
+ * `category`. See `ValuesOfSelectorDoc`.
  * - `require_any`: at least one target must be present, in `category` when the
  * rule names one and anywhere in the marking otherwise. It only checks; it
  * never adds a value.
@@ -404,7 +407,8 @@ export interface MarkingColorRuleDoc extends Documented {
  * A `require` or `require_any` rule that runs in `suggest`, as one with no
  * `phases` does, is also a prerequisite in a picker: the targets it needs are
  * shown as still to choose. Naming a `category` on `require_any` does not
- * change that.
+ * change that. A rule with a `values_of` target is not one: the picker shows
+ * nothing for it, and the marking is checked once the values are chosen.
  *
  * One of them only advises:
  *
@@ -429,14 +433,18 @@ export type RuleActionDoc =
     | 'warn';
 
 /**
- * A rule target that names concepts by where they sit in the hierarchy rather
- * than one by one. Each form is a member of this union: `ChildrenOfSelectorDoc`.
+ * A rule target that names concepts by description rather than one by one. A
+ * target holds exactly one selector, and each belongs to its own actions:
  *
- * A selector is a target of `require_any`, `forbid` and `restrict`, the actions
- * that ask whether one of a set is present, keep a set out, or keep a category
- * to a set. Any other action refuses it at load.
+ * - `children_of`, the concepts under a parent: `require_any`, `forbid` and
+ * `restrict`, the actions that ask whether one of a set is present, keep a
+ * set out, or keep a category to a set. See `ChildrenOfSelectorDoc`.
+ * - `values_of`, the values the marking has in a category: `require` only. See
+ * `ValuesOfSelectorDoc`.
+ *
+ * Any other action refuses the selector at load.
  */
-export type RuleTargetSelectorDoc = ChildrenOfSelectorDoc;
+export type RuleTargetSelectorDoc = ChildrenOfSelectorDoc | ValuesOfSelectorDoc;
 
 /**
  * Every concept whose `parents` list names a concept.
@@ -460,6 +468,57 @@ export interface ChildrenOfSelectorDoc extends Documented {
      * @minLength 1
      */
     children_of: string;
+}
+
+/**
+ * Every value the marking has in one category, which a `require` rule also
+ * requires in another.
+ *
+ * With `target: { values_of: owners }` and `category: shared_with`, the rule
+ * says: require the values of owners in shared_with. The marking is refused
+ * when a value of `owners` is missing from `shared_with`, and the rule is met
+ * when `owners` is empty. It only checks. It never adds a value, so a missing
+ * one stays missing until the author adds it or accepts the offered fix.
+ *
+ * What counts is the settled marking: what the author wrote, and what
+ * defaults, other rules and a valid whole supplied. This is so in both
+ * categories. A value that a different rule or a default put in `shared_with`
+ * meets the requirement, so meeting it does not show that the author chose
+ * that value.
+ *
+ * - In `owners`, a group is one value. A member that only the group's expansion
+ * added is not asked for.
+ * - In `shared_with`, a group counts as its members only where the scheme
+ * expands it: the group is `expandable`, and an `expand_group` rule for
+ * `shared_with` applies to this marking. Otherwise the group counts only as
+ * itself. That a reader in the group may meet a member's requirement when
+ * access is checked does not count here.
+ * - When a part takes either category from its whole and there is no valid
+ * whole to take it from, the values are not known. The part is refused for
+ * that, and this rule is not judged.
+ *
+ * All the missing values are reported in one error. The offered fix adds every
+ * missing value to `shared_with` and nothing else. If the part took
+ * `shared_with` from its whole, the fix also writes out the values it took, so
+ * that none is lost, and names them with the ones it adds. One fix may settle
+ * another error too, and then it states that change as well. No fix ever
+ * meets this rule by removing a value of `owners` or a value the rule's `when`
+ * names. No fix is offered when `shared_with` cannot hold one of the missing
+ * values, or when adding them would break another rule and no combined fix
+ * works. The author then corrects the marking by hand.
+ *
+ * The scheme is refused at load when the rule names no `category`, when
+ * `category` is the same category or holds only one value, when the two
+ * categories have no concept in common, or when a concept in both takes typed
+ * text.
+ */
+export interface ValuesOfSelectorDoc extends Documented {
+    /**
+     * The category whose values must also be in the rule's `category`.
+     *
+     * @minLength 1
+     */
+    values_of: string;
 }
 
 /**
@@ -524,8 +583,9 @@ export interface SchemeRuleDoc extends Documented, Explained {
     message?: string;
     /**
      * What the action acts on: a concept or category id, a list of them, or a
-     * selector such as `{ children_of: PROGRAM }` that names concepts by their
-     * place in the hierarchy. See `RuleTargetSelectorDoc`.
+     * selector that names concepts by description, such as
+     * `{ children_of: PROGRAM }` or `{ values_of: owners }`. See
+     * `RuleTargetSelectorDoc`.
      */
     target?: string | string[] | RuleTargetSelectorDoc;
     /**
@@ -535,8 +595,10 @@ export interface SchemeRuleDoc extends Documented, Explained {
      * An `add` rule requires it: it is the category the targets are added to,
      * and each target belongs to it. A `restrict` rule requires it: it is the
      * category the rule restricts to the targets. On a `require_any` rule it
-     * says where a target must appear. A `require` rule may not name one,
-     * because it looks for its targets in every category.
+     * says where a target must appear. A `require` rule with a `values_of`
+     * target requires it: it is the category that must also hold those values.
+     * Any other `require` rule may not name one, because it looks for its
+     * targets in every category.
      */
     category?: string;
     /** For supersede: what replaces the target. */

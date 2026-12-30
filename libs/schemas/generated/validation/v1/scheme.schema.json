@@ -2762,7 +2762,7 @@
             "type": "object"
         },
         "RuleActionDoc": {
-            "description": "Rule actions recognized by the engine.\n\nOne of them puts values in:\n\n- `add`: every target is added to `category`, which the rule must name, and the marking is still checked for them. If a target could not be added, for example because another rule forbids it, the marking is refused with the rule's `message`. Nothing the author stated is removed to make room. A picker never asks for the targets first, since the engine supplies them. Values are added before and after parts are combined, so a rule that sets `phases` must name `pre-merge` or `post-merge`.\n\nThree of them check which of the targets a marking must or may hold:\n\n- `require`: every target must be present, in any category. It only checks and never adds a value; to add one, use `add`. A `require` rule names no `category`. To check for a target in one category, use `require_any` with that category, and one rule for each target when all of them are needed.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them says where a group stands for its members:\n\n- `expand_group`: an `expandable` group in `category` is expanded to its `members` for conditions, other rules, roll-ups and coverage checks to compare. The group stays, and a member that only the expansion added is not written. Without this rule, a group in the category is compared as itself, and so is a group that is not `expandable`. The `when` of an access rule is a condition and follows this rule. Comparing a reader with the marking does not: that reads the `members` of every group.\n\nA `require` or `require_any` rule that runs in `suggest`, as one with no `phases` does, is also a prerequisite in a picker: the targets it needs are shown as still to choose. Naming a `category` on `require_any` does not change that.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.",
+            "description": "Rule actions recognized by the engine.\n\nOne of them puts values in:\n\n- `add`: every target is added to `category`, which the rule must name, and the marking is still checked for them. If a target could not be added, for example because another rule forbids it, the marking is refused with the rule's `message`. Nothing the author stated is removed to make room. A picker never asks for the targets first, since the engine supplies them. Values are added before and after parts are combined, so a rule that sets `phases` must name `pre-merge` or `post-merge`.\n\nThree of them check which of the targets a marking must or may hold:\n\n- `require`: every target must be present, in any category. It only checks and never adds a value; to add one, use `add`. A `require` rule that lists its targets names no `category`. To check for a target in one category, use `require_any` with that category, and one rule for each target when all of them are needed. To check that every value of one category is also in another, use the target `{ values_of: <category> }` and name the other in `category`. See `ValuesOfSelectorDoc`.\n- `require_any`: at least one target must be present, in `category` when the rule names one and anywhere in the marking otherwise. It only checks; it never adds a value.\n- `restrict`: `category` may hold only the targets. The rule must name `category`, and an empty category satisfies it. Permissive processing removes the values the targets do not allow.\n\nOne of them says where a group stands for its members:\n\n- `expand_group`: an `expandable` group in `category` is expanded to its `members` for conditions, other rules, roll-ups and coverage checks to compare. The group stays, and a member that only the expansion added is not written. Without this rule, a group in the category is compared as itself, and so is a group that is not `expandable`. The `when` of an access rule is a condition and follows this rule. Comparing a reader with the marking does not: that reads the `members` of every group.\n\nA `require` or `require_any` rule that runs in `suggest`, as one with no `phases` does, is also a prerequisite in a picker: the targets it needs are shown as still to choose. Naming a `category` on `require_any` does not change that. A rule with a `values_of` target is not one: the picker shows nothing for it, and the marking is checked once the values are chosen.\n\nOne of them only advises:\n\n- `warn`: when the rule's `when` holds, the result carries its `message` as a warning. The marking stays exactly as it was: nothing is added or removed, the rendering does not change, and `valid` is decided by the other rules alone. A `warn` rule needs a `message` and names no `target`, `category` or other operand, because it acts on nothing.",
             "enum": [
                 "forbid",
                 "exclusive",
@@ -2790,8 +2790,11 @@
             "type": "string"
         },
         "RuleTargetSelectorDoc": {
-            "$ref": "#/definitions/ChildrenOfSelectorDoc",
-            "description": "A rule target that names concepts by where they sit in the hierarchy rather than one by one. Each form is a member of this union: `ChildrenOfSelectorDoc`.\n\nA selector is a target of `require_any`, `forbid` and `restrict`, the actions that ask whether one of a set is present, keep a set out, or keep a category to a set. Any other action refuses it at load."
+            "anyOf": [
+                { "$ref": "#/definitions/ChildrenOfSelectorDoc" },
+                { "$ref": "#/definitions/ValuesOfSelectorDoc" }
+            ],
+            "description": "A rule target that names concepts by description rather than one by one. A target holds exactly one selector, and each belongs to its own actions:\n\n- `children_of`, the concepts under a parent: `require_any`, `forbid` and `restrict`, the actions that ask whether one of a set is present, keep a set out, or keep a category to a set. See `ChildrenOfSelectorDoc`.\n- `values_of`, the values the marking has in a category: `require` only. See `ValuesOfSelectorDoc`.\n\nAny other action refuses the selector at load."
         },
         "SchemeBlock": {
             "additionalProperties": false,
@@ -3077,10 +3080,48 @@
                 },
                 {
                     "if": {
+                        "not": {
+                            "properties": {
+                                "target": {
+                                    "required": ["values_of"],
+                                    "type": "object"
+                                }
+                            },
+                            "required": ["target"]
+                        },
                         "properties": { "action": { "const": "require" } },
                         "required": ["action"]
                     },
                     "then": { "not": { "required": ["category"] } }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "target": {
+                                "required": ["values_of"],
+                                "type": "object"
+                            }
+                        },
+                        "required": ["target"]
+                    },
+                    "then": { "required": ["category"] }
+                },
+                {
+                    "else": {
+                        "not": {
+                            "properties": {
+                                "target": {
+                                    "required": ["values_of"],
+                                    "type": "object"
+                                }
+                            },
+                            "required": ["target"]
+                        }
+                    },
+                    "if": {
+                        "properties": { "action": { "const": "require" } },
+                        "required": ["action"]
+                    }
                 }
             ],
             "description": "A scheme rule: a trigger condition, an action, and action-specific parameters.",
@@ -3090,7 +3131,7 @@
                     "description": "What to do when the rule fires."
                 },
                 "category": {
-                    "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nAn `add` rule requires it: it is the category the targets are added to, and each target belongs to it. A `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear. A `require` rule may not name one, because it looks for its targets in every category.",
+                    "description": "Target category: disambiguates multi-category concepts or specifies the operating category.\n\nAn `add` rule requires it: it is the category the targets are added to, and each target belongs to it. A `restrict` rule requires it: it is the category the rule restricts to the targets. On a `require_any` rule it says where a target must appear. A `require` rule with a `values_of` target requires it: it is the category that must also hold those values. Any other `require` rule may not name one, because it looks for its targets in every category.",
                     "type": "string"
                 },
                 "citation": {
@@ -3168,7 +3209,7 @@
                         { "items": { "type": "string" }, "type": "array" },
                         { "$ref": "#/definitions/RuleTargetSelectorDoc" }
                     ],
-                    "description": "What the action acts on: a concept or category id, a list of them, or a selector such as `{ children_of: PROGRAM }` that names concepts by their place in the hierarchy. See `RuleTargetSelectorDoc`."
+                    "description": "What the action acts on: a concept or category id, a list of them, or a selector that names concepts by description, such as `{ children_of: PROGRAM }` or `{ values_of: owners }`. See `RuleTargetSelectorDoc`."
                 },
                 "to": {
                     "description": "For copy: the category concepts are copied into. For inherit_parents: the category an inherited parent goes in by preference.",
@@ -3457,6 +3498,23 @@
                 }
             ],
             "description": "How a free-text value is spelled on the wire and how it is stored.\n\nA codec, not a validator: every encoding states both directions, so a value this contract accepts is a value the contract can write back. A bare regex declares what may be read and says nothing about how to print the stored value again, which is why no encoding takes a regex."
+        },
+        "ValuesOfSelectorDoc": {
+            "additionalProperties": false,
+            "description": "Every value the marking has in one category, which a `require` rule also requires in another.\n\nWith `target: { values_of: owners }` and `category: shared_with`, the rule says: require the values of owners in shared_with. The marking is refused when a value of `owners` is missing from `shared_with`, and the rule is met when `owners` is empty. It only checks. It never adds a value, so a missing one stays missing until the author adds it or accepts the offered fix.\n\nWhat counts is the settled marking: what the author wrote, and what defaults, other rules and a valid whole supplied. This is so in both categories. A value that a different rule or a default put in `shared_with` meets the requirement, so meeting it does not show that the author chose that value.\n\n- In `owners`, a group is one value. A member that only the group's expansion added is not asked for.\n- In `shared_with`, a group counts as its members only where the scheme expands it: the group is `expandable`, and an `expand_group` rule for `shared_with` applies to this marking. Otherwise the group counts only as itself. That a reader in the group may meet a member's requirement when access is checked does not count here.\n- When a part takes either category from its whole and there is no valid whole to take it from, the values are not known. The part is refused for that, and this rule is not judged.\n\nAll the missing values are reported in one error. The offered fix adds every missing value to `shared_with` and nothing else. If the part took `shared_with` from its whole, the fix also writes out the values it took, so that none is lost, and names them with the ones it adds. One fix may settle another error too, and then it states that change as well. No fix ever meets this rule by removing a value of `owners` or a value the rule's `when` names. No fix is offered when `shared_with` cannot hold one of the missing values, or when adding them would break another rule and no combined fix works. The author then corrects the marking by hand.\n\nThe scheme is refused at load when the rule names no `category`, when `category` is the same category or holds only one value, when the two categories have no concept in common, or when a concept in both takes typed text.",
+            "properties": {
+                "documentation": {
+                    "description": "Plain text for other authors explaining why this declaration was made. The note travels with the document, including on export. It has no effect on evaluation and is separate from guidance shown to end users.",
+                    "type": "string"
+                },
+                "values_of": {
+                    "description": "The category whose values must also be in the rule's `category`.",
+                    "minLength": 1,
+                    "type": "string"
+                }
+            },
+            "required": ["values_of"],
+            "type": "object"
         },
         "VocabularyDoc": {
             "$ref": "#/definitions/Record%3Cstring%2CTermDoc%3E",

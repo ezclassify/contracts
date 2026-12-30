@@ -707,6 +707,59 @@ describe('add and require rule schema', () => {
     });
 });
 
+describe('values_of target schema', () => {
+    const validate = new Ajv({ strict: false }).compile(schemeSchema);
+    const accepts = (rule: object) => validate(documentWithRule(rule));
+    const rule = {
+        action: 'require',
+        target: { values_of: 'owners' },
+        category: 'shared_with',
+    };
+
+    it('accepts a require rule that says where the values must be', () => {
+        expect(accepts(rule)).toBe(true);
+    });
+
+    it('refuses one that does not say where', () => {
+        const { category: _, ...nowhere } = rule;
+        expect(accepts(nowhere)).toBe(false);
+    });
+
+    it('takes exactly one selector', () => {
+        const target = { values_of: 'owners', children_of: 'TEAMS' };
+        expect(accepts({ ...rule, target })).toBe(false);
+        expect(accepts({ ...rule, target: {} })).toBe(false);
+    });
+
+    it.each([[''], [['owners']], [null], [1]])(
+        'refuses values_of: %j',
+        (values_of) => {
+            expect(accepts({ ...rule, target: { values_of } })).toBe(false);
+        },
+    );
+
+    it.each([
+        'forbid',
+        'exclusive',
+        'add',
+        'require_any',
+        'restrict',
+        'copy',
+        'inherit_parents',
+        'expand_group',
+        'cardinality',
+        'supersede',
+        'warn',
+    ])('refuses the selector on %s', (action) => {
+        expect(accepts({ ...rule, action })).toBe(false);
+    });
+
+    it('still refuses a category on a require rule that lists its targets', () => {
+        for (const target of ['HIGH', ['HIGH'], { children_of: 'HIGH' }])
+            expect(accepts({ ...rule, target })).toBe(false);
+    });
+});
+
 describe('concept list schema', () => {
     const validate = new Ajv({ strict: false }).compile(schemeSchema);
     const { data } = MINIMAL_VALID_SCHEME.scheme;
