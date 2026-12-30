@@ -801,6 +801,74 @@
         },
         {
             "args": [
+                "DRAFT//OWNERS BIRCH//SHARED",
+                {
+                    "document": {
+                        "whole": {
+                            "marking": "FINAL//OWNERS BIRCH//SHARED WITH ATLAS, PARTNERS"
+                        }
+                    },
+                    "outputFormat": "part",
+                    "role": "part"
+                }
+            ],
+            "expect": {
+                "errors": {
+                    "0": {
+                        "affectedConcepts": [
+                            {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            }
+                        ],
+                        "categoryId": "shared_with",
+                        "kind": "rule",
+                        "message": "Every owner must be able to see the project. Share it with each of them.",
+                        "ruleId": "owners-can-see-it"
+                    },
+                    "length": 1
+                },
+                "rendered": "DRAFT//OWNERS BIRCH//SHARED",
+                "valid": false,
+                "proposedFixes": {
+                    "0": {
+                        "adds": {
+                            "0": {
+                                "categoryId": "shared_with",
+                                "conceptId": "ATLAS"
+                            },
+                            "1": {
+                                "categoryId": "shared_with",
+                                "conceptId": "BIRCH"
+                            },
+                            "2": {
+                                "categoryId": "shared_with",
+                                "conceptId": "PARTNERS"
+                            },
+                            "length": 3
+                        },
+                        "removes": {
+                            "0": {
+                                "categoryId": "sharing",
+                                "conceptId": "AS_WHOLE"
+                            },
+                            "length": 1
+                        },
+                        "rendered": "DRAFT//OWNERS BIRCH//SHARED WITH ATLAS, BIRCH, PARTNERS",
+                        "resolves": {
+                            "length": 1
+                        },
+                        "message": "Write out inherited ATLAS and PARTNERS in place of SHARED; add BIRCH to Shared With."
+                    },
+                    "length": 1
+                }
+            },
+            "fixture": "ref-values-of-1",
+            "method": "process",
+            "name": "process-values-of-a-fix-writes-out-the-list-a-part-took"
+        },
+        {
+            "args": [
                 "DRAFT//OWNERS ATLAS, BIRCH//SHARED",
                 {
                     "document": {
@@ -831,40 +899,12 @@
                 "rendered": "DRAFT//OWNERS ATLAS, BIRCH//SHARED",
                 "valid": false,
                 "proposedFixes": {
-                    "0": {
-                        "adds": {
-                            "0": {
-                                "categoryId": "shared_with",
-                                "conceptId": "ATLAS"
-                            },
-                            "1": {
-                                "categoryId": "shared_with",
-                                "conceptId": "BIRCH"
-                            },
-                            "2": {
-                                "categoryId": "shared_with",
-                                "conceptId": "CEDAR"
-                            },
-                            "length": 3
-                        },
-                        "removes": {
-                            "0": {
-                                "categoryId": "sharing",
-                                "conceptId": "AS_WHOLE"
-                            },
-                            "length": 1
-                        },
-                        "rendered": "DRAFT//OWNERS ATLAS, BIRCH//SHARED WITH ATLAS, BIRCH, CEDAR",
-                        "resolves": {
-                            "length": 1
-                        }
-                    },
-                    "length": 1
+                    "length": 0
                 }
             },
             "fixture": "ref-values-of-1",
             "method": "process",
-            "name": "process-values-of-a-fix-writes-out-the-list-a-part-took"
+            "name": "process-values-of-no-fix-when-the-written-out-part-would-exceed-its-whole"
         },
         {
             "args": [
