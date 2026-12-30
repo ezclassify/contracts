@@ -75,6 +75,7 @@ function assertValid(
 const examples = [
     { example: 'scheme-with-accepted-warnings.yaml', kind: 'scheme' },
     { example: 'scheme-with-import.yaml', kind: 'scheme' },
+    { example: 'scheme-with-required-values.yaml', kind: 'scheme' },
     { example: 'scheme-layer.yaml', kind: 'scheme' },
     { example: 'guide.yaml', kind: 'guide' },
     { example: 'guide-layer.yaml', kind: 'guide' },

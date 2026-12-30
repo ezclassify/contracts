@@ -1,0 +1,92 @@
+scheme:
+  id: project-sharing
+  version: 1.0.0
+  name: Project Sharing
+  documentation: |-
+    A scheme whose sharing list must name every owner.
+
+    Read it aloud: require the values of owners in shared with. The rule checks
+    the list and never adds a team to it. When a project is final, a second rule
+    requires the archive on the same list. Partners stands for Birch and Cedar
+    there, because the scheme expands it in that category.
+  default_scope: label
+  scopes:
+    - { id: label, label: Label }
+  requirements:
+    - id: stage-required
+      all_of: [stage]
+  data:
+    categories:
+      - id: stage
+        label: Stage
+        rollup: max
+        single: true
+      - id: owners
+        label: Owners
+        rollup: union
+      - id: shared_with
+        label: Shared With
+        rollup: intersection
+    concepts:
+      - id: PLAN
+        name: Plan
+        views: { default: PLAN }
+        categories: [stage]
+        rank: 0
+      - id: FINAL
+        name: Final
+        views: { default: FINAL }
+        categories: [stage]
+        rank: 1
+      - id: ATLAS
+        name: Atlas team
+        views: { default: ATLAS }
+        categories: [owners, shared_with]
+      - id: BIRCH
+        name: Birch team
+        views: { default: BIRCH }
+        categories: [owners, shared_with]
+      - id: CEDAR
+        name: Cedar team
+        views: { default: CEDAR }
+        categories: [owners, shared_with]
+      - id: PARTNERS
+        name: Partner teams
+        views: { default: PARTNERS }
+        categories: [shared_with]
+        members: [BIRCH, CEDAR]
+        expandable: true
+      - id: ARCHIVE
+        name: Archive
+        views: { default: ARCHIVE }
+        categories: [shared_with]
+  rules:
+    - id: owners-can-see-it
+      action: require
+      target: { values_of: owners }
+      category: shared_with
+      message: Every owner must be able to see the project. Share it with each of them.
+    - id: final-work-is-archived
+      when: { category: stage, has: FINAL }
+      action: require_any
+      target: ARCHIVE
+      category: shared_with
+      message: Final work is shared with the archive.
+    - id: partners-stand-for-their-teams
+      action: expand_group
+      category: shared_with
+  render:
+    default: label
+    formats:
+      - id: label
+        surface: label
+        mode: inline
+        separator: '//'
+        fields:
+          - category: stage
+          - category: owners
+            prefix: 'OWNERS '
+            separator: ', '
+          - category: shared_with
+            prefix: 'SHARED WITH '
+            separator: ', '
