@@ -498,15 +498,17 @@ export interface ChildrenOfSelectorDoc extends Documented {
  * that, and this rule is not judged.
  *
  * All the missing values are reported in one error. The offered fix adds every
- * missing value to `shared_with` and nothing else. If the part took
- * `shared_with` from its whole, the fix writes out the values it took in place
- * of the word that stood for them, so that none is lost, and names them with
- * the ones it adds. One fix may settle another error too, and then it states
- * that change as well. No fix ever meets this rule by removing a value of
- * `owners` or a value the rule's `when` names. No fix is offered when
- * `shared_with` cannot hold one of the missing values, or when adding them
- * would break another rule and no combined fix works. The author then corrects
- * the marking by hand.
+ * missing value to `shared_with` and changes nothing else, with one exception.
+ * If the part took `shared_with` from its whole, the fix writes out the values
+ * it took in place of the word that stood for them, so that none is lost. It
+ * then removes that word and nothing else, and says so. One fix may settle
+ * another error too, and then it states that change as well. No fix ever meets
+ * this rule by removing a value of `owners` or a value the rule's `when` names.
+ *
+ * No fix is offered when `shared_with` cannot hold one of the missing values,
+ * or when the corrected marking would have a new error, such as a rule it
+ * breaks or a part that exceeds its whole, and no combined fix works. The
+ * author then corrects the marking by hand.
  *
  * The scheme is refused at load when the rule names no `category`, when
  * `category` is the same category or holds only one value, when the two
