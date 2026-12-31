@@ -145,7 +145,7 @@ describe('public spec guard', () => {
         it('refuses a plaintext first entry', () => {
             const spec = loadSpec();
             spec['servers'] = [
-                { url: 'http://api.ezclassify.test' },
+                { url: 'http://api.ezclassify.example' },
                 { url: 'https://{host}' },
             ];
             expect(auditOf(spec).join('\n')).toContain('default server');
@@ -157,12 +157,11 @@ describe('public spec guard', () => {
             expect(auditOf(spec).join('\n')).toContain('default server');
         });
 
-        it('keeps the plaintext development entry available, second', () => {
+        it('offers only the templated deployment host', () => {
             const servers = loadSpec()['servers'] as { url: string }[];
-            expect(servers[0].url.startsWith('https://')).toBe(true);
-            expect(servers.map((entry) => entry.url)).toContain(
-                'http://api.ezclassify.test',
-            );
+            expect(servers.map((entry) => entry.url)).toEqual([
+                'https://{host}',
+            ]);
         });
     });
 

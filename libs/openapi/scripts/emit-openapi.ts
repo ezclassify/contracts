@@ -540,16 +540,16 @@ export async function buildOpenApiSpec(): Promise<Record<string, unknown>> {
                 email: 'support@ezclassify.com',
                 url: 'https://ezclassify.com',
             },
+            // The license this repository publishes the document under.
             license: {
-                name: 'EzClassify Runtime License',
-                url: 'https://ezclassify.com/legal/runtime-license',
+                name: 'Apache License 2.0',
+                url: 'https://www.apache.org/licenses/LICENSE-2.0',
             },
         },
         // There is no canonical host: every deployment is the customer's own,
-        // self-hosted or otherwise. So the first entry, the one generators and
+        // self-hosted or otherwise. So the only entry, the one generators and
         // API explorers adopt as the default base URL, is a templated https
-        // origin the consumer fills in. The plaintext development host stays,
-        // clearly second, because it is still what a local checkout answers on.
+        // origin the consumer fills in.
         servers: [
             {
                 url: 'https://{host}',
@@ -562,10 +562,6 @@ export async function buildOpenApiSpec(): Promise<Record<string, unknown>> {
                             'Hostname of the runtime deployment serving this contract.',
                     },
                 },
-            },
-            {
-                url: 'http://api.ezclassify.test',
-                description: 'Local development',
             },
         ],
         // Operations inherit both independent credentials by default: bearer

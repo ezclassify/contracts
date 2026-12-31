@@ -10,8 +10,8 @@
       "url": "https://ezclassify.com"
     },
     "license": {
-      "name": "EzClassify Runtime License",
-      "url": "https://ezclassify.com/legal/runtime-license"
+      "name": "Apache License 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
     }
   },
   "servers": [
@@ -24,10 +24,6 @@
           "description": "Hostname of the runtime deployment serving this contract."
         }
       }
-    },
-    {
-      "url": "http://api.ezclassify.test",
-      "description": "Local development"
     }
   ],
   "security": [
