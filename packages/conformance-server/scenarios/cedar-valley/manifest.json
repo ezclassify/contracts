@@ -24,12 +24,12 @@
         "x-ezclassify-resolved-version"
     ],
     "runtime": {
-        "engineVersion": "1.0.0-dev.30"
+        "engineVersion": "1.0.0-rc.0"
     },
     "spec": {
-        "digest": "sha256:9098986aa1d7ad912e28f71473708b0cda1484348cbb987b235ed62ac8151a4d",
-        "infoVersion": "1.0.0-dev.30",
+        "digest": "sha256:a44a1254ebb3311dd6811a8dfcc6b4055e683ab4424d52bbede1e5aca5836884",
+        "infoVersion": "1.0.0-rc.0",
         "package": "@ezclassify/openapi",
-        "validationJsonDigest": "sha256:4d53a2a27ff8dc377324eaa5c999938e288fd54b787704d7e08aed7938da5824"
+        "validationJsonDigest": "sha256:0112d5d814f252f1a7ce73b65b63ddcc619d2ce212ee6ed3573d4f1ff46ff949"
     }
 }

@@ -1,6 +1,6 @@
 {
     "name": "@ezclassify/validator",
-    "version": "1.0.0-dev.30",
+    "version": "1.0.0-rc.0",
     "type": "module",
     "description": "Validates the scheme, guide, access, context and crosswalk documents you author for EzClassify. It does not validate markings. Runs standalone, with no runtime.",
     "repository": {
